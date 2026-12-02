@@ -66,7 +66,10 @@
       db.ref('announce').on('value', s => annFire(s.exists() ? s.val() : null), () => {});
     },
     chat(m) { return db.ref('chat').push({ k: NET.me, n: NET.hero, m, t: firebase.database.ServerValue.TIMESTAMP }); },
-    async board() { const s = await db.ref('board').get(); return s.exists() ? Object.entries(s.val()).map(([k, v]) => Object.assign({ k }, v)) : []; }
+    async board() { const s = await db.ref('board').get(); return s.exists() ? Object.entries(s.val()).map(([k, v]) => Object.assign({ k }, v)) : []; },
+    kvSet(p, v) { return db.ref(p).set(v); },
+    kvUpd(p, o) { return db.ref(p).update(o); },
+    kvOn(p, cb) { const r = db.ref(p), f = s => cb(s.exists() ? s.val() : null); r.on('value', f, () => {}); return () => r.off('value', f); }
   };
 
   /* ---------- 本機測試模式 ---------- */
@@ -82,6 +85,7 @@
         if (d.type === 'pres') { peers[d.k] = d.d; presCbs.forEach(cb => cb(d.k, d.d)); }
         else if (d.type === 'chat') chatCbs.forEach(cb => cb(d.msg));
         else if (d.type === 'ann') annFire(d.m);
+        else if (d.type === 'kv') { kvMem[d.p] = d.v; kvFire(d.p); }
         else if (d.type === 'hello' && NET.me && LOC._last) bc.postMessage({ type: 'pres', k: NET.me, d: LOC._last });
       };
       addEventListener('pagehide', () => { if (bc && NET.me) bc.postMessage({ type: 'pres', k: NET.me, d: null }); });
@@ -102,8 +106,14 @@
       const C = lget('chat') || []; C.push(msg); lset('chat', C.slice(-60));
       chatCbs.forEach(cb => cb(msg)); if (bc) bc.postMessage({ type: 'chat', msg });
     },
-    async board() { return Object.entries(lget('board') || {}).map(([k, v]) => Object.assign({ k }, v)); }
+    async board() { return Object.entries(lget('board') || {}).map(([k, v]) => Object.assign({ k }, v)); },
+    kvSet(p, v) { const K = 'kv-' + p; lset(K, v); kvMem[p] = v; kvFire(p); if (bc) bc.postMessage({ type: 'kv', p, v }); return Promise.resolve(); },
+    kvUpd(p, o) { const K = 'kv-' + p, cur = JSON.parse(JSON.stringify(kvGet(p) || {})); for (const [k, v] of Object.entries(o)) { const ks = k.split('/'); let t = cur; for (let i = 0; i < ks.length - 1; i++) { if (typeof t[ks[i]] !== 'object' || !t[ks[i]]) t[ks[i]] = {}; t = t[ks[i]]; } if (v === null) delete t[ks[ks.length - 1]]; else t[ks[ks.length - 1]] = v; } lset(K, cur); kvMem[p] = cur; kvFire(p); if (bc) bc.postMessage({ type: 'kv', p, v: cur }); return Promise.resolve(); },
+    kvOn(p, cb) { const L = kvL[p] = kvL[p] || []; L.push(cb); setTimeout(() => cb(kvGet(p)), 0); return () => { const i = L.indexOf(cb); if (i >= 0) L.splice(i, 1); }; }
   };
+  const kvL = {}, kvMem = {};
+  function kvGet(p) { return p in kvMem ? kvMem[p] : lget('kv-' + p); }
+  function kvFire(p) { const v = kvGet(p); (kvL[p] || []).slice().forEach(cb => { try { cb(v); } catch (e) { console.error(e); } }); }
 
   const B = useFB ? FB : LOC;
   let initP = null;
@@ -132,6 +142,9 @@
     if (useFB) return db.ref('announce').set(v);
     NET.announce(v);
   };
+  NET.kvSet = (p, v) => B.kvSet(p, v);
+  NET.kvUpd = (p, o) => B.kvUpd(p, o);
+  NET.kvOn = (p, cb) => B.kvOn(p, cb);
   NET.lastAcc = () => { try { return localStorage.getItem('axnet-last') || ''; } catch (e) { return ''; } };
   window.NET = NET;
 })();

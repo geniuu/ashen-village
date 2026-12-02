@@ -149,7 +149,7 @@ i.up,em.up{color:#8ff09a}i.dn,em.dn{color:#ff8a80}
 .eqa{margin-top:8px}.eqa button{width:100%}.hint2{display:block;font-size:12px;color:#a89e8a;line-height:1.5}
 .eqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
 .eqi{display:grid;gap:4px;text-align:left;padding:8px 10px!important;margin:0!important;background:rgba(255,255,255,.035);border:1px solid rgba(236,226,204,.16)}
-.eqi .nm{display:flex;justify-content:space-between;gap:6px;align-items:center}.eqi .nm b{font-size:13.5px}
+.eqi .nm{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;align-items:center}.eqi .nm .afl{flex-basis:100%;order:9}.eqi .nm b{font-size:13.5px}
 .eqi u{text-decoration:none;font-size:11px;color:#9cc8ff;border:1px solid rgba(106,170,255,.5);padding:0 4px}
 .eqi .cp{display:flex;flex-wrap:wrap;gap:3px 8px}.eqi em{font:700 11.5px "Noto Sans TC",sans-serif;font-style:normal}.eqi em.eq0{color:#a89e8a;font-weight:500}
 .eqi.on{border-color:rgba(106,170,255,.6)}.eqi.sel{border-color:#ffd070;background:rgba(255,208,112,.1);box-shadow:0 0 0 1px #ffd070 inset}
@@ -533,6 +533,24 @@ footer{color:var(--mute);font-size:13px}
 .aeql{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-height:140px;overflow:auto}.aeqi{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 6px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:inherit;cursor:pointer;font-size:12.5px}.aeqi.on{border-color:#ffc860}.aeqi u{text-decoration:none;font-size:10.5px;color:#ffc890;white-space:nowrap}
 @media (max-width:700px){.aeqw,.aeql{grid-template-columns:1fr}}
 
+#trInv{position:absolute;top:84px;left:50%;transform:translateX(-50%);z-index:44}#trInv[hidden]{display:none}
+.trinv{padding:12px 18px;border-radius:12px;background:linear-gradient(160deg,#2a3a5a,#1a2238);border:1px solid #9ac0ff;box-shadow:0 8px 30px rgba(0,0,0,.6);text-align:center;color:#eef}.trinv p{margin:4px 0 8px}.trinv em{font-style:normal;color:#ffe08a;font-weight:800}.trinv div{display:flex;gap:8px;justify-content:center}.trinv button{height:32px;padding:0 18px;border-radius:8px;font-weight:800;cursor:pointer}#trYes{background:#ffd070;color:#3a2a10;border:0}
+.trw{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trc{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14)}.trc h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between}.trc h4 u{text-decoration:none;color:#8aff9a;font-size:12.5px}
+.trl{display:grid;gap:3px;min-height:60px;max-height:130px;overflow:auto}.tro{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}.tro button{width:24px;height:22px;padding:0;border-radius:6px;cursor:pointer}
+.trpick{margin-top:8px}.trpick nav{display:flex;gap:6px;margin-bottom:6px}.trpick nav button{height:28px;padding:0 14px;border-radius:7px;cursor:pointer;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.15)}.trpick nav button.on{background:#e0a040;color:#2a1a08;border-color:transparent;font-weight:800}
+.trsrc{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-height:150px;overflow:auto}.trsrc>button{display:flex;align-items:center;justify-content:space-between;padding:3px 6px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:inherit;cursor:pointer;font-size:12.5px}
+.trm{display:flex;align-items:center;gap:4px;font-size:12.5px;padding:3px 6px;border-radius:7px;background:rgba(255,255,255,.05)}.trm span{flex:1}.trm button{height:24px;padding:0 8px;border-radius:6px;cursor:pointer;font-size:12px}
+.trgold{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.trgold p{margin:0}.trgold input{width:140px;height:30px;border-radius:7px;padding:0 8px}.trgold button{height:30px;padding:0 12px;border-radius:7px;cursor:pointer}.trgold small{opacity:.6;width:100%}
+.trmsg{margin:6px 0 0;color:#ffb0a0;font-weight:700;text-align:center}.trok{background:linear-gradient(180deg,#ffd070,#e09030)!important;color:#3a2410!important;font-weight:900!important}
+@media (max-width:700px){.trw{grid-template-columns:1fr}.trsrc{grid-template-columns:1fr 1fr}}
+
+
+.smtg{display:flex;gap:4px;align-items:center}.smtg u{text-decoration:none;font-size:10.5px;color:#ffd080;border:1px solid rgba(255,200,120,.5);border-radius:5px;padding:0 4px;white-space:nowrap}.smtg u.al{color:#a0e0ff;border-color:rgba(150,210,255,.5)}
+.afl{display:block;font-size:11px;color:#9ad8ff;margin-top:1px;font-weight:600}
+.aeqi{flex-wrap:wrap}.aqn{display:flex;align-items:center;gap:4px}.aqd{display:flex;gap:4px;font-size:11px}.aqd em{font-style:normal}.aqd em.up{color:#8aff9a}.aqd em.dn{color:#ff9a8a}.aqd em.eq0{opacity:.55}
+.rkav{width:24px;height:auto;image-rendering:pixelated;margin:-10px 6px -8px 0;vertical-align:middle}.rkav.gl{filter:drop-shadow(0 0 4px #ffd060)}
+#chatE{width:38px;font-size:18px;padding:0;border-radius:8px;cursor:pointer;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+#chatEm{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:6px 8px;margin:0 8px 6px;border-radius:10px;background:rgba(20,16,30,.92);border:1px solid rgba(255,255,255,.18);pointer-events:auto}#chatEm[hidden]{display:none}#chatEm button{font-size:20px;height:34px;padding:0;background:none;border:0;border-radius:6px;cursor:pointer}#chatEm button:hover{background:rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
@@ -548,7 +566,7 @@ footer{color:var(--mute);font-size:13px}
   <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
   <div id="labels"></div>
   <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
-  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div><div id="dmeter" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="tut" hidden></div><div id="death" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
+  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div><div id="dmeter" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="tut" hidden></div><div id="death" hidden></div><div id="trInv" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatE" type="button" aria-label="表情符號">😊</button><button id="chatS" type="button">送出</button></div><div id="chatEm" hidden></div></div>
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
@@ -561,7 +579,7 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js"></script>
+<script src="net.js?v=v5.9"></script>
 <script>
 {
 const RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
@@ -1454,11 +1472,11 @@ function deriveWith(sl,id){const o=pl.eq[sl];pl.eq[sl]=id;const d=derive(totals(
 function rEquip(){const cur=derive(totals()),sl=eqSlot,curId=pl.eq[sl],items=pl.bag.filter(id=>ITEMS[id].slot===sl);
   if(eqPrev&&!items.includes(eqPrev))eqPrev=null;const pv=eqPrev||null,nx=pv?deriveWith(sl,pv===curId?null:pv):null;
   const chips=id=>{const d=deriveWith(sl,id===curId?null:id);const out=DSTAT.map(([k,l])=>{const v=d[k]-cur[k];return v?`<em class="${v>0?'up':'dn'}">${l} ${v>0?'▲':'▼'}${Math.abs(v)}</em>`:''}).join('');return out||'<em class="eq0">數值不變</em>'};
-  const tabs=Object.keys(SLOTN).map(k=>{const it=pl.eq[k]&&ITEMS[pl.eq[k]];return `<button class="eqt${k===sl?' on':''}" data-act="eqslot" data-v="${k}"><small>${SLOTN[k]}</small><b>${it?itemTag(pl.eq[k]):'（未裝備）'}</b></button>`}).join('');
+  const tabs=Object.keys(SLOTN).map(k=>{const it=pl.eq[k]&&ITEMS[pl.eq[k]];return `<button class="eqt${k===sl?' on':''}" data-act="eqslot" data-v="${k}"><small>${SLOTN[k]}</small><b>${it?itemTag(pl.eq[k]):'（未裝備）'}</b>${it&&enhAf(pl.eq[k])?`<small class="afl">✦ ${AFX[enhAf(pl.eq[k])]}</small>`:''}</button>`}).join('');
   const stats=DSTAT.map(([k,l])=>{const a=cur[k],b=nx?nx[k]:a,dv=b-a;return `<div><small>${l}</small><b>${a}${dv?` <i class="${dv>0?'up':'dn'}">→ ${b} ${dv>0?'▲':'▼'}${Math.abs(dv)}</i>`:''}</b></div>`}).join('');
   const pit=pv&&ITEMS[pv];
   const act=pv?(pv===curId?`<button data-act="uneq" data-v="${sl}">卸下 ${pit.name}</button>`:`<button class="pri" data-act="eq" data-v="${pv}">裝備 ${pit.name}</button>`):'<span class="hint2">點選右邊的裝備，這裡會顯示換上後的數值變化</span>';
-  const grid=items.length?items.map(id=>{const it=ITEMS[id],on=id===curId;return `<button class="eqi${on?' on':''}${id===pv?' sel':''}" data-act="eqsel" data-v="${id}"><span class="nm">${itemTag(id)}${enhAf(id)?`<i class="afx" title="${AFX[enhAf(id)]}">詞</i>`:''}${on?'<u>裝備中</u>':allyUsing(id)>=0?`<u>${ALLY_DEF[pl.party[allyUsing(id)]]?.name||'隊友'} 使用中</u>`:''}</span><span class="cp">${on?'<em class="eq0">卸下時：</em>':''}${chips(id)}</span></button>`}).join(''):'<p class="hint2">這個欄位還沒有裝備</p>';
+  const grid=items.length?items.map(id=>{const it=ITEMS[id],on=id===curId;return `<button class="eqi${on?' on':''}${id===pv?' sel':''}" data-act="eqsel" data-v="${id}"><span class="nm">${itemTag(id)}${enhAf(id)?`<i class="afx" title="${AFX[enhAf(id)]}">詞</i>`:''}${enhAf(id)?`<small class="afl">✦ ${AFX[enhAf(id)]}</small>`:''}${on?'<u>裝備中</u>':allyUsing(id)>=0?`<u>${ALLY_DEF[pl.party[allyUsing(id)]]?.name||'隊友'} 使用中</u>`:''}</span><span class="cp">${on?'<em class="eq0">卸下時：</em>':''}${chips(id)}</span></button>`}).join(''):'<p class="hint2">這個欄位還沒有裝備</p>';
   return `<div class="eqtabs">${tabs}</div><div class="eqw"><div class="eqst"><div class="stt">${stats}</div>${pit?`<p class="eqd">${pit.desc}</p>`:''}<div class="eqa">${act}</div></div><div class="eqg">${grid}</div></div>`}
 let swapSlot=-1;const inTown=()=>scene==='village'&&pl.x<RX(540)*F;
 function rParty(){if(swapSlot>=0&&inTown())return rSwap();const town=inTown();const face=document.getElementById('face').toDataURL();const card=i=>{const id=pl.party[i];if(id){const D=ALLY_DEF[id],a=allies.find(q=>q.id===id),f=ALLY_SRC[id][2];
@@ -2188,11 +2206,11 @@ function openChest(ch){if(ch.open)return;ch.open=true;STA.chests++;sfx('level');
 function drawChest(o){const ch=o.chest,c2=up2c(ch.open?CHEST_O:CHEST);ctx.drawImage(SH.rock,o.x-camX-16,o.y-camY-8);ctx.drawImage(c2,o.x-camX-(c2.width>>1),o.y-camY-c2.height+2);if(!ch.open&&Math.sin(time*4)>.5){ctx.fillStyle='#fff4c0';ctx.fillRect(o.x-camX+8,o.y-camY-22,1,3);ctx.fillRect(o.x-camX+7,o.y-camY-21,3,1)}}
 function drawStairsObj(o){const X=o.x-camX,Y=o.y-camY;for(let k=0;k<4;k++){ctx.fillStyle=k%2?'#5a5464':'#7a7488';ctx.fillRect(X-26+k*3,Y-34+k*9,52-k*6,8)}ctx.globalAlpha=.4+Math.sin(time*3)*.2;ctx.fillStyle='#8ab8ff';ctx.fillRect(X-22,Y-36,44,3);ctx.globalAlpha=1}
 let nearAct=null;
-function sceneInteract(){nearAct=null;if(scene==='village'){if(Math.hypot(pl.x-RX(42)*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-RX(378)*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-RX(BLESS.x)*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};{const rr=nearRester();if(rr)nearAct={k:'rest',l:'談',t:'按 J 和'+rr.name+'聊天',r:rr}}{const cn=nearCN();if(cn)nearAct={k:'cn',l:'談',t:'按 J 和'+cn.name+'說話',n:cn}}if(Math.hypot(pl.x-RX(960)*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
+function sceneInteract(){nearAct=null;if(scene==='village'){if(ONLINE&&typeof OPS!=='undefined'){let bo=null,bd=30;for(const o of OPS.values()){const d=Math.hypot(o.x-pl.x,o.y-pl.y);if(d<bd){bd=d;bo=o}}if(bo)nearAct={k:'trade',l:'易',t:'按 J 邀請 '+bo.n+' 交易',o:bo}}if(Math.hypot(pl.x-RX(42)*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-RX(378)*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-RX(BLESS.x)*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};{const rr=nearRester();if(rr)nearAct={k:'rest',l:'談',t:'按 J 和'+rr.name+'聊天',r:rr}}{const cn=nearCN();if(cn)nearAct={k:'cn',l:'談',t:'按 J 和'+cn.name+'說話',n:cn}}if(Math.hypot(pl.x-RX(960)*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
   else{if(Math.hypot(pl.x-DG.exitA.x,pl.y-DG.exitA.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};if(!DG.exitB.hidden&&Math.hypot(pl.x-DG.exitB.x,pl.y-DG.exitB.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};
     for(const ch of DG.chests)if(!ch.hidden&&!ch.open&&Math.hypot(pl.x-ch.x,pl.y-ch.y)<44)nearAct={k:'chest',l:'開',t:'按 J 打開寶箱',ch}}
   if(nearAct&&time-archMsg>3.5){archMsg=time;say(nearAct.t)}}
-function doInteract(){if(!nearAct)return false;if(nearAct.k==='enter')openMenu('floor');else if(nearAct.k==='altar')openMenu('altar');else if(nearAct.k==='rank')openRank();else if(nearAct.k==='bless'){blessMsg='';openMenu('bless')}else if(nearAct.k==='cn'){openCN(nearAct.n)}else if(nearAct.k==='rest'){restSel=nearAct.r.id;restLine=Math.random()*9|0;MENUS.rest.title=ALLY_DEF[restSel].name+'（休息中）';openMenu('rest')}else if(nearAct.k==='mega'){megaMsg='';openMenu('mega')}else if(nearAct.k==='exit')exitDungeon(false);else if(nearAct.k==='chest')openChest(nearAct.ch);return true}
+function doInteract(){if(!nearAct)return false;if(nearAct.k==='enter')openMenu('floor');else if(nearAct.k==='altar')openMenu('altar');else if(nearAct.k==='rank')openRank();else if(nearAct.k==='bless'){blessMsg='';openMenu('bless')}else if(nearAct.k==='cn'){openCN(nearAct.n)}else if(nearAct.k==='trade'){tradeInvite(nearAct.o)}else if(nearAct.k==='rest'){restSel=nearAct.r.id;restLine=Math.random()*9|0;MENUS.rest.title=ALLY_DEF[restSel].name+'（休息中）';openMenu('rest')}else if(nearAct.k==='mega'){megaMsg='';openMenu('mega')}else if(nearAct.k==='exit')exitDungeon(false);else if(nearAct.k==='chest')openChest(nearAct.ch);return true}
 
 const EXTRA_LINES={
  elder:{more:[['[思考]那扇石門是三百年前封住的。','[擔心]傳說底下住著一隻會吞掉燈火的大史萊姆……','[通常]阿祥，進去之前記得先跟隊友準備好。'],['[開心]阿瑜、阿惠、阿雅都是村裡最可靠的孩子。','[通常]有她們跟著你，我就放心多了。']],after:['[驚訝]你們……真的打倒了黏液之王？','[開心]哈哈哈！灰燼村有救了！','[思考]不過第二層的封印還在，休息夠了再出發吧。']},
@@ -2259,15 +2277,16 @@ const RANKB=(()=>{const c=cv(28,30),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fil
   R('#ffd040',12,11,4,1);R('#ffe890',13,12,2,1);
   return c})();
 function rankProg(){const cs=[cleared,cleared2,cleared3,cleared4];let pr='尚未通關';for(let c=0;c<4;c++){const f=Object.keys(cs[c]).filter(k=>cs[c][k]).map(Number);if(f.length)pr=`第${'一二三四'[c]}章 ${c+1}-${Math.max(...f)}`}return pr}
-function boardEntry(){return{n:PNAME,lv:pl.lv,exp:pl.exp,prog:totalCleared(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,at:Date.now()}}
+function boardEntry(){return{o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:totalCleared(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,at:Date.now()}}
 let RANK=null,rankErr='';
 const RKS=[['lv','等級',e=>`<b>Lv ${e.lv||1}</b>`,(a,b)=>(b.lv||0)-(a.lv||0)||(b.exp||0)-(a.exp||0)],['prog','冒險進度',e=>`<b>${escH(e.pr||'尚未通關')}</b><small>Lv ${e.lv||1}</small>`,(a,b)=>(b.prog||0)-(a.prog||0)||(b.lv||0)-(a.lv||0)],
   ['gold','累積金幣',e=>`<b>${(e.gold||0).toLocaleString()} G</b>`,(a,b)=>(b.gold||0)-(a.gold||0)],
   ['kills','擊殺魔物',e=>`<b>${(e.kills||0).toLocaleString()} 隻</b>`,(a,b)=>(b.kills||0)-(a.kills||0)],
   ['boss','擊殺魔王',e=>`<b>${(e.boss||0).toLocaleString()} 次</b>`,(a,b)=>(b.boss||0)-(a.boss||0)]];
+const RKAV=new Map();function rankAv(o){o=/^-?\d+\.-?\d+\.-?\d+$/.test(o||'')?o:'-1.-1.-1';if(RKAV.has(o))return RKAV.get(o);const C=outfitC(o);if(!C)return '';const im=C.dirs.down[0],c=cv(im.width*2,im.height*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);const u=c.toDataURL();RKAV.set(o,u);return u}
 function rRankT(i){const[,t,fmt,cmp]=RKS[i];if(!RANK)return `<p class="lead">${rankErr||'讀取排行榜中……'}</p>`;
   const L=RANK.slice().sort(cmp).slice(0,50),mi=RANK.slice().sort(cmp).findIndex(e=>e.k===NET.me);
-  return `<p class="lead">依「${t}」排名，前 50 名。${mi>=0?`你目前是第 <b style="color:#ffd870">${mi+1}</b> 名。`:''}</p><div class="rk">`+(L.length?L.map((e,j)=>`<div class="rr${e.k===NET.me?' me':''}"><span class="no n${j<3?j+1:0}">${j+1}</span><span class="nm">${escH(e.n||'無名')}</span><span class="v">${fmt(e)}</span></div>`).join(''):'<p class="hint2">還沒有任何紀錄</p>')+`</div>`}
+  return `<p class="lead">依「${t}」排名，前 50 名。${mi>=0?`你目前是第 <b style="color:#ffd870">${mi+1}</b> 名。`:''}</p><div class="rk">`+(L.length?L.map((e,j)=>`<div class="rr${e.k===NET.me?' me':''}"><span class="no n${j<3?j+1:0}">${j+1}</span><span class="nm">${i===0?`<img class="rkav${e.g?' gl':''}" src="${rankAv(e.o)}" alt="">`:''}${escH(e.n||'無名')}</span><span class="v">${fmt(e)}</span></div>`).join(''):'<p class="hint2">還沒有任何紀錄</p>')+`</div>`}
 MENUS.rank={title:'灰燼村排行榜',tabs:RKS.map(r=>r[1]),r:RKS.map((r,i)=>()=>rRankT(i))};
 async function openRank(){RANK=null;rankErr='';openMenu('rank');try{await cloudSave();RANK=await NET.board()}catch(e){rankErr='❌ 排行榜讀取失敗：'+e.message}if(menuOpen==='rank')renderMenu()}
 /* --- 雲端存檔 --- */
@@ -2303,8 +2322,11 @@ NET.onChat(m=>{if(!m||!m.m)return;if((m.t||0)<loginAt-2000)return;const own=m.k=
   el.innerHTML=`<span class="tm">${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</span><b class="${own?'pme':'pn'}">${escH(m.n||'旅人')}</b>：${escH(m.m)}`;
   const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;chatL.appendChild(el);while(chatL.children.length>60)chatL.firstChild.remove();if(atB||own)chatL.scrollTop=chatL.scrollHeight;
   if((m.t||0)>loginAt-3000){const b={m:m.m.length>24?m.m.slice(0,24)+'…':m.m,until:Date.now()+5000};if(own)myBub=b;else{const o=OPS.get(m.k);if(o)o.bub=b}}});
-function chatOpen(on){chatRow.hidden=!on;document.getElementById('chat').classList.toggle('typing',on);if(on){for(const d in K2)K2[d]=false;pad.x=pad.y=0;chatI.focus()}else{chatI.blur();try{wrap.focus({preventScroll:true})}catch(_){}}}
+function chatOpen(on){chatRow.hidden=!on;if(!on){const ee=document.getElementById('chatEm');if(ee)ee.hidden=true}document.getElementById('chat').classList.toggle('typing',on);if(on){for(const d in K2)K2[d]=false;pad.x=pad.y=0;chatI.focus()}else{chatI.blur();try{wrap.focus({preventScroll:true})}catch(_){}}}
 function chatSend(){const v=chatI.value.trim();if(v){NET.chat(v);STA.chat=(STA.chat||0)+1;chatI.value=''}chatOpen(false)}
+{const EM='😀 😂 🤣 😊 😍 😎 🤔 😅 😭 😡 😱 🥳 😴 🤗 🙏 👍 👎 👏 💪 👋 ❤️ 💔 🔥 ⭐ ✨ 🎉 💰 ⚔️ 🛡️ 🏆 👑 💀 🐉 🍀 🌙 ☀️ 🍺 🍰 ❓ ❗'.split(' '),ee=document.getElementById('chatEm');ee.innerHTML=EM.map(e=>`<button type="button">${e}</button>`).join('');
+  document.getElementById('chatE').addEventListener('click',e=>{e.stopPropagation();ee.hidden=!ee.hidden;chatI.focus()});
+  ee.addEventListener('pointerdown',e=>e.preventDefault());ee.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const st=chatI.selectionStart??chatI.value.length,v=chatI.value;if((v+b.textContent).length>100)return;chatI.value=v.slice(0,st)+b.textContent+v.slice(st);const p=st+b.textContent.length;chatI.focus();try{chatI.setSelectionRange(p,p)}catch(_){}})}
 document.getElementById('chatB').addEventListener('click',e=>{e.stopPropagation();chatOpen(chatRow.hidden)});
 document.getElementById('chatS').addEventListener('click',e=>{e.stopPropagation();chatSend()});
 chatI.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend()}else if(e.key==='Escape'){e.preventDefault();chatOpen(false)}});
@@ -2839,7 +2861,7 @@ function rLiScroll(){STA.scr=STA.scr||{s:0,l:0};return `<div class="libox"><p cl
   ['s','l'].map(k=>`<div class="lisc"><span>📜</span><b>${SCR[k].n}</b><small>祝福經驗 +${SCR[k].exp.toLocaleString()}</small><em>持有 ${STA.scr[k]||0}</em><button data-act="liuse" data-v="${k}" ${(STA.scr[k]||0)>0?'':'disabled'}>使用 1 張</button><button data-act="liuseall" data-v="${k}" ${(STA.scr[k]||0)>1?'':'disabled'}>全部使用</button></div>`).join('')+`</div>${liMsg?`<p class="limsg">${liMsg}</p>`:''}</div>`}
 function useScroll(k,n){STA.scr=STA.scr||{s:0,l:0};n=Math.min(n,STA.scr[k]||0);if(n<=0)return;STA.scr[k]-=n;const B=pl.bless,lv0=B.lv;B.exp+=SCR[k].exp*n;const ups=[];while(B.exp>=blessNeed(B.lv)){B.exp-=blessNeed(B.lv);ups.push(BLESS_ORDER[B.lv%4]);B.lv++}recalc(false);
   liMsg=`使用 ${SCR[k].n} ×${n}，祝福經驗 +${(SCR[k].exp*n).toLocaleString()}`+(ups.length?`，祝福等級 ${lv0} → ${B.lv}`:'');sfx(ups.length?'level':'ui');if(ups.length)fxPillar(pl.x,pl.y,'#ffd060',1.2)}
-function openLi(){liMsg='';const M=MENUS.li;M.tabs=isAdmin()?['每日任務','登入獎勵','祝福卷軸','大聲公']:['每日任務','登入獎勵','祝福卷軸'];M.r=isAdmin()?[rLiDaily,rLiLogin,rLiScroll,rMega]:[rLiDaily,rLiLogin,rLiScroll];const D=dailyInit();openMenu('li',D.last!==twDay()?1:0)}
+function openLi(){if(!cleared[10]){say('阿瓈：「等你打倒第一章的大魔王，我再來幫你安排每日任務和登入獎勵喔！」');return}liMsg='';const M=MENUS.li;M.tabs=isAdmin()?['每日任務','登入獎勵','祝福卷軸','大聲公']:['每日任務','登入獎勵','祝福卷軸'];M.r=isAdmin()?[rLiDaily,rLiLogin,rLiScroll,rMega]:[rLiDaily,rLiLogin,rLiScroll];const D=dailyInit();openMenu('li',D.last!==twDay()?1:0)}
 MENUS.li={title:'服務員 阿瓈',tabs:['每日任務'],r:[rLiDaily]};
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='li')return;const a=b.dataset.act,v=b.dataset.v,D=dailyInit();
   if(a==='litask'){const t=D.t[+v];if(t&&!t.done&&taskProg(t)>=t.n){t.done=1;liMsg='獲得 '+(t.rw==='s'?giveRw('s',1):giveRw('g',goldRw()));sfx('level')}}
@@ -2862,7 +2884,7 @@ function itemTag(id,short){const it=ITEMS[id];if(!it)return '';const lv=enhLv(id
 function allMyItems(){const S=new Set(pl.bag);for(const id of Object.values(pl.eq))if(id)S.add(id);if(typeof allyEqAll==='function')for(const id of allyEqAll())S.add(id);return[...S].filter(id=>ITEMS[id])}
 let smSel=null,smMsg='';
 function rSmith(){const L=allMyItems().sort((a,b)=>enhLv(b)-enhLv(a)||itemVal(b)-itemVal(a));if(!smSel||!L.includes(smSel))smSel=L[0]||null;
-  const list=`<div class="smlist">`+(L.length?L.map(id=>`<button class="smi${id===smSel?' on':''}" data-act="smsel" data-v="${id}">${itemTag(id)}${enhAf(id)?'<i>詞</i>':''}</button>`).join(''):'<p class="hint2">還沒有任何裝備</p>')+`</div>`;
+  const list=`<div class="smlist">`+(L.length?L.map(id=>`<button class="smi${id===smSel?' on':''}" data-act="smsel" data-v="${id}">${itemTag(id)}<span class="smtg">${enhAf(id)?'<i>詞</i>':''}${Object.values(pl.eq).includes(id)?'<u>裝備中</u>':allyUsing(id)>=0?`<u class="al">${ALLY_DEF[pl.party[allyUsing(id)]]?.name||'隊友'}</u>`:''}</span></button>`).join(''):'<p class="hint2">還沒有任何裝備</p>')+`</div>`;
   if(!smSel)return `<div class="smwrap">${list}<div class="smd"><p class="lead">把裝備交給我，我能讓它變得更強！</p></div></div>`;
   const it=ITEMS[smSel],lv=enhLv(smSel),nx=lv+1,req=ENH_REQ[nx],stats=['atk','def','str','vit','int','agi','mp'].filter(k=>it[k]).map(k=>{const cur=itemStat(smSel,k),nv=Math.round(it[k]*(1+.15*nx));return `<span>${STN2[k]||k} ${cur}${nx<=5?` → <b>${nv}</b>`:''}</span>`}).join('');
   let enh='';if(nx>5)enh='<p class="smok">已強化到最高 +5！</p>';else{const[m,c]=reqMat(req),okM=c>0,okG=pl.gold>=req.g;enh=`<div class="smreq"><div class="${okM?'ok':'no'}">📦 ${req.nm}<small>${okM?`將使用：${m}（持有 ${c}）`:'持有 0'}</small></div><div class="${okG?'ok':'no'}">💰 ${req.g.toLocaleString()} G<small>持有 ${pl.gold.toLocaleString()} G</small></div></div><button class="smbtn" data-act="smenh" ${okM&&okG?'':'disabled'}>強化到 +${nx}</button>`}
@@ -2962,6 +2984,7 @@ function allyUsing(id){const A=aeqArr();for(let i=0;i<3;i++)for(const k in A[i])
 function allyUnequipId(id){const A=aeqArr();for(const e of A)for(const k in e)if(e[k]===id)e[k]=null}
 function allyEqBonus(a){const b={atk:0,def:0,hp:0,mp:0};const i=pl.party.indexOf(a.id);if(i<0)return b;const e=aeqArr()[i];for(const k in e){const id=e[k];if(!id||!ITEMS[id])continue;const S=q=>itemStat(id,q);
   b.atk+=S('atk')+(S('str')+S('int'))*.8;b.def+=S('def')+S('vit')*.4;b.hp+=S('vit')*6+S('str');b.mp+=S('mp')+S('int')*2}b.atk=Math.round(b.atk);b.def=Math.round(b.def);return b}
+function aeqDelta(i,k,id){const a=allies.find(q=>q.id===pl.party[i]);if(!a)return '';const A=aeqArr(),old=A[i][k],b0=allyEqBonus(a);A[i][k]=id;const b1=allyEqBonus(a);A[i][k]=old;const out=[['atk','攻'],['def','防'],['hp','HP'],['mp','MP']].map(([q,l])=>{const v=b1[q]-b0[q];return v?`<em class="${v>0?'up':'dn'}">${l}${v>0?'▲':'▼'}${Math.abs(v)}</em>`:''}).join('');return out||'<em class="eq0">不變</em>'}
 function aeqRefresh(){for(const a of allies)allyStats(a,false);updateAllyHud()}
 let aeqSel=null,aeqMsg='';
 function rAllyEq(){const A=aeqArr(),town=inTown();
@@ -2971,7 +2994,7 @@ function rAllyEq(){const A=aeqArr(),town=inTown();
     `<small class="aeqb">裝備加成：攻 +${eb.atk}・防 +${eb.def}・HP +${eb.hp}・MP +${eb.mp}</small></div>`};
   let pick='';if(aeqSel&&pl.party[aeqSel.i]){const{i,k}=aeqSel,cur=A[i][k],L=pl.bag.filter(id=>ITEMS[id]&&ITEMS[id].slot===k).sort((x,y)=>itemVal(y)-itemVal(x));
     pick=`<div class="aeqp"><div class="aeqph"><b>選擇 ${ALLY_DEF[pl.party[i]].name} 的${SLOTN[k]}</b>${cur?`<button data-act="aeqoff">卸下</button>`:''}</div><div class="aeql">`+(L.length?L.map(id=>{const u=allyUsing(id),me=Object.values(pl.eq).includes(id);const tag=id===cur?'裝備中':me?'阿祥使用中':u>=0?ALLY_DEF[pl.party[u]]?.name+' 使用中':'';
-      return `<button class="aeqi${id===cur?' on':''}" data-act="aeqset" data-v="${id}" ${id===cur?'disabled':''}>${itemTag(id)}${tag?`<u>${tag}</u>`:''}</button>`}).join(''):'<p class="hint2">背包裡沒有這類裝備</p>')+`</div></div>`}
+      return `<button class="aeqi${id===cur?' on':''}" data-act="aeqset" data-v="${id}" ${id===cur?'disabled':''}><span class="aqn">${itemTag(id)}${tag?`<u>${tag}</u>`:''}</span><span class="aqd">${id===cur?'':aeqDelta(i,k,id)}</span></button>`}).join(''):'<p class="hint2">背包裡沒有這類裝備</p>')+`</div></div>`}
   return `<p class="lead">隊友的裝備放在隊伍欄位上：替換隊友時，裝備會直接轉移給新隊友；隊友離隊（欄位空出來）時，裝備會自動卸下回到背包。${aeqMsg?`<b class="aeqm">${aeqMsg}</b>`:''}</p><div class="aeqw">${[0,1,2].map(col).join('')}</div>${pick}`}
 MENUS.party.tabs=['隊伍編成','隊友裝備'];MENUS.party.r=[MENUS.party.r[0],rAllyEq];
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='party')return;const a=b.dataset.act,v=b.dataset.v,A=aeqArr();
@@ -2979,8 +3002,64 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   else if(a==='aeqset'&&aeqSel){const{i,k}=aeqSel;allyUnequipId(v);for(const s in pl.eq)if(pl.eq[s]===v){pl.eq[s]=null;recalc(false)}A[i][k]=v;aeqMsg=`${ALLY_DEF[pl.party[i]].name} 裝備了 ${ITEMS[v].name}`;sfx('level');aeqRefresh()}
   else if(a==='aeqoff'&&aeqSel){const{i,k}=aeqSel;A[i][k]=null;aeqMsg='已卸下，放回背包';sfx('ui');aeqRefresh()}else return;cloudSave();renderMenu()});
 
+
+/* --- 玩家交易（裝備／素材／金幣；交易得到的金幣不計入排行榜） --- */
+let trGD=null;mB.addEventListener('input',e=>{if(e.target&&e.target.id==='trG')trGD=e.target.value});let TRD=null,trUn=null,trInvUn=null,trMsg='',trPick=0;const TRM=20;
+const trSide=()=>TRD&&TRD.me===TRD.d?.a?'A':'B',trOther=s=>s==='A'?'B':'A';
+const trEmpty=()=>({v:0,items:[],mats:[],gold:0});
+function trTradeable(id){return ITEMS[id]&&pl.bag.includes(id)&&!Object.values(pl.eq).includes(id)&&allyUsing(id)<0}
+function trListen(){if(trInvUn||!NET.me||!NET.kvOn)return;trInvUn=NET.kvOn('tinv/'+NET.me,v=>{if(!v||!v.sid||Date.now()-(v.t||0)>60000||TRD)return;trShowInvite(v)})}
+function tradeInvite(o){if(scene!=='village'){say('只能在村莊裡交易');return}if(TRD){openMenu('trade');return}const me=NET.me,k=o.k,a=me<k?me:k,b=me<k?k:me,sid=a+'__'+b+'__'+Date.now().toString(36);
+  const d={a,b,na:me===a?PNAME:o.n,nb:me===a?o.n:PNAME,st:'wait',t:Date.now(),oA:trEmpty(),oB:trEmpty(),okA:'',okB:'',dA:0,dB:0};
+  NET.kvSet('trades/'+sid,d).then(()=>NET.kvSet('tinv/'+k,{sid,from:me,n:PNAME,t:Date.now()}));trBind(sid);say(`已邀請 ${o.n} 交易，等待對方回應…`);sfx('ui')}
+function trShowInvite(v){const el=document.getElementById('trInv');el.innerHTML=`<div class="trinv"><b>🤝 交易邀請</b><p><em>${escH(v.n||'旅人')}</em> 想和你交易</p><div><button id="trYes">接受</button><button id="trNo">拒絕</button></div></div>`;el.hidden=false;sfx('ui');
+  const close=()=>{el.hidden=true;NET.kvSet('tinv/'+NET.me,null)};const tm=setTimeout(close,30000);
+  document.getElementById('trYes').onclick=()=>{clearTimeout(tm);close();if(scene!=='village'){say('要在村莊裡才能交易');NET.kvUpd('trades/'+v.sid,{st:'no'});return}trBind(v.sid);NET.kvUpd('trades/'+v.sid,{st:'open'})};
+  document.getElementById('trNo').onclick=()=>{clearTimeout(tm);close();NET.kvUpd('trades/'+v.sid,{st:'no'})}}
+function trBind(sid){if(trUn)trUn();TRD={sid,me:NET.me,d:null,applied:0};trMsg='';trUn=NET.kvOn('trades/'+sid,d=>{if(!TRD||TRD.sid!==sid)return;const first=!TRD.d;TRD.d=d;if(!d){trEnd('交易已取消');return}
+  if(d.st==='no'){trEnd('對方拒絕了交易');return}if(d.st==='x'){trEnd(d.xby===NET.me?'已取消交易':'對方取消了交易');return}
+  if(d.st==='open'&&menuOpen!=='trade'&&!TRD.opened){TRD.opened=1;openMenu('trade')}
+  const S=trSide(),O=trOther(S);if(d.st==='open'&&!TRD.applied&&d.okA&&d.okA===d.okB&&d.okA===trVer(d)){trApply(d,S,O)}
+  if(d.dA&&d.dB&&TRD.applied){trEnd('交易完成！',1);return}if(menuOpen==='trade')renderMenu()})}
+const trVer=d=>(d.oA.v||0)+':'+(d.oB.v||0);
+function trEnd(m,ok){if(trUn){trUn();trUn=null}TRD=null;trMsg='';if(menuOpen==='trade')closeMenu();say(m);sfx(ok?'level':'ui')}
+function trCancel(){if(!TRD)return;NET.kvUpd('trades/'+TRD.sid,{st:'x',xby:NET.me})}
+function trMine(){const d=TRD.d,S=trSide();return JSON.parse(JSON.stringify(d['o'+S]||trEmpty()))}
+function trPut(o){const S=trSide();o.v=(o.v||0)+1;o.items=o.items||[];o.mats=o.mats||[];NET.kvUpd('trades/'+TRD.sid,{['o'+S]:o,okA:'',okB:''})}
+function trCheck(o){for(const[id]of o.items||[])if(!trTradeable(id))return '你的「'+(ITEMS[id]?.name||id)+'」已經不能交易了';for(const[n,c]of o.mats||[])if((pl.mats[n]||0)<c)return '素材「'+n+'」數量不足';if(pl.gold<(o.gold||0))return '金幣不足';return ''}
+function trApply(d,S,O){const mine=d['o'+S]||trEmpty(),his=d['o'+O]||trEmpty(),err=trCheck(mine);if(err){trMsg='❌ '+err;NET.kvUpd('trades/'+TRD.sid,{okA:'',okB:''});return}TRD.applied=1;
+  for(const[id]of mine.items||[]){const i=pl.bag.indexOf(id);if(i>=0)pl.bag.splice(i,1);if(STA.enh)delete STA.enh[id]}
+  for(const[n,c]of mine.mats||[]){pl.mats[n]-=c;if(pl.mats[n]<=0)delete pl.mats[n]}pl.gold-=mine.gold||0;
+  const got=[];for(const[id,e]of his.items||[]){if(!ITEMS[id])continue;if(pl.bag.includes(id)){const g=itemVal(id);pl.gold+=g;got.push(ITEMS[id].name+'（已持有，換成 '+g+' G）')}else{pl.bag.push(id);if(e&&(e.lv||e.af)){STA.enh=STA.enh||{};STA.enh[id]={lv:e.lv||0,af:e.af||null}}got.push(ITEMS[id].name+(e&&e.lv?' +'+e.lv:''))}}
+  for(const[n,c]of his.mats||[])pl.mats[n]=(pl.mats[n]||0)+c;if(his.gold>0){pl.gold+=his.gold;got.push(his.gold.toLocaleString()+' G')}
+  if(his.mats&&his.mats.length)got.push(his.mats.map(([n,c])=>n+' ×'+c).join('、'));recalc(false);cloudSave();logLoot('交易獲得：'+(got.join('、')||'（無）'));NET.kvUpd('trades/'+TRD.sid,{['d'+S]:1})}
+function trOfferHtml(o,mine){const it=(o.items||[]).map(([id,e])=>`<div class="tro">${ITEMS[id]?`<span class="itg e${e&&e.lv||0}">${itemIco(id)}<b>${ITEMS[id].name}${e&&e.lv?` <em>+${e.lv}</em>`:''}</b></span>${e&&e.af?`<i class="afx" title="${AFX[e.af]||''}">詞</i>`:''}`:id}${mine?`<button data-act="trrm" data-v="i:${id}">✕</button>`:''}</div>`).join('')+
+  (o.mats||[]).map(([n,c])=>`<div class="tro"><span>📦 ${n} ×${c}</span>${mine?`<button data-act="trrm" data-v="m:${n}">✕</button>`:''}</div>`).join('')+(o.gold>0?`<div class="tro"><span>💰 ${o.gold.toLocaleString()} G</span>${mine?`<button data-act="trrm" data-v="g:">✕</button>`:''}</div>`:'');return it||'<p class="hint2">（還沒放東西）</p>'}
+function rTrade(){if(!TRD||!TRD.d)return '<p class="lead">交易連線中…</p>';const d=TRD.d,S=trSide(),O=trOther(S),mine=d['o'+S]||trEmpty(),his=d['o'+O]||trEmpty(),ver=trVer(d),okMe=d['ok'+S]===ver,okHe=d['ok'+O]===ver,hn=S==='A'?d.nb:d.na;
+  const myIds=new Set((mine.items||[]).map(x=>x[0])),myM=new Map(mine.mats||[]);
+  const bag=pl.bag.filter(id=>trTradeable(id)&&!myIds.has(id)).sort((a,b)=>itemVal(b)-itemVal(a)),mats=Object.entries(pl.mats).filter(([n,c])=>c-(myM.get(n)||0)>0);
+  const src=trPick===0?`<div class="trsrc">${bag.length?bag.map(id=>`<button data-act="tradd" data-v="${id}">${itemTag(id)}${enhAf(id)?'<i class="afx">詞</i>':''}</button>`).join(''):'<p class="hint2">沒有可交易的裝備（穿在身上或隊友身上的不能交易）</p>'}</div>`
+   :trPick===1?`<div class="trsrc">${mats.length?mats.map(([n,c])=>`<div class="trm"><span>${n} <small>×${c-(myM.get(n)||0)}</small></span><button data-act="trmat" data-v="${n}" data-c="1">+1</button><button data-act="trmat" data-v="${n}" data-c="all">全部</button></div>`).join(''):'<p class="hint2">沒有素材</p>'}</div>`
+   :`<div class="trgold"><p>持有 ${pl.gold.toLocaleString()} G</p><input id="trG" type="number" min="0" step="1000" value="${trGD??(mine.gold||0)}"><button data-act="trgold">設定金幣</button><small>透過交易得到的金幣不會計入金幣排行榜</small></div>`;
+  return `<div class="trw"><div class="trc"><h4>我要給出 ${okMe?'<u>✔ 已確認</u>':''}</h4><div class="trl">${trOfferHtml(mine,1)}</div></div><div class="trc"><h4>${escH(hn||'對方')} 給出 ${okHe?'<u>✔ 已確認</u>':''}</h4><div class="trl">${trOfferHtml(his,0)}</div></div></div>
+  <div class="trpick"><nav><button data-act="trtab" data-v="0" class="${trPick===0?'on':''}">裝備</button><button data-act="trtab" data-v="1" class="${trPick===1?'on':''}">素材</button><button data-act="trtab" data-v="2" class="${trPick===2?'on':''}">金幣</button></nav>${src}</div>
+  ${trMsg?`<p class="trmsg">${trMsg}</p>`:''}<div class="svrow"><button class="trok" data-act="trok" ${okMe?'disabled':''}>${okMe?(okHe?'交換中…':'等待對方確認…'):'確認交易'}</button><button data-act="trx">取消交易</button></div><p class="hint2">任何一方修改內容後，雙方都需要重新確認。</p>`}
+MENUS.trade={title:'玩家交易',tabs:['交易'],r:[rTrade]};
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='trade'||!TRD||!TRD.d)return;const a=b.dataset.act,v=b.dataset.v;trMsg='';
+  if(a==='trtab'){trPick=+v;renderMenu();return}
+  if(a==='trx'){trCancel();return}
+  if(a==='trok'){const err=trCheck(trMine());if(err){trMsg='❌ '+err;renderMenu();return}NET.kvUpd('trades/'+TRD.sid,{['ok'+trSide()]:trVer(TRD.d)});sfx('ui');return}
+  const o=trMine();if((o.items||[]).length+(o.mats||[]).length>=TRM&&(a==='tradd'||a==='trmat')){trMsg='一次最多 '+TRM+' 樣';renderMenu();return}
+  if(a==='tradd'){if(!trTradeable(v))return;const E=enhE(v);(o.items=o.items||[]).push([v,E?{lv:E.lv||0,af:E.af||null}:0])}
+  else if(a==='trmat'){o.mats=o.mats||[];const cur=o.mats.find(x=>x[0]===v),have=pl.mats[v]||0;const add=b.dataset.c==='all'?have-(cur?cur[1]:0):1;if(add<=0)return;if(cur)cur[1]+=add;else o.mats.push([v,add])}
+  else if(a==='trgold'){const g=Math.max(0,Math.min(pl.gold,Math.floor(+(trGD??0)||0)));o.gold=g;trGD=null}
+  else if(a==='trrm'){const[t,x]=v.split(/:(.*)/s);if(t==='i')o.items=(o.items||[]).filter(q=>q[0]!==x);else if(t==='m')o.mats=(o.mats||[]).filter(q=>q[0]!==x);else o.gold=0}else return;trPut(o)});
+setInterval(()=>{if(ONLINE&&NET.me&&!trInvUn)trListen();if(TRD&&TRD.d&&TRD.d.st==='open'&&!TRD.applied&&(scene!=='village'||(TRD.opened&&menuOpen!=='trade')))trCancel();if(TRD&&TRD.d&&TRD.d.st==='wait'&&Date.now()-TRD.d.t>40000)trEnd('對方沒有回應')},1000);
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v5.9','2026/12/03',['聊天室可以選擇表情符號','等級排行榜會顯示每位玩家的外觀（全破玩家帶金光）','鐵匠鋪清單標示裝備中的裝備；背包裝備清單會顯示詞條內容','隊友裝備選擇時會顯示攻擊、防禦、HP、MP 的數值變化','服務員阿瓈改為打倒第一章大魔王後開放']],
+ ['v5.8','2026/12/03',['玩家交易！在村莊裡靠近其他玩家按 J 就能邀請交易','可以交易裝備（強化與詞條會一起過去）、素材和金幣，雙方都按下確認才會交換','透過交易得到的金幣不會計入金幣排行榜']],
  ['v5.7','2026/12/03',['隊友也能穿裝備了！在「隊伍」視窗的「隊友裝備」分頁設定','隊友裝備跟著隊伍欄位：替換隊友時裝備直接轉移給新隊友，隊友離隊時裝備自動卸下回到背包','隊友使用中的裝備不能販賣，主角穿上時會自動從隊友身上卸下']],
  ['v5.6','2026/12/03',['服飾店開張！帽子、上衣、褲子各 30 款，每件 5,000 G，可以先試穿再購買','紙娃娃系統：換上的服裝會顯示在角色身上，其他玩家在村莊也看得到你的打扮','打倒四個章節所有大魔王的玩家，身上會散發金色光芒（其他玩家也看得到）']],
  ['v5.5','2026/12/03',['鐵匠鋪開張！鐵匠阿鋼可以強化裝備 +1～+5（每級能力 +15%），需要各章魔王素材與金幣','鐵匠可以為裝備打造詞條（10 萬 G）：金幣 +50%、一般攻擊兩連發、連鎖閃電、10% 閃避、暴擊、吸血、冷卻縮短…共 15 種','強化後的裝備名稱會發光：+1 白、+2 綠、+3 藍、+4 紫、+5 金']],

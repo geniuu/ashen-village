@@ -1590,7 +1590,7 @@ Object.assign(MOBIMG,{rat:up2c(SP_RAT),spider:[up2c(SP_SPIDER),up2c(SP_SPIDER2)]
   queen:[big(SP_SPIDER,5),big(SP_SPIDER2,5)],queenR:[tint(big(SP_SPIDER,5),'rgba(255,40,40,.3)'),tint(big(SP_SPIDER2,5),'rgba(255,40,40,.3)')],queenW:whiten(big(SP_SPIDER,5)),gk:big(SP_GOLEM,4),gkR:tint(big(SP_GOLEM,4),'rgba(255,90,20,.4)'),gkW:whiten(big(SP_GOLEM,4))});
 for(const k of['rat','frog','plant','beetle','imp','wisp','golem','lizard','lich'])MOBW[k]=whiten(MOBIMG[k]);MOBW.spider=MOBIMG.spider.map(whiten);MOBW.spiderling=MOBIMG.spiderling.map(whiten);
 function shoot(s,ang,o){hazards.push(Object.assign({type:'blob',x:s.x,y:s.y-(o.h||16),vx:Math.cos(ang)*(o.sp||150),vy:Math.sin(ang)*(o.sp||150),t:0,life:o.life||2,col:o.col,eff:o.eff,dmg:o.dmg,src:s},o))}
-function tele(x,y,r,delay,dmg,eff,col){hazards.push({type:'tele',x,y,r,t:0,life:delay+.35,delay,dmg,eff,col:col||'#ff4060',done:false})}
+function tele(x,y,r,delay,dmg,eff,col){if(typeof isBig==='function'&&isBig()){dmg=Math.round(dmg*1.6);delay+=.15}hazards.push({type:'tele',x,y,r,t:0,life:delay+.35,delay,dmg,eff,col:col||'#ff4060',done:false})}
 function touch(s,r){const d=Math.hypot(pl.x-s.x,pl.y-s.y);if(d<r)hurtPlayer(s,s.dmg);for(const al of allies)if(al.ko<=0&&near2(s,al,r))hurtAlly(al,s.dmg,s)}
 function updateMob2(s,dt,d){const a=Math.atan2(pl.y-s.y,pl.x-s.x);
   const go=(sp,away)=>{const k=away?-1:1,mx=Math.cos(a)*sp*dt*k,my=Math.sin(a)*sp*dt*k;if(!blocked(s.x+mx,s.y,6,3))s.x+=mx;if(!blocked(s.x,s.y+my,6,3))s.y+=my;s.face=Math.cos(a)<0?-1:1};
@@ -2060,9 +2060,9 @@ function enterDungeon(f,ch){f=f||1;ch=ch||1;fade(()=>{curCh=ch;if(scene==='villa
 function exitDungeon(dead){fade(()=>{scene='village';document.getElementById('shafts').style.opacity='';ground=VSTATE.ground;objs.length=0;objs.push(...VSTATE.objs);lights.length=0;lights.push(...VSTATE.lights);MW=VSTATE.MW;MH=VSTATE.MH;slimes.length=0;slimes.push(...VSTATE.slimes.filter(s=>s.hp>0));while(slimes.length<7)spawnSlime();
   boss=null;hazards.length=0;waves.length=0;bossBar(false);pl.slow=0;pl.burnP=0;pl.poison=0;pl.x=960*F;pl.y=340*F;pl.dir='down';if(dead){pl.hp=pl.ghost=pl.max;pl.mp=pl.maxMp;for(const a of allies){a.hp=a.max;a.mp=a.maxMp;a.ko=0}}placeParty();say(dead?'全員撤退，回到村子……':'回到灰燼村')})}
 const bbEl=document.getElementById('bossbar');function bossBar(on){bbEl.hidden=!on;if(on&&boss)bbEl.querySelector('i').style.width=(Math.max(0,boss.hp)/boss.max*100)+'%'}
-function hurtPlayer(s,dmg){if(s&&s.blindE>0&&Math.random()<.5&&!(pl.inv>0)){pop(pl.x,pl.y-54,'MISS','#c8a0ff');pl.inv=.35;return}dmg*=dmM(pl);if(pl.hp-Math.max(3,dmg-pl.defP)<=0&&pl.hp>0&&!(pl.inv>0))STA.deaths++;if(pl.inv>0)return;if(s&&s.dumb>0)dmg*=.7;engage(s);const dm=Math.round(Math.max(3,dmg-pl.defP));pl.hp=Math.max(0,pl.hp-dm);pop(pl.x,pl.y-54,dm,'#ff9a8a');sfx('hurt');pl.calm=0;pl.inv=1.1;const a=Math.atan2(pl.y-s.y,pl.x-s.x);pl.kx=Math.cos(a)*160;pl.ky=Math.sin(a)*160;if(SET.shake)shake=.2;burst(pl.x,pl.y-14,['#ff8080','#ffffff'],6,50);
+function hurtPlayer(s,dmg){if(s&&s===boss&&isBig())dmg*=.6;if(s&&s.blindE>0&&Math.random()<.5&&!(pl.inv>0)){pop(pl.x,pl.y-54,'MISS','#c8a0ff');pl.inv=.35;return}dmg*=dmM(pl);if(pl.hp-Math.max(3,dmg-pl.defP)<=0&&pl.hp>0&&!(pl.inv>0))STA.deaths++;if(pl.inv>0)return;if(s&&s.dumb>0)dmg*=.7;engage(s);const dm=Math.round(Math.max(3,dmg-pl.defP));pl.hp=Math.max(0,pl.hp-dm);pop(pl.x,pl.y-54,dm,'#ff9a8a');sfx('hurt');pl.calm=0;pl.inv=1.1;const a=Math.atan2(pl.y-s.y,pl.x-s.x);pl.kx=Math.cos(a)*160;pl.ky=Math.sin(a)*160;if(SET.shake)shake=.2;burst(pl.x,pl.y-14,['#ff8080','#ffffff'],6,50);
   if(pl.hp<=0){if(scene==='dungeon')exitDungeon(true);else{pl.hp=pl.ghost=pl.max;pl.x=SPX;pl.y=SPY;pl.kx=pl.ky=0;placeParty();say('倒下了……醒來時回到村子廣場')}}}
-function hurtAlly(a,dmg,s){if(s&&s.blindE>0&&Math.random()<.5&&!(a.inv>0)){pop(a.x,a.y-50,'MISS','#c8a0ff');a.inv=.35;return}dmg*=dmM(a);if(a.ko>0||a.inv>0)return;if(s&&s.dumb>0)dmg*=.7;const dm=Math.round(Math.max(2,dmg-a.def));a.hp=Math.max(0,a.hp-dm);a.inv=1;pop(a.x,a.y-50,dm,'#ff9a8a');sfx('hurt');engage(s);if(a.hp<=0){a.ko=12;a.combat=0;a.target=null;say(a.name+'倒下了……12 秒後會重新站起來')}}
+function hurtAlly(a,dmg,s){if(s&&s===boss&&isBig())dmg*=.6;if(s&&s.blindE>0&&Math.random()<.5&&!(a.inv>0)){pop(a.x,a.y-50,'MISS','#c8a0ff');a.inv=.35;return}dmg*=dmM(a);if(a.ko>0||a.inv>0)return;if(s&&s.dumb>0)dmg*=.7;const dm=Math.round(Math.max(2,dmg-a.def));a.hp=Math.max(0,a.hp-dm);a.inv=1;pop(a.x,a.y-50,dm,'#ff9a8a');sfx('hurt');engage(s);if(a.hp<=0){a.ko=12;a.combat=0;a.target=null;say(a.name+'倒下了……12 秒後會重新站起來')}}
 const near2=(s,o,r)=>Math.hypot(s.x-o.x,s.y-o.y)<r;
 function dumbWander(s,dt){s.t=(s.t||0)+dt;s.hurt=Math.max(0,(s.hurt||0)-dt);if(s.stun>0){s.stun-=dt;return}s.z=s.kind==='bat'?12:s.kind==='ghost'?8:0;if(Math.random()<dt*.8)s.wa=Math.random()*7;const sp=s.kind==='mush'?0:18,mx=Math.cos(s.wa)*sp*dt,my=Math.sin(s.wa)*sp*dt;const kx=(s.kx||0)*dt,ky=(s.ky||0)*dt;s.kx=(s.kx||0)*Math.pow(.002,dt);s.ky=(s.ky||0)*Math.pow(.002,dt);if(!blocked(s.x+mx+kx,s.y,6,3))s.x+=mx+kx;else s.wa+=PI;if(!blocked(s.x,s.y+my+ky,6,3))s.y+=my+ky;else s.wa+=PI;if(mx)s.face=mx<0?-1:1}
 function updateMob(s,dt){s.t+=dt;s.hurt=Math.max(0,s.hurt-dt);s.atkCd-=dt;const d=Math.hypot(pl.x-s.x,pl.y-s.y);if(!s.aggro&&d<250)s.aggro=true;if(s.stun>0){s.stun-=dt;return}
@@ -2375,7 +2375,7 @@ function drawFX(){ctx.save();ctx.globalCompositeOperation='lighter';
       ctx.globalAlpha=fade*.22;ctx.fillStyle=f.col;ctx.beginPath();ctx.moveTo(X,Y);ctx.arc(X,Y,R,f.b-.9,f.b+.9);ctx.closePath();ctx.fill()}
     else if(f.k==='slash'){const a0=p*PI*2.4;for(let j=0;j<2;j++){ctx.globalAlpha=fade*(j?.4:.95);ctx.strokeStyle=j?f.col:'#ffffff';ctx.lineWidth=j?5:2;ctx.beginPath();ctx.ellipse(X,Y-8,f.r,f.r*.5,0,a0,a0+PI*1.1);ctx.stroke()}}
     else if(f.k==='stars'){const o=f.o;if(!o||o.hp<=0)continue;const SX=Math.round(o.x)-camX,SY=Math.round(o.y)-camY-(o.kind==='boss'?70:38);for(let j=0;j<3;j++){const an=time*5+j*2.1,sx=SX+Math.cos(an)*10,sy=SY+Math.sin(an)*3;ctx.globalAlpha=Math.min(1,(f.dur-f.t)*2);ctx.fillStyle='#ffe070';ctx.fillRect(Math.round(sx)-1,Math.round(sy),3,1);ctx.fillRect(Math.round(sx),Math.round(sy)-1,1,3)}}}
-  ctx.restore()}
+  ctx.restore();drawJud()}
 
 /* --- 管理員大聲公 --- */
 const ADMIN_ACC='andy80104s',MEGA={x:300,y:262};let megaMsg='',megaDraft='';
@@ -2459,7 +2459,7 @@ function ally3(a,dt,force){const U=ULT[a.id];if(!U||a.ko>0||(a.lv||1)<60)return;
     case'song':if(!FF&&!(bossOn||L.length>=4))break;go('#ff4020');a.ult=1;pop(a.x,a.y-58,'我先走了……','#ffb0a0');setTimeout(()=>{a.ult=0;fxFlash('#ffffff',.6);fxRing(a.x,a.y,'#ff6a20',10,320,.9,6);fxRing(a.x,a.y,'#ffe070',8,240,.7,3);burst(a.x,a.y-12,['#ff6a20','#ffe070','#ffffff','#d83a1a'],60,260);if(SET.shake)shake=.5;sfx('kill');
       for(const s of onScr())allyHit(a,s,8,true);a.hp=0;a.ko=12;a.combat=0;a.target=null;say('阿松沒救了……12 秒後會重新站起來')},900);break;
     case'tian':{if(!FF&&!(bossOn||L.length>=2))break;go('#ff7a20');for(let k=0;k<8;k++){const LL=onScr();if(!LL.length)break;const T=LL[k%LL.length];fxProj(a.x,a.y-26,T,'#ff9a30',4,.45,50,()=>{const X=T.x,Y=T.y;fxRing(X,Y,'#ff7a20',8,90,.5,4);fxPillar(X,Y,'#ff8a30',.7);burst(X,Y-8,['#ff6a20','#ffe070','#d83a1a'],22,120);sfx('splat');for(const s of foes(X,Y,90)){allyHit(a,s,3.6,true);if(s.hp>0){s.burn=4;s.burnA=a;s.bacc=0}}},k*.22)}break}}}
-function updUlt(dt){ultCd=Math.max(0,ultCd-dt);for(const a of allies)ally3(a,dt);for(const s of slimes)if(s.blindE>0)s.blindE-=dt;
+function updUlt(dt){updJud(dt);ultCd=Math.max(0,ultCd-dt);for(const a of allies)ally3(a,dt);for(const s of slimes)if(s.blindE>0)s.blindE-=dt;
   const b3=document.getElementById('sk3');if(b3)b3.hidden=!(ONLINE&&pl.lv>=60);
   if(!STA.ultme&&pl.lv>=60){STA.ultme=1;say('學會終極技能「海草領域」！按 U 或「必殺」鍵施放');sfx('level')}
   for(const a of allies){const U=ULT[a.id];if(U&&(a.lv||1)>=60&&!STA['s3'+a.id]){STA['s3'+a.id]=1;say(a.name+' 學會終極技能「'+U.n+'」！')}}}
@@ -2550,11 +2550,16 @@ function miniPOI(vx,vy,sc,W,H){const P=[],pulse=1+.14*Math.sin(time*4);
     for(const o of OPS.values())P.push([o.x/F,o.y/F,o.n,'●','#60d0ff',1])}
   else if(DG){const seen=(x,y)=>DG.seen&&DG.seen[Math.floor(y/TS)*DG.tw+Math.floor(x/TS)];P.push([DG.exitA.x/F,DG.exitA.y/F,'出口','⇧','#9ad0ff']);if(!DG.exitB.hidden)P.push([DG.exitB.x/F,DG.exitB.y/F,'回村樓梯','⇧','#8ab8ff']);
     if(boss&&boss.hp>0&&seen(boss.x,boss.y))P.push([boss.x/F,boss.y/F,'魔王','☠','#ff4040']);for(const c of DG.chests)if(!c.open&&!c.hidden&&seen(c.x,c.y))P.push([c.x/F,c.y/F,'寶箱','▣','#ffd040'])}
-  mctx.textAlign='center';mctx.textBaseline='middle';
-  for(const[lx,ly,name,ic,col,small]of P){const X=(lx*F-vx)*sc,Y=(ly*F-vy)*sc;if(X<-30||Y<-30||X>W+30||Y>H+30)continue;const r=(small?8:15)*(small?1:pulse);
-    mctx.globalAlpha=.35;mctx.fillStyle=col;mctx.beginPath();mctx.arc(X,Y,r+5,0,7);mctx.fill();mctx.globalAlpha=1;mctx.fillStyle='rgba(10,12,20,.9)';mctx.beginPath();mctx.arc(X,Y,r,0,7);mctx.fill();mctx.strokeStyle=col;mctx.lineWidth=3;mctx.stroke();
-    if(!small){mctx.fillStyle=col;mctx.font=`900 ${Math.round(r*1.25)}px sans-serif`;mctx.fillText(ic,X,Y+1)}
-    mctx.font=`800 ${small?22:27}px 'Noto Sans TC',sans-serif`;const ty=Y+r+15,tx=Math.min(W-4-mctx.measureText(name).width/2,Math.max(4+mctx.measureText(name).width/2,X));mctx.lineWidth=5;mctx.strokeStyle='rgba(0,0,0,.85)';mctx.strokeText(name,tx,Math.min(H-12,ty));mctx.fillStyle=small?'#bfe8ff':'#fff4dc';mctx.fillText(name,tx,Math.min(H-12,ty))}
+  mctx.textAlign='center';mctx.textBaseline='middle';const items=[];
+  for(const[lx,ly,name,ic,col,small]of P){const X=(lx*F-vx)*sc,Y=(ly*F-vy)*sc;if(X<-30||Y<-30||X>W+30||Y>H+30)continue;items.push({X,Y,name,ic,col,small,r:(small?7:11)*(small?1:pulse)})}
+  items.sort((a,b)=>(a.small?1:0)-(b.small?1:0));
+  for(const o of items){mctx.globalAlpha=.35;mctx.fillStyle=o.col;mctx.beginPath();mctx.arc(o.X,o.Y,o.r+4,0,7);mctx.fill();mctx.globalAlpha=1;mctx.fillStyle='rgba(10,12,20,.9)';mctx.beginPath();mctx.arc(o.X,o.Y,o.r,0,7);mctx.fill();mctx.strokeStyle=o.col;mctx.lineWidth=2.5;mctx.stroke();
+    if(!o.small){mctx.fillStyle=o.col;mctx.font=`900 ${Math.round(o.r*1.25)}px sans-serif`;mctx.fillText(o.ic,o.X,o.Y+1)}}
+  const boxes=items.map(o=>[o.X-o.r-2,o.Y-o.r-2,o.X+o.r+2,o.Y+o.r+2]),hit=b=>boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);
+  for(const o of items){const fs=o.small?19:22;mctx.font=`800 ${fs}px 'Noto Sans TC',sans-serif`;const tw=mctx.measureText(o.name).width,th=fs+2;
+    const cands=[[o.X,o.Y+o.r+th/2+2],[o.X,o.Y-o.r-th/2-2],[o.X+o.r+tw/2+4,o.Y],[o.X-o.r-tw/2-4,o.Y]];let placed=null;
+    for(const[cx,cy]of cands){const x=Math.min(W-2-tw/2,Math.max(2+tw/2,cx)),y=Math.min(H-2-th/2,Math.max(2+th/2,cy)),b=[x-tw/2,y-th/2,x+tw/2,y+th/2];if(!hit(b)){placed=[x,y,b];break}}
+    if(!placed)continue;boxes.push(placed[2]);mctx.lineWidth=5;mctx.strokeStyle='rgba(0,0,0,.85)';mctx.strokeText(o.name,placed[0],placed[1]);mctx.fillStyle=o.small?'#bfe8ff':'#fff4dc';mctx.fillText(o.name,placed[0],placed[1])}
   mctx.textAlign='start';mctx.textBaseline='alphabetic'}
 
 
@@ -2582,7 +2587,7 @@ function drawFount(o){const bx=o.x-camX+o.ox,by=o.y-camY+o.oy,S=3,T=time;ctx.dra
 /* --- 各層時間調整：[魔物數量倍率, 魔物血量倍率, 魔王血量倍率]（目標：第一章約 5 分、第二章約 7 分、第三四章約 10 分／層） --- */
 const FLT={"1-1":[1.4,1.0,1.2],"1-2":[1.4,1.0,1.2],"1-3":[1.4,1.0,1.2],"1-4":[1.4,1.0,1.2],"1-5":[1.14,1.0,1.2],"1-6":[1.4,1.0,1.2],"1-7":[1.4,1.0,1.2],"1-8":[1.3,1.0,1.2],"1-9":[1.26,1.0,1.2],"1-10":[1.07,1.0,1.14],"2-1":[1.4,1.0,1.2],"2-2":[1.4,1.0,1.2],"2-3":[1.4,1.0,1.2],"2-4":[1.4,1.0,1.2],"2-5":[1.4,1.0,1.2],"2-6":[1.17,1.0,1.2],"2-7":[1.4,1.0,1.2],"2-8":[1.36,1.0,1.2],"2-9":[1.35,1.0,1.2],"2-10":[1.07,1.0,1.14],"3-1":[1.49,3.0,1.8],"3-2":[1.52,3.0,1.8],"3-3":[1.76,3.0,1.8],"3-4":[1.06,3.0,1.8],"3-5":[1.63,1.82,1.8],"3-6":[1.45,1.56,1.8],"3-7":[1.19,1.23,1.41],"3-8":[1.21,1.26,1.46],"3-9":[1.08,1.1,1.16],"3-10":[1.1,1.13,1.2],"4-1":[1.01,3.0,1.8],"4-2":[1.41,1.48,1.8],"4-3":[1.25,1.29,1.52],"4-4":[1.18,1.21,1.36],"4-5":[1.14,1.16,1.29],"4-6":[1.0,1.01,1.01],"4-7":[1.0,1.0,1.0],"4-8":[1.0,1.0,1.0],"4-9":[1.0,1.0,1.0],"4-10":[1.0,1.0,1.0]};
 /* 魔王強化：各章 1～9 層魔王 血量 ×1.3、傷害 ×1.56；各章第 10 層大魔王 血量 ×1.8、傷害 ×1.8 */
-const BOSS_UP={n:[1.3,1.326],big:[1.8,1.53]};
+const BOSS_UP={n:[1.3,1.326],big:[1.25,1.53]};
 function floorTune(){if(boss){const U=curFloor>=10?BOSS_UP.big:BOSS_UP.n;boss.hp=boss.max=boss.ghost=Math.round(boss.hp*U[0]);boss.dmg=Math.round(boss.dmg*U[1]);boss.dmgMul=U[1]}const T=FLT[curCh+'-'+curFloor];if(!T)return;const[c,h,b]=T,base=slimes.filter(m=>m.kind!=='boss');
   for(const m of base){m.hp=m.max=m.ghost=Math.max(1,Math.round(m.hp*h));m.exp=Math.max(1,Math.round(m.exp/c))}
   const extra=Math.round(base.length*(c-1));for(let i=0;i<extra;i++){const src=base[i%base.length];for(let tr=0;tr<6;tr++){const q=Object.assign({},src,{x:src.x+(Math.random()-.5)*56,y:src.y+(Math.random()-.5)*40,timer:Math.random()*1.5,t:Math.random()*5,aggro:false,hop:0,vx:0,vy:0});if(!DG.solidAt(q.x,q.y)){slimes.push(q);break}}}
@@ -2633,8 +2638,30 @@ function showTutorial(){const mob=matchMedia('(pointer:coarse)').matches;const e
   <div class="tact"><button type="button" id="tutOk">開始冒險！</button></div><p class="tnote">之後可以在「設定 → 其他 → 遊戲說明」再看一次</p></div>`;
   el.hidden=false;menuOpen='tut';document.getElementById('tutOk').onclick=()=>{el.hidden=true;menuOpen=false;STA.tutDone=1;cloudSave();try{wrap.focus({preventScroll:true})}catch(_){}}}
 
+
+/* --- 四大魔王：走位機制 --- */
+const BIGB={10:['禁咒・隕星雨','#ff7a40'],30:['影殺・千刃','#c070ff'],50:['天啟・審判之光','#ffe070'],70:['聖十字・終焉審判','#ffd8a0']};
+const isBig=()=>!!(boss&&boss.active&&boss.hp>0&&BIGB[boss.bk]);
+const JUD={on:false,cd:null,t:0,zones:[]};
+function updJud(dt){if(!isBig()||scene!=='dungeon'){JUD.on=false;JUD.cd=null;return}
+  const rage=boss.hp<boss.max*.3;if(JUD.cd==null)JUD.cd=10;
+  if(!JUD.on){JUD.cd-=dt;if(JUD.cd>0)return;const R=DG.R.boss,TSx=TS;JUD.on=true;JUD.t=rage?2.1:2.6;JUD.dur=JUD.t;JUD.zones=[];
+    for(let n=0,tries=0;n<(rage?2:3)&&tries<200;tries++){const x=(R[0]+2+Math.random()*(R[2]-4))*TSx,y=(R[1]+2+Math.random()*(R[3]-4))*TSx,d=Math.hypot(x-pl.x,y-pl.y);if(d<70||d>260||DG.solidAt(x,y))continue;if(JUD.zones.some(z=>Math.hypot(z.x-x,z.y-y)<110))continue;JUD.zones.push({x,y,r:44});n++}
+    if(!JUD.zones.length)JUD.zones.push({x:pl.x+90,y:pl.y,r:44});
+    const[nm,col]=BIGB[boss.bk];JUD.col=col;say(`${bossNm(curFloor,curCh)}：「${nm}」！快躲進綠色光圈！`);sfx('level');if(SET.shake)shake=.2;return}
+  JUD.t-=dt;for(const a of allies){if(a.ko>0)continue;let best=null,bd=1e9;for(const z of JUD.zones){const d=Math.hypot(z.x-a.x,z.y-a.y);if(d<bd){bd=d;best=z}}if(best&&bd>best.r*.6){const k=Math.min(1,150*dt/bd);a.x+=(best.x-a.x)*k;a.y+=(best.y-a.y)*k;a.moving=true}}
+  if(JUD.t>0)return;JUD.on=false;JUD.cd=rage?15:21;const safe=o=>JUD.zones.some(z=>Math.hypot(z.x-o.x,(z.y-o.y)*1.2)<z.r);
+  fxFlash(JUD.col,.6);if(SET.shake)shake=.45;sfx('kill');for(const z of JUD.zones)fxRing(z.x,z.y,'#7aff9a',z.r,z.r+20,.5,3);
+  if(pl.hp>0){if(safe(pl))pop(pl.x,pl.y-60,'安全！','#7aff9a');else{const dm=Math.round(pl.max*.55*dmM(pl));pl.hp=Math.max(0,pl.hp-dm);pop(pl.x,pl.y-54,dm,'#ff5a5a');burst(pl.x,pl.y-14,['#ff5a5a','#ffffff'],16,90);sfx('hurt')}}
+  for(const a of allies){if(a.ko>0)continue;if(safe(a))continue;const dm=Math.round(a.max*.4*dmM(a));a.hp=Math.max(0,a.hp-dm);pop(a.x,a.y-50,dm,'#ff5a5a');if(a.hp<=0){a.ko=12;a.combat=0;a.target=null;say(a.name+'倒下了……12 秒後會重新站起來')}}}
+function drawJud(){if(!JUD.on)return;const p=1-JUD.t/JUD.dur,pul=.5+.5*Math.sin(time*12);ctx.save();ctx.globalAlpha=.12+.18*p;ctx.fillStyle=JUD.col;ctx.fillRect(0,0,VW,VH);ctx.globalAlpha=.5+.4*pul;ctx.strokeStyle='#ff4040';ctx.lineWidth=4;ctx.strokeRect(2,2,VW-4,VH-4);
+  for(const z of JUD.zones){const X=Math.round(z.x)-camX,Y=Math.round(z.y)-camY;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.32;ctx.fillStyle='#2aff6a';ctx.beginPath();ctx.ellipse(X,Y,z.r,z.r/1.2,0,0,7);ctx.fill();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.85;ctx.strokeStyle='#9affb8';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(X,Y,z.r,z.r/1.2,0,0,7);ctx.stroke();
+    ctx.globalAlpha=.9;ctx.beginPath();ctx.ellipse(X,Y,z.r*(1-p*.25),z.r/1.2*(1-p*.25),0,-PI/2,-PI/2+PI*2*(1-p));ctx.stroke();ctx.fillStyle='#dfffe8';ctx.font="bold 9px 'Noto Sans TC',sans-serif";ctx.textAlign='center';ctx.fillText('SAFE',X,Y+3)}
+  ctx.restore()}
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v4.8','2026/12/02',['四大魔王改為走位取向：血量加成降低（×1.8 → ×1.25），近身碰撞傷害 -40%，有預警的範圍攻擊傷害 +60%（預警時間稍微延長）','四大魔王新增全場大招：定時發動，畫面變紅並出現綠色安全光圈，沒躲進光圈會受到最大生命 55% 的傷害（隊友會自動跑進光圈）','小地圖標籤自動避開重疊，放不下時只顯示圖示']],
  ['v4.7','2026/12/02',['隊友技能隨等級明顯成長：攻擊技能與必殺傷害每級 +1.2%（Lv60 約 ×1.7）','增益技能（小陳硬了、小陳快點、老公加油、蹲廁所）的效果與持續時間隨等級提升','補助型隊友（阿云、阿惠、阿松）攻擊成長提高，補魔量提高']],
  ['v4.6','2026/12/02',['裝備新增圖示（依稀有度顯示不同顏色外框）','所有必殺技強化：傷害 ×2、範圍變大、彈數增加，耗魔提高','生命與魔力自然回復再減慢','隊友必殺可在左側隊友欄切換「自動／手動」，手動時按 I／O／P 或點擊施放','按鍵調整：J 攻擊、K／L 技能、U 必殺、I／O／P 隊友必殺、隊伍改為 G','新玩家第一次進入遊戲會顯示操作與遊玩說明（設定 → 其他 可再看一次）','魔王傷害 ×0.85']],
  ['v4.5','2026/12/02',['魔王傷害調整為 v4.4 的 80%']],

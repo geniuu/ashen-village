@@ -27,7 +27,7 @@ h2{font-size:24px;margin:0 0 4px}
 #wrap>canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #labels span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:700 12.5px/1 "Noto Serif TC",serif;letter-spacing:.04em;color:#f6eedc;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 1px #000;padding-bottom:3px}
-#labels span.me{color:#d8ecff}
+#labels span.me{color:#d8ecff;transform:translate(-50%,0);padding:2px 0 0;font-size:12px}#labels span.op{transform:translate(-50%,0)!important;padding:2px 0 0!important;font-size:12px}
 #labels span.npc{transform:translate(-50%,0);padding:2px 0 0;font-size:12px;color:#f2e6c8}
 #fxBlur{filter:blur(2.4px) saturate(1.08);-webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.8) 9%,transparent 30%,transparent 70%,rgba(0,0,0,.85) 90%,#000 100%);mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.8) 9%,transparent 30%,transparent 70%,rgba(0,0,0,.85) 90%,#000 100%)}
 #fxBloom{filter:brightness(.7) contrast(3.6) saturate(1.3) blur(7px);mix-blend-mode:screen;opacity:.34}
@@ -440,7 +440,7 @@ footer{color:var(--mute);font-size:13px}
 #ann{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);z-index:30;width:min(560px,86vw);padding:10px 16px 12px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(30,16,8,.92));border:1px solid #ffc060;box-shadow:0 0 0 3px rgba(255,170,60,.18),0 8px 30px rgba(0,0,0,.6);color:#fff4dc;cursor:pointer}
 #ann[hidden]{display:none}#ann b{display:block;font:800 13px 'Noto Sans TC',sans-serif;letter-spacing:.12em;color:#ffc860;margin-bottom:4px}#ann span{font:600 15px/1.5 'Noto Sans TC',sans-serif;white-space:pre-wrap;word-break:break-word}
 #ann.show{animation:annIn .5s cubic-bezier(.2,1.4,.4,1)}@keyframes annIn{from{opacity:0;transform:translate(-50%,-16px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
-#chat b.ann{color:#ffc860}#ann .vwarn{display:block;margin-top:6px;font:600 12.5px/1.5 'Noto Sans TC',sans-serif;font-style:normal;color:#ffb880}#ann .vbtns{display:flex;gap:10px;justify-content:center;align-items:flex-end}#ann button.sub{background:rgba(40,28,20,.9);border-color:rgba(255,210,140,.5)}#ann button{margin-top:8px;font:700 14px 'Noto Sans TC',sans-serif;color:#fff6e0;background:linear-gradient(180deg,#e08a30,#a8501a);border:1px solid #ffc070;border-radius:9px;padding:7px 18px;cursor:pointer}
+#chat b.ann{color:#ffc860}#ann .vwarn{display:block;margin-top:6px;font:600 12.5px/1.5 'Noto Sans TC',sans-serif;font-style:normal;color:#ffb880}#ann .vbtns{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:10px}#ann .vbtns button{margin:0!important;width:132px;height:40px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;line-height:1}#ann button.sub{background:rgba(40,28,20,.9);border-color:rgba(255,210,140,.5)}#ann button{margin-top:8px;font:700 14px 'Noto Sans TC',sans-serif;color:#fff6e0;background:linear-gradient(180deg,#e08a30,#a8501a);border:1px solid #ffc070;border-radius:9px;padding:7px 18px;cursor:pointer}
 @media (pointer:coarse),(max-width:620px){#ann{top:calc(max(8px,env(safe-area-inset-top)) + 236px);width:min(340px,90vw);padding:8px 12px 10px}#ann span{font-size:13px}}
 #sk3{right:112px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 92px);background:radial-gradient(circle at 45% 38%,rgba(40,130,70,.95),rgba(8,20,10,.92))!important;border-color:#9cf0a0!important;box-shadow:0 0 0 3px rgba(6,8,16,.45),0 0 14px rgba(90,255,140,.45)!important}#sk3[hidden]{display:none}
 .pad.left #sk3{right:auto;left:112px}
@@ -994,7 +994,7 @@ function hpBar(wx,wy,w,f,gf,me){const x=Math.round(wx)-camX-(w>>1),y=Math.round(
   ctx.fillStyle=col[0];ctx.fillRect(x,y,fw,ih);ctx.fillStyle=col[1];ctx.fillRect(x,y,fw,1);}
 const labelsEl=document.getElementById('labels'),LBL=new Map();
 function label(key,text,me){let el=LBL.get(key);if(!el){el=document.createElement('span');el.textContent=text;el.className=me?'me':'npc';labelsEl.appendChild(el);LBL.set(key,el)}return el}
-function placeLabels(){if(scene!=='village')for(const n of NPCS){const el=LBL.get(n.id);if(el)el.style.display='none'}for(const[k,el]of LBL)if(k.startsWith('al_')&&!allies.find(a=>'al_'+a.id===k))el.style.display='none';const items=(scene==='village'?NPCS:[]).map(n=>[n.id,n.name,n.x,n.y+3,false]);for(const a of allies)items.push(['al_'+a.id,a.name,a.x,a.y-(a.custom?a.custom.h-a.custom.foot:46)-1,true]);items.push(['me',PNAME,pl.x,pl.y-(pl.custom?pl.custom.h-pl.custom.foot:48)-1,true]);for(const[k,el]of LBL)if((k.startsWith('bd_')||k.startsWith('rh_'))&&(scene!=='village'||(k.startsWith('rh_')&&!RESTERS.find(r=>'rh_'+r.id===k))))el.style.display='none';if(scene==='village'){items.push(['bd_altar','英雄祭壇',42*F,212*F,false],['bd_rank','排行榜',378*F,300*F,false],['bd_rest','英雄休憩所',120*F,520*F,false],['bd_bless','英雄祝福',BLESS.x*F,(BLESS.y-48)*F,false],['bd_chief','村長家',240*F,52*F,false]);for(const r of RESTERS)items.push(['rh_'+r.id,r.name,r.x,r.y-(r.custom.h-r.custom.foot)-1,false])}
+function placeLabels(){if(scene!=='village')for(const n of NPCS){const el=LBL.get(n.id);if(el)el.style.display='none'}for(const[k,el]of LBL)if(k.startsWith('al_')&&!allies.find(a=>'al_'+a.id===k))el.style.display='none';const items=(scene==='village'?NPCS:[]).map(n=>[n.id,n.name,n.x,n.y+3,false]);for(const a of allies)items.push(['al_'+a.id,a.name,a.x,a.y+8,true]);items.push(['me',PNAME,pl.x,pl.y+8,true]);for(const[k,el]of LBL)if((k.startsWith('bd_')||k.startsWith('rh_'))&&(scene!=='village'||(k.startsWith('rh_')&&!RESTERS.find(r=>'rh_'+r.id===k))))el.style.display='none';if(scene==='village'){items.push(['bd_altar','英雄祭壇',42*F,212*F,false],['bd_rank','排行榜',378*F,300*F,false],['bd_rest','英雄休憩所',120*F,520*F,false],['bd_bless','英雄祝福',BLESS.x*F,(BLESS.y-48)*F,false],['bd_chief','村長家',240*F,52*F,false]);for(const r of RESTERS)items.push(['rh_'+r.id,r.name,r.x,r.y-(r.custom.h-r.custom.foot)-1,false])}
   stepOPS();opItems(items);for(const[k,t,wx,wy,me]of items){const el=label(k,t,me),sx=(wx-camX)*CS+offX,sy=(wy-camY)*CS+offY,on=!(talk&&!me&&talk.n.id!==k)&&sx>-60&&sx<wrap.clientWidth+60&&sy>-20&&sy<wrap.clientHeight+40;
     el.style.display=on?'':'none';if(on){el.style.left=sx.toFixed(1)+'px';el.style.top=sy.toFixed(1)+'px'}}}
 function drawFire(X,Y,w){const t=Math.floor(time*12);for(let y=0;y<11;y++){const half=Math.max(0,Math.round((w/2)*(1-y/11)*(1+.25*Math.sin(t*1.3+y))));const sway=Math.round(Math.sin(t*.9+y*.7)*(y/6));
@@ -1056,8 +1056,9 @@ function drawMini(){miniT-=RDT||.016;if(miniT>0)return;miniT=.1;const W=mini.wid
     for(const c of D.chests)if(!c.open&&!c.hidden&&seenAt(c.x,c.y))dot(c.x,c.y,3.2,'#ffd040')}
   else{mctx.drawImage(ground,vx,vy,SQ,SQ,0,0,W,H);mctx.fillStyle='rgba(176,138,96,.9)';for(const o of objs)if(o.box&&o.box[2]>=48){const b=o.box;mctx.fillRect(ox+(o.x+b[0]-vx)*sc,oy+(o.y+b[1]-b[3]*.6-vy)*sc,Math.max(3,b[2]*sc),Math.max(3,b[3]*1.6*sc))}
     for(const n of NPCS)if(n.x!==undefined)dot(n.x,n.y,2.6,'#ffe070');for(const r of RESTERS)dot(r.x,r.y,2.6,'#9ad0ff');for(const m of slimes)if(m.hp>0)dot(m.x,m.y,2.6,'#ff7a6a')}
-  for(const a of allies)if(a.ko<=0)dot(a.x,a.y,3,'#7ab8ff');
-  dot(pl.x,pl.y,4.4,'#ffffff');mctx.strokeStyle='#202030';mctx.lineWidth=1.5;mctx.beginPath();mctx.arc(ox+(pl.x-vx)*sc,oy+(pl.y-vy)*sc,4.4,0,7);mctx.stroke()}
+  for(const a of allies)if(a.ko<=0)dot(a.x,a.y,3.4,'#7ab8ff');
+  miniPOI(vx,vy,sc,W,H);
+  dot(pl.x,pl.y,5.5,'#ffffff');mctx.strokeStyle='#202030';mctx.lineWidth=1.5;mctx.beginPath();mctx.arc(ox+(pl.x-vx)*sc,oy+(pl.y-vy)*sc,5.5,0,7);mctx.stroke()}
 function loop(t){if(last&&t-last<14){requestAnimationFrame(loop);return}const d=Math.min(.05,(t-last)/1000||0);last=t;const paused=menuOpen;RDT=paused?0:d;if(!paused){update(d);updateRest(d)}render();drawMini();requestAnimationFrame(loop)}
 
 /* ================= 設定稿 ================= */
@@ -2197,7 +2198,7 @@ function stepOPS(){const now=performance.now(),dt=Math.min(.1,(now-opT)/1000);op
 function drawOP(o){const X=Math.round(o.x)-camX,Y=Math.round(o.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);pRing(X,Y,'#60d0ff');if(DEFAULT_HERO)drawCustom(DEFAULT_HERO,X,Y,o.dir,o.moving,o.walk,0)}
 function opItems(items){const now=Date.now(),H=DEFAULT_HERO?DEFAULT_HERO.h-DEFAULT_HERO.foot:48;
   for(const[k,el]of LBL)if((k.startsWith('op_')||k.startsWith('ob_'))&&(scene!=='village'||!OPS.has(k.slice(3))))el.style.display='none';
-  const bubs=[];if(isAdmin()&&scene==='village')items.push(['bd_mega','大聲公',MEGA.x*F,MEGA.y*F+6,false]);if(scene==='village'){for(const o of OPS.values()){let le=LBL.get('op_'+o.k);if(!le){le=document.createElement('span');le.className='op';labelsEl.appendChild(le);LBL.set('op_'+o.k,le)}const nt=o.n+'　Lv'+o.lv;if(le.textContent!==nt)le.textContent=nt;items.push(['op_'+o.k,nt,o.x,o.y-H-1,true]);if(o.bub&&o.bub.until>now)bubs.push(['ob_'+o.k,o.bub.m,o.x,o.y-H-16]);else{const el=LBL.get('ob_'+o.k);if(el)el.style.display='none'}}}
+  const bubs=[];if(isAdmin()&&scene==='village')items.push(['bd_mega','大聲公',MEGA.x*F,MEGA.y*F+6,false]);if(scene==='village'){for(const o of OPS.values()){let le=LBL.get('op_'+o.k);if(!le){le=document.createElement('span');le.className='op';labelsEl.appendChild(le);LBL.set('op_'+o.k,le)}const nt=o.n+'　Lv'+o.lv;if(le.textContent!==nt)le.textContent=nt;items.push(['op_'+o.k,nt,o.x,o.y+5,true]);if(o.bub&&o.bub.until>now)bubs.push(['ob_'+o.k,o.bub.m,o.x,o.y-H-16]);else{const el=LBL.get('ob_'+o.k);if(el)el.style.display='none'}}}
   const mb=LBL.get('ob_me');if(myBub&&myBub.until>now)bubs.push(['ob_me',myBub.m,pl.x,pl.y-H-16]);else if(mb)mb.style.display='none';
   for(const[k,t,wx,wy]of bubs){let el=LBL.get(k);if(!el){el=document.createElement('span');el.className='bub';labelsEl.appendChild(el);LBL.set(k,el)}if(el.textContent!==t)el.textContent=t;const sx=(wx-camX)*CS+offX,sy=(wy-camY)*CS+offY;el.style.display='';el.style.left=sx.toFixed(1)+'px';el.style.top=sy.toFixed(1)+'px'}}
 let lastP=null,lastPT=0,presOn=false;
@@ -2515,10 +2516,26 @@ const CROWN_IMG=[['#ffd040','#fff4a0','#a87010','#ff4a5a'],['#d8e0ea','#ffffff',
 function drawCrownAt(rank,wx,wy){const img=CROWN_IMG[rank];if(!img)return;const X=Math.round(wx)-camX-(img.width>>1),Y=Math.round(wy+Math.sin(time*2.5+rank)*2)-camY-img.height;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.15*Math.sin(time*4);ctx.fillStyle=['#ffd040','#cfe0ff','#ffb070'][rank];ctx.beginPath();ctx.ellipse(X+(img.width>>1),Y+img.height/2,img.width*.8,img.height*.7,0,0,7);ctx.fill();ctx.restore();ctx.drawImage(img,X,Y);
   if(rank===0&&Math.random()<.15)parts.push({x:wx+(Math.random()-.5)*16,y:wy-6,vx:0,vy:-18,life:.5,col:'#fff4a0'})}
-function drawCrowns(){if(!ONLINE)return;const H=DEFAULT_HERO?DEFAULT_HERO.h-DEFAULT_HERO.foot:48;if(RANKC[NET.me]!==undefined)drawCrownAt(RANKC[NET.me],pl.x,pl.y-H-27);if(scene==='village')for(const o of OPS.values())if(RANKC[o.k]!==undefined)drawCrownAt(RANKC[o.k],o.x,o.y-H-27)}
+function drawCrowns(){if(!ONLINE)return;const H=DEFAULT_HERO?DEFAULT_HERO.h-DEFAULT_HERO.foot:48;if(RANKC[NET.me]!==undefined)drawCrownAt(RANKC[NET.me],pl.x,pl.y-H-3);if(scene==='village')for(const o of OPS.values())if(RANKC[o.k]!==undefined)drawCrownAt(RANKC[o.k],o.x,o.y-H-3)}
+
+
+/* --- 小地圖地標 --- */
+function miniPOI(vx,vy,sc,W,H){const P=[],pulse=1+.14*Math.sin(time*4);
+  if(scene==='village'){P.push([42,252,'英雄祭壇','✦','#b060ff'],[960,300,'地下城','⛩','#ff7a40'],[120,560,'英雄休憩所','♨','#5ab0ff'],[BLESS.x,BLESS.y-10,'英雄祝福','✚','#ffd040'],[240,100,'村長家','⌂','#e0c090'],[378,284,'排行榜','♛','#ffd870']);
+    const mc=NPCS.find(n=>n.id==='merchant');if(mc&&mc.x!==undefined)P.push([mc.x/F,mc.y/F,'商人','$','#7ae080']);if(isAdmin())P.push([MEGA.x,MEGA.y,'大聲公','!','#ff9a40']);
+    for(const o of OPS.values())P.push([o.x/F,o.y/F,o.n,'●','#60d0ff',1])}
+  else if(DG){const seen=(x,y)=>DG.seen&&DG.seen[Math.floor(y/TS)*DG.tw+Math.floor(x/TS)];P.push([DG.exitA.x/F,DG.exitA.y/F,'出口','⇧','#9ad0ff']);if(!DG.exitB.hidden)P.push([DG.exitB.x/F,DG.exitB.y/F,'回村樓梯','⇧','#8ab8ff']);
+    if(boss&&boss.hp>0&&seen(boss.x,boss.y))P.push([boss.x/F,boss.y/F,'魔王','☠','#ff4040']);for(const c of DG.chests)if(!c.open&&!c.hidden&&seen(c.x,c.y))P.push([c.x/F,c.y/F,'寶箱','▣','#ffd040'])}
+  mctx.textAlign='center';mctx.textBaseline='middle';
+  for(const[lx,ly,name,ic,col,small]of P){const X=(lx*F-vx)*sc,Y=(ly*F-vy)*sc;if(X<-30||Y<-30||X>W+30||Y>H+30)continue;const r=(small?8:15)*(small?1:pulse);
+    mctx.globalAlpha=.35;mctx.fillStyle=col;mctx.beginPath();mctx.arc(X,Y,r+5,0,7);mctx.fill();mctx.globalAlpha=1;mctx.fillStyle='rgba(10,12,20,.9)';mctx.beginPath();mctx.arc(X,Y,r,0,7);mctx.fill();mctx.strokeStyle=col;mctx.lineWidth=3;mctx.stroke();
+    if(!small){mctx.fillStyle=col;mctx.font=`900 ${Math.round(r*1.25)}px sans-serif`;mctx.fillText(ic,X,Y+1)}
+    mctx.font=`800 ${small?22:27}px 'Noto Sans TC',sans-serif`;const ty=Y+r+15,tx=Math.min(W-4-mctx.measureText(name).width/2,Math.max(4+mctx.measureText(name).width/2,X));mctx.lineWidth=5;mctx.strokeStyle='rgba(0,0,0,.85)';mctx.strokeText(name,tx,Math.min(H-12,ty));mctx.fillStyle=small?'#bfe8ff':'#fff4dc';mctx.fillText(name,tx,Math.min(H-12,ty))}
+  mctx.textAlign='start';mctx.textBaseline='alphabetic'}
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v3.4','2026/12/02',['玩家與隊友名字改到腳下，排名王冠更貼近人物','小地圖圖示放大並標註建築名稱（英雄祭壇、地下城、英雄祝福……），圖示有縮放動畫','改版通知的兩個按鈕調整為同樣大小']],
  ['v3.3','2026/12/02',['村長可花 10,000 G 重置數值點數','英雄休憩所右邊新增「英雄祝福」：繳交素材換祝福經驗，每升一級依序提升力量、體力、智力、敏捷 1 點','有玩家上線時會發出上線通知','排行榜新增「等級」，等級前三名頭上有金、銀、銅王冠']],
  ['v3.2','2026/12/02',['魔王召喚物調弱：不再套用章節前幾層的強化，血量 ×0.75、傷害 ×0.8，場上最多同時 5 隻（2-1 召喚的水蛭血量約從 1,120 降到 340、傷害從 169 降到 78）']],
  ['v3.1','2026/12/02',['主角每招技能冷卻各自獨立，技能鍵顯示圓圈倒數動畫與秒數','左側隊友狀態列顯示三招技能的冷卻（實心圓倒數）','改版通知新增「稍後」按鈕，並提醒重新整理會離開地下城']],

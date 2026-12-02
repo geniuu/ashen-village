@@ -2163,7 +2163,7 @@ addEventListener('keydown',e=>{if(!ONLINE||netBlk()||menuOpen||talk)return;const
 /* --- 登入畫面 --- */
 (()=>{const $=id=>document.getElementById(id),msgE=$('gMsg'),acc=$('gAcc'),hero=$('gHero'),busy=b=>GATE.classList.toggle('busy',b);
   const err=t=>{msgE.textContent=t;msgE.className='gm err'},info=t=>{msgE.textContent=t;msgE.className='gm'};
-  acc.value=NET.lastAcc();$('gMode').textContent=NET.mode==='firebase'?'線上伺服器':'本機測試模式（尚未設定 Firebase）';
+  acc.value=NET.lastAcc();$('gMode').textContent=NET.mode==='firebase'?'連線中…':'本機測試模式（尚未設定 Firebase）';
   let loaded=null;
   async function enter(){busy(true);info('進入灰燼村……');await Promise.all([heroReady,extraReady,allyReady]);await new Promise(r=>setTimeout(r,450));
     try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}setPName(NET.hero);ONLINE=true;loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
@@ -2175,7 +2175,7 @@ addEventListener('keydown',e=>{if(!ONLINE||netBlk()||menuOpen||talk)return;const
   async function name(){const n=hero.value.trim(),e=NET.validHero(n);if(e)return err(e);busy(true);try{await NET.setHero(n);enter()}catch(x){busy(false);err(x.message||String(x))}}
   $('gLogin').onclick=()=>go(false);$('gReg').onclick=()=>go(true);$('gName').onclick=name;
   acc.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)go(false)});hero.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)name()});
-  NET.init().then(()=>{$('gMode').textContent+=' ✔'}).catch(x=>err('連線失敗：'+x.message))})();
+  NET.init().then(()=>{$('gMode').textContent=NET.mode==='firebase'?'已連結':'本機測試模式（尚未設定 Firebase）'}).catch(x=>err('連線失敗：'+x.message))})();
 
 }
 </script>

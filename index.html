@@ -436,7 +436,7 @@ footer{color:var(--mute);font-size:13px}
 @media (max-aspect-ratio:1/1){#gLogL{max-height:24vh}}
 @media (min-aspect-ratio:1/1) and (max-height:559px){#gLog{display:none}}
 #buffs{display:flex;flex-wrap:wrap;gap:3px;margin:2px 0 1px}#buffs:empty{display:none}#buffs span{font:700 10px 'Noto Sans TC',sans-serif;padding:1px 5px;border-radius:6px;background:rgba(255,220,140,.16);border:1px solid rgba(255,220,140,.4);color:#ffe8b8;white-space:nowrap}
-#ann{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);z-index:6;width:min(560px,86vw);padding:10px 16px 12px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(30,16,8,.92));border:1px solid #ffc060;box-shadow:0 0 0 3px rgba(255,170,60,.18),0 8px 30px rgba(0,0,0,.6);color:#fff4dc;cursor:pointer}
+#ann{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);z-index:30;width:min(560px,86vw);padding:10px 16px 12px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(30,16,8,.92));border:1px solid #ffc060;box-shadow:0 0 0 3px rgba(255,170,60,.18),0 8px 30px rgba(0,0,0,.6);color:#fff4dc;cursor:pointer}
 #ann[hidden]{display:none}#ann b{display:block;font:800 13px 'Noto Sans TC',sans-serif;letter-spacing:.12em;color:#ffc860;margin-bottom:4px}#ann span{font:600 15px/1.5 'Noto Sans TC',sans-serif;white-space:pre-wrap;word-break:break-word}
 #ann.show{animation:annIn .5s cubic-bezier(.2,1.4,.4,1)}@keyframes annIn{from{opacity:0;transform:translate(-50%,-16px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
 #chat b.ann{color:#ffc860}
@@ -2348,7 +2348,7 @@ function rMega(){const uid=NET.uid?NET.uid():'';return `<p class="lead">在這�
 MENUS.mega={title:'大聲公',tabs:['全服廣播'],r:[rMega]};mB.addEventListener('input',e=>{if(e.target.id==='megaT')megaDraft=e.target.value});
 mB.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b||!isAdmin())return;const a=b.dataset.act;if(a!=='megasend'&&a!=='megaclear')return;
   const t=a==='megaclear'?'':megaDraft;if(a==='megasend'&&!t.trim()){megaMsg='❌ 請先輸入內容';renderMenu();return}
-  megaMsg='傳送中……';renderMenu();try{await NET.sendAnnounce(t.trim());megaMsg=a==='megaclear'?'✔ 已撤下公告':'✔ 已廣播給所有玩家';if(a==='megasend')megaDraft='';sfx('level')}
+  megaMsg='傳送中……';renderMenu();try{await NET.sendAnnounce(t.trim());megaMsg=a==='megaclear'?'✔ 已撤下公告':'✔ 已廣播給所有玩家';if(a==='megasend')megaDraft='';sfx('level');if(menuOpen==='mega'){closeMenu();say(a==='megaclear'?'已撤下公告':'公告已送出');return}}
   catch(x){megaMsg=/permission/i.test(String(x&&(x.code||x.message)))?'❌ 這台裝置還沒有廣播權限：請把下方「管理員代碼」加到 Firebase（見說明）':'❌ 廣播失敗：'+(x.message||x)}if(menuOpen==='mega')renderMenu()});
 
 /* --- 登入畫面 --- */

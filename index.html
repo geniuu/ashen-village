@@ -931,7 +931,7 @@ function update(dtm){
   if(pl.blind>0)pl.blind-=dtm;let ix=(K2.right?1:0)-(K2.left?1:0)+pad.x,iy=(K2.down?1:0)-(K2.up?1:0)+pad.y;if(pl.stun>0){pl.stun-=dtm;ix=iy=0;actQ=false;if(charge)charge=null;if(Math.random()<dtm*8)parts.push({x:pl.x+(Math.random()-.5)*16,y:pl.y-52,vx:0,vy:-10,life:.4,col:'#ffe040'})}const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   pl.moving=l>.15;
   if(pl.moving&&pl.atk<=0)pl.dir=Math.abs(ix)>Math.abs(iy)?(ix>0?'right':'left'):(iy>0?'down':'up');
-  const sp=pl.spd*(TB.agi>0?1.25:1)*(pl.atk>0?.25:charge?.55:1)*(pl.slow>0?.5:1),nx=pl.x+(pl.moving?ix*sp:0)*dtm+pl.kx*dtm,ny=pl.y+(pl.moving?iy*sp:0)*dtm+pl.ky*dtm;
+  const sp=pl.spd*(TB.agi>0?1+(TB.agiP||.25):1)*(pl.atk>0?.25:charge?.55:1)*(pl.slow>0?.5:1),nx=pl.x+(pl.moving?ix*sp:0)*dtm+pl.kx*dtm,ny=pl.y+(pl.moving?iy*sp:0)*dtm+pl.ky*dtm;
   pl.cd=Math.max(0,pl.cd-dtm);updateNose(dtm);updateAllies(dtm);sepAllies(dtm);if(pl.spin>0)pl.spin-=dtm;if(pl.dash>0){pl.dash-=dtm;const b=BASE[pl.dir],dx=Math.cos(b)*420*dtm,dy=Math.sin(b)*420*dtm;if(!blocked(pl.x+dx,pl.y,8,4))pl.x+=dx;if(!blocked(pl.x,pl.y+dy,8,4))pl.y+=dy;if(Math.random()<.6)parts.push({x:pl.x+(Math.random()-.5)*14,y:pl.y-Math.random()*40,vx:-Math.cos(b)*40,vy:-10,life:.3,col:'#cfe6ff'})}
   const stuck=blocked(pl.x,pl.y,8,4);if(stuck||!blocked(nx,pl.y,8,4))pl.x=nx;if(stuck||!blocked(pl.x,ny,8,4))pl.y=ny;pl.kx*=fr;pl.ky*=fr;
   pl.walk=pl.moving?pl.walk+dtm:0;pl.inv=Math.max(0,pl.inv-dtm);pl.calm+=dtm;pl.mp=Math.min(pl.maxMp,pl.mp+dtm*(scene==='village'&&pl.x<450*F?1.8:.15));for(const k in pl.cds)pl.cds[k]=Math.max(0,pl.cds[k]-dtm);updCdBtns();if(pl.calm>3&&pl.hp<pl.max)pl.hp=Math.min(pl.max,pl.hp+dtm*(scene==='village'&&pl.x<450*F?8:1.5));pl.ghost=pl.ghost>pl.hp?Math.max(pl.hp,pl.ghost-dtm*40):pl.hp;for(const s of slimes)s.ghost=s.ghost>s.hp?Math.max(s.hp,s.ghost-dtm*25):s.hp;
@@ -1094,7 +1094,7 @@ const hearts=[],ytFx=[],splashes=[];function drawSplash(dt){for(let i=splashes.l
   else{if(!w.hit){w.hit=true;allyHit(w.a,T,2.2,true);if(T.hp>0){T.wet=3;pop(T.x,T.y-40,'濕透','#7ad0ff')}if(SET.shake)shake=.12;sfx('splat');burst(T.x,T.y-8,['#3aa8f0','#9ae0ff','#ffffff','#1a6ab8'],22,110)}const q=(w.t-.45)/.4;if(q>1){splashes.splice(i,1);continue}ctx.globalAlpha=1-q;ctx.fillStyle='#9ae0ff';for(let an=0;an<PI*2;an+=.08)ctx.fillRect(Math.round(X+Math.cos(an)*(8+q*30)),Math.round(Yg+Math.sin(an)*(3+q*12)),2,1);ctx.globalAlpha=1}}}function drawYT(dt){for(let i=ytFx.length-1;i>=0;i--){const f=ytFx[i];f.t+=dt;if(f.t>1.2){ytFx.splice(i,1);continue}const X=Math.round(f.x)-camX-7,Y=Math.round(f.y)-camY-96-Math.round(f.t*10);ctx.globalAlpha=Math.min(1,(1.2-f.t)*3);ctx.fillStyle='#1a0a0a';ctx.fillRect(X-1,Y-1,16,12);ctx.fillStyle='#e02a2a';ctx.fillRect(X,Y,14,10);ctx.fillStyle='#fff';ctx.fillRect(X+5,Y+2,1,6);ctx.fillRect(X+6,Y+3,1,4);ctx.fillRect(X+7,Y+3,1,4);ctx.fillRect(X+8,Y+4,1,2);ctx.globalAlpha=1}}function drawHearts(dt){for(let i=hearts.length-1;i>=0;i--){const h=hearts[i];h.t+=dt;h.x+=h.vx*dt;h.y-=22*dt;if(h.t>1.1){hearts.splice(i,1);continue}const X=Math.round(h.x)-camX,Y=Math.round(h.y)-camY;ctx.globalAlpha=1-h.t/1.1;ctx.fillStyle='#ff6aa8';ctx.fillRect(X-2,Y-1,2,2);ctx.fillRect(X+1,Y-1,2,2);ctx.fillRect(X-2,Y,5,2);ctx.fillRect(X-1,Y+2,3,1);ctx.fillRect(X,Y+3,1,1);ctx.fillStyle='#ffd8ea';ctx.fillRect(X-1,Y-1,1,1);ctx.globalAlpha=1}}
 const ALLY_C={},allies=[],trail=[],healFx=[],arrows=[];pl.party=[null,null,null];pl.owned=[];const ROSTER=['ayu','hui','aya','yun','yang','song','shui','tian'];
 const canCast=a=>(a.lv||1)>=5&&a.skT<=0&&a.mp>=ALLY_COST[a.id][0];const cast=a=>{a.mp-=ALLY_COST[a.id][0];a.skT=ALLY_COST[a.id][1]};
-function allyStats(a,full){a.lv=(ALLY_LV[a.id]||{lv:1}).lv;const hr=a.max?a.hp/a.max:1;const role=ALLY_DEF[a.id].role,heal=role==='heal'||role==='mana';a.max=(heal?70:role==='range'||role==='magic'?72:80)+a.lv*(heal?10:11);a.atk=(heal?4:role==='range'||role==='magic'?7:8)+a.lv*(heal?1:3);const mr=a.maxMp?a.mp/a.maxMp:1;a.maxMp=(heal||role==='magic'?40:30)+a.lv*(heal||role==='magic'?5:4);a.mp=full?a.maxMp:Math.round(a.maxMp*mr);a.def=2+a.lv;a.hp=full?a.max:Math.max(1,Math.round(a.max*hr));a.ghost=Math.min(Math.max(a.ghost||0,a.hp),a.max)}
+function allyStats(a,full){a.lv=(ALLY_LV[a.id]||{lv:1}).lv;const hr=a.max?a.hp/a.max:1;const role=ALLY_DEF[a.id].role,heal=role==='heal'||role==='mana';a.max=(heal?70:role==='range'||role==='magic'?72:80)+a.lv*(heal?10:11);a.atk=(heal?5:role==='range'||role==='magic'?7:8)+a.lv*(heal?2.2:3);const mr=a.maxMp?a.mp/a.maxMp:1;a.maxMp=(heal||role==='magic'?40:30)+a.lv*(heal||role==='magic'?5:4);a.mp=full?a.maxMp:Math.round(a.maxMp*mr);a.def=2+a.lv;a.hp=full?a.max:Math.max(1,Math.round(a.max*hr));a.ghost=Math.min(Math.max(a.ghost||0,a.hp),a.max)}
 function makeAlly(id){const a={id,name:ALLY_DEF[id].name,x:pl.x-24,y:pl.y+14,dir:pl.dir,walk:0,moving:false,hp:0,max:0,ghost:0,inv:0,atkT:0,skT:1.5,combat:0,target:null,ko:0,blinkT:3,ph:Math.random()*2,punch:0,custom:ALLY_C[id]};allyStats(a,true);return a}
 /* ===== 隊友等級 ===== */
 const ALLY_LV={};for(const id of Object.keys(ALLY_DEF))ALLY_LV[id]={lv:1,exp:0};
@@ -1192,7 +1192,7 @@ function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=ni
 
 function syncParty(){setTimeout(()=>allies.sort((a,b)=>pl.party.indexOf(a.id)-pl.party.indexOf(b.id)),0);for(const id of pl.party)if(id&&!allies.find(a=>a.id===id)&&ALLY_C[id])allies.push(makeAlly(id));for(let i=allies.length-1;i>=0;i--)if(!pl.party.includes(allies[i].id))allies.splice(i,1);updateAllyHud()}
 function engage(t){for(const a of allies){if(a.ko>0)continue;a.combat=8;if(t&&t.hp>0)a.target=t}}
-function allyHit(a,s,mult,skill,arrow){const dmg=bossGuard(s,Math.max(1,Math.round(a.atk*mult*atM()*(.85+Math.random()*.3))),['magic','heal','mana'].includes(ALLY_DEF[a.id].role)?'mag':'phys',a);const was=s.hp;s.hp-=dmg;s.hurt=.18;const dx=s.x-a.x,dy=s.y-a.y,k=Math.hypot(dx,dy)||1;s.kx=dx/k*(skill?220:110);s.ky=dy/k*(skill?220:110);
+function allyHit(a,s,mult,skill,arrow){if(skill)mult*=1+(a.lv||1)*.012;const dmg=bossGuard(s,Math.max(1,Math.round(a.atk*mult*atM()*(.85+Math.random()*.3))),['magic','heal','mana'].includes(ALLY_DEF[a.id].role)?'mag':'phys',a);const was=s.hp;s.hp-=dmg;s.hurt=.18;const dx=s.x-a.x,dy=s.y-a.y,k=Math.hypot(dx,dy)||1;s.kx=dx/k*(skill?220:110);s.ky=dy/k*(skill?220:110);
   burst(s.x,s.y-10,arrow?['#e8e0c8','#a8c8ff']:skill?['#ffb040','#ffe080','#ffffff']:['#ffd8a0','#ffffff'],skill?14:5,skill?90:45);pop(s.x,s.y-26,dmg,arrow?'#cfe0ff':skill?'#ffc860':'#ffe8c8');sfx('hit');if(skill){if(SET.shake)shake=.18;const D=ALLY_DEF[a.id];if(D.role==='atk')pop(a.x,a.y-56,D.skill+(D.dumb?'':'！'),D.dumb?'#a8d8ff':'#ffb040');if(D.dumb){if(s.hp>0&&Math.random()<.45){s.dumb=5;s.wa=Math.random()*7;pop(s.x,s.y-40,'智力下降','#a8d8ff')}}else if(D.role==='atk'&&s.hp>0&&Math.random()<.4){s.stun=2;pop(s.x,s.y-40,'暈眩','#fff080')}}
   if(was>0&&s.hp<=0)killSlime(s)}
 function moveAlly(a,tx,ty,sp,dt){const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);if(d<1){a.moving=false;return d}const st=Math.min(sp*dt,d),mx=dx/d*st,my=dy/d*st;
@@ -1205,12 +1205,12 @@ function sepAllies(dt){const A=allies.filter(a=>a.ko<=0),all=[pl,...A],R0=26;
 function updateAllies(dt){updateArrows(dt);const last=trail[trail.length-1];if(!last||Math.hypot(last[0]-pl.x,last[1]-pl.y)>4){trail.push([pl.x,pl.y]);if(trail.length>80)trail.shift()}
   allies.forEach((a,i)=>{a.blinkT-=dt;if(a.blinkT<0)a.blinkT=2.5+Math.random()*3;a.ghost=a.ghost>a.hp?Math.max(a.hp,a.ghost-dt*40):a.hp;
     if(a.ko>0){a.chg=null;a.ko-=dt;a.moving=false;if(a.ko<=0){a.hp=Math.round(a.max*.5);say(a.name+'重新站起來了');sfx('heal')}return}
-    a.inv=Math.max(0,a.inv-dt);a.atkT-=dt*(TB.agi>0?1.3:1);a.skT-=dt;a.mp=Math.min(a.maxMp,a.mp+dt*(scene==='village'&&pl.x<450*F?1.8:.15));a.punch=Math.max(0,a.punch-dt);a.combat-=dt;
+    a.inv=Math.max(0,a.inv-dt);a.atkT-=dt*(TB.agi>0?1+(TB.agiP||.25)*1.2:1);a.skT-=dt;a.mp=Math.min(a.maxMp,a.mp+dt*(scene==='village'&&pl.x<450*F?1.8:.15));a.punch=Math.max(0,a.punch-dt);a.combat-=dt;
     if(a.combat<=0&&a.hp<a.max)a.hp=Math.min(a.max,a.hp+dt*(scene==='village'&&pl.x<450*F?6:1));
     if(Math.hypot(a.x-pl.x,a.y-pl.y)>320){const b=BASE[pl.dir];a.x=pl.x-Math.cos(b)*24;a.y=pl.y-Math.sin(b)*24;a.combat=0}
     if(a.chg){const c=a.chg;c.t+=dt;a.moving=false;a.walk=0;if(c.ok&&!c.ok()){a.chg=null;a.skT=Math.max(a.skT,1);pop(a.x,a.y-58,'中斷','#c8c0b0')}else{if(Math.random()<dt*14)parts.push({x:a.x+(Math.random()-.5)*20,y:a.y-4,vx:0,vy:-36,life:.5,col:c.col});if(c.t>=c.dur){a.chg=null;c.go()}}return}
     const D=ALLY_DEF[a.id];const startChg=(dur,col,ok,go,tx,ty)=>{a.chg={t:0,dur,col,ok,go};a.dir=Math.abs(tx-a.x)>Math.abs(ty-a.y)?(tx>a.x?'right':'left'):(ty>a.y?'down':'up');pop(a.x,a.y-58,'詠唱…','#e8e0f8')};if(D.role==='mana'){if(canCast(a)){const team=[pl].concat(allies.filter(q=>q!==a&&q.ko<=0&&q.id!=='song'));let w=null,wr=.6;for(const o of team){const r=o.mp/o.maxMp;if(r<wr&&Math.hypot(o.x-a.x,o.y-a.y)<ALLY_COST[a.id][2]){wr=r;w=o}}
-      if(w){startChg(1,'#8ab8ff',()=>w===pl||w.ko<=0,()=>{const v=10+a.lv*3,b4=w.mp;w.mp=Math.min(w.maxMp,w.mp+v);pop(a.x,a.y-58,D.skill,'#9cc8ff');pop(w.x,w.y-52,'MP +'+Math.round(w.mp-b4),'#8ab8ff');for(let k=0;k<18;k++){const an=Math.random()*PI*2,r=6+Math.random()*14;parts.push({x:w.x+Math.cos(an)*r,y:w.y-20+Math.sin(an)*r*.6,vx:0,vy:-30-Math.random()*30,life:.6+Math.random()*.4,col:k%3?'#8ab8ff':'#e8f0ff'})}ytFx.push({x:a.x,y:a.y,t:0});sfx('heal');cast(a);a.punch=.3;a.dir=Math.abs(w.x-a.x)>Math.abs(w.y-a.y)?(w.x>a.x?'right':'left'):(w.y>a.y?'down':'up')},w.x,w.y);return}}}else if(D.role==='heal'){if(canCast(a)){const team=[{o:pl,max:pl.max}].concat(allies.filter(q=>q.ko<=0).map(q=>({o:q,max:q.max})));let w=null,wr=.7;for(const m of team){const r=m.o.hp/m.max-(D.pri&&m.o===pl?.15:0);if(r<wr){wr=r;w=m}}
+      if(w){startChg(1,'#8ab8ff',()=>w===pl||w.ko<=0,()=>{const v=12+a.lv*4.5,b4=w.mp;w.mp=Math.min(w.maxMp,w.mp+v);pop(a.x,a.y-58,D.skill,'#9cc8ff');pop(w.x,w.y-52,'MP +'+Math.round(w.mp-b4),'#8ab8ff');for(let k=0;k<18;k++){const an=Math.random()*PI*2,r=6+Math.random()*14;parts.push({x:w.x+Math.cos(an)*r,y:w.y-20+Math.sin(an)*r*.6,vx:0,vy:-30-Math.random()*30,life:.6+Math.random()*.4,col:k%3?'#8ab8ff':'#e8f0ff'})}ytFx.push({x:a.x,y:a.y,t:0});sfx('heal');cast(a);a.punch=.3;a.dir=Math.abs(w.x-a.x)>Math.abs(w.y-a.y)?(w.x>a.x?'right':'left'):(w.y>a.y?'down':'up')},w.x,w.y);return}}}else if(D.role==='heal'){if(canCast(a)){const team=[{o:pl,max:pl.max}].concat(allies.filter(q=>q.ko<=0).map(q=>({o:q,max:q.max})));let w=null,wr=.7;for(const m of team){const r=m.o.hp/m.max-(D.pri&&m.o===pl?.15:0);if(r<wr){wr=r;w=m}}
       if(w&&Math.hypot(w.o.x-a.x,w.o.y-a.y)<ALLY_COST[a.id][2]){startChg(.8,D.pri?'#ffb0d8':'#9cf0a0',()=>w.o===pl||w.o.ko<=0,()=>{const v=D.pri?26+a.lv*9:30+a.lv*8,b4=w.o.hp;w.o.hp=Math.min(w.max,w.o.hp+v);const got=Math.round(w.o.hp-b4);pop(a.x,a.y-58,D.pri?D.skill:D.skill+'！',D.pri?'#ffb0d8':'#9cf0c0');if(D.pri)for(let k=0;k<6;k++)hearts.push({x:w.o.x+(Math.random()-.5)*26,y:w.o.y-30-Math.random()*16,t:0,vx:(Math.random()-.5)*14});pop(w.o.x,w.o.y-52,'+'+got,'#9cf0a0');for(let k=0;k<20;k++){const an=Math.random()*PI*2,r=6+Math.random()*14;parts.push({x:w.o.x+Math.cos(an)*r,y:w.o.y-20+Math.sin(an)*r*.6,vx:0,vy:-30-Math.random()*30,life:.6+Math.random()*.4,col:k%3?'#9cf0a0':'#f4fff0'})}healFx.push({x:w.o.x,y:w.o.y,t:0});sfx('heal');cast(a);a.punch=.3;a.dir=Math.abs(w.o.x-a.x)>Math.abs(w.o.y-a.y)?(w.o.x>a.x?'right':'left'):(w.o.y>a.y?'down':'up')},w.o.x,w.o.y);return}}}
     let T=null;if(a.combat>0){T=a.target&&a.target.hp>0&&Math.hypot(a.target.x-pl.x,a.target.y-pl.y)<280?a.target:null;
       if(!T){let bd=230;for(const s of slimes){if(s.hp<=0)continue;const d=Math.hypot(s.x-a.x,s.y-a.y);if(d<bd&&Math.hypot(s.x-pl.x,s.y-pl.y)<260){bd=d;T=s}}a.target=T}if(!T)a.combat=0}
@@ -2288,15 +2288,18 @@ addEventListener('pointerdown',()=>{if(BGM.on&&AC&&AC.state==='suspended')AC.res
 
 /* --- 第二技能（Lv30）、團隊增益、愛心掉落 --- */
 const TB={def:0,agi:0,atk:0};
-const dmM=o=>(TB.def>0?.6:1)*(o&&o.defB>0?.5:1),atM=()=>TB.atk>0?1.3:1;
+/* 增益效果隨施放者等級成長 */
+const bDur=a=>8+(a.lv||1)*.06,bDef=a=>Math.min(.6,.3+(a.lv||1)*.004),bAgi=a=>Math.min(.5,.15+(a.lv||1)*.004),bAtk=a=>Math.min(.8,.2+(a.lv||1)*.006),bToi=a=>Math.min(.8,.4+(a.lv||1)*.005);
+const dmM=o=>(TB.def>0?1-(TB.defP||.4):1)*(o&&o.defB>0?1-(o.defBP||.5):1),atM=()=>TB.atk>0?1+(TB.atkP||.3):1;
+/* 隊友所有攻擊技能傷害另外 ×(1＋等級×1.2%) */
 const SK2={
-  ayu:{n:'小陳硬了',mp:22,cd:22,lv:30,d:'全體雙防提升：10 秒內，全隊（含主角）受到的物理與魔法傷害降低 40%。冷卻 22 秒。'},
-  aya:{n:'小陳快點',mp:18,cd:20,lv:30,d:'全體敏捷提升：10 秒內，全隊移動速度 +25%、隊友攻擊速度 +30%。冷卻 20 秒。'},
+  ayu:{n:'小陳硬了',mp:22,cd:22,lv:30,d:'全體雙防提升：10 秒內，全隊（含主角）受到的傷害降低 30%＋等級×0.4%（最高 60%），持續 8＋等級×0.06 秒。冷卻 22 秒。'},
+  aya:{n:'小陳快點',mp:18,cd:20,lv:30,d:'全體敏捷提升：全隊移動速度 +15%＋等級×0.4%（最高 50%），隊友攻速提升更多，持續 8＋等級×0.06 秒。冷卻 20 秒。'},
   hui:{n:'倒鉤斬',mp:16,cd:9,lv:30,d:'範圍砍擊：甩出倒鉤刀刃，對目標周圍的所有敵人造成 150% 攻擊力的傷害並擊退。冷卻 9 秒。'},
-  yun:{n:'老公加油',mp:22,cd:22,lv:30,d:'全體攻擊提升：10 秒內，全隊（含主角）的物理攻擊與魔法攻擊 +30%。冷卻 22 秒。'},
+  yun:{n:'老公加油',mp:22,cd:22,lv:30,d:'全體攻擊提升：全隊（含主角）的物理與魔法攻擊 +20%＋等級×0.6%（最高 80%），持續 8＋等級×0.06 秒。冷卻 22 秒。'},
   yang:{n:'拖鞋聲',mp:14,cd:10,lv:30,d:'單體物理攻擊：拖鞋啪啪聲震耳欲聾，造成 170% 攻擊力的傷害，並讓敵人「混亂」4 秒（原地亂晃、不追人，傷害降低 30%）。冷卻 10 秒。'},
-  shui:{n:'蹲廁所',mp:14,cd:14,lv:30,d:'單體防禦提升：替血量比例最低的隊員（含主角，低於 65% 時）加防，8 秒內受到的傷害減半。冷卻 14 秒。'},
-  song:{n:'加班 TWD',mp:0,cd:24,lv:30,d:'全體補魔：全隊（含主角）回復 15＋等級×2 的魔力。全隊平均魔力低於 55% 時施放。冷卻 24 秒。'},
+  shui:{n:'蹲廁所',mp:14,cd:14,lv:30,d:'單體防禦提升：替血量比例最低的隊員（含主角，低於 65% 時）加防，受到的傷害降低 40%＋等級×0.5%（最高 80%），持續 8＋等級×0.06 秒。冷卻 14 秒。'},
+  song:{n:'加班 TWD',mp:0,cd:24,lv:30,d:'全體補魔：全隊（含主角）回復 15＋等級×3.5 的魔力。全隊平均魔力低於 55% 時施放。冷卻 24 秒。'},
   tian:{n:'滿地菸頭',mp:24,cd:16,lv:30,d:'全體火屬性攻擊：在身邊撒滿燒紅的菸頭，對 200 範圍內所有敵人造成 130% 攻擊力的火焰傷害，並讓它們「燃燒」4 秒。冷卻 16 秒。'}};
 for(const k in SK2){ALLY_DEF[k].skill2=SK2[k].n;ALLY_DEF[k].desc2=SK2[k].d}
 SKILLS.sneeze={name:'哈啾',mp:14,cd:6,range:130,lv:30,el:'水',ch:'哈……',desc:'扇形範圍水屬性魔法：按住吸氣蓄力（至少 0.4 秒），放開後朝前方打一個超大噴嚏，對前方 130 範圍、約 100° 扇形內的所有敵人造成 110%～200% 魔法攻擊力的傷害，並讓它們「濕透」3 秒（移動變慢）。蓄力越久傷害越高。'};
@@ -2312,14 +2315,14 @@ function ally2(a,dt){const S=SK2[a.id];if(!S||a.ko>0||(a.lv||1)<S.lv)return;a.sk
   const near=foes(pl.x,pl.y,240),bossOn=!!(boss&&boss.active&&boss.hp>0);if(!near.length&&a.id!=='song')return;
   const go=()=>{a.mp-=S.mp;a.sk2T=S.cd;pop(a.x,a.y-62,S.n+'！','#ffe08a')};const lowHp=team().some(o=>o.hp/o.max<.8);
   switch(a.id){
-    case'ayu':if(TB.def<=0&&(bossOn||lowHp)){go();TB.def=10;buffFx('#c0d0ff');for(const o of team())fxPillar(o.x,o.y,'#8ab0ff');fxRing(a.x,a.y,'#8ab0ff',8,100,.6,3);say('阿瑜：小陳硬了！全隊防禦提升')}break;
-    case'aya':if(TB.agi<=0&&(bossOn||near.length>=2)){go();TB.agi=10;buffFx('#a0ffb0');for(const o of team())fxPillar(o.x,o.y,'#6aff8a');fxRing(a.x,a.y,'#8affa8',8,100,.6,3);say('阿雅：小陳快點！全隊敏捷提升')}break;
-    case'yun':if(TB.atk<=0&&(bossOn||near.length>=2)){go();TB.atk=10;buffFx('#ffb0c8');for(const o of team())fxPillar(o.x,o.y,'#ff7a9a');fxRing(a.x,a.y,'#ff9ab8',8,100,.6,3);say('阿云：老公加油！全隊攻擊提升')}break;
+    case'ayu':if(TB.def<=0&&(bossOn||lowHp)){go();TB.def=bDur(a);TB.defP=bDef(a);buffFx('#c0d0ff');for(const o of team())fxPillar(o.x,o.y,'#8ab0ff');fxRing(a.x,a.y,'#8ab0ff',8,100,.6,3);say(`阿瑜：小陳硬了！全隊受到傷害 -${Math.round(TB.defP*100)}%`)}break;
+    case'aya':if(TB.agi<=0&&(bossOn||near.length>=2)){go();TB.agi=bDur(a);TB.agiP=bAgi(a);buffFx('#a0ffb0');for(const o of team())fxPillar(o.x,o.y,'#6aff8a');fxRing(a.x,a.y,'#8affa8',8,100,.6,3);say(`阿雅：小陳快點！全隊速度 +${Math.round(TB.agiP*100)}%`)}break;
+    case'yun':if(TB.atk<=0&&(bossOn||near.length>=2)){go();TB.atk=bDur(a);TB.atkP=bAtk(a);buffFx('#ffb0c8');for(const o of team())fxPillar(o.x,o.y,'#ff7a9a');fxRing(a.x,a.y,'#ff9ab8',8,100,.6,3);say(`阿云：老公加油！全隊攻擊 +${Math.round(TB.atkP*100)}%`)}break;
     case'hui':{const T=foes(a.x,a.y,170).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0];if(!T)break;go();fxSlash(T.x,T.y,46,'#ff8ad0');fxRing(T.x,T.y,'#ffb0d8',10,64,.45,3);
       for(const s of foes(T.x,T.y,64))allyHit(a,s,1.5,true);for(let k=0;k<24;k++){const an=k/24*PI*2;parts.push({x:T.x+Math.cos(an)*30,y:T.y-8+Math.sin(an)*12,vx:-Math.sin(an)*90,vy:Math.cos(an)*40,life:.35,col:k%2?'#ffffff':'#ffb0d8'})}sfx('hit');break}
     case'yang':{const T=foes(a.x,a.y,160).filter(s=>!(s.dumb>0))[0];if(!T)break;go();allyHit(a,T,1.7,true);if(T.hp>0){T.dumb=4;T.wa=Math.random()*7;pop(T.x,T.y-44,'混亂','#ffd070');fxStars(T,4)}fxRing(T.x,T.y,'#ffd070',4,40,.4,3);pop(T.x,T.y-58,'啪！啪！','#ffe0b0');sfx('hit');break}
-    case'shui':{let w=null,wr=.65;for(const o of team()){const r=o.hp/o.max;if(r<wr&&!(o.defB>0)){wr=r;w=o}}if(!w)break;go();w.defB=8;fxPillar(w.x,w.y,'#5ab8ff',1.1);fxRing(w.x,w.y,'#9ad8ff',6,40,.5,2);pop(w.x,w.y-52,'防禦↑','#9ad8ff');for(let k=0;k<14;k++){const an=Math.random()*PI*2;parts.push({x:w.x+Math.cos(an)*12,y:w.y-10+Math.sin(an)*6,vx:0,vy:-30,life:.6,col:'#9ad8ff'})}sfx('level');break}
-    case'song':{const tm=team(),avg=tm.reduce((s,o)=>s+o.mp/o.maxMp,0)/tm.length;if(avg>=.55)break;go();const v=15+a.lv*2;for(const o of tm){const b4=o.mp;o.mp=Math.min(o.maxMp,o.mp+v);pop(o.x,o.y-52,'MP +'+Math.round(o.mp-b4),'#8ab8ff')}for(const o of team())fxPillar(o.x,o.y,'#7a9aff');buffFx('#8ab8ff');break}
+    case'shui':{let w=null,wr=.65;for(const o of team()){const r=o.hp/o.max;if(r<wr&&!(o.defB>0)){wr=r;w=o}}if(!w)break;go();w.defB=bDur(a);w.defBP=bToi(a);fxPillar(w.x,w.y,'#5ab8ff',1.1);fxRing(w.x,w.y,'#9ad8ff',6,40,.5,2);pop(w.x,w.y-52,'防禦↑','#9ad8ff');for(let k=0;k<14;k++){const an=Math.random()*PI*2;parts.push({x:w.x+Math.cos(an)*12,y:w.y-10+Math.sin(an)*6,vx:0,vy:-30,life:.6,col:'#9ad8ff'})}sfx('level');break}
+    case'song':{const tm=team(),avg=tm.reduce((s,o)=>s+o.mp/o.maxMp,0)/tm.length;if(avg>=.55)break;go();const v=15+a.lv*3.5;for(const o of tm){const b4=o.mp;o.mp=Math.min(o.maxMp,o.mp+v);pop(o.x,o.y-52,'MP +'+Math.round(o.mp-b4),'#8ab8ff')}for(const o of team())fxPillar(o.x,o.y,'#7a9aff');buffFx('#8ab8ff');break}
     case'tian':{const L=foes(a.x,a.y,200);if(!(L.length>=2||(bossOn&&L.includes(boss))))break;go();fxRing(a.x,a.y,'#ff7a30',10,200,.75,4);fxRing(a.x,a.y,'#ffe070',6,150,.55,2);for(const s of L)fxPillar(s.x,s.y,'#ff8a30',.8);for(const s of L){allyHit(a,s,1.3,true);if(s.hp>0){s.burn=4;s.burnA=a;s.bacc=0}}
       for(let k=0;k<40;k++){const an=Math.random()*PI*2,r=Math.random()*190;parts.push({x:a.x+Math.cos(an)*r,y:a.y+Math.sin(an)*r*.6,vx:0,vy:-20-Math.random()*30,life:.5+Math.random()*.4,col:['#ff9a40','#ffe070','#d84a1c'][k%3]})}if(SET.shake)shake=.18;sfx('kill');break}}}
 /* 愛心 */
@@ -2337,8 +2340,8 @@ function updHearts(dt){updFX(dt);updUlt(dt);{const k=keyAim();if(k!==null)pl.aim
 function drawLH(){for(const h of HEARTS){if(h.t>15&&Math.floor(h.t*8)%2)continue;const X=Math.round(h.x)-camX,Y=Math.round(h.y-h.z-4+Math.sin(time*4+h.x)*1.5)-camY;ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.fillRect(Math.round(h.x)-camX-4,Math.round(h.y)-camY,9,2);ctx.globalAlpha=1;ctx.drawImage(HEART_IMG,X-7,Y-14)}}
 const buffEl=document.getElementById('buffs');setInterval(()=>{if(!buffEl)return;const L=[];if(TB.def>0)L.push(['🛡','雙防',TB.def]);if(TB.agi>0)L.push(['💨','敏捷',TB.agi]);if(TB.atk>0)L.push(['⚔','攻擊',TB.atk]);if(pl.defB>0)L.push(['🚽','防禦',pl.defB]);
   const h=L.map(([i,n,t])=>`<span>${i}${n} ${Math.ceil(t)}s</span>`).join('');if(buffEl.innerHTML!==h)buffEl.innerHTML=h},200);
-function rAllySk(){const L=ROSTER.filter(r=>pl.owned.includes(r));if(!L.length)return '<p class="hint2">還沒有任何隊友，先到英雄祭壇召喚吧！</p>';
-  return L.map(id=>{const D=ALLY_DEF[id],lv=ALLY_LV[id].lv;const c=(n,d,need)=>`<div class="card${lv>=need?'':' off'}"><div class="ch"><b>${n}</b><span>${lv>=need?'已習得':'Lv '+need+' 解鎖'}</span></div><p>${d}</p></div>`;
+function rAllySk(){const gnote=`<p class="lead">隊友的攻擊技能與必殺傷害會隨等級成長（每級 +1.2%，Lv60 約 ×1.7），增益效果的強度與持續時間也會隨施放者等級提升。</p>`;const L=ROSTER.filter(r=>pl.owned.includes(r));if(!L.length)return '<p class="hint2">還沒有任何隊友，先到英雄祭壇召喚吧！</p>';
+  return gnote+L.map(id=>{const D=ALLY_DEF[id],lv=ALLY_LV[id].lv;const c=(n,d,need)=>`<div class="card${lv>=need?'':' off'}"><div class="ch"><b>${n}</b><span>${lv>=need?'已習得':'Lv '+need+' 解鎖'}</span></div><p>${d}</p></div>`;
     return `<h4 style="display:flex;align-items:center;gap:8px"><img src="${ALLY_SRC[id][2]}" alt="" style="width:28px;height:28px;border-radius:50%">${D.name}　<small style="opacity:.7">Lv ${lv}</small></h4>`+c(D.skill,D.desc,5)+c(D.skill2,D.desc2,30)+(D.skill3?c('★ '+D.skill3,D.desc3,60):'')}).join('')}
 MENUS.party.tabs=['隊伍編成','隊友技能'];MENUS.party.r=[MENUS.party.r[0],rAllySk];
 
@@ -2632,6 +2635,7 @@ function showTutorial(){const mob=matchMedia('(pointer:coarse)').matches;const e
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v4.7','2026/12/02',['隊友技能隨等級明顯成長：攻擊技能與必殺傷害每級 +1.2%（Lv60 約 ×1.7）','增益技能（小陳硬了、小陳快點、老公加油、蹲廁所）的效果與持續時間隨等級提升','補助型隊友（阿云、阿惠、阿松）攻擊成長提高，補魔量提高']],
  ['v4.6','2026/12/02',['裝備新增圖示（依稀有度顯示不同顏色外框）','所有必殺技強化：傷害 ×2、範圍變大、彈數增加，耗魔提高','生命與魔力自然回復再減慢','隊友必殺可在左側隊友欄切換「自動／手動」，手動時按 I／O／P 或點擊施放','按鍵調整：J 攻擊、K／L 技能、U 必殺、I／O／P 隊友必殺、隊伍改為 G','新玩家第一次進入遊戲會顯示操作與遊玩說明（設定 → 其他 可再看一次）','魔王傷害 ×0.85']],
  ['v4.5','2026/12/02',['魔王傷害調整為 v4.4 的 80%']],
  ['v4.4','2026/12/02',['所有魔王的攻擊傷害再提高 50%']],

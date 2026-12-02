@@ -475,6 +475,11 @@ footer{color:var(--mute);font-size:13px}
 #dmeter .dmr span,#dmeter .dmr b{position:relative;z-index:1;white-space:nowrap;text-shadow:0 1px 2px #000}#dmeter .dmr span{overflow:hidden;text-overflow:ellipsis}#dmeter .dmr b{font-weight:800;color:#fff}#dmeter small{opacity:.7;font-size:9.5px}
 @media (pointer:coarse),(max-width:620px){#dmeter{font-size:9px;padding:2px 3px 3px}#dmeter .dmh{font-size:9px}#dmeter .dmr{padding:1px 3px}#dmeter small{display:none}}
 .rtk{display:flex;gap:14px;align-items:center;margin-bottom:8px}.rtk img{width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,210,140,.6);background:#000;image-rendering:pixelated}.rtk b{font-size:18px;color:#ffe0a8}.rtk small{display:block;opacity:.7}.rtk p{margin:6px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,244,220,.1);border:1px solid rgba(255,220,160,.3);font-size:14px}
+#death{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(60,0,0,.55),rgba(0,0,0,.85))}#death[hidden]{display:none}
+#death .dbox{width:min(440px,92vw);padding:22px 24px;border-radius:16px;text-align:center;background:rgba(20,10,10,.95);border:1px solid rgba(255,100,90,.55);box-shadow:0 0 40px rgba(200,30,30,.4);color:#f4e4d4;font:500 15px/1.6 'Noto Sans TC',sans-serif}
+#death h3{margin:0 0 8px;font:900 30px 'Noto Serif TC',serif;color:#ff8a7a;letter-spacing:.1em}#death b{color:#ffd080}#death .dbt{display:flex;gap:12px;justify-content:center;margin:16px 0 8px}
+#death button{width:150px;height:46px;font:800 16px 'Noto Sans TC',sans-serif;border-radius:10px;cursor:pointer;color:#f4e4d4;background:rgba(50,30,24,.95);border:1px solid rgba(255,200,150,.45)}#death button.pri{background:linear-gradient(180deg,#e05a3a,#a02a1a);border-color:#ff9a7a;color:#fff}
+#death small{opacity:.65;font-size:12px}
 </style>
 </head>
 <body>
@@ -490,7 +495,7 @@ footer{color:var(--mute);font-size:13px}
   <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
   <div id="labels"></div>
   <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
-  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div><div id="dmeter" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="tut" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
+  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div><div id="dmeter" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="tut" hidden></div><div id="death" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
@@ -1401,7 +1406,7 @@ function rParty(){if(swapSlot>=0&&inTown())return rSwap();const town=inTown();co
 /* ===== 存檔 ===== */
 const SV_KEY='arpg-save-';let svCodeTxt='',svMsg='';
 const lsOK=(()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true}catch(e){return false}})();
-function snap(){return{v:1,at:Date.now(),lv:pl.lv,exp:pl.exp,gold:pl.gold,base:pl.base,pts:pl.pts,eq:pl.eq,bag:pl.bag,slot:pl.slot,kills:pl.kills,mats:pl.mats,party:pl.party,owned:pl.owned,alv:ALLY_LV,c1:cleared,c2:cleared2,c3:cleared3,c4:cleared4,sta:STA,bless:pl.bless,time:Math.floor(time)}}
+function snap(){return{v:1,dg:dgSnap(),at:Date.now(),lv:pl.lv,exp:pl.exp,gold:pl.gold,base:pl.base,pts:pl.pts,eq:pl.eq,bag:pl.bag,slot:pl.slot,kills:pl.kills,mats:pl.mats,party:pl.party,owned:pl.owned,alv:ALLY_LV,c1:cleared,c2:cleared2,c3:cleared3,c4:cleared4,sta:STA,bless:pl.bless,time:Math.floor(time)}}
 function applySnap(d){if(!d||typeof d.lv!=='number')throw new Error('bad');pl.lv=d.lv;pl.exp=d.exp||0;pl.gold=d.gold||0;Object.assign(pl.base,d.base||{});pl.pts=d.pts||0;pl.bless=d.bless&&typeof d.bless.lv==='number'?{lv:d.bless.lv,exp:d.bless.exp||0}:{lv:0,exp:0};
   pl.eq={weapon:null,armor:null,acc:null};for(const[k,v]of Object.entries(d.eq||{}))if(!v||ITEMS[v])pl.eq[k]=v;pl.bag=(d.bag||[]).filter(id=>ITEMS[id]);for(const id of Object.values(pl.eq))if(id&&!pl.bag.includes(id))pl.bag.push(id);
   pl.slot=(d.slot||['nose',null]).map(x=>x&&SKILLS[x]?x:null);pl.kills=d.kills||0;pl.mats=migMats(d.mats);
@@ -2068,7 +2073,7 @@ function exitDungeon(dead){fade(()=>{scene='village';document.getElementById('sh
   boss=null;hazards.length=0;waves.length=0;bossBar(false);pl.slow=0;pl.burnP=0;pl.poison=0;pl.x=960*F;pl.y=340*F;pl.dir='down';if(dead){pl.hp=pl.ghost=pl.max;pl.mp=pl.maxMp;for(const a of allies){a.hp=a.max;a.mp=a.maxMp;a.ko=0}}placeParty();say(dead?'全員撤退，回到村子……':'回到灰燼村')})}
 const bbEl=document.getElementById('bossbar');function bossBar(on){bbEl.hidden=!on;if(on&&boss)bbEl.querySelector('i').style.width=(Math.max(0,boss.hp)/boss.max*100)+'%'}
 function hurtPlayer(s,dmg){if(s&&s===boss&&isBig())dmg*=.6;if(s&&s.blindE>0&&Math.random()<.5&&!(pl.inv>0)){pop(pl.x,pl.y-54,'MISS','#c8a0ff');pl.inv=.35;return}dmg*=dmM(pl);if(pl.hp-Math.max(3,dmg-pl.defP)<=0&&pl.hp>0&&!(pl.inv>0))STA.deaths++;if(pl.inv>0)return;if(s&&s.dumb>0)dmg*=.7;engage(s);const dm=Math.round(Math.max(3,dmg-pl.defP));pl.hp=Math.max(0,pl.hp-dm);pop(pl.x,pl.y-54,dm,'#ff9a8a');sfx('hurt');pl.calm=0;pl.inv=1.1;const a=Math.atan2(pl.y-s.y,pl.x-s.x);pl.kx=Math.cos(a)*160;pl.ky=Math.sin(a)*160;if(SET.shake)shake=.2;burst(pl.x,pl.y-14,['#ff8080','#ffffff'],6,50);
-  if(pl.hp<=0){if(scene==='dungeon')exitDungeon(true);else{pl.hp=pl.ghost=pl.max;pl.x=SPX;pl.y=SPY;pl.kx=pl.ky=0;placeParty();say('倒下了……醒來時回到村子廣場')}}}
+  if(pl.hp<=0){if(scene==='dungeon'){if(!deathOn)showDeath()}else{pl.hp=pl.ghost=pl.max;pl.x=SPX;pl.y=SPY;pl.kx=pl.ky=0;placeParty();say('倒下了……醒來時回到村子廣場')}}}
 function hurtAlly(a,dmg,s){if(s&&s===boss&&isBig())dmg*=.6;if(s&&s.blindE>0&&Math.random()<.5&&!(a.inv>0)){pop(a.x,a.y-50,'MISS','#c8a0ff');a.inv=.35;return}dmg*=dmM(a);if(a.ko>0||a.inv>0)return;if(s&&s.dumb>0)dmg*=.7;const dm=Math.round(Math.max(2,dmg-a.def));a.hp=Math.max(0,a.hp-dm);a.inv=1;pop(a.x,a.y-50,dm,'#ff9a8a');sfx('hurt');engage(s);if(a.hp<=0){a.ko=12;a.combat=0;a.target=null;say(a.name+'倒下了……12 秒後會重新站起來')}}
 const near2=(s,o,r)=>Math.hypot(s.x-o.x,s.y-o.y)<r;
 function dumbWander(s,dt){s.t=(s.t||0)+dt;s.hurt=Math.max(0,(s.hurt||0)-dt);if(s.stun>0){s.stun-=dt;return}s.z=s.kind==='bat'?12:s.kind==='ghost'?8:0;if(Math.random()<dt*.8)s.wa=Math.random()*7;const sp=s.kind==='mush'?0:18,mx=Math.cos(s.wa)*sp*dt,my=Math.sin(s.wa)*sp*dt;const kx=(s.kx||0)*dt,ky=(s.ky||0)*dt;s.kx=(s.kx||0)*Math.pow(.002,dt);s.ky=(s.ky||0)*Math.pow(.002,dt);if(!blocked(s.x+mx+kx,s.y,6,3))s.x+=mx+kx;else s.wa+=PI;if(!blocked(s.x,s.y+my+ky,6,3))s.y+=my+ky;else s.wa+=PI;if(mx)s.face=mx<0?-1:1}
@@ -2335,7 +2340,7 @@ function ally2(a,dt){const S=SK2[a.id];if(!S||a.ko>0||(a.lv||1)<S.lv)return;a.sk
 /* 愛心 */
 const HEARTS=[];const HEART_IMG=up2c(spr(['.rr.rr.','rRRrRRr','rRWRRRr','rRRRRRr','.rRRRr.','..rRr..','...r...'],{r:'#5a0a1a',R:'#ff4a6a',W:'#ffd0d8'}));
 function dropHeart(s){if(Math.random()<.05)HEARTS.push({x:s.x,y:s.y,z:6,vz:70,t:0})}
-function updHearts(dt){updFX(dt);updUlt(dt);{const k=keyAim();if(k!==null)pl.aimA=k}
+function updHearts(dt){if(scene==='dungeon'&&pl.hp<=0&&!deathOn&&ONLINE){showDeath();return}updFX(dt);updUlt(dt);{const k=keyAim();if(k!==null)pl.aimA=k}
   if(parts.length>PART_MAX)parts.splice(0,parts.length-PART_MAX);if(FX.length>FX_MAX)FX.splice(0,FX.length-FX_MAX);if(pops.length>POP_MAX)pops.splice(0,pops.length-POP_MAX);for(const k of['def','agi','atk'])TB[k]=Math.max(0,TB[k]-dt);for(const o of[pl].concat(allies))if(o.defB>0)o.defB-=dt;
   for(const a of allies)ally2(a,dt);
   if(!STA.snz&&pl.lv>=30){STA.snz=1;const i=pl.slot.indexOf(null);if(i>=0){pl.slot[i]='sneeze';updateSkillBtns()}say('學會新技能「哈啾」！可在「角色 → 技能」設定');sfx('level')}
@@ -2644,7 +2649,7 @@ function showTutorial(){const mob=matchMedia('(pointer:coarse)').matches;const e
   el.innerHTML=`<div class="tbox"><h3>歡迎來到灰燼村，${escH(PNAME)}！</h3>
   <div class="tcols"><section><h4>🎮 操作方式</h4>${mob?`<ul><li><b>移動</b>：在畫面上拖曳出搖桿</li><li><b>攻擊／交談</b>：右下「攻」</li><li><b>技能</b>：按住技能鍵蓄力，放開施放</li><li><b>必殺</b>：Lv60 後出現綠色「必殺」鍵</li><li><b>隊友必殺</b>：左側隊友欄的「自動／手動」可切換，手動時點它施放</li><li><b>聊天</b>：聊天框右上「💬 聊天」</li></ul>`:
   `<table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr><tr><td>一般攻擊／交談</td><td><kbd>J</kbd>（自動鎖定最近的敵人）</td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友設為手動時）</td></tr><tr><td>角色／背包／隊伍</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>G</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定</td><td><kbd>Esc</kbd></td></tr></table>`}</section>
-  <section><h4>🧭 遊玩方向</h4><ol><li>到村莊<b>最西邊的英雄祭壇</b>，花 500 G 召喚第一位隊友（最多可帶 3 位）。</li><li>往<b>東邊的石門</b>進入地下城，一層一層往下打，擊倒魔王就能解鎖下一層。</li><li>共四章、40 層，每章第 10 層是大魔王。Lv5、30、60 會學會新技能。</li><li>打到的素材可以賣給<b>商人</b>換金幣，或拿到<b>英雄祝福</b>換永久能力。</li><li>廣場右側的<b>排行榜</b>可以和其他玩家比進度。主角倒下會全員撤退回村，記得帶補師、注意血量！</li></ol></section></div>
+  <section><h4>🧭 遊玩方向</h4><ol><li>到村莊<b>最西邊的英雄祭壇</b>，花 500 G 召喚第一位隊友（最多可帶 3 位）。</li><li>往<b>東邊的石門</b>進入地下城，一層一層往下打，擊倒魔王就能解鎖下一層。</li><li>共四章、40 層，每章第 10 層是大魔王。Lv5、30、60 會學會新技能。</li><li>打到的素材可以賣給<b>商人</b>換金幣，或拿到<b>英雄祝福</b>換永久能力。</li><li>廣場右側的<b>排行榜</b>可以和其他玩家比進度。主角倒下時可以選擇在魔王房門口重生繼續挑戰，或退出地下城。</li></ol></section></div>
   <div class="tact"><button type="button" id="tutOk">開始冒險！</button></div><p class="tnote">之後可以在「設定 → 其他 → 遊戲說明」再看一次</p></div>`;
   el.hidden=false;menuOpen='tut';document.getElementById('tutOk').onclick=()=>{el.hidden=true;menuOpen=false;STA.tutDone=1;cloudSave();try{wrap.focus({preventScroll:true})}catch(_){}}}
 
@@ -2695,8 +2700,36 @@ MENUS.rest={title:'英雄休憩所',tabs:['聊天'],r:[rRest]};
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act="restnext"]');if(!b)return;restLine++;sfx('talk');renderMenu()});
 function nearRester(){if(scene!=='village')return null;let best=null,bd=34;for(const r of RESTERS){const d=Math.hypot(pl.x-r.x,pl.y-r.y);if(d<bd){bd=d;best=r}}return best}
 
+
+/* --- 死亡視窗：繼續挑戰（魔王房門口重生）或退出地下城 --- */
+var deathOn=false;
+function showDeath(){deathOn=true;menuOpen='death';sfx('hurt');const el=document.getElementById('death');const bossFight=!!(boss&&boss.active&&boss.hp>0);
+  el.innerHTML=`<div class="dbox"><h3>你倒下了……</h3><p>${bossFight?`${bossNm(curFloor,curCh)} 還剩 <b>${Math.ceil(boss.hp/boss.max*100)}%</b> 血量。`:''}要從魔王房門口重新出發，還是先撤退回村子？</p><div class="dbt"><button type="button" id="dCont" class="pri">⚔ 繼續挑戰</button><button type="button" id="dExit">🏠 退出地下城</button></div><small>繼續挑戰：全隊血量魔力補滿，在魔王房門口重生，魔王血量會回滿</small></div>`;el.hidden=false;
+  document.getElementById('dCont').onclick=()=>{hideDeath();respawnAtDoor()};document.getElementById('dExit').onclick=()=>{hideDeath();exitDungeon(true)}}
+function hideDeath(){deathOn=false;document.getElementById('death').hidden=true;if(menuOpen==='death')menuOpen=false}
+function respawnAtDoor(){const D=DG,[bx,by,bw,bh]=D.R.boss,cx=(bx+bw/2)*TS,cy=(by+bh/2)*TS;let tx=0,ty=0;for(const[i,j]of D.doorTiles){tx+=i;ty+=j}tx=(tx/D.doorTiles.length+.5)*TS;ty=(ty/D.doorTiles.length+.5)*TS;
+  const dx=tx-cx,dy=ty-cy,L=Math.hypot(dx,dy)||1;let px=tx+dx/L*TS*1.8,py=ty+dy/L*TS*1.8;for(let k=0;k<6&&D.solidAt(px,py);k++){px+=dx/L*TS*.5;py+=dy/L*TS*.5}
+  pl.x=px;pl.y=py;pl.kx=pl.ky=0;pl.hp=pl.ghost=pl.max;pl.mp=pl.maxMp;pl.slow=0;pl.burnP=0;pl.poison=0;pl.stun=0;pl.inv=2;
+  for(const a of allies){a.hp=a.max;a.mp=a.maxMp;a.ko=0;a.target=null;a.combat=0}placeParty();hazards.length=0;waves.length=0;if(typeof JUD!=='undefined'){JUD.on=false;JUD.cd=null}
+  if(boss&&boss.hp>0){boss.hp=boss.ghost=boss.max;boss.active=false;boss.aggro=false;boss.state='idle';boss.st=1;const[bx2,by2]=DG.bossPos;boss.x=bx2*TS+16;boss.y=by2*TS+24}
+  slimes.forEach(m=>{if(m.summon)m.hp=0});DG.door=false;bossBar(false);burst(pl.x,pl.y-20,['#ffe070','#ffffff'],24,90);say('在魔王房門口重新站起來了！')}
+
+
+/* --- 地下城中途存檔 --- */
+function dgSnap(){if(scene!=='dungeon'||!DG||deathOn)return null;try{
+  const mobs=slimes.filter(m=>m.hp>0&&m.kind!=='boss'&&!m.summon).map(m=>[m.kind,Math.round(m.x),Math.round(m.y),Math.round(m.hp),Math.round(m.max),m.exp||0,m.dmg||0]);
+  const rooms=Object.entries(DG.R).filter(([k,r])=>Array.isArray(r)&&r.seen).map(([k])=>k);
+  return{ch:curCh,f:curFloor,x:Math.round(pl.x),y:Math.round(pl.y),mobs,bh:boss?Math.max(0,Math.round(boss.hp)):-1,ch2:DG.chests.map(c=>[c.open?1:0,c.hidden?1:0,c.item||'',c.extra||'',c.pool?1:0]),rooms,t:Date.now()}}catch(e){return null}}
+function resumeDungeon(d){if(!d||!d.f)return;enterDungeon(d.f,d.ch);let tries=0;const iv=setInterval(()=>{if(++tries>40){clearInterval(iv);return}if(scene!=='dungeon'||curFloor!==d.f||curCh!==d.ch||fading)return;clearInterval(iv);
+  const B=slimes.find(m=>m.kind==='boss');slimes.length=0;for(const[k,x,y,hp,mx,ex,dm]of d.mobs){if(!MOBDEF[k])continue;const m=mob(k,0,0);m.x=x;m.y=y;m.max=mx;m.hp=m.ghost=hp;m.exp=ex;if(dm)m.dmg=dm;slimes.push(m)}
+  if(B&&d.bh!==0){if(d.bh>0)B.hp=B.ghost=Math.min(B.max,d.bh);slimes.push(B)}else if(B&&d.bh===0){boss=null}
+  (d.ch2||[]).forEach((c,i)=>{const C=DG.chests[i];if(!C)return;C.open=!!c[0];C.hidden=!!c[1];if(c[4]){C.item=c[2]||null;C.extra=c[3]||null}if(!C.hidden&&!objs.includes(C.obj))objs.push(C.obj)});
+  const px=pl.x,py=pl.y;for(const k of d.rooms||[]){const r=DG.R[k];if(!Array.isArray(r))continue;pl.x=(r[0]+r[2]/2)*TS;pl.y=(r[1]+r[3]/2)*TS;try{miniReveal(DG)}catch(e){}}
+  pl.x=d.x||px;pl.y=d.y||py;placeParty();say('已回到上次離開的地下城位置（'+curCh+'-'+curFloor+'）')},100)}
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v5.3','2026/12/03',['主角倒下不再直接撤退：跳出視窗選擇「繼續挑戰」（在魔王房門口重生、全隊補滿）或「退出地下城」','地下城可以中途存檔：下次登入會回到同一層、同樣的位置，已打倒的魔物不會復活']],
  ['v5.2','2026/12/02',['伺服器自動廣播改為每天 8:00～22:00 每個整點一次：報時＋提醒休息、喝水等關心小語（早安、午餐、晚餐、晚安有專屬內容），22:00 為當天最後一次廣播']],
  ['v5.1','2026/12/02',['英雄休憩所：走近休息中的隊友按 J 可以聊天，並查看他的三個技能']],
  ['v5.0','2026/12/02',['自然回復加快：地城內生命 2／秒、魔力 0.2／秒（隊友同步），村莊休息區回復更快','第三、四章魔物血量下修約 20～45%，擊殺時間平順銜接第二章','魔王戰時小地圖下方顯示 4 人傷害輸出排名']],
@@ -2744,7 +2777,7 @@ const CHANGELOG=[
   acc.value=NET.lastAcc();$('gMode').textContent=NET.mode==='firebase'?'連線中…':'本機測試模式（尚未設定 Firebase）';
   let loaded=null;
   async function enter(){busy(true);info('進入灰燼村……');await Promise.all([heroReady,extraReady,allyReady]);await new Promise(r=>setTimeout(r,450));
-    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}setPName(NET.hero);ONLINE=true;bgmStart();setTimeout(autoAnn,3000);setTimeout(updCrowns,2500);if(!STA.tutDone)setTimeout(showTutorial,1200);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
+    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}const dgRes=loaded&&loaded.dg;setPName(NET.hero);ONLINE=true;bgmStart();setTimeout(autoAnn,3000);setTimeout(updCrowns,2500);if(!STA.tutDone)setTimeout(showTutorial,1200);if(dgRes)setTimeout(()=>resumeDungeon(dgRes),900);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
     try{wrap.focus({preventScroll:true})}catch(_){}say(`歡迎，${PNAME}！按 💬${matchMedia('(pointer:coarse)').matches?'':'（或 Enter）'}可以和其他玩家聊天`);cloudSave()}
   async function go(reg){const a=acc.value.trim(),e=NET.validAcc(a);if(e)return err(e);busy(true);info(reg?'註冊中……':'登入中……');
     try{const r=reg?await NET.register(a):await NET.login(a);loaded=r.save;busy(false);

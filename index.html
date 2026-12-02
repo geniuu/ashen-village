@@ -453,6 +453,10 @@ footer{color:var(--mute);font-size:13px}
 @media (pointer:coarse),(max-width:620px){#cutin{top:24%}#cutin img{width:56px;height:56px}#cutin b{font-size:24px}#cutin small{font-size:11px}}
 .ahud .acd{display:flex!important;flex-direction:row!important;align-items:center;gap:4px;margin-top:2px;width:auto!important;height:auto!important;background:none!important}.ahud .acd i{display:block!important;flex:none;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.7)}.ahud .acd i.rdy{box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 5px currentColor}
 @media (pointer:coarse),(max-width:620px){.ahud .acd{gap:3px;margin-top:1px}.ahud .acd i{width:7px;height:7px}}
+#ontoast{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 14px);transform:translateX(-50%);z-index:28;display:flex;align-items:center;gap:8px;padding:7px 16px;border-radius:99px;background:rgba(10,14,24,.88);border:1px solid rgba(120,220,150,.6);box-shadow:0 4px 16px rgba(0,0,0,.5);font:600 14px 'Noto Sans TC',sans-serif;color:#eef6ea;white-space:nowrap;pointer-events:none}
+#ontoast[hidden]{display:none}#ontoast i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}#ontoast b{color:#9cd8ff}#ontoast small{opacity:.7;font-size:12px}
+#ontoast.show{animation:annIn .45s cubic-bezier(.2,1.4,.4,1)}
+@media (pointer:coarse),(max-width:620px){#ontoast{top:calc(max(8px,env(safe-area-inset-top)) + 196px);font-size:12px;padding:5px 12px}}
 </style>
 </head>
 <body>
@@ -468,7 +472,7 @@ footer{color:var(--mute);font-size:13px}
   <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
   <div id="labels"></div>
   <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
-  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
+  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
@@ -787,6 +791,7 @@ function placeAll(){
   {const H=makeHouse(70,ROOFS[1],7);const o=putObj(H.img,240,118,-(H.w>>1),-H.h+1,[-(H.w>>1)+1,-30,H.w-2,30],null,0,H.w/2);for(const[wx,wy]of H.wins)lights.push({x:240-(H.w>>1)+wx,y:118-H.h+1+wy,r:20,col:'#ffb050',f:2});putObj(BANNER,208,122,-1,-47,[0,-2,3,2],null,0,3);putObj(BANNER,270,122,-1,-47,[0,-2,3,2],null,0,3)}
   {const AL=spr(ALTAR_ROWS,ALTAR_PAL);putObj(AL,42,252,-13,-21,[-12,-6,24,6],null,0,14);lights.push({x:42,y:236,r:40,col:'#b060ff',f:1,purple:true})}
   {const H=makeHouse(74,ROOFS[0],8);putObj(H.img,120,588,-(H.w>>1),-H.h+1,[-(H.w>>1)+1,-30,H.w-2,30],null,0,H.w/2);for(const[wx,wy]of H.wins)lights.push({x:120-(H.w>>1)+wx,y:588-H.h+1+wy,r:20,col:'#ffb050',f:2});for(let x=40;x<200;x+=16)putObj(FENCE,x,664,0,-11,[0,-3,16,3],null,0,6);putObj(POST,200,664,0,-11,[0,-3,4,3]);putObj(LAMP,176,596,-4,-27,[-2,-2,4,2],null,0,4);lights.push({x:176,y:572,r:46,col:'#ffb050',f:1})}
+  putObj(BLESS_IMG,BLESS.x,BLESS.y,-22,-45,[-21,-6,42,6],null,0,22);lights.push({x:BLESS.x,y:BLESS.y-30,r:44,col:'#ffd070',f:1},{x:BLESS.x,y:BLESS.y-14,r:18,col:'#7ad0ff',f:3});
   for(const[x,y]of[[452,90],[472,94],[494,90],[456,124],[478,128],[500,122],[520,104]])putObj(GRAVE,x,y,-5,-10,[-5,-3,10,3],null,0,6);
   putObj(DEADS[0],530,86,-15,-41,[-3,-3,6,3],'dead',-2,8);
   for(const[x,y]of[[440,140],[512,140],[462,72],[534,124]]){putObj(MUSH,x,y,-2,-4,null,null,0,3);lights.push({x,y:y-2,r:14,col:'#40e0d0',f:3})}
@@ -863,7 +868,7 @@ function setDlgFace(n,ex){const c=document.getElementById('dface'),g=c.getContex
   const C=n.custom,im=C?C.dirs.down[C.idle]:n.img;if(!im)return;const sw=Math.min(im.width,Math.round(im.height*.48));g.fillStyle='#1e243a';g.fillRect(0,0,56,56);g.drawImage(im,(im.width-sw)>>1,0,sw,sw,0,0,56,56)}
 function showLine(){const[ex,txt]=parseLine(talk.lines[talk.i]);talk.txt=txt.replace(/阿祥/g,PNAME);setDlgFace(talk.n,ex)}
 function openTalk(n){sfx('talk');document.getElementById('keys').style.opacity=0;let L=n.lines;if(cleared[1]&&n.after&&!n.afterSeen){L=n.after;n.afterSeen=1}else{const sets=[n.lines,...(n.more||[])];L=sets[(n.ti2||0)%sets.length];n.ti2=(n.ti2||0)+1}talk={n,i:0,c:0,lines:L};dn.textContent=n.name;dt.textContent='';dlg.hidden=false;showLine()}
-function stepTalk(){sfx('talk');const L=talk.txt;if(talk.c<L.length){talk.c=L.length;dt.textContent=L;return}talk.i++;talk.c=0;if(talk.i>=talk.lines.length){const wasT=talk.n.id==='traveler',wasM=talk.n.id==='merchant';talk=null;dlg.hidden=true;if(wasT)setTimeout(()=>openMenu('achv'),60);if(wasM)setTimeout(()=>openMenu('shop'),60);return}dt.textContent='';showLine()}
+function stepTalk(){sfx('talk');const L=talk.txt;if(talk.c<L.length){talk.c=L.length;dt.textContent=L;return}talk.i++;talk.c=0;if(talk.i>=talk.lines.length){const wasT=talk.n.id==='traveler',wasM=talk.n.id==='merchant',wasE=talk.n.id==='elder';if(wasE)setTimeout(()=>{chiefMsg='';openMenu('chief')},60);talk=null;dlg.hidden=true;if(wasT)setTimeout(()=>openMenu('achv'),60);if(wasM)setTimeout(()=>openMenu('shop'),60);return}dt.textContent='';showLine()}
 
 /* ================= 更新 ================= */
 function updateNPCs(dtm){for(const n of NPCS){n.blinkT-=dtm;if(n.blinkT<0)n.blinkT=2.5+Math.random()*3;const dx0=pl.x-n.x,dy0=pl.y-n.y,dpl=Math.hypot(dx0,dy0),engaged=(talk&&talk.n===n)||dpl<46;
@@ -989,7 +994,7 @@ function hpBar(wx,wy,w,f,gf,me){const x=Math.round(wx)-camX-(w>>1),y=Math.round(
   ctx.fillStyle=col[0];ctx.fillRect(x,y,fw,ih);ctx.fillStyle=col[1];ctx.fillRect(x,y,fw,1);}
 const labelsEl=document.getElementById('labels'),LBL=new Map();
 function label(key,text,me){let el=LBL.get(key);if(!el){el=document.createElement('span');el.textContent=text;el.className=me?'me':'npc';labelsEl.appendChild(el);LBL.set(key,el)}return el}
-function placeLabels(){if(scene!=='village')for(const n of NPCS){const el=LBL.get(n.id);if(el)el.style.display='none'}for(const[k,el]of LBL)if(k.startsWith('al_')&&!allies.find(a=>'al_'+a.id===k))el.style.display='none';const items=(scene==='village'?NPCS:[]).map(n=>[n.id,n.name,n.x,n.y+3,false]);for(const a of allies)items.push(['al_'+a.id,a.name,a.x,a.y-(a.custom?a.custom.h-a.custom.foot:46)-1,true]);items.push(['me',PNAME,pl.x,pl.y-(pl.custom?pl.custom.h-pl.custom.foot:48)-1,true]);for(const[k,el]of LBL)if((k.startsWith('bd_')||k.startsWith('rh_'))&&(scene!=='village'||(k.startsWith('rh_')&&!RESTERS.find(r=>'rh_'+r.id===k))))el.style.display='none';if(scene==='village'){items.push(['bd_altar','英雄祭壇',42*F,212*F,false],['bd_rank','排行榜',378*F,300*F,false],['bd_rest','英雄休憩所',120*F,520*F,false],['bd_chief','村長家',240*F,52*F,false]);for(const r of RESTERS)items.push(['rh_'+r.id,r.name,r.x,r.y-(r.custom.h-r.custom.foot)-1,false])}
+function placeLabels(){if(scene!=='village')for(const n of NPCS){const el=LBL.get(n.id);if(el)el.style.display='none'}for(const[k,el]of LBL)if(k.startsWith('al_')&&!allies.find(a=>'al_'+a.id===k))el.style.display='none';const items=(scene==='village'?NPCS:[]).map(n=>[n.id,n.name,n.x,n.y+3,false]);for(const a of allies)items.push(['al_'+a.id,a.name,a.x,a.y-(a.custom?a.custom.h-a.custom.foot:46)-1,true]);items.push(['me',PNAME,pl.x,pl.y-(pl.custom?pl.custom.h-pl.custom.foot:48)-1,true]);for(const[k,el]of LBL)if((k.startsWith('bd_')||k.startsWith('rh_'))&&(scene!=='village'||(k.startsWith('rh_')&&!RESTERS.find(r=>'rh_'+r.id===k))))el.style.display='none';if(scene==='village'){items.push(['bd_altar','英雄祭壇',42*F,212*F,false],['bd_rank','排行榜',378*F,300*F,false],['bd_rest','英雄休憩所',120*F,520*F,false],['bd_bless','英雄祝福',BLESS.x*F,(BLESS.y-48)*F,false],['bd_chief','村長家',240*F,52*F,false]);for(const r of RESTERS)items.push(['rh_'+r.id,r.name,r.x,r.y-(r.custom.h-r.custom.foot)-1,false])}
   stepOPS();opItems(items);for(const[k,t,wx,wy,me]of items){const el=label(k,t,me),sx=(wx-camX)*CS+offX,sy=(wy-camY)*CS+offY,on=!(talk&&!me&&talk.n.id!==k)&&sx>-60&&sx<wrap.clientWidth+60&&sy>-20&&sy<wrap.clientHeight+40;
     el.style.display=on?'':'none';if(on){el.style.left=sx.toFixed(1)+'px';el.style.top=sy.toFixed(1)+'px'}}}
 function drawFire(X,Y,w){const t=Math.floor(time*12);for(let y=0;y<11;y++){const half=Math.max(0,Math.round((w/2)*(1-y/11)*(1+.25*Math.sin(t*1.3+y))));const sway=Math.round(Math.sin(t*.9+y*.7)*(y/6));
@@ -1017,7 +1022,7 @@ function render(){
     :()=>ctx.drawImage(o.img,o.x-camX+o.ox,o.y-camY+o.oy)}));
   for(const s of slimes)list.push({y:s.y,f:s.kind&&s.kind!=='slime'&&s.kind!=='gslime'?()=>drawMob(s):()=>{const bob=s.hop<=0&&Math.sin(time*7+s.x)>.3?1:0;ctx.drawImage(s.hurt>0?up2c(SLIME_W):s.poison?SLIME_P:s.kind==='gslime'?MOBIMG.gslime:up2c(SLIME),Math.round(s.x)-camX-12,Math.round(s.y-s.z)-camY-19+bob)}});
   list.push({y:pl.y,f:drawPlayer});for(const a of allies)list.push({y:a.y,f:()=>drawAlly(a)});if(scene==='village')for(const r of RESTERS)list.push({y:r.y,f:()=>{const X=Math.round(r.x)-camX,Y=Math.round(r.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);drawCustom(r.custom,X,Y,r.dir,r.moving,r.walk,0,r)}});if(zkids.length&&(!boss||boss.hp<=0||scene!=='dungeon'))zkids.length=0;for(const k of zkids)list.push({y:k.y,f:()=>drawKid(k)});
-  if(scene==='village')for(const o of OPS.values())list.push({y:o.y,f:()=>drawOP(o)});if(isAdmin()&&scene==='village')list.push({y:MEGA.y*F,f:drawMega});list.sort((a,b)=>a.y-b.y);for(const it of list)it.f();
+  if(scene==='village')for(const o of OPS.values())list.push({y:o.y,f:()=>drawOP(o)});if(isAdmin()&&scene==='village')list.push({y:MEGA.y*F,f:drawMega});list.sort((a,b)=>a.y-b.y);for(const it of list)it.f();drawCrowns();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life*3);ctx.fillStyle=q.col;ctx.fillRect(Math.round(q.x)-camX,Math.round(q.y)-camY,1,1)}
   drawCoins();drawMats();ctx.globalAlpha=1;lighting();drawWeather();drawBlind();
   for(const f of flies){const x=Math.round(f.x+Math.sin(time*.7+f.ph)*12)-camX,y=Math.round(f.y+Math.cos(time*.5+f.ph)*8)-camY;if(Math.sin(time*3+f.ph)>-.3){ctx.fillStyle='#b8ffe8';ctx.fillRect(x,y,1,1)}}
@@ -1234,7 +1239,7 @@ const SLOTN={weapon:'武器',armor:'防具',acc:'飾品'},STATN={str:'力量',vi
 const STATD={str:'提升攻擊力（每點 +2）',vit:'提升生命上限與防禦',int:'提升魔力上限與魔法攻擊（彈鼻屎）',agi:'提升移動速度'};
 const SKILLS={nose:{name:'彈鼻屎',mp:6,cd:3,range:256,lv:5,el:'毒',desc:'單體毒屬性魔法攻擊：按住先挖鼻孔蓄力（至少 0.4 秒），放開後用手指把鼻屎彈向鎖定的敵人。蓄力越久傷害越高（90%～200% 魔法攻擊力），並有 30%～70% 機率讓敵人中毒 4 秒，每秒受到傷害。傷害隨「智力」提升。'}};
 Object.assign(pl,{base:{str:5,vit:5,int:5,agi:5},pts:5,eq:{weapon:'w1',armor:'a1',acc:null},bag:Object.keys(ITEMS),slot:['nose',null],kills:0,spin:0,dash:0,cd:0,atkP:10,defP:2,spd:92});
-function totals(){const t={...pl.base,atk:0,def:0,mp:0};for(const id of Object.values(pl.eq)){if(!id)continue;const it=ITEMS[id];for(const k of['str','vit','int','agi','atk','def','mp'])if(it[k])t[k]+=it[k]}return t}
+function totals(){const t={...pl.base,atk:0,def:0,mp:0};{const bb=blessStats();for(const k in bb)t[k]+=bb[k]}for(const id of Object.values(pl.eq)){if(!id)continue;const it=ITEMS[id];for(const k of['str','vit','int','agi','atk','def','mp'])if(it[k])t[k]+=it[k]}return t}
 function derive(t){return{max:60+t.vit*8+pl.lv*10,maxMp:20+t.int*4+t.mp+pl.lv*2,atk:4+t.str*2+t.atk,matk:Math.round(4+t.int*2.5)+pl.lv,def:Math.floor(t.vit/2)+t.def,spd:Math.round(92+36*(1-Math.exp(-t.agi/30)))}}
 function recalc(full){const d=derive(totals()),hr=pl.max?pl.hp/pl.max:1;pl.max=d.max;pl.maxMp=d.maxMp;pl.atkP=d.atk;pl.matkP=d.matk;pl.defP=d.def;pl.spd=d.spd;
   if(full){pl.hp=pl.max;pl.mp=pl.maxMp}else{pl.hp=Math.max(1,Math.min(pl.max,Math.round(pl.max*hr)));pl.mp=Math.min(pl.mp,pl.maxMp)}pl.ghost=Math.min(Math.max(pl.ghost,pl.hp),pl.max)}
@@ -1369,8 +1374,8 @@ function rParty(){if(swapSlot>=0&&inTown())return rSwap();const town=inTown();co
 /* ===== 存檔 ===== */
 const SV_KEY='arpg-save-';let svCodeTxt='',svMsg='';
 const lsOK=(()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true}catch(e){return false}})();
-function snap(){return{v:1,at:Date.now(),lv:pl.lv,exp:pl.exp,gold:pl.gold,base:pl.base,pts:pl.pts,eq:pl.eq,bag:pl.bag,slot:pl.slot,kills:pl.kills,mats:pl.mats,party:pl.party,owned:pl.owned,alv:ALLY_LV,c1:cleared,c2:cleared2,c3:cleared3,c4:cleared4,sta:STA,time:Math.floor(time)}}
-function applySnap(d){if(!d||typeof d.lv!=='number')throw new Error('bad');pl.lv=d.lv;pl.exp=d.exp||0;pl.gold=d.gold||0;Object.assign(pl.base,d.base||{});pl.pts=d.pts||0;
+function snap(){return{v:1,at:Date.now(),lv:pl.lv,exp:pl.exp,gold:pl.gold,base:pl.base,pts:pl.pts,eq:pl.eq,bag:pl.bag,slot:pl.slot,kills:pl.kills,mats:pl.mats,party:pl.party,owned:pl.owned,alv:ALLY_LV,c1:cleared,c2:cleared2,c3:cleared3,c4:cleared4,sta:STA,bless:pl.bless,time:Math.floor(time)}}
+function applySnap(d){if(!d||typeof d.lv!=='number')throw new Error('bad');pl.lv=d.lv;pl.exp=d.exp||0;pl.gold=d.gold||0;Object.assign(pl.base,d.base||{});pl.pts=d.pts||0;pl.bless=d.bless&&typeof d.bless.lv==='number'?{lv:d.bless.lv,exp:d.bless.exp||0}:{lv:0,exp:0};
   pl.eq={weapon:null,armor:null,acc:null};for(const[k,v]of Object.entries(d.eq||{}))if(!v||ITEMS[v])pl.eq[k]=v;pl.bag=(d.bag||[]).filter(id=>ITEMS[id]);for(const id of Object.values(pl.eq))if(id&&!pl.bag.includes(id))pl.bag.push(id);
   pl.slot=(d.slot||['nose',null]).map(x=>x&&SKILLS[x]?x:null);pl.kills=d.kills||0;pl.mats=migMats(d.mats);
   pl.owned=Array.isArray(d.owned)?d.owned.filter(x=>ALLY_DEF[x]):ROSTER.slice();pl.party=(d.party||[null,null,null]).map(x=>x&&ALLY_DEF[x]&&pl.owned.includes(x)?x:null);for(const k in d.alv||{})if(ALLY_LV[k])ALLY_LV[k]=d.alv[k];
@@ -2089,11 +2094,11 @@ function openChest(ch){if(ch.open)return;ch.open=true;STA.chests++;sfx('level');
 function drawChest(o){const ch=o.chest,c2=up2c(ch.open?CHEST_O:CHEST);ctx.drawImage(SH.rock,o.x-camX-16,o.y-camY-8);ctx.drawImage(c2,o.x-camX-(c2.width>>1),o.y-camY-c2.height+2);if(!ch.open&&Math.sin(time*4)>.5){ctx.fillStyle='#fff4c0';ctx.fillRect(o.x-camX+8,o.y-camY-22,1,3);ctx.fillRect(o.x-camX+7,o.y-camY-21,3,1)}}
 function drawStairsObj(o){const X=o.x-camX,Y=o.y-camY;for(let k=0;k<4;k++){ctx.fillStyle=k%2?'#5a5464':'#7a7488';ctx.fillRect(X-26+k*3,Y-34+k*9,52-k*6,8)}ctx.globalAlpha=.4+Math.sin(time*3)*.2;ctx.fillStyle='#8ab8ff';ctx.fillRect(X-22,Y-36,44,3);ctx.globalAlpha=1}
 let nearAct=null;
-function sceneInteract(){nearAct=null;if(scene==='village'){if(Math.hypot(pl.x-42*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-378*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(isAdmin()&&Math.hypot(pl.x-MEGA.x*F,pl.y-MEGA.y*F)<48)nearAct={k:'mega',l:'廣',t:'按 J 使用大聲公'};if(Math.hypot(pl.x-960*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
+function sceneInteract(){nearAct=null;if(scene==='village'){if(Math.hypot(pl.x-42*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-378*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-BLESS.x*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};if(isAdmin()&&Math.hypot(pl.x-MEGA.x*F,pl.y-MEGA.y*F)<48)nearAct={k:'mega',l:'廣',t:'按 J 使用大聲公'};if(Math.hypot(pl.x-960*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
   else{if(Math.hypot(pl.x-DG.exitA.x,pl.y-DG.exitA.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};if(!DG.exitB.hidden&&Math.hypot(pl.x-DG.exitB.x,pl.y-DG.exitB.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};
     for(const ch of DG.chests)if(!ch.hidden&&!ch.open&&Math.hypot(pl.x-ch.x,pl.y-ch.y)<44)nearAct={k:'chest',l:'開',t:'按 J 打開寶箱',ch}}
   if(nearAct&&time-archMsg>3.5){archMsg=time;say(nearAct.t)}}
-function doInteract(){if(!nearAct)return false;if(nearAct.k==='enter')openMenu('floor');else if(nearAct.k==='altar')openMenu('altar');else if(nearAct.k==='rank')openRank();else if(nearAct.k==='mega'){megaMsg='';openMenu('mega')}else if(nearAct.k==='exit')exitDungeon(false);else if(nearAct.k==='chest')openChest(nearAct.ch);return true}
+function doInteract(){if(!nearAct)return false;if(nearAct.k==='enter')openMenu('floor');else if(nearAct.k==='altar')openMenu('altar');else if(nearAct.k==='rank')openRank();else if(nearAct.k==='bless'){blessMsg='';openMenu('bless')}else if(nearAct.k==='mega'){megaMsg='';openMenu('mega')}else if(nearAct.k==='exit')exitDungeon(false);else if(nearAct.k==='chest')openChest(nearAct.ch);return true}
 
 const EXTRA_LINES={
  elder:{more:[['[思考]那扇石門是三百年前封住的。','[擔心]傳說底下住著一隻會吞掉燈火的大史萊姆……','[通常]阿祥，進去之前記得先跟隊友準備好。'],['[開心]阿瑜、阿惠、阿雅都是村裡最可靠的孩子。','[通常]有她們跟著你，我就放心多了。']],after:['[驚訝]你們……真的打倒了黏液之王？','[開心]哈哈哈！灰燼村有救了！','[思考]不過第二層的封印還在，休息夠了再出發吧。']},
@@ -2160,9 +2165,9 @@ const RANKB=(()=>{const c=cv(28,30),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fil
   R('#ffd040',12,11,4,1);R('#ffe890',13,12,2,1);
   return c})();
 function rankProg(){const cs=[cleared,cleared2,cleared3,cleared4];let pr='尚未通關';for(let c=0;c<4;c++){const f=Object.keys(cs[c]).filter(k=>cs[c][k]).map(Number);if(f.length)pr=`第${'一二三四'[c]}章 ${c+1}-${Math.max(...f)}`}return pr}
-function boardEntry(){return{n:PNAME,lv:pl.lv,prog:totalCleared(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,at:Date.now()}}
+function boardEntry(){return{n:PNAME,lv:pl.lv,exp:pl.exp,prog:totalCleared(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,at:Date.now()}}
 let RANK=null,rankErr='';
-const RKS=[['prog','冒險進度',e=>`<b>${escH(e.pr||'尚未通關')}</b><small>Lv ${e.lv||1}</small>`,(a,b)=>(b.prog||0)-(a.prog||0)||(b.lv||0)-(a.lv||0)],
+const RKS=[['lv','等級',e=>`<b>Lv ${e.lv||1}</b>`,(a,b)=>(b.lv||0)-(a.lv||0)||(b.exp||0)-(a.exp||0)],['prog','冒險進度',e=>`<b>${escH(e.pr||'尚未通關')}</b><small>Lv ${e.lv||1}</small>`,(a,b)=>(b.prog||0)-(a.prog||0)||(b.lv||0)-(a.lv||0)],
   ['gold','累積金幣',e=>`<b>${(e.gold||0).toLocaleString()} G</b>`,(a,b)=>(b.gold||0)-(a.gold||0)],
   ['kills','擊殺魔物',e=>`<b>${(e.kills||0).toLocaleString()} 隻</b>`,(a,b)=>(b.kills||0)-(a.kills||0)],
   ['boss','擊殺魔王',e=>`<b>${(e.boss||0).toLocaleString()} 次</b>`,(a,b)=>(b.boss||0)-(a.boss||0)]];
@@ -2458,8 +2463,63 @@ setInterval(()=>{if(!ahudC)return;allies.forEach((a,i)=>{const r=ahudC.children[
   const lv=a.lv||1,D=[[5,a.skT||0,ALLY_COST[a.id][1],'#7ab8ff',ALLY_DEF[a.id].skill],[30,a.sk2T||0,SK2[a.id]?SK2[a.id].cd:1,'#ffd060',ALLY_DEF[a.id].skill2],[60,a.sk3T||0,ULT[a.id]?ULT[a.id].cd:1,'#ff6a9a',ALLY_DEF[a.id].skill3]];
   D.forEach(([need,rem,max,col,nm],j)=>{const d=c.children[j];const show=lv>=need&&nm;d.style.display=show?'':'none';if(!show)return;const f=a.ko>0?1:Math.max(0,Math.min(1,rem/max));d.style.background=f>0?`conic-gradient(rgba(20,22,34,.95) 0 ${(f*360).toFixed(0)}deg, ${col} 0)`:col;d.classList.toggle('rdy',f===0);d.title=nm})})},120);
 
+
+/* --- 村長：重置數值點數 --- */
+const RESET_COST=10000;let chiefMsg='';
+function rChief(){const used=['str','vit','int','agi'].reduce((t,k)=>t+(pl.base[k]-5),0);
+  return `<p class="lead">村長艾德溫：「年輕人，走錯路不要緊。只要 ${RESET_COST.toLocaleString()} 金幣，我能讓你的能力回到起點，重新分配。」</p>
+  <div class="cur"><small>目前已分配</small><b>力量 ${pl.base.str}・體力 ${pl.base.vit}・智力 ${pl.base.int}・敏捷 ${pl.base.agi}</b><span>已投入 ${used} 點・未分配 ${pl.pts} 點（英雄祝福的加成不會被重置）</span></div>
+  <div class="svrow"><button data-act="statreset" ${used>0&&pl.gold>=RESET_COST?'':'disabled'}>重置數值點數（${RESET_COST.toLocaleString()} G）</button></div>
+  ${chiefMsg?`<p class="lead" style="color:#9cf0a0">${chiefMsg}</p>`:''}${used<=0?'<p class="hint2">目前沒有已分配的點數。</p>':pl.gold<RESET_COST?'<p class="hint2">金幣不足。</p>':''}`}
+MENUS.chief={title:'村長家',tabs:['重置數值'],r:[rChief]};
+/* --- 英雄祝福 --- */
+pl.bless=pl.bless||{lv:0,exp:0};
+const BLESS={x:272,y:600},BLESS_ORDER=['str','vit','int','agi'],BLESS_NM={str:'力量',vit:'體力',int:'智力',agi:'敏捷'};
+const blessNeed=lv=>300+lv*150;
+function blessStats(){const n=(pl.bless&&pl.bless.lv)||0,o={};['str','vit','int','agi'].forEach((k,i)=>o[k]=Math.max(0,Math.ceil((n-i)/4)));return o}
+const blessExp=n=>matVal(n);
+let blessMsg='';
+function blessGive(list){let gain=0,cnt=0;for(const[n,c]of list){if(!(pl.mats[n]>0))continue;const k=Math.min(c,pl.mats[n]);pl.mats[n]-=k;if(!pl.mats[n])delete pl.mats[n];gain+=blessExp(n)*k;cnt+=k}if(!cnt)return;
+  const B=pl.bless,lv0=B.lv;B.exp+=gain;const ups=[];while(B.exp>=blessNeed(B.lv)){B.exp-=blessNeed(B.lv);ups.push(BLESS_ORDER[B.lv%4]);B.lv++}
+  recalc(false);blessMsg=`繳交 ${cnt} 個素材，獲得祝福經驗 ${gain.toLocaleString()}`+(ups.length?`，祝福等級 ${lv0} → ${B.lv}（${ups.map(k=>BLESS_NM[k]+'+1').join('、')}）`:'');
+  if(ups.length){sfx('level');burst(pl.x,pl.y-20,['#ffe070','#ffffff','#ffb040'],30,100);fxPillar(pl.x,pl.y,'#ffd060',1.2);logLoot(`英雄祝福提升到 <b class="ac">Lv ${B.lv}</b>`)}else sfx('ui')}
+function rBless(){const B=pl.bless,st=blessStats(),nx=BLESS_ORDER[B.lv%4],L=Object.entries(pl.mats).filter(([,c])=>c>0).sort((a,b)=>blessExp(b[0])-blessExp(a[0])),tot=L.reduce((s,[n,c])=>s+blessExp(n)*c,0),pc=Math.min(100,B.exp/blessNeed(B.lv)*100);
+  return `<div class="cur"><small>英雄祝福</small><b>祝福等級 ${B.lv}　<span style="font-size:13px;opacity:.8">下一級：${BLESS_NM[nx]} +1</span></b><span>目前加成：力量 +${st.str}・體力 +${st.vit}・智力 +${st.int}・敏捷 +${st.agi}</span>
+    <div style="margin-top:6px;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:${pc.toFixed(1)}%;background:linear-gradient(90deg,#ffb040,#ffe070)"></i></div><span>經驗 ${B.exp.toLocaleString()} / ${blessNeed(B.lv).toLocaleString()}</span></div>
+  <p class="lead">把素材獻給祝福之泉，換取祝福經驗。章節越後面、魔王素材，經驗越多（經驗值與賣價相同）。每升一級，依序提升力量 → 體力 → 智力 → 敏捷 1 點，重置數值也不會消失。</p>
+  ${blessMsg?`<p class="lead" style="color:#ffe08a">${blessMsg}</p>`:''}
+  <div class="sellall"><span>全部素材共 <b>${tot.toLocaleString()} 經驗</b></span><button data-act="blessall" ${L.length?'':'disabled'}>全部繳交</button></div><div class="sell">`+
+  (L.length?L.map(([n,c])=>`<div class="sr"><div class="i"><b class="mt g${matTier(n)}" style="color:${matCol(n)}">${micImg(n)}${n}</b><small>持有 ${c}・每個 ${blessExp(n).toLocaleString()} 經驗</small></div><button data-act="bless1" data-v="${n}">繳 1 個</button><button data-act="blessn" data-v="${n}">全繳 ${(blessExp(n)*c).toLocaleString()}</button></div>`).join(''):'<p class="hint2">沒有素材可以繳交</p>')+`</div>`}
+MENUS.bless={title:'英雄祝福',tabs:['繳交素材'],r:[rBless]};
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==='bless1')blessGive([[v,1]]);else if(a==='blessn')blessGive([[v,pl.mats[v]||0]]);else if(a==='blessall')blessGive(Object.entries(pl.mats));
+  else if(a==='statreset'){const used=['str','vit','int','agi'].reduce((t,k)=>t+(pl.base[k]-5),0);if(used>0&&pl.gold>=RESET_COST){pl.gold-=RESET_COST;for(const k of['str','vit','int','agi'])pl.base[k]=5;pl.pts+=used;recalc(false);chiefMsg=`已重置，退回 ${used} 點，請到「角色 → 數值」重新分配。`;sfx('level')}}
+  else return;renderMenu()});
+const BLESS_IMG=(()=>{const c=cv(44,46),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  R('#0c0806',2,38,40,8);R('#6a6470',3,39,38,6);R('#8a8494',3,39,38,2);
+  for(const x of[5,35]){R('#0c0806',x,12,6,27);R('#d8d0c0',x+1,13,4,25);R('#f4ecdc',x+1,13,1,25)}
+  R('#0c0806',1,6,42,7);R('#b8902a',2,7,40,5);R('#ffe070',2,7,40,2);R('#0c0806',8,1,28,6);R('#d8a830',9,2,26,4);R('#ffe890',9,2,26,1);
+  R('#0c0806',14,26,16,13);R('#3a6a9a',15,27,14,11);R('#7ad0ff',16,28,12,3);R('#bfe8ff',18,29,6,1);
+  R('#0c0806',19,14,6,12);R('#ffd060',20,15,4,10);R('#fff4c0',21,16,1,8);R('#ffd060',18,17,8,2);
+  return c})();
+/* --- 上線公告 --- */
+const SEENP=new Set(),toastEl=document.getElementById('ontoast');let toastT=0;
+NET.onPresence((k,d)=>{if(k===NET.me)return;if(!d){SEENP.delete(k);return}if(SEENP.has(k))return;SEENP.add(k);if(!ONLINE||Date.now()-loginAt<5000)return;
+  const n=d.n||'旅人';toastEl.innerHTML=`<i></i><b>${escH(n)}</b> 上線了！<small>Lv ${d.lv||1}</small>`;toastEl.hidden=false;toastEl.classList.remove('show');void toastEl.offsetWidth;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,4500);
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：<b class="pn">${escH(n)}</b> 上線了（Lv ${d.lv||1}）`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('ui')});
+/* --- 等級排行王冠 --- */
+let RANKC={};
+async function updCrowns(){if(!ONLINE)return;try{const L=await NET.board();L.sort((a,b)=>(b.lv||0)-(a.lv||0)||(b.exp||0)-(a.exp||0));RANKC={};L.slice(0,3).forEach((e,i)=>{if((e.lv||0)>0)RANKC[e.k]=i})}catch(e){}}
+setInterval(updCrowns,60000);
+const CROWN_IMG=[['#ffd040','#fff4a0','#a87010','#ff4a5a'],['#d8e0ea','#ffffff','#7a8494','#5ab0ff'],['#d8884a','#ffc898','#7a4018','#5ad070']].map(([m,h,d,g])=>up2c(spr(['h...h...h','m...m...m','mm.mmm.mm','mmmmmmmmm','mmgmmmgmm','mmmmmmmmm','ddddddddd'],{h,m,d,g})));
+function drawCrownAt(rank,wx,wy){const img=CROWN_IMG[rank];if(!img)return;const X=Math.round(wx)-camX-(img.width>>1),Y=Math.round(wy+Math.sin(time*2.5+rank)*2)-camY-img.height;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.15*Math.sin(time*4);ctx.fillStyle=['#ffd040','#cfe0ff','#ffb070'][rank];ctx.beginPath();ctx.ellipse(X+(img.width>>1),Y+img.height/2,img.width*.8,img.height*.7,0,0,7);ctx.fill();ctx.restore();ctx.drawImage(img,X,Y);
+  if(rank===0&&Math.random()<.15)parts.push({x:wx+(Math.random()-.5)*16,y:wy-6,vx:0,vy:-18,life:.5,col:'#fff4a0'})}
+function drawCrowns(){if(!ONLINE)return;const H=DEFAULT_HERO?DEFAULT_HERO.h-DEFAULT_HERO.foot:48;if(RANKC[NET.me]!==undefined)drawCrownAt(RANKC[NET.me],pl.x,pl.y-H-27);if(scene==='village')for(const o of OPS.values())if(RANKC[o.k]!==undefined)drawCrownAt(RANKC[o.k],o.x,o.y-H-27)}
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v3.3','2026/12/02',['村長可花 10,000 G 重置數值點數','英雄休憩所右邊新增「英雄祝福」：繳交素材換祝福經驗，每升一級依序提升力量、體力、智力、敏捷 1 點','有玩家上線時會發出上線通知','排行榜新增「等級」，等級前三名頭上有金、銀、銅王冠']],
  ['v3.2','2026/12/02',['魔王召喚物調弱：不再套用章節前幾層的強化，血量 ×0.75、傷害 ×0.8，場上最多同時 5 隻（2-1 召喚的水蛭血量約從 1,120 降到 340、傷害從 169 降到 78）']],
  ['v3.1','2026/12/02',['主角每招技能冷卻各自獨立，技能鍵顯示圓圈倒數動畫與秒數','左側隊友狀態列顯示三招技能的冷卻（實心圓倒數）','改版通知新增「稍後」按鈕，並提醒重新整理會離開地下城']],
  ['v3.0','2026/12/02',['英雄祭壇召喚改為遞增價格：500、1,000、2,000、3,000……最後一位 7,000 G','聊天視窗加大，重新登入時不再顯示舊訊息','每天 12:00、18:00（台灣時間）自動廣播用餐提醒']],
@@ -2487,7 +2547,7 @@ const CHANGELOG=[
   acc.value=NET.lastAcc();$('gMode').textContent=NET.mode==='firebase'?'連線中…':'本機測試模式（尚未設定 Firebase）';
   let loaded=null;
   async function enter(){busy(true);info('進入灰燼村……');await Promise.all([heroReady,extraReady,allyReady]);await new Promise(r=>setTimeout(r,450));
-    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}setPName(NET.hero);ONLINE=true;bgmStart();setTimeout(autoAnn,3000);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
+    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}setPName(NET.hero);ONLINE=true;bgmStart();setTimeout(autoAnn,3000);setTimeout(updCrowns,2500);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
     try{wrap.focus({preventScroll:true})}catch(_){}say(`歡迎，${PNAME}！按 💬${matchMedia('(pointer:coarse)').matches?'':'（或 Enter）'}可以和其他玩家聊天`);cloudSave()}
   async function go(reg){const a=acc.value.trim(),e=NET.validAcc(a);if(e)return err(e);busy(true);info(reg?'註冊中……':'登入中……');
     try{const r=reg?await NET.register(a):await NET.login(a);loaded=r.save;busy(false);

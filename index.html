@@ -525,6 +525,14 @@ footer{color:var(--mute);font-size:13px}
 .wdfig img{width:100%;image-rendering:pixelated}.wdmsg{margin:0;text-align:center;font-weight:700;color:#ffe8a0;font-size:13px}.wdmsg.dim{color:#d8c8e0;font-weight:400}
 @media (max-width:900px){.wdgrid{grid-template-columns:repeat(6,1fr)}.wdwrap{grid-template-columns:1fr}.wdfig{grid-template-columns:repeat(4,1fr)}}
 
+.aeqw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.aeqc{display:grid;gap:5px;align-content:start;padding:10px;border-radius:10px;border:1px solid rgba(236,226,204,.25);background:rgba(255,255,255,.035)}.aeqc.empty{border-style:dashed;opacity:.6;text-align:center}
+.aeqh{display:flex;gap:8px;align-items:center}.aeqh img{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,230,180,.5)}.aeqh b{display:block}.aeqh small{opacity:.75;font-size:12px}
+.aeqs{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:inherit;cursor:pointer;text-align:left;font-size:13px;min-height:32px}.aeqs.on{border-color:#ffc860;background:rgba(255,200,100,.14)}.aeqs small{opacity:.6;min-width:28px;font-size:11px}.aeqs em{opacity:.5;font-style:normal}
+.aeqb{font-size:11.5px;color:#a8e0a0}.aeqm{display:block;color:#ffe08a;margin-top:4px}
+.aeqp{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,200,100,.06);border:1px solid rgba(255,200,100,.3)}.aeqph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.aeqph button{height:28px;padding:0 12px;border-radius:7px;cursor:pointer}
+.aeql{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-height:140px;overflow:auto}.aeqi{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 6px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:inherit;cursor:pointer;font-size:12.5px}.aeqi.on{border-color:#ffc860}.aeqi u{text-decoration:none;font-size:10.5px;color:#ffc890;white-space:nowrap}
+@media (max-width:700px){.aeqw,.aeql{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -1160,7 +1168,7 @@ const hearts=[],ytFx=[],splashes=[];function drawSplash(dt){for(let i=splashes.l
   else{if(!w.hit){w.hit=true;allyHit(w.a,T,2.2,true);if(T.hp>0){T.wet=3;pop(T.x,T.y-40,'濕透','#7ad0ff')}if(SET.shake)shake=.12;sfx('splat');burst(T.x,T.y-8,['#3aa8f0','#9ae0ff','#ffffff','#1a6ab8'],22,110)}const q=(w.t-.45)/.4;if(q>1){splashes.splice(i,1);continue}ctx.globalAlpha=1-q;ctx.fillStyle='#9ae0ff';for(let an=0;an<PI*2;an+=.08)ctx.fillRect(Math.round(X+Math.cos(an)*(8+q*30)),Math.round(Yg+Math.sin(an)*(3+q*12)),2,1);ctx.globalAlpha=1}}}function drawYT(dt){for(let i=ytFx.length-1;i>=0;i--){const f=ytFx[i];f.t+=dt;if(f.t>1.2){ytFx.splice(i,1);continue}const X=Math.round(f.x)-camX-7,Y=Math.round(f.y)-camY-96-Math.round(f.t*10);ctx.globalAlpha=Math.min(1,(1.2-f.t)*3);ctx.fillStyle='#1a0a0a';ctx.fillRect(X-1,Y-1,16,12);ctx.fillStyle='#e02a2a';ctx.fillRect(X,Y,14,10);ctx.fillStyle='#fff';ctx.fillRect(X+5,Y+2,1,6);ctx.fillRect(X+6,Y+3,1,4);ctx.fillRect(X+7,Y+3,1,4);ctx.fillRect(X+8,Y+4,1,2);ctx.globalAlpha=1}}function drawHearts(dt){for(let i=hearts.length-1;i>=0;i--){const h=hearts[i];h.t+=dt;h.x+=h.vx*dt;h.y-=22*dt;if(h.t>1.1){hearts.splice(i,1);continue}const X=Math.round(h.x)-camX,Y=Math.round(h.y)-camY;ctx.globalAlpha=1-h.t/1.1;ctx.fillStyle='#ff6aa8';ctx.fillRect(X-2,Y-1,2,2);ctx.fillRect(X+1,Y-1,2,2);ctx.fillRect(X-2,Y,5,2);ctx.fillRect(X-1,Y+2,3,1);ctx.fillRect(X,Y+3,1,1);ctx.fillStyle='#ffd8ea';ctx.fillRect(X-1,Y-1,1,1);ctx.globalAlpha=1}}
 const ALLY_C={},allies=[],trail=[],healFx=[],arrows=[];pl.party=[null,null,null];pl.owned=[];const ROSTER=['ayu','hui','aya','yun','yang','song','shui','tian'];
 const canCast=a=>(a.lv||1)>=5&&a.skT<=0&&a.mp>=ALLY_COST[a.id][0];const cast=a=>{a.mp-=ALLY_COST[a.id][0];a.skT=ALLY_COST[a.id][1]};
-function allyStats(a,full){a.lv=(ALLY_LV[a.id]||{lv:1}).lv;const hr=a.max?a.hp/a.max:1;const role=ALLY_DEF[a.id].role,heal=role==='heal'||role==='mana';a.max=(heal?70:role==='range'||role==='magic'?72:80)+a.lv*(heal?10:11);a.atk=(heal?5:role==='range'||role==='magic'?7:8)+a.lv*(heal?2.2:3);const mr=a.maxMp?a.mp/a.maxMp:1;a.maxMp=(heal||role==='magic'?40:30)+a.lv*(heal||role==='magic'?5:4);a.mp=full?a.maxMp:Math.round(a.maxMp*mr);a.def=2+a.lv;a.hp=full?a.max:Math.max(1,Math.round(a.max*hr));a.ghost=Math.min(Math.max(a.ghost||0,a.hp),a.max)}
+function allyStats(a,full){a.lv=(ALLY_LV[a.id]||{lv:1}).lv;const hr=a.max?a.hp/a.max:1;const role=ALLY_DEF[a.id].role,heal=role==='heal'||role==='mana';a.max=(heal?70:role==='range'||role==='magic'?72:80)+a.lv*(heal?10:11);a.atk=(heal?5:role==='range'||role==='magic'?7:8)+a.lv*(heal?2.2:3);const eb=allyEqBonus(a);a.max+=eb.hp;a.atk+=eb.atk;const mr=a.maxMp?a.mp/a.maxMp:1;a.maxMp=(heal||role==='magic'?40:30)+a.lv*(heal||role==='magic'?5:4);a.maxMp+=eb.mp;a.mp=full?a.maxMp:Math.round(a.maxMp*mr);a.def=2+a.lv+eb.def;a.hp=full?a.max:Math.max(1,Math.round(a.max*hr));a.ghost=Math.min(Math.max(a.ghost||0,a.hp),a.max)}
 function makeAlly(id){const a={id,name:ALLY_DEF[id].name,x:pl.x-24,y:pl.y+14,dir:pl.dir,walk:0,moving:false,hp:0,max:0,ghost:0,inv:0,atkT:0,skT:1.5,combat:0,target:null,ko:0,blinkT:3,ph:Math.random()*2,punch:0,custom:ALLY_C[id]};allyStats(a,true);return a}
 /* ===== 隊友等級 ===== */
 const ALLY_LV={};for(const id of Object.keys(ALLY_DEF))ALLY_LV[id]={lv:1,exp:0};
@@ -1256,7 +1264,7 @@ function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=ni
   infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?CHN[curCh]+'・地下 '+curFloor+' 層':String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>`;
   const sh=document.getElementById('shafts');if(scene==='village')sh.style.opacity=String(Math.max(0,(1-nightF())*(1-cloudP*.8-fogP*.5)).toFixed(2))}
 
-function syncParty(){setTimeout(()=>allies.sort((a,b)=>pl.party.indexOf(a.id)-pl.party.indexOf(b.id)),0);for(const id of pl.party)if(id&&!allies.find(a=>a.id===id)&&ALLY_C[id])allies.push(makeAlly(id));for(let i=allies.length-1;i>=0;i--)if(!pl.party.includes(allies[i].id))allies.splice(i,1);updateAllyHud()}
+function syncParty(){setTimeout(()=>allies.sort((a,b)=>pl.party.indexOf(a.id)-pl.party.indexOf(b.id)),0);for(const id of pl.party)if(id&&!allies.find(a=>a.id===id)&&ALLY_C[id])allies.push(makeAlly(id));for(let i=allies.length-1;i>=0;i--)if(!pl.party.includes(allies[i].id))allies.splice(i,1);try{const A=aeqArr();for(let i=0;i<3;i++)if(!pl.party[i]&&Object.values(A[i]).some(Boolean)){A[i]={};say('隊友離隊，裝備已卸下放回背包')}for(const a of allies)if(a.max)allyStats(a,false)}catch(_){}updateAllyHud()}
 function engage(t){for(const a of allies){if(a.ko>0)continue;a.combat=8;if(t&&t.hp>0)a.target=t}}
 function allyHit(a,s,mult,skill,arrow){if(skill)mult*=1+(a.lv||1)*.012;const dmg=bossGuard(s,Math.max(1,Math.round(a.atk*mult*(1+.15*AF('team'))*atM()*(.85+Math.random()*.3))),['magic','heal','mana'].includes(ALLY_DEF[a.id].role)?'mag':'phys',a);const was=s.hp;s.hp-=dmg;dmgRec(a.id,Math.min(dmg,Math.max(0,was)));s.hurt=.18;const dx=s.x-a.x,dy=s.y-a.y,k=Math.hypot(dx,dy)||1;s.kx=dx/k*(skill?220:110);s.ky=dy/k*(skill?220:110);
   burst(s.x,s.y-10,arrow?['#e8e0c8','#a8c8ff']:skill?['#ffb040','#ffe080','#ffffff']:['#ffd8a0','#ffffff'],skill?14:5,skill?90:45);pop(s.x,s.y-26,dmg,arrow?'#cfe0ff':skill?'#ffc860':'#ffe8c8');sfx('hit');if(skill){if(SET.shake)shake=.18;const D=ALLY_DEF[a.id];if(D.role==='atk')pop(a.x,a.y-56,D.skill+(D.dumb?'':'！'),D.dumb?'#a8d8ff':'#ffb040');if(D.dumb){if(s.hp>0&&Math.random()<.45){s.dumb=5;s.wa=Math.random()*7;pop(s.x,s.y-40,'智力下降','#a8d8ff')}}else if(D.role==='atk'&&s.hp>0&&Math.random()<.4){s.stun=2;pop(s.x,s.y-40,'暈眩','#fff080')}}
@@ -1417,7 +1425,7 @@ const itemVal=id=>{const it=ITEMS[id];if(!it)return 0;const w={atk:6,int:6,str:8
 const matVal=n=>{const t=matTier(n),b=BOSSSET.has(n);return b?[0,150,600,1500,4000][t]:[0,5,25,80,250][t]};
 function sellGold(g,what){pl.gold+=g;STA.goldTotal+=g;sfx('level');shopMsg=`賣出 ${what}，獲得 ${g.toLocaleString()} G`;0;ahudC._k=''}
 function shopHead(){return `<div class="cur"><small>持有金幣</small><b>${pl.gold.toLocaleString()} G</b><span>${shopMsg||'老莫：「什麼都收，價錢公道！」'}</span></div>`}
-function rSellEq(){const eqd=new Set(Object.values(pl.eq).filter(Boolean)),L=pl.bag.filter(id=>ITEMS[id]&&!eqd.has(id)).sort((a,b)=>itemVal(b)-itemVal(a));
+function rSellEq(){const eqd=new Set(Object.values(pl.eq).filter(Boolean)),L=pl.bag.filter(id=>ITEMS[id]&&!eqd.has(id)&&allyUsing(id)<0).sort((a,b)=>itemVal(b)-itemVal(a));
   return shopHead()+`<p class="lead">裝備中的物品不能賣，要先到「角色 → 裝備」卸下。賣掉的裝備之後還能從魔王寶箱再打到。</p><div class="sell">`+(L.length?L.map(id=>{const it=ITEMS[id];return `<div class="sr"><div class="i"><b>${itemTag(id)}</b><small>${SLOTN[it.slot]}・${itemBonus(it)}</small></div><span class="pr">${itemVal(id).toLocaleString()} G</span><button data-act="selleq" data-v="${id}">賣出</button></div>`}).join(''):'<p class="hint2">沒有可以賣的裝備</p>')+`</div>`}
 function rSellMat(){const L=Object.entries(pl.mats).filter(([,c])=>c>0).sort((a,b)=>matVal(b[0])-matVal(a[0]));const tot=L.reduce((s,[n,c])=>s+matVal(n)*c,0);
   return shopHead()+`<div class="sellall"><span>全部素材共可賣 <b>${tot.toLocaleString()} G</b></span><button data-act="sellmatall" ${L.length?'':'disabled'}>全部賣出</button></div><div class="sell">`+(L.length?L.map(([n,c])=>`<div class="sr"><div class="i"><b class="mt g${matTier(n)}" style="color:${matCol(n)}">${micImg(n)}${n}</b><small>持有 ${c}・單價 ${matVal(n)} G</small></div><button data-act="sellmat" data-v="${n}">賣 1 個</button><button data-act="sellmatn" data-v="${n}">全賣 ${(matVal(n)*c).toLocaleString()} G</button></div>`).join(''):'<p class="hint2">沒有素材可以賣</p>')+`</div>`}
@@ -1450,7 +1458,7 @@ function rEquip(){const cur=derive(totals()),sl=eqSlot,curId=pl.eq[sl],items=pl.
   const stats=DSTAT.map(([k,l])=>{const a=cur[k],b=nx?nx[k]:a,dv=b-a;return `<div><small>${l}</small><b>${a}${dv?` <i class="${dv>0?'up':'dn'}">→ ${b} ${dv>0?'▲':'▼'}${Math.abs(dv)}</i>`:''}</b></div>`}).join('');
   const pit=pv&&ITEMS[pv];
   const act=pv?(pv===curId?`<button data-act="uneq" data-v="${sl}">卸下 ${pit.name}</button>`:`<button class="pri" data-act="eq" data-v="${pv}">裝備 ${pit.name}</button>`):'<span class="hint2">點選右邊的裝備，這裡會顯示換上後的數值變化</span>';
-  const grid=items.length?items.map(id=>{const it=ITEMS[id],on=id===curId;return `<button class="eqi${on?' on':''}${id===pv?' sel':''}" data-act="eqsel" data-v="${id}"><span class="nm">${itemTag(id)}${enhAf(id)?`<i class="afx" title="${AFX[enhAf(id)]}">詞</i>`:''}${on?'<u>裝備中</u>':''}</span><span class="cp">${on?'<em class="eq0">卸下時：</em>':''}${chips(id)}</span></button>`}).join(''):'<p class="hint2">這個欄位還沒有裝備</p>';
+  const grid=items.length?items.map(id=>{const it=ITEMS[id],on=id===curId;return `<button class="eqi${on?' on':''}${id===pv?' sel':''}" data-act="eqsel" data-v="${id}"><span class="nm">${itemTag(id)}${enhAf(id)?`<i class="afx" title="${AFX[enhAf(id)]}">詞</i>`:''}${on?'<u>裝備中</u>':allyUsing(id)>=0?`<u>${ALLY_DEF[pl.party[allyUsing(id)]]?.name||'隊友'} 使用中</u>`:''}</span><span class="cp">${on?'<em class="eq0">卸下時：</em>':''}${chips(id)}</span></button>`}).join(''):'<p class="hint2">這個欄位還沒有裝備</p>';
   return `<div class="eqtabs">${tabs}</div><div class="eqw"><div class="eqst"><div class="stt">${stats}</div>${pit?`<p class="eqd">${pit.desc}</p>`:''}<div class="eqa">${act}</div></div><div class="eqg">${grid}</div></div>`}
 let swapSlot=-1;const inTown=()=>scene==='village'&&pl.x<RX(540)*F;
 function rParty(){if(swapSlot>=0&&inTown())return rSwap();const town=inTown();const face=document.getElementById('face').toDataURL();const card=i=>{const id=pl.party[i];if(id){const D=ALLY_DEF[id],a=allies.find(q=>q.id===id),f=ALLY_SRC[id][2];
@@ -1501,7 +1509,7 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   else if(a==='svimp'){const t=(document.getElementById('svCode')||{}).value;let d;try{d=dec(t)}catch(e){svMsg='❌ 存檔碼格式不正確';sfx('err');renderMenu();return}closeMenu();svLoad(d,'存檔碼');svMsg='';return}
   else if(a==='svdl'){try{const b=new Blob([JSON.stringify(snap())],{type:'application/json'}),u=URL.createObjectURL(b),el=document.createElement('a');el.href=u;el.download='灰燼村存檔_Lv'+pl.lv+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);svMsg='已下載存檔檔案'}catch(e){svMsg='❌ 無法下載，請改用存檔碼'}}
   else if(a==='gacha'){doGacha()}
-  else if(a==='selleq'){const id=v,i=pl.bag.indexOf(id);if(i>=0&&!Object.values(pl.eq).includes(id)){pl.bag.splice(i,1);sellGold(itemVal(id),ITEMS[id].name)}}
+  else if(a==='selleq'){const id=v,i=pl.bag.indexOf(id);if(i>=0&&!Object.values(pl.eq).includes(id)&&allyUsing(id)<0){pl.bag.splice(i,1);sellGold(itemVal(id),ITEMS[id].name)}}
   else if(a==='sellmat'){if(pl.mats[v]>0){pl.mats[v]--;if(!pl.mats[v])delete pl.mats[v];sellGold(matVal(v),v+' ×1')}}
   else if(a==='sellmatn'){const c=pl.mats[v]||0;if(c){delete pl.mats[v];sellGold(matVal(v)*c,v+' ×'+c)}}
   else if(a==='sellmatall'){let g=0,n=0;for(const[k,c]of Object.entries(pl.mats)){g+=matVal(k)*c;n+=c}if(n){pl.mats={};sellGold(g,'全部素材 '+n+' 個')}}
@@ -1510,7 +1518,7 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   else if((a==='swap'||a==='pout'||a==='swapto')&&!inTown()){say('只能在灰燼村裡更換隊友');sfx('err')}
   else if(a==='swap'){swapSlot=+v}else if(a==='swapcancel'){swapSlot=-1}else if(a==='swapto'){const i=swapSlot,j=v?pl.party.indexOf(v):-1;if(j>=0){pl.party[j]=pl.party[i]}pl.party[i]=v||null;swapSlot=-1;syncParty();placeParty();say('隊伍已更新')}
   else if(a==='pout'){pl.party[+v]=null;syncParty()}else if(a==='pin'){const free=ROSTER.filter(r=>pl.owned.includes(r)&&!pl.party.includes(r));if(free[0]){pl.party[+v]=free[0];syncParty();const al=allies.find(q=>q.id===free[0]);if(al){al.x=pl.x-24;al.y=pl.y+14}}}
-  else if(a==='eq'){pl.eq[ITEMS[v].slot]=v;recalc(false);sfx('level')}else if(a==='uneq'){pl.eq[v]=null;recalc(false)}else if(a==='eqslot'){eqSlot=v;eqPrev=null}else if(a==='eqsel'){eqPrev=eqPrev===v?null:v}
+  else if(a==='eq'){if(allyUsing(v)>=0){allyUnequipId(v);aeqRefresh()}pl.eq[ITEMS[v].slot]=v;recalc(false);sfx('level')}else if(a==='uneq'){pl.eq[v]=null;recalc(false)}else if(a==='eqslot'){eqSlot=v;eqPrev=null}else if(a==='eqsel'){eqPrev=eqPrev===v?null:v}
   else if(a==='set'){const[k,val]=v.split(':');SET[k]=val;saveSet()}
   else if(a==='test'){sfx('swing');setTimeout(()=>sfx('hit'),180);setTimeout(()=>sfx('level'),420);return}
   else if(a==='fs'){document.getElementById('fs').click();return}
@@ -2946,8 +2954,34 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   else if(a==='wdoff'){STA.wd[k]=-1;wdTry=null;applyOutfit();wdMsg='已脫下';sfx('ui');cloudSave()}
   else if(a==='wdreset'){wdTry=null;wdMsg=''}else return;renderMenu()});
 
+
+/* --- 隊友裝備（跟著隊伍欄位走） --- */
+function aeqArr(){if(!Array.isArray(STA.aeq))STA.aeq=[{},{},{}];while(STA.aeq.length<3)STA.aeq.push({});return STA.aeq}
+function allyEqAll(){const r=[];for(const e of aeqArr())for(const k in e)if(e[k])r.push(e[k]);return r}
+function allyUsing(id){const A=aeqArr();for(let i=0;i<3;i++)for(const k in A[i])if(A[i][k]===id)return i;return -1}
+function allyUnequipId(id){const A=aeqArr();for(const e of A)for(const k in e)if(e[k]===id)e[k]=null}
+function allyEqBonus(a){const b={atk:0,def:0,hp:0,mp:0};const i=pl.party.indexOf(a.id);if(i<0)return b;const e=aeqArr()[i];for(const k in e){const id=e[k];if(!id||!ITEMS[id])continue;const S=q=>itemStat(id,q);
+  b.atk+=S('atk')+(S('str')+S('int'))*.8;b.def+=S('def')+S('vit')*.4;b.hp+=S('vit')*6+S('str');b.mp+=S('mp')+S('int')*2}b.atk=Math.round(b.atk);b.def=Math.round(b.def);return b}
+function aeqRefresh(){for(const a of allies)allyStats(a,false);updateAllyHud()}
+let aeqSel=null,aeqMsg='';
+function rAllyEq(){const A=aeqArr(),town=inTown();
+  const col=i=>{const id=pl.party[i];if(!id)return `<div class="aeqc empty"><b>支援隊友 ${i+1}</b><small>這個欄位沒有隊友</small></div>`;const D=ALLY_DEF[id],a=allies.find(q=>q.id===id),eb=a?allyEqBonus(a):{atk:0,def:0,hp:0,mp:0};
+    return `<div class="aeqc"><div class="aeqh"><img src="${ALLY_SRC[id][2]}" alt=""><div><b>${D.name}</b><small>Lv ${ALLY_LV[id].lv}　攻 ${a?Math.round(a.atk):'-'}・防 ${a?a.def:'-'}</small></div></div>`+
+    Object.keys(SLOTN).map(k=>{const it=A[i][k];const on=aeqSel&&aeqSel.i===i&&aeqSel.k===k;return `<button class="aeqs${on?' on':''}" data-act="aeqpick" data-v="${i}.${k}"><small>${SLOTN[k]}</small>${it&&ITEMS[it]?itemTag(it):'<em>（空）</em>'}</button>`}).join('')+
+    `<small class="aeqb">裝備加成：攻 +${eb.atk}・防 +${eb.def}・HP +${eb.hp}・MP +${eb.mp}</small></div>`};
+  let pick='';if(aeqSel&&pl.party[aeqSel.i]){const{i,k}=aeqSel,cur=A[i][k],L=pl.bag.filter(id=>ITEMS[id]&&ITEMS[id].slot===k).sort((x,y)=>itemVal(y)-itemVal(x));
+    pick=`<div class="aeqp"><div class="aeqph"><b>選擇 ${ALLY_DEF[pl.party[i]].name} 的${SLOTN[k]}</b>${cur?`<button data-act="aeqoff">卸下</button>`:''}</div><div class="aeql">`+(L.length?L.map(id=>{const u=allyUsing(id),me=Object.values(pl.eq).includes(id);const tag=id===cur?'裝備中':me?'阿祥使用中':u>=0?ALLY_DEF[pl.party[u]]?.name+' 使用中':'';
+      return `<button class="aeqi${id===cur?' on':''}" data-act="aeqset" data-v="${id}" ${id===cur?'disabled':''}>${itemTag(id)}${tag?`<u>${tag}</u>`:''}</button>`}).join(''):'<p class="hint2">背包裡沒有這類裝備</p>')+`</div></div>`}
+  return `<p class="lead">隊友的裝備放在隊伍欄位上：替換隊友時，裝備會直接轉移給新隊友；隊友離隊（欄位空出來）時，裝備會自動卸下回到背包。${aeqMsg?`<b class="aeqm">${aeqMsg}</b>`:''}</p><div class="aeqw">${[0,1,2].map(col).join('')}</div>${pick}`}
+MENUS.party.tabs=['隊伍編成','隊友裝備'];MENUS.party.r=[MENUS.party.r[0],rAllyEq];
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='party')return;const a=b.dataset.act,v=b.dataset.v,A=aeqArr();
+  if(a==='aeqpick'){const[i,k]=v.split('.');aeqSel=aeqSel&&aeqSel.i===+i&&aeqSel.k===k?null:{i:+i,k};aeqMsg=''}
+  else if(a==='aeqset'&&aeqSel){const{i,k}=aeqSel;allyUnequipId(v);for(const s in pl.eq)if(pl.eq[s]===v){pl.eq[s]=null;recalc(false)}A[i][k]=v;aeqMsg=`${ALLY_DEF[pl.party[i]].name} 裝備了 ${ITEMS[v].name}`;sfx('level');aeqRefresh()}
+  else if(a==='aeqoff'&&aeqSel){const{i,k}=aeqSel;A[i][k]=null;aeqMsg='已卸下，放回背包';sfx('ui');aeqRefresh()}else return;cloudSave();renderMenu()});
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v5.7','2026/12/03',['隊友也能穿裝備了！在「隊伍」視窗的「隊友裝備」分頁設定','隊友裝備跟著隊伍欄位：替換隊友時裝備直接轉移給新隊友，隊友離隊時裝備自動卸下回到背包','隊友使用中的裝備不能販賣，主角穿上時會自動從隊友身上卸下']],
  ['v5.6','2026/12/03',['服飾店開張！帽子、上衣、褲子各 30 款，每件 5,000 G，可以先試穿再購買','紙娃娃系統：換上的服裝會顯示在角色身上，其他玩家在村莊也看得到你的打扮','打倒四個章節所有大魔王的玩家，身上會散發金色光芒（其他玩家也看得到）']],
  ['v5.5','2026/12/03',['鐵匠鋪開張！鐵匠阿鋼可以強化裝備 +1～+5（每級能力 +15%），需要各章魔王素材與金幣','鐵匠可以為裝備打造詞條（10 萬 G）：金幣 +50%、一般攻擊兩連發、連鎖閃電、10% 閃避、暴擊、吸血、冷卻縮短…共 15 種','強化後的裝備名稱會發光：+1 白、+2 綠、+3 藍、+4 紫、+5 金']],
  ['v5.4','2026/12/03',['村莊擴建：建築與 NPC 更分散，前往地下城的野外道路縮短（魔物數量不變）','旅人凱爾（成就）搬進村莊，房屋窗戶的燈光會像路燈一樣閃爍','村莊入口新增服務員「阿瓈」：每日任務、7 天連續登入獎勵、祝福卷軸','村莊左上新增鐵匠鋪、右上新增服飾店（功能陸續開放）']],

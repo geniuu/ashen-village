@@ -474,6 +474,7 @@ footer{color:var(--mute);font-size:13px}
 #dmeter .dmr i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(255,120,80,.55),rgba(255,180,90,.35));z-index:0}#dmeter .dmr.me i{background:linear-gradient(90deg,rgba(255,210,90,.65),rgba(255,230,140,.35))}
 #dmeter .dmr span,#dmeter .dmr b{position:relative;z-index:1;white-space:nowrap;text-shadow:0 1px 2px #000}#dmeter .dmr span{overflow:hidden;text-overflow:ellipsis}#dmeter .dmr b{font-weight:800;color:#fff}#dmeter small{opacity:.7;font-size:9.5px}
 @media (pointer:coarse),(max-width:620px){#dmeter{font-size:9px;padding:2px 3px 3px}#dmeter .dmh{font-size:9px}#dmeter .dmr{padding:1px 3px}#dmeter small{display:none}}
+.rtk{display:flex;gap:14px;align-items:center;margin-bottom:8px}.rtk img{width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,210,140,.6);background:#000;image-rendering:pixelated}.rtk b{font-size:18px;color:#ffe0a8}.rtk small{display:block;opacity:.7}.rtk p{margin:6px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,244,220,.1);border:1px solid rgba(255,220,160,.3);font-size:14px}
 </style>
 </head>
 <body>
@@ -2120,11 +2121,11 @@ function openChest(ch){if(ch.open)return;ch.open=true;STA.chests++;sfx('level');
 function drawChest(o){const ch=o.chest,c2=up2c(ch.open?CHEST_O:CHEST);ctx.drawImage(SH.rock,o.x-camX-16,o.y-camY-8);ctx.drawImage(c2,o.x-camX-(c2.width>>1),o.y-camY-c2.height+2);if(!ch.open&&Math.sin(time*4)>.5){ctx.fillStyle='#fff4c0';ctx.fillRect(o.x-camX+8,o.y-camY-22,1,3);ctx.fillRect(o.x-camX+7,o.y-camY-21,3,1)}}
 function drawStairsObj(o){const X=o.x-camX,Y=o.y-camY;for(let k=0;k<4;k++){ctx.fillStyle=k%2?'#5a5464':'#7a7488';ctx.fillRect(X-26+k*3,Y-34+k*9,52-k*6,8)}ctx.globalAlpha=.4+Math.sin(time*3)*.2;ctx.fillStyle='#8ab8ff';ctx.fillRect(X-22,Y-36,44,3);ctx.globalAlpha=1}
 let nearAct=null;
-function sceneInteract(){nearAct=null;if(scene==='village'){if(Math.hypot(pl.x-42*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-378*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-BLESS.x*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};if(isAdmin()&&Math.hypot(pl.x-MEGA.x*F,pl.y-MEGA.y*F)<48)nearAct={k:'mega',l:'廣',t:'按 J 使用大聲公'};if(Math.hypot(pl.x-960*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
+function sceneInteract(){nearAct=null;if(scene==='village'){if(Math.hypot(pl.x-42*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-378*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-BLESS.x*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};{const rr=nearRester();if(rr)nearAct={k:'rest',l:'談',t:'按 J 和'+rr.name+'聊天',r:rr}}if(isAdmin()&&Math.hypot(pl.x-MEGA.x*F,pl.y-MEGA.y*F)<48)nearAct={k:'mega',l:'廣',t:'按 J 使用大聲公'};if(Math.hypot(pl.x-960*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
   else{if(Math.hypot(pl.x-DG.exitA.x,pl.y-DG.exitA.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};if(!DG.exitB.hidden&&Math.hypot(pl.x-DG.exitB.x,pl.y-DG.exitB.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};
     for(const ch of DG.chests)if(!ch.hidden&&!ch.open&&Math.hypot(pl.x-ch.x,pl.y-ch.y)<44)nearAct={k:'chest',l:'開',t:'按 J 打開寶箱',ch}}
   if(nearAct&&time-archMsg>3.5){archMsg=time;say(nearAct.t)}}
-function doInteract(){if(!nearAct)return false;if(nearAct.k==='enter')openMenu('floor');else if(nearAct.k==='altar')openMenu('altar');else if(nearAct.k==='rank')openRank();else if(nearAct.k==='bless'){blessMsg='';openMenu('bless')}else if(nearAct.k==='mega'){megaMsg='';openMenu('mega')}else if(nearAct.k==='exit')exitDungeon(false);else if(nearAct.k==='chest')openChest(nearAct.ch);return true}
+function doInteract(){if(!nearAct)return false;if(nearAct.k==='enter')openMenu('floor');else if(nearAct.k==='altar')openMenu('altar');else if(nearAct.k==='rank')openRank();else if(nearAct.k==='bless'){blessMsg='';openMenu('bless')}else if(nearAct.k==='rest'){restSel=nearAct.r.id;restLine=Math.random()*9|0;MENUS.rest.title=ALLY_DEF[restSel].name+'（休息中）';openMenu('rest')}else if(nearAct.k==='mega'){megaMsg='';openMenu('mega')}else if(nearAct.k==='exit')exitDungeon(false);else if(nearAct.k==='chest')openChest(nearAct.ch);return true}
 
 const EXTRA_LINES={
  elder:{more:[['[思考]那扇石門是三百年前封住的。','[擔心]傳說底下住著一隻會吞掉燈火的大史萊姆……','[通常]阿祥，進去之前記得先跟隊友準備好。'],['[開心]阿瑜、阿惠、阿雅都是村裡最可靠的孩子。','[通常]有她們跟著你，我就放心多了。']],after:['[驚訝]你們……真的打倒了黏液之王？','[開心]哈哈哈！灰燼村有救了！','[思考]不過第二層的封印還在，休息夠了再出發吧。']},
@@ -2676,8 +2677,24 @@ setInterval(()=>{const el=document.getElementById('dmeter');if(!el)return;const 
   const L=[['me',PNAME]].concat(allies.map(a=>[a.id,a.name])).map(([k,n])=>({k,n,v:Math.round(DMG.t[k]||0)})).sort((a,b)=>b.v-a.v),tot=L.reduce((t,o)=>t+o.v,0)||1,mx=L[0].v||1;
   const h=`<div class="dmh">⚔ 傷害輸出${DMG.on?'':'（戰鬥結束）'}</div>`+L.map((o,i)=>`<div class="dmr${o.k==='me'?' me':''}"><i style="width:${(o.v/mx*100).toFixed(1)}%"></i><span>${i+1}. ${escH(o.n)}</span><b>${o.v>=10000?(o.v/1000).toFixed(1)+'k':o.v.toLocaleString()} <small>${Math.round(o.v/tot*100)}%</small></b></div>`).join('');if(el.innerHTML!==h)el.innerHTML=h},300);
 
+
+/* --- 英雄休憩所：與候補隊友對話 --- */
+const RTALK={ayu:['瑜祥拳練好了，下次換我上場吧！','小陳又在那邊偷懶了……','休息夠了，手好癢。'],aya:['我的箭已經磨好了，隨時可以出發。','小陳快點啦！……啊，我是說你。','站遠一點比較安全喔。'],
+  hui:['受傷了記得來找我，別逞強。','我最近在練新的刀法，要不要看看？','休息也是冒險的一部分喔。'],yun:['老公~ 今天也要平安回來喔。','我會一直在後面照顧大家的。','吃飽了嗎？別空著肚子下地城。'],
+  yang:['喂~立偉，你走前面啦。','哈哈哈哈，地城那些怪也太好笑了吧。','我拖鞋都準備好了。'],shui:['水啦！今天也要水水的！','我剛剛去蹲了一下廁所，現在狀態超好。','屎彈……咳，我是說水球已經準備好了。'],
+  song:['我先開個 YT，邊上班邊打。','又要加班了嗎……好吧。','如果真的打不過，我還有最後一招……'],tian:['等我抽完這根……','火的魔法最帥了，你不覺得嗎？','菸頭不要亂丟喔，這是我的專利。']};
+let restSel=null,restLine=0;
+function rRest(){const id=restSel,D=ALLY_DEF[id];if(!D)return '';const lv=ALLY_LV[id].lv,L=RTALK[id]||['……'],q=L[restLine%L.length];
+  const c=(n,d,need,tag)=>`<div class="card${lv>=need?'':' off'}"><div class="ch"><b>${tag} ${n}</b><span>${lv>=need?'已習得':'Lv '+need+' 解鎖'}</span></div><p>${d}</p></div>`;
+  return `<div class="rtk"><img src="${ALLY_SRC[id][2]}" alt=""><div><b>${D.name}</b><small>${{atk:'近戰',heal:'治療',range:'遠程',mana:'補魔',magic:D.el==='fire'?'火魔法':'水魔法'}[D.role]}・Lv ${lv}</small><p>「${q}」</p></div></div>
+  <div class="svrow"><button data-act="restnext">再聊一句</button></div>`+c(D.skill,D.desc,5,'技能一')+c(D.skill2,D.desc2,30,'技能二')+(D.skill3?c(D.skill3,D.desc3,60,'★ 必殺'):'')}
+MENUS.rest={title:'英雄休憩所',tabs:['聊天'],r:[rRest]};
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act="restnext"]');if(!b)return;restLine++;sfx('talk');renderMenu()});
+function nearRester(){if(scene!=='village')return null;let best=null,bd=34;for(const r of RESTERS){const d=Math.hypot(pl.x-r.x,pl.y-r.y);if(d<bd){bd=d;best=r}}return best}
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v5.1','2026/12/02',['英雄休憩所：走近休息中的隊友按 J 可以聊天，並查看他的三個技能']],
  ['v5.0','2026/12/02',['自然回復加快：地城內生命 2／秒、魔力 0.2／秒（隊友同步），村莊休息區回復更快','第三、四章魔物血量下修約 20～45%，擊殺時間平順銜接第二章','魔王戰時小地圖下方顯示 4 人傷害輸出排名']],
  ['v4.9','2026/12/02',['四大魔王血量 ×1.5、攻擊 ×1.5（走位機制保留）']],
  ['v4.8','2026/12/02',['四大魔王改為走位取向：血量加成降低（×1.8 → ×1.25），近身碰撞傷害 -40%，有預警的範圍攻擊傷害 +60%（預警時間稍微延長）','四大魔王新增全場大招：定時發動，畫面變紅並出現綠色安全光圈，沒躲進光圈會受到最大生命 55% 的傷害（隊友會自動跑進光圈）','小地圖標籤自動避開重疊，放不下時只顯示圖示']],

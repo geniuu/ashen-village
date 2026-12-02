@@ -439,7 +439,7 @@ footer{color:var(--mute);font-size:13px}
 #ann{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);z-index:30;width:min(560px,86vw);padding:10px 16px 12px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(30,16,8,.92));border:1px solid #ffc060;box-shadow:0 0 0 3px rgba(255,170,60,.18),0 8px 30px rgba(0,0,0,.6);color:#fff4dc;cursor:pointer}
 #ann[hidden]{display:none}#ann b{display:block;font:800 13px 'Noto Sans TC',sans-serif;letter-spacing:.12em;color:#ffc860;margin-bottom:4px}#ann span{font:600 15px/1.5 'Noto Sans TC',sans-serif;white-space:pre-wrap;word-break:break-word}
 #ann.show{animation:annIn .5s cubic-bezier(.2,1.4,.4,1)}@keyframes annIn{from{opacity:0;transform:translate(-50%,-16px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
-#chat b.ann{color:#ffc860}
+#chat b.ann{color:#ffc860}#ann button{margin-top:8px;font:700 14px 'Noto Sans TC',sans-serif;color:#fff6e0;background:linear-gradient(180deg,#e08a30,#a8501a);border:1px solid #ffc070;border-radius:9px;padding:7px 18px;cursor:pointer}
 @media (pointer:coarse),(max-width:620px){#ann{top:calc(max(8px,env(safe-area-inset-top)) + 236px);width:min(340px,90vw);padding:8px 12px 10px}#ann span{font-size:13px}}
 </style>
 </head>
@@ -2306,7 +2306,7 @@ const annEl=document.getElementById('ann');let annT=0;
 NET.onAnnounce((m,key)=>{m=(m||'').trim();key=key||m;if(!m){annEl.hidden=true;return}let seen='';try{seen=localStorage.getItem('axnet-ann')||''}catch(e){}if(seen===key)return;try{localStorage.setItem('axnet-ann',key)}catch(e){}
   annEl.innerHTML=`<b>📢 伺服器公告</b><span>${escH(m)}</span>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>{annEl.hidden=true},12000);
   const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level')});
-annEl.addEventListener('click',()=>{annEl.hidden=true});
+annEl.addEventListener('click',()=>{if(!document.getElementById('verBtn'))annEl.hidden=true});
 
 
 /* --- 技能特效 --- */
@@ -2352,8 +2352,18 @@ mB.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]
   megaMsg='傳送中……';renderMenu();try{await NET.sendAnnounce(t.trim());megaMsg=a==='megaclear'?'✔ 已撤下公告':'✔ 已廣播給所有玩家';if(a==='megasend')megaDraft='';sfx('level');if(menuOpen==='mega'){closeMenu();say(a==='megaclear'?'已撤下公告':'公告已送出');return}}
   catch(x){megaMsg=/permission/i.test(String(x&&(x.code||x.message)))?'❌ 這台裝置還沒有廣播權限：請把下方「管理員代碼」加到 Firebase（見說明）':'❌ 廣播失敗：'+(x.message||x)}if(menuOpen==='mega')renderMenu()});
 
+
+/* --- 改版自動通知 --- */
+let verShown='';
+async function checkVer(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j.v||j.v===CHANGELOG[0][0]||j.v===verShown)return;verShown=j.v;
+  annEl.innerHTML=`<b>📢 遊戲已更新到 ${escH(j.v)}</b><span>${escH(j.msg||'請重新整理網頁以載入最新版本。')}</span><button type="button" id="verBtn">立即重新整理</button>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：遊戲已更新到 ${escH(j.v)}，請重新整理網頁`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level');
+  document.getElementById('verBtn').onclick=async e=>{e.stopPropagation();e.target.textContent='存檔中……';try{await cloudSave()}catch(_){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v))}}catch(e){}}
+setInterval(checkVer,60000);setTimeout(checkVer,8000);addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v2.8','2026/12/02',['遊戲改版時會自動通知所有在線玩家重新整理']],
  ['v2.7','2026/12/02',['配合第二技能，強化第二～四章：魔物血量 +10%／+25%／+30%，第三、四章傷害 +10%／+15%','魔王血量 +10%／+20%／+25%，第三、四章傷害 +10%／+15%']],
  ['v2.6','2026/12/02',['技能特效全面強化：鼻屎變大顆、哈啾扇形水波與蓄力範圍預覽、隊友技能加入光柱與衝擊波','增益期間隊員腳下會出現對應顏色的光環','管理員大聲公：可在村莊直接打字廣播']],
  ['v2.5','2026/12/02',['新增伺服器公告：管理員發布的公告會即時顯示在所有玩家畫面上方']],

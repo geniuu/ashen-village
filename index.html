@@ -97,7 +97,8 @@ h2{font-size:24px;margin:0 0 4px}
 .ahud{display:flex;align-items:center;gap:6px;padding:4px 16px 5px 4px;width:min(160px,44vw);background:linear-gradient(90deg,rgba(6,8,16,.88),rgba(6,8,16,.6) 70%,transparent);pointer-events:none}
 .ahud canvas{position:static!important;transform:none!important;width:26px;height:26px;border:1px solid #e8f0ff;image-rendering:pixelated;flex:none}
 .ahud div{flex:1;display:grid;gap:1px}.ahud b{font:700 11px "Noto Serif TC",serif;color:#fbf6ea;letter-spacing:.05em}.ahud span{font:600 9.5px "Noto Sans TC",sans-serif;color:#efe4cc}
-.ahud .ln{margin:1px 0}.ahud .fl{background:linear-gradient(90deg,#3aa8a0,#8ae0c8)}.ahud.ko{opacity:.55}.ahud .ln.mp{height:2px;margin:0 0 1px}.ahud .fm{display:block;height:100%;background:linear-gradient(90deg,#3a5ac8,#8ab0ff)}.sk.cd{opacity:.5;position:relative}.sk.cd::after{content:attr(data-cd);position:absolute;inset:0;display:grid;place-items:center;font:700 15px 'Noto Sans TC',sans-serif;color:#fff;background:rgba(6,8,16,.55);border-radius:inherit}.ahud.magic .fl{background:linear-gradient(90deg,#1a8ab8,#7ae0ff)}.pcard .sk2.magic{background:rgba(80,190,255,.08);border-color:rgba(80,190,255,.35)}.pcard .sk2.magic b{color:#7ad0ff}
+.ahud .ln{margin:1px 0}.ahud .fl{background:linear-gradient(90deg,#3aa8a0,#8ae0c8)}.ahud.ko{opacity:.55}.ahud .ln.mp{height:2px;margin:0 0 1px}.ahud .fm{display:block;height:100%;background:linear-gradient(90deg,#3a5ac8,#8ab0ff)}.sk{position:absolute}.sk.cd{opacity:1}.sk.cd::after{content:attr(data-cd);position:absolute;inset:0;display:grid;place-items:center;font:800 17px 'Noto Sans TC',sans-serif;color:#fff;text-shadow:0 1px 3px #000;background:conic-gradient(rgba(4,6,14,.72) calc(var(--p,0)*360deg),rgba(4,6,14,.18) 0);border-radius:50%}
+.sk.cd::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(rgba(140,200,255,.15) calc(var(--p,0)*360deg),#9cd8ff 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));transform:scaleX(-1);pointer-events:none}.ahud.magic .fl{background:linear-gradient(90deg,#1a8ab8,#7ae0ff)}.pcard .sk2.magic{background:rgba(80,190,255,.08);border-color:rgba(80,190,255,.35)}.pcard .sk2.magic b{color:#7ad0ff}
 .ahud.magic.fire .fl{background:linear-gradient(90deg,#c8501a,#ffb060)}.pcard .sk2.magic.fire{background:rgba(255,140,60,.08);border-color:rgba(255,140,60,.38)}.pcard .sk2.magic.fire b{color:#ffa860}
 .ahud.mana .fl{background:linear-gradient(90deg,#4a70c8,#a8c8ff)}.sk2.mana{background:rgba(120,160,255,.08);border-color:rgba(120,160,255,.35)}.sk2.mana b{color:#a8c8ff}
 .ahud.heal .fl{background:linear-gradient(90deg,#58b870,#b8f0a0)}.ahud.range .fl{background:linear-gradient(90deg,#5a7ad8,#a8c4ff)}
@@ -439,7 +440,7 @@ footer{color:var(--mute);font-size:13px}
 #ann{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);z-index:30;width:min(560px,86vw);padding:10px 16px 12px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(30,16,8,.92));border:1px solid #ffc060;box-shadow:0 0 0 3px rgba(255,170,60,.18),0 8px 30px rgba(0,0,0,.6);color:#fff4dc;cursor:pointer}
 #ann[hidden]{display:none}#ann b{display:block;font:800 13px 'Noto Sans TC',sans-serif;letter-spacing:.12em;color:#ffc860;margin-bottom:4px}#ann span{font:600 15px/1.5 'Noto Sans TC',sans-serif;white-space:pre-wrap;word-break:break-word}
 #ann.show{animation:annIn .5s cubic-bezier(.2,1.4,.4,1)}@keyframes annIn{from{opacity:0;transform:translate(-50%,-16px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
-#chat b.ann{color:#ffc860}#ann button{margin-top:8px;font:700 14px 'Noto Sans TC',sans-serif;color:#fff6e0;background:linear-gradient(180deg,#e08a30,#a8501a);border:1px solid #ffc070;border-radius:9px;padding:7px 18px;cursor:pointer}
+#chat b.ann{color:#ffc860}#ann .vwarn{display:block;margin-top:6px;font:600 12.5px/1.5 'Noto Sans TC',sans-serif;font-style:normal;color:#ffb880}#ann .vbtns{display:flex;gap:10px;justify-content:center;align-items:flex-end}#ann button.sub{background:rgba(40,28,20,.9);border-color:rgba(255,210,140,.5)}#ann button{margin-top:8px;font:700 14px 'Noto Sans TC',sans-serif;color:#fff6e0;background:linear-gradient(180deg,#e08a30,#a8501a);border:1px solid #ffc070;border-radius:9px;padding:7px 18px;cursor:pointer}
 @media (pointer:coarse),(max-width:620px){#ann{top:calc(max(8px,env(safe-area-inset-top)) + 236px);width:min(340px,90vw);padding:8px 12px 10px}#ann span{font-size:13px}}
 #sk3{right:112px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 92px);background:radial-gradient(circle at 45% 38%,rgba(40,130,70,.95),rgba(8,20,10,.92))!important;border-color:#9cf0a0!important;box-shadow:0 0 0 3px rgba(6,8,16,.45),0 0 14px rgba(90,255,140,.45)!important}#sk3[hidden]{display:none}
 .pad.left #sk3{right:auto;left:112px}
@@ -450,6 +451,8 @@ footer{color:var(--mute);font-size:13px}
 #cutin img{width:74px;height:74px;border-radius:50%;border:3px solid var(--c);background:#000;transform:skewX(12deg);box-shadow:0 0 16px var(--c)}
 #cutin .cb>div{transform:skewX(12deg);text-align:left}#cutin small{display:block;font:700 13px 'Noto Sans TC',sans-serif;color:#f0e6d0;letter-spacing:.2em}#cutin b{display:block;font:900 34px/1.15 'Noto Serif TC',serif;color:#fff;text-shadow:0 0 12px var(--c),0 2px 0 #000;letter-spacing:.08em}
 @media (pointer:coarse),(max-width:620px){#cutin{top:24%}#cutin img{width:56px;height:56px}#cutin b{font-size:24px}#cutin small{font-size:11px}}
+.ahud .acd{display:flex!important;flex-direction:row!important;align-items:center;gap:4px;margin-top:2px;width:auto!important;height:auto!important;background:none!important}.ahud .acd i{display:block!important;flex:none;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.7)}.ahud .acd i.rdy{box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 5px currentColor}
+@media (pointer:coarse),(max-width:620px){.ahud .acd{gap:3px;margin-top:1px}.ahud .acd i{width:7px;height:7px}}
 </style>
 </head>
 <body>
@@ -914,7 +917,7 @@ function update(dtm){
   const sp=pl.spd*(TB.agi>0?1.25:1)*(pl.atk>0?.25:charge?.55:1)*(pl.slow>0?.5:1),nx=pl.x+(pl.moving?ix*sp:0)*dtm+pl.kx*dtm,ny=pl.y+(pl.moving?iy*sp:0)*dtm+pl.ky*dtm;
   pl.cd=Math.max(0,pl.cd-dtm);updateNose(dtm);updateAllies(dtm);sepAllies(dtm);if(pl.spin>0)pl.spin-=dtm;if(pl.dash>0){pl.dash-=dtm;const b=BASE[pl.dir],dx=Math.cos(b)*420*dtm,dy=Math.sin(b)*420*dtm;if(!blocked(pl.x+dx,pl.y,8,4))pl.x+=dx;if(!blocked(pl.x,pl.y+dy,8,4))pl.y+=dy;if(Math.random()<.6)parts.push({x:pl.x+(Math.random()-.5)*14,y:pl.y-Math.random()*40,vx:-Math.cos(b)*40,vy:-10,life:.3,col:'#cfe6ff'})}
   const stuck=blocked(pl.x,pl.y,8,4);if(stuck||!blocked(nx,pl.y,8,4))pl.x=nx;if(stuck||!blocked(pl.x,ny,8,4))pl.y=ny;pl.kx*=fr;pl.ky*=fr;
-  pl.walk=pl.moving?pl.walk+dtm:0;pl.inv=Math.max(0,pl.inv-dtm);pl.calm+=dtm;pl.mp=Math.min(pl.maxMp,pl.mp+dtm*(scene==='village'&&pl.x<450*F?2.4:.22));pl.skCd=Math.max(0,(pl.skCd||0)-dtm);if(sk1){sk1.classList.toggle('cd',pl.skCd>0);sk1.dataset.cd=pl.skCd>0?pl.skCd.toFixed(1):''}if(pl.calm>3&&pl.hp<pl.max)pl.hp=Math.min(pl.max,pl.hp+dtm*(scene==='village'&&pl.x<450*F?11:2.2));pl.ghost=pl.ghost>pl.hp?Math.max(pl.hp,pl.ghost-dtm*40):pl.hp;for(const s of slimes)s.ghost=s.ghost>s.hp?Math.max(s.hp,s.ghost-dtm*25):s.hp;
+  pl.walk=pl.moving?pl.walk+dtm:0;pl.inv=Math.max(0,pl.inv-dtm);pl.calm+=dtm;pl.mp=Math.min(pl.maxMp,pl.mp+dtm*(scene==='village'&&pl.x<450*F?2.4:.22));for(const k in pl.cds)pl.cds[k]=Math.max(0,pl.cds[k]-dtm);updCdBtns();if(pl.calm>3&&pl.hp<pl.max)pl.hp=Math.min(pl.max,pl.hp+dtm*(scene==='village'&&pl.x<450*F?11:2.2));pl.ghost=pl.ghost>pl.hp?Math.max(pl.hp,pl.ghost-dtm*40):pl.hp;for(const s of slimes)s.ghost=s.ghost>s.hp?Math.max(s.hp,s.ghost-dtm*25):s.hp;
   near=null;let best=40;sceneInteract();if(scene==='village')for(const n of NPCS){const d=Math.hypot(n.x-pl.x,n.y-pl.y);if(d<best){best=d;near=n}}
   ab.textContent=near?'談':nearAct?nearAct.l:'攻';ab.classList.toggle('talk',!!(near||nearAct));
   if(actQ&&pl.atk<=0&&!charge){if(near){openTalk(near);actQ=false;return}if(doInteract()){actQ=false;return}pl.atk=ATK;pl.shot=0;const T0=pickTargetR(ATK_RANGE);if(!T0&&mouseAim&&time-mouseAim.t<4){const dx=mouseAim.x-pl.x,dy=mouseAim.y-pl.y;pl.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}if(T0)pl.dir=Math.abs(T0.x-pl.x)>Math.abs(T0.y-pl.y)?(T0.x>pl.x?'right':'left'):(T0.y>pl.y?'down':'up');pl.shotT=T0;engage(null)}actQ=false;
@@ -1251,10 +1254,10 @@ function updateShots(dt){for(let i=shots.length-1;i>=0;i--){const b=shots[i];b.l
 function drawShots(){for(const b of shots){const X=Math.round(b.x)-camX,Y=Math.round(b.y)-camY,a=Math.atan2(b.vy,b.vx);ctx.globalAlpha=.35;ctx.fillStyle='#8ac8ff';ctx.fillRect(X-4,Y-4,8,8);ctx.globalAlpha=1;for(let k=0;k<6;k++){ctx.fillStyle=k<2?'#ffffff':'#a8d8ff';ctx.fillRect(Math.round(X-Math.cos(a)*k*1.5)-1,Math.round(Y-Math.sin(a)*k*1.5)-1,k<2?3:2,k<2?3:2)}}}
 function pickTarget(){if(mouseAim&&time-mouseAim.t<4)return pickTargetR(NOSE.range);let best=null,bs=1e9;const b=BASE[pl.dir];for(const s of slimes){if(s.hp<=0)continue;const dx=s.x-pl.x,dy=s.y-pl.y,d=Math.hypot(dx,dy);if(d>NOSE.range)continue;let rel=Math.atan2(dy,dx)-b;rel=Math.abs(Math.atan2(Math.sin(rel),Math.cos(rel)));const sc=d*(rel<1?1:1.8);if(sc<bs){bs=sc;best=s}}return best}
 function startCharge(i){const id=pl.slot[i];if(!id||charge||pl.stun>0||pl.cd>0||talk||menuOpen)return;const S=SKILLS[id];
-  if(pl.lv<S.lv){say(S.name+'：Lv '+S.lv+' 解鎖');sfx('err');return}if(pl.skCd>0){say(S.name+' 冷卻中（'+pl.skCd.toFixed(1)+' 秒）');sfx('err');return}if(pl.mp<S.mp){say('魔力不足');sfx('err');return}
+  if(pl.lv<S.lv){say(S.name+'：Lv '+S.lv+' 解鎖');sfx('err');return}if((pl.cds[id]||0)>0){say(S.name+' 冷卻中（'+pl.cds[id].toFixed(1)+' 秒）');sfx('err');return}if(pl.mp<S.mp){say('魔力不足');sfx('err');return}
   charge={t:0,rel:false,slot:i,target:null,dig:0};pop(pl.x,pl.y-60,S.ch||'挖……','#e8d8a8');sfx('dig')}
 function releaseCharge(i){if(charge&&charge.slot===i)charge.rel=true}
-function throwBooger(){const S=SKILLS.nose,pw=Math.min(1,(charge.t-NOSE.min)/(NOSE.max-NOSE.min)),T=charge.target&&charge.target.hp>0?charge.target:pickTarget();pl.mp-=S.mp;pl.skCd=S.cd||0;pl.cd=.35;
+function throwBooger(){const S=SKILLS.nose,pw=Math.min(1,(charge.t-NOSE.min)/(NOSE.max-NOSE.min)),T=charge.target&&charge.target.hp>0?charge.target:pickTarget();pl.mp-=S.mp;pl.cds.nose=S.cd||0;pl.cd=.35;
   const sx=pl.x+(pl.dir==='left'?-6:pl.dir==='right'?6:0),sy=pl.y-30;let tx,ty;if(T){tx=T.x;ty=T.y-10}else{const b=BASE[pl.dir];tx=pl.x+Math.cos(b)*150;ty=pl.y-10+Math.sin(b)*150}
   const d=Math.hypot(tx-sx,ty-sy);boogers.push({sx,sy,tx,ty,T,t:0,dur:.1+d/900,pw,h:4+d*.02});pop(pl.x,pl.y-60,'彈！','#c8f060');sfx('throw');charge=null}
 function updateNose(dt){if(charge){charge.t+=dt;charge.dig+=dt;if(charge.dig>.12){charge.dig=0;parts.push({x:pl.x+(Math.random()-.5)*6,y:pl.y-40,vx:(Math.random()-.5)*20,vy:-25,life:.35,col:Math.random()<.5?'#9ab040':'#c8d070'})}
@@ -2269,7 +2272,7 @@ const SK2={
   tian:{n:'滿地菸頭',mp:24,cd:16,lv:30,d:'全體火屬性攻擊：在身邊撒滿燒紅的菸頭，對 200 範圍內所有敵人造成 130% 攻擊力的火焰傷害，並讓它們「燃燒」4 秒。冷卻 16 秒。'}};
 for(const k in SK2){ALLY_DEF[k].skill2=SK2[k].n;ALLY_DEF[k].desc2=SK2[k].d}
 SKILLS.sneeze={name:'哈啾',mp:14,cd:6,range:130,lv:30,el:'水',ch:'哈……',desc:'扇形範圍水屬性魔法：按住吸氣蓄力（至少 0.4 秒），放開後朝前方打一個超大噴嚏，對前方 130 範圍、約 100° 扇形內的所有敵人造成 110%～200% 魔法攻擊力的傷害，並讓它們「濕透」3 秒（移動變慢）。蓄力越久傷害越高。'};
-function sneeze(pw){const S=SKILLS.sneeze;pl.mp-=S.mp;pl.skCd=S.cd;pl.cd=.4;let b=BASE[pl.dir];const T=pickTarget();if(T)b=Math.atan2(T.y-pl.y,T.x-pl.x);
+function sneeze(pw){const S=SKILLS.sneeze;pl.mp-=S.mp;pl.cds.sneeze=S.cd;pl.cd=.4;let b=BASE[pl.dir];const T=pickTarget();if(T)b=Math.atan2(T.y-pl.y,T.x-pl.x);
   const sx=pl.x,sy=pl.y-26;pop(pl.x,pl.y-62,'哈啾！！','#9ad8ff');fxCone(pl.x,pl.y-14,b,S.range,'#5ac0ff');fxRing(pl.x,pl.y,'#9ad8ff',6,44,.45,2);sfx('splat');if(SET.shake)shake=.15;
   for(let k=0;k<46;k++){const a=b+(Math.random()-.5)*1.75,v=80+Math.random()*190;parts.push({x:sx,y:sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.35+Math.random()*.35,col:['#3aa8f0','#9ad8ff','#ffffff','#5ac0ff'][k%4]})}
   for(const s of slimes){if(s.hp<=0)continue;const dx=s.x-pl.x,dy=s.y-pl.y,d=Math.hypot(dx,dy);if(d>S.range+12)continue;let rel=Math.atan2(dy,dx)-b;rel=Math.abs(Math.atan2(Math.sin(rel),Math.cos(rel)));if(rel>.9&&d>20)continue;
@@ -2376,8 +2379,9 @@ setInterval(autoAnn,20000);
 /* --- 改版自動通知 --- */
 let verShown='';
 async function checkVer(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j.v||j.v===CHANGELOG[0][0]||j.v===verShown)return;verShown=j.v;
-  annEl.innerHTML=`<b>📢 遊戲已更新到 ${escH(j.v)}</b><span>${escH(j.msg||'請重新整理網頁以載入最新版本。')}</span><button type="button" id="verBtn">立即重新整理</button>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);
+  annEl.innerHTML=`<b>📢 遊戲已更新到 ${escH(j.v)}</b><span>${escH(j.msg||'請重新整理網頁以載入最新版本。')}</span><em class="vwarn">⚠ 重新整理會離開地下城、回到村莊（進度會先自動存檔）${scene==='dungeon'?'，你目前在地下城中，可以打完再更新':''}</em><div class="vbtns"><button type="button" id="verBtn">立即重新整理</button><button type="button" id="verLater" class="sub">稍後</button></div>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);
   const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：遊戲已更新到 ${escH(j.v)}，請重新整理網頁`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level');
+  document.getElementById('verLater').onclick=e=>{e.stopPropagation();annEl.hidden=true;annEl.innerHTML='';setTimeout(()=>{verShown=''},5*60000)};
   document.getElementById('verBtn').onclick=async e=>{e.stopPropagation();e.target.textContent='存檔中……';try{await cloudSave()}catch(_){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v))}}catch(e){}}
 setInterval(checkVer,60000);setTimeout(checkVer,8000);addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
@@ -2424,7 +2428,7 @@ function ally3(a,dt){const U=ULT[a.id];if(!U||a.ko>0||(a.lv||1)<60)return;a.sk3T
       for(const s of onScr())allyHit(a,s,4,true);a.hp=0;a.ko=12;a.combat=0;a.target=null;say('阿松沒救了……12 秒後會重新站起來')},900);break;
     case'tian':{if(!(bossOn||L.length>=2))break;go('#ff7a20');for(let k=0;k<5;k++){const LL=onScr();if(!LL.length)break;const T=LL[k%LL.length];fxProj(a.x,a.y-26,T,'#ff9a30',3,.45,50,()=>{const X=T.x,Y=T.y;fxRing(X,Y,'#ff7a20',8,62,.5,4);fxPillar(X,Y,'#ff8a30',.7);burst(X,Y-8,['#ff6a20','#ffe070','#d83a1a'],22,120);sfx('splat');for(const s of foes(X,Y,62)){allyHit(a,s,1.8,true);if(s.hp>0){s.burn=4;s.burnA=a;s.bacc=0}}},k*.3)}break}}}
 function updUlt(dt){ultCd=Math.max(0,ultCd-dt);for(const a of allies)ally3(a,dt);for(const s of slimes)if(s.blindE>0)s.blindE-=dt;
-  const b3=document.getElementById('sk3');if(b3){b3.hidden=!(ONLINE&&pl.lv>=60);b3.classList.toggle('cd',ultCd>0);b3.dataset.cd=ultCd>0?Math.ceil(ultCd):''}
+  const b3=document.getElementById('sk3');if(b3)b3.hidden=!(ONLINE&&pl.lv>=60);
   if(!STA.ultme&&pl.lv>=60){STA.ultme=1;say('學會終極技能「海草領域」！按 U 或「必殺」鍵施放');sfx('level')}
   for(const a of allies){const U=ULT[a.id];if(U&&(a.lv||1)>=60&&!STA['s3'+a.id]){STA['s3'+a.id]=1;say(a.name+' 學會終極技能「'+U.n+'」！')}}}
 function drawUltFX(f,X,Y,p,fade){
@@ -2441,8 +2445,19 @@ function ultCard(){const U=ULT.me,ok=pl.lv>=60;return `<div class="card${ok?'':'
 {const b3=document.getElementById('sk3');b3.addEventListener('pointerdown',e=>{castUlt();e.preventDefault()})}
 addEventListener('keydown',e=>{if(!ONLINE||netBlk()||menuOpen||talk||e.repeat)return;if(e.code==='KeyU'||e.key==='u'||e.key==='U')castUlt()});
 
+
+/* --- 技能冷卻顯示 --- */
+pl.cds=pl.cds||{};
+const cdTxt=r=>r>=10?Math.ceil(r)+'':r.toFixed(1);
+function setCd(b,r,max){if(!b)return;const on=r>0;b.classList.toggle('cd',on);const t=on?cdTxt(r):'';if(b.dataset.cd!==t)b.dataset.cd=t;b.style.setProperty('--p',on?Math.min(1,r/max).toFixed(3):'0')}
+function updCdBtns(){for(const[b,i]of[[sk1,0],[sk2,1]]){const id=pl.slot[i],S=id&&SKILLS[id];setCd(b,S?(pl.cds[id]||0):0,S&&S.cd||1)}setCd(document.getElementById('sk3'),typeof ultCd==='number'?ultCd:0,ULT.me.cd)}
+setInterval(()=>{if(!ahudC)return;allies.forEach((a,i)=>{const r=ahudC.children[i];if(!r||r.dataset.id!==a.id)return;let c=r.querySelector('.acd');if(!c){c=document.createElement('div');c.className='acd';c.innerHTML='<i></i><i></i><i></i>';const host=r.querySelector('div');if(!host)return;host.appendChild(c)}
+  const lv=a.lv||1,D=[[5,a.skT||0,ALLY_COST[a.id][1],'#7ab8ff',ALLY_DEF[a.id].skill],[30,a.sk2T||0,SK2[a.id]?SK2[a.id].cd:1,'#ffd060',ALLY_DEF[a.id].skill2],[60,a.sk3T||0,ULT[a.id]?ULT[a.id].cd:1,'#ff6a9a',ALLY_DEF[a.id].skill3]];
+  D.forEach(([need,rem,max,col,nm],j)=>{const d=c.children[j];const show=lv>=need&&nm;d.style.display=show?'':'none';if(!show)return;const f=a.ko>0?1:Math.max(0,Math.min(1,rem/max));d.style.background=f>0?`conic-gradient(rgba(20,22,34,.95) 0 ${(f*360).toFixed(0)}deg, ${col} 0)`:col;d.classList.toggle('rdy',f===0);d.title=nm})})},120);
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v3.1','2026/12/02',['主角每招技能冷卻各自獨立，技能鍵顯示圓圈倒數動畫與秒數','左側隊友狀態列顯示三招技能的冷卻（實心圓倒數）','改版通知新增「稍後」按鈕，並提醒重新整理會離開地下城']],
  ['v3.0','2026/12/02',['英雄祭壇召喚改為遞增價格：500、1,000、2,000、3,000……最後一位 7,000 G','聊天視窗加大，重新登入時不再顯示舊訊息','每天 12:00、18:00（台灣時間）自動廣播用餐提醒']],
  ['v2.9','2026/12/02',['新增終極技能（Lv 60 習得）：主角「海草領域」（U 鍵／必殺鍵），8 位隊友各一招必殺技，施放時有特寫演出','新狀態「黑暗」：敵人攻擊有一半機率落空','配合終極技能，第三、四章魔物與魔王再強化']],
  ['v2.8','2026/12/02',['遊戲改版時會自動通知所有在線玩家重新整理']],

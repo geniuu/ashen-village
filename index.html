@@ -436,6 +436,11 @@ footer{color:var(--mute);font-size:13px}
 @media (max-aspect-ratio:1/1){#gLogL{max-height:24vh}}
 @media (min-aspect-ratio:1/1) and (max-height:559px){#gLog{display:none}}
 #buffs{display:flex;flex-wrap:wrap;gap:3px;margin:2px 0 1px}#buffs:empty{display:none}#buffs span{font:700 10px 'Noto Sans TC',sans-serif;padding:1px 5px;border-radius:6px;background:rgba(255,220,140,.16);border:1px solid rgba(255,220,140,.4);color:#ffe8b8;white-space:nowrap}
+#ann{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);z-index:6;width:min(560px,86vw);padding:10px 16px 12px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(60,30,10,.92),rgba(30,16,8,.92));border:1px solid #ffc060;box-shadow:0 0 0 3px rgba(255,170,60,.18),0 8px 30px rgba(0,0,0,.6);color:#fff4dc;cursor:pointer}
+#ann[hidden]{display:none}#ann b{display:block;font:800 13px 'Noto Sans TC',sans-serif;letter-spacing:.12em;color:#ffc860;margin-bottom:4px}#ann span{font:600 15px/1.5 'Noto Sans TC',sans-serif;white-space:pre-wrap;word-break:break-word}
+#ann.show{animation:annIn .5s cubic-bezier(.2,1.4,.4,1)}@keyframes annIn{from{opacity:0;transform:translate(-50%,-16px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+#chat b.ann{color:#ffc860}
+@media (pointer:coarse),(max-width:620px){#ann{top:calc(max(8px,env(safe-area-inset-top)) + 236px);width:min(340px,90vw);padding:8px 12px 10px}#ann span{font-size:13px}}
 </style>
 </head>
 <body>
@@ -451,7 +456,7 @@ footer{color:var(--mute);font-size:13px}
   <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
   <div id="labels"></div>
   <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
-  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
+  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div></div><div id="ann" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
@@ -2289,8 +2294,17 @@ function rAllySk(){const L=ROSTER.filter(r=>pl.owned.includes(r));if(!L.length)r
     return `<h4 style="display:flex;align-items:center;gap:8px"><img src="${ALLY_SRC[id][2]}" alt="" style="width:28px;height:28px;border-radius:50%">${D.name}　<small style="opacity:.7">Lv ${lv}</small></h4>`+c(D.skill,D.desc,5)+c(D.skill2,D.desc2,30)}).join('')}
 MENUS.party.tabs=['隊伍編成','隊友技能'];MENUS.party.r=[MENUS.party.r[0],rAllySk];
 
+
+/* --- 伺服器公告 --- */
+const annEl=document.getElementById('ann');let annT=0;
+NET.onAnnounce(m=>{m=(m||'').trim();if(!m)return;let seen='';try{seen=localStorage.getItem('axnet-ann')||''}catch(e){}if(seen===m)return;try{localStorage.setItem('axnet-ann',m)}catch(e){}
+  annEl.innerHTML=`<b>📢 伺服器公告</b><span>${escH(m)}</span>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>{annEl.hidden=true},12000);
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level')});
+annEl.addEventListener('click',()=>{annEl.hidden=true});
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v2.5','2026/12/02',['新增伺服器公告：管理員發布的公告會即時顯示在所有玩家畫面上方']],
  ['v2.4','2026/12/02',['主角與 8 位隊友新增第二技能（Lv 30 習得）：哈啾、小陳硬了、小陳快點、倒鉤斬、老公加油、拖鞋聲、蹲廁所、加班 TWD、滿地菸頭','擊殺魔物有 5% 機率掉落愛心，撿到回復 20% 生命','生命與魔力自然回復速度略微降低','隊伍選單新增「隊友技能」說明']],
  ['v2.3','2026/12/02',['新增村莊與地下城背景音樂（設定 → 音效 可調整音量）','地下城魔王戰時音樂會加入鼓點']],
  ['v2.2','2026/12/02',['小地圖下方顯示在線玩家名單（村莊中）','登入畫面顯示更新資訊']],

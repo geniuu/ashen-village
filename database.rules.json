@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "accounts": {
+      "$k": { ".read": "auth != null", ".write": "auth != null" }
+    },
+    "saves": {
+      "$k": { ".read": "auth != null", ".write": "auth != null" }
+    },
+    "board": {
+      ".read": "auth != null",
+      "$k": { ".write": "auth != null" }
+    },
+    "presence": {
+      ".read": "auth != null",
+      "$k": { ".write": "auth != null" }
+    },
+    "chat": {
+      ".read": "auth != null",
+      ".indexOn": ["t"],
+      "$m": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['k','n','m','t']) && newData.child('m').isString() && newData.child('m').val().length <= 100"
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+/* 灰燼村 線上連線層
+ * - 有填 firebase-config.js → 使用 Firebase Realtime Database（匿名登入取得寫入權限）
+ * - 沒填 → 本機測試模式（localStorage + BroadcastChannel，同一瀏覽器的分頁之間同步）
+ */
+(function () {
+  const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const cfg = window.FB_CONFIG || {};
+  const useFB = !!(cfg.apiKey && cfg.databaseURL);
+  const keyOf = a => encodeURIComponent(String(a).trim().toLowerCase()).replace(/\./g, '%2E');
+  const NET = { mode: useFB ? 'firebase' : 'local', me: null, acc: null, hero: null, ready: false, keyOf };
+  const presCbs = [], chatCbs = [];
+  NET.onPresence = cb => presCbs.push(cb);
+  NET.onChat = cb => chatCbs.push(cb);
+  NET.validAcc = a => {
+    a = String(a || '').trim();
+    if (a.length < 2 || a.length > 16) return '帳號需 2～16 個字';
+    if (/[.#$\[\]\/\\\s]/.test(a)) return '帳號不能有空白或 . # $ [ ] / 符號';
+    return '';
+  };
+  NET.validHero = n => {
+    n = String(n || '').trim();
+    if (n.length < 1 || n.length > 8) return '名字需 1～8 個字';
+    if (/[<>&"'`]/.test(n)) return '名字不能有 < > & 引號 等符號';
+    return '';
+  };
+
+  /* ---------- Firebase ---------- */
+  function loadScript(src) {
+    return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('無法載入 ' + src)); document.head.appendChild(s); });
+  }
+  let db = null, presRef = null;
+  const FB = {
+    async init() {
+      await loadScript(SDK + 'firebase-app-compat.js');
+      await loadScript(SDK + 'firebase-auth-compat.js');
+      await loadScript(SDK + 'firebase-database-compat.js');
+      firebase.initializeApp(cfg);
+      await firebase.auth().signInAnonymously();
+      db = firebase.database();
+    },
+    async account(k) { const s = await db.ref('accounts/' + k).get(); return s.exists() ? s.val() : null; },
+    async register(acc) {
+      const k = keyOf(acc);
+      const r = await db.ref('accounts/' + k).transaction(cur => cur ? undefined : { acc: acc.trim(), created: Date.now(), hero: '' });
+      if (!r.committed) throw new Error('這個帳號已經有人註冊了，請直接登入');
+      return k;
+    },
+    async loadSave(k) { const s = await db.ref('saves/' + k).get(); if (!s.exists()) return null; try { return JSON.parse(s.val().d); } catch (e) { return null; } },
+    async setHero(k, n) { await db.ref('accounts/' + k + '/hero').set(n); },
+    async save(k, snap, board) {
+      await db.ref().update({ ['saves/' + k]: { d: JSON.stringify(snap), at: Date.now() }, ['board/' + k]: board });
+    },
+    presence(k, d) {
+      if (!presRef) { presRef = db.ref('presence/' + k); presRef.onDisconnect().remove(); }
+      if (d) presRef.set(d); else presRef.remove();
+    },
+    listen() {
+      const pr = db.ref('presence');
+      pr.on('child_added', s => presCbs.forEach(cb => cb(s.key, s.val())));
+      pr.on('child_changed', s => presCbs.forEach(cb => cb(s.key, s.val())));
+      pr.on('child_removed', s => presCbs.forEach(cb => cb(s.key, null)));
+      db.ref('chat').orderByChild('t').limitToLast(30).on('child_added', s => chatCbs.forEach(cb => cb(s.val())));
+    },
+    chat(m) { return db.ref('chat').push({ k: NET.me, n: NET.hero, m, t: firebase.database.ServerValue.TIMESTAMP }); },
+    async board() { const s = await db.ref('board').get(); return s.exists() ? Object.entries(s.val()).map(([k, v]) => Object.assign({ k }, v)) : []; }
+  };
+
+  /* ---------- 本機測試模式 ---------- */
+  const LP = 'axnet-';
+  const lget = k => { try { return JSON.parse(localStorage.getItem(LP + k) || 'null'); } catch (e) { return null; } };
+  const lset = (k, v) => { try { localStorage.setItem(LP + k, JSON.stringify(v)); } catch (e) { } };
+  let bc = null; const peers = {};
+  const LOC = {
+    async init() {
+      try { bc = new BroadcastChannel('axnet'); } catch (e) { bc = null; }
+      if (bc) bc.onmessage = e => {
+        const d = e.data || {};
+        if (d.type === 'pres') { peers[d.k] = d.d; presCbs.forEach(cb => cb(d.k, d.d)); }
+        else if (d.type === 'chat') chatCbs.forEach(cb => cb(d.msg));
+        else if (d.type === 'hello' && NET.me && LOC._last) bc.postMessage({ type: 'pres', k: NET.me, d: LOC._last });
+      };
+      addEventListener('pagehide', () => { if (bc && NET.me) bc.postMessage({ type: 'pres', k: NET.me, d: null }); });
+    },
+    async account(k) { return (lget('accounts') || {})[k] || null; },
+    async register(acc) {
+      const k = keyOf(acc), A = lget('accounts') || {};
+      if (A[k]) throw new Error('這個帳號已經有人註冊了，請直接登入');
+      A[k] = { acc: acc.trim(), created: Date.now(), hero: '' }; lset('accounts', A); return k;
+    },
+    async loadSave(k) { return lget('save-' + k); },
+    async setHero(k, n) { const A = lget('accounts') || {}; if (A[k]) { A[k].hero = n; lset('accounts', A); } },
+    async save(k, snap, board) { lset('save-' + k, snap); const B = lget('board') || {}; B[k] = board; lset('board', B); },
+    presence(k, d) { LOC._last = d; if (bc) bc.postMessage({ type: 'pres', k, d }); },
+    listen() { if (bc) bc.postMessage({ type: 'hello' }); (lget('chat') || []).slice(-30).forEach(m => chatCbs.forEach(cb => cb(m))); },
+    chat(m) {
+      const msg = { k: NET.me, n: NET.hero, m, t: Date.now() };
+      const C = lget('chat') || []; C.push(msg); lset('chat', C.slice(-60));
+      chatCbs.forEach(cb => cb(msg)); if (bc) bc.postMessage({ type: 'chat', msg });
+    },
+    async board() { return Object.entries(lget('board') || {}).map(([k, v]) => Object.assign({ k }, v)); }
+  };
+
+  const B = useFB ? FB : LOC;
+  let initP = null;
+  NET.init = () => initP || (initP = B.init().then(() => { NET.ready = true; }));
+  NET.register = async acc => { await NET.init(); const e = NET.validAcc(acc); if (e) throw new Error(e); await B.register(acc); return NET.login(acc); };
+  NET.login = async acc => {
+    await NET.init(); const e = NET.validAcc(acc); if (e) throw new Error(e);
+    const k = keyOf(acc), a = await B.account(k);
+    if (!a) throw new Error('找不到這個帳號，請先註冊');
+    NET.me = k; NET.acc = a.acc; NET.hero = a.hero || '';
+    try { localStorage.setItem('axnet-last', a.acc); } catch (e) { }
+    const save = await B.loadSave(k);
+    return { acc: a.acc, hero: NET.hero, save };
+  };
+  NET.setHero = async n => { const e = NET.validHero(n); if (e) throw new Error(e); n = n.trim(); await B.setHero(NET.me, n); NET.hero = n; };
+  NET.start = () => B.listen();
+  NET.save = (snap, board) => NET.me ? B.save(NET.me, snap, board) : Promise.resolve();
+  NET.presence = d => { if (NET.me) B.presence(NET.me, d); };
+  NET.chat = m => { m = String(m || '').trim().slice(0, 100); if (m && NET.me) return B.chat(m); };
+  NET.board = () => B.board();
+  NET.lastAcc = () => { try { return localStorage.getItem('axnet-last') || ''; } catch (e) { return ''; } };
+  window.NET = NET;
+})();

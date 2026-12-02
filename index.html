@@ -851,7 +851,7 @@ let mouseAim=null;function aimAt(e){const r=cvs.getBoundingClientRect();mouseAim
 wrap.addEventListener('contextmenu',e=>{if(!e.target.closest('#menu,#imp'))e.preventDefault()});
 wrap.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&mouseAim)aimAt(e)});
 wrap.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===2)releaseCharge(0)});
-wrap.addEventListener('pointerdown',e=>{if(e.target.closest('button,#dlg,.top,#imp,#menu,#chat'))return;if(e.pointerType==='mouse'){if(menuOpen||talk)return;aimAt(e);if(e.button===0){actQ=true;actMouse=true}else if(e.button===2){startCharge(0)}e.preventDefault();return}if(SET.joy==='left'){const r0=wrap.getBoundingClientRect();if(e.clientX-r0.left>r0.width/2)return}if(joyId!==null||(e.pointerType==='mouse'&&e.button!==0))return;
+wrap.addEventListener('pointerdown',e=>{if(e.target.closest('button,#dlg,.top,#imp,#menu,#chat'))return;if(e.pointerType==='mouse'){if(menuOpen||talk)return;aimAt(e);if(e.button===0){actQ=true;actMouse=true}else if(e.button===2){startCharge(0);if(charge)charge.viaM=true}e.preventDefault();return}if(SET.joy==='left'){const r0=wrap.getBoundingClientRect();if(e.clientX-r0.left>r0.width/2)return}if(joyId!==null||(e.pointerType==='mouse'&&e.button!==0))return;
   {const ce=document.getElementById('chat');if(ce&&e.pointerType!=='mouse'&&e.clientY>ce.getBoundingClientRect().top)return}joyId=e.pointerId;jx=e.clientX;jy=e.clientY;const r=wrap.getBoundingClientRect();joy.style.left=(jx-r.left)+'px';joy.style.top=(jy-r.top)+'px';knob.style.transform='';joy.hidden=false;try{wrap.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 wrap.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;let dx=e.clientX-jx,dy=e.clientY-jy;const l=Math.hypot(dx,dy),RR=46;if(l>RR){dx*=RR/l;dy*=RR/l}
   knob.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)';if(l<8){pad.x=pad.y=0}else{const m=Math.min(1,l/RR);pad.x=dx/Math.hypot(dx,dy)*Math.max(.55,m);pad.y=dy/Math.hypot(dx,dy)*Math.max(.55,m)}});
@@ -1264,8 +1264,8 @@ function updateShots(dt){for(let i=shots.length-1;i>=0;i--){const b=shots[i];b.l
 function drawShots(){for(const b of shots){const X=Math.round(b.x)-camX,Y=Math.round(b.y)-camY,a=Math.atan2(b.vy,b.vx);ctx.globalAlpha=.35;ctx.fillStyle='#8ac8ff';ctx.fillRect(X-4,Y-4,8,8);ctx.globalAlpha=1;for(let k=0;k<6;k++){ctx.fillStyle=k<2?'#ffffff':'#a8d8ff';ctx.fillRect(Math.round(X-Math.cos(a)*k*1.5)-1,Math.round(Y-Math.sin(a)*k*1.5)-1,k<2?3:2,k<2?3:2)}}}
 function keyAim(){const kx=(K2.right?1:0)-(K2.left?1:0)+(pad.x||0),ky=(K2.down?1:0)-(K2.up?1:0)+(pad.y||0);return Math.hypot(kx,ky)>.2?Math.atan2(ky,kx):null}
 function aimAng(){const k=keyAim();if(k!==null)return k;if(mouseAim&&time-mouseAim.t<4)return Math.atan2(mouseAim.y-pl.y,mouseAim.x-pl.x);return pl.aimA!=null?pl.aimA:BASE[pl.dir]}
-/* 鎖定目標：優先依 WASD 方向（前方約 45° 內最近的敵人），其次滑鼠，最後是最後移動方向 */
-function pickTarget(){if(keyAim()===null&&mouseAim&&time-mouseAim.t<4)return pickTargetR(NOSE.range);let best=null,bs=1e9;const b=aimAng();for(const s of slimes){if(s.hp<=0)continue;const dx=s.x-pl.x,dy=s.y-pl.y,d=Math.hypot(dx,dy);if(d>NOSE.range)continue;let rel=Math.atan2(dy,dx)-b;rel=Math.abs(Math.atan2(Math.sin(rel),Math.cos(rel)));if(rel>.8&&d>28)continue;const sc=d*(1+rel);if(sc<bs){bs=sc;best=s}}return best}
+/* 單體技能：直接鎖定射程內最近的敵人（滑鼠右鍵蓄力時改以滑鼠位置瞄準）；非指定技（哈啾）才依 WASD 決定方向 */
+function pickTarget(){if(charge&&charge.viaM&&mouseAim)return pickTargetR(NOSE.range);return nearestFoe(NOSE.range)}
 function startCharge(i){const id=pl.slot[i];if(!id||charge||pl.stun>0||pl.cd>0||talk||menuOpen)return;const S=SKILLS[id];
   if(pl.lv<S.lv){say(S.name+'：Lv '+S.lv+' 解鎖');sfx('err');return}if((pl.cds[id]||0)>0){say(S.name+' 冷卻中（'+pl.cds[id].toFixed(1)+' 秒）');sfx('err');return}if(pl.mp<S.mp){say('魔力不足');sfx('err');return}
   charge={t:0,rel:false,slot:i,target:null,dig:0};pop(pl.x,pl.y-60,S.ch||'挖……','#e8d8a8');sfx('dig')}
@@ -2543,7 +2543,7 @@ function miniPOI(vx,vy,sc,W,H){const P=[],pulse=1+.14*Math.sin(time*4);
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
- ['v3.7','2026/12/02',['J／攻擊鍵的一般攻擊會直接鎖定射程內最近的敵人（滑鼠左鍵仍以滑鼠位置瞄準）']],
+ ['v3.7','2026/12/02',['單體攻擊（J／攻擊鍵、彈鼻屎）直接鎖定射程內最近的敵人；非指定技（哈啾）依 WASD 決定方向。滑鼠操作時仍以滑鼠位置瞄準']],
  ['v3.6','2026/12/02',['施放技能時按住 WASD 可決定方向（可斜向）：哈啾朝按住的方向噴出，鼻屎會鎖定該方向前方的敵人，沒有敵人就直接朝該方向彈出','限制粒子與特效數量上限，多人同時放大招時更順暢']],
  ['v3.5','2026/12/02',['角色基礎移動速度提升約 8%']],
  ['v3.4','2026/12/02',['玩家與隊友名字改到腳下，排名王冠更貼近人物','小地圖圖示放大並標註建築名稱（英雄祭壇、地下城、英雄祝福……），圖示有縮放動畫','改版通知的兩個按鈕調整為同樣大小']],

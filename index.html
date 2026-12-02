@@ -2408,11 +2408,14 @@ mB.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]
 
 
 /* --- 定時自動廣播（台灣時間） --- */
-const AUTO_ANN=[['12:00','各位玩家們午安，午餐時間到了，記得吃飯多休息喔 ~'],['18:00','各位玩家們晚安，晚餐時間到了，記得吃飯多休息唷 ~']];
+const AUTO_SPECIAL={8:'早安，灰燼村的冒險者們！新的一天開始了，吃完早餐再出發吧 ☀',12:'各位玩家們午安，午餐時間到了，記得吃飯多休息喔 ~',18:'各位玩家們晚安，晚餐時間到了，記得吃飯多休息唷 ~',22:'夜深了，今天也辛苦了！記得存檔、早點休息，明天再一起冒險 🌙'};
+const AUTO_TIPS=['已經玩一陣子了嗎？起來伸展一下、動動脖子吧 🙆','記得喝水！冒險者也需要補充水分 💧','眼睛累了嗎？看看遠方 20 秒，讓眼睛休息一下 👀','坐太久了，站起來走走，順便去裝杯水吧 🚶','魔物打不完，但身體只有一個，累了就休息一下喔','肩膀是不是有點緊？轉轉肩膀放鬆一下 💆','手指辛苦了！甩甩手、讓手腕休息一下吧','村長說：冒險要有節制，健康最重要','阿云提醒你：老公~ 記得喝水喔 💗','阿松：我要去倒杯咖啡，你要不要也休息一下？☕','阿天：抽根菸……不對，你去深呼吸三次就好 🌬','商人老莫：休息一下，回來素材也不會跑掉的啦','如果卡關了，去英雄祝福繳交素材變強也是一種選擇喔 ✨','記得調整姿勢，背挺直、螢幕不要太近喔','打王前先喝口水、上個廁所，戰鬥才會更專心 🚽'];
+function autoMsg(h,day){if(AUTO_SPECIAL[h])return AUTO_SPECIAL[h];const n=(+day)%997;return `現在時間 ${h}:00。`+AUTO_TIPS[(n*7+h)%AUTO_TIPS.length]}
 function showAnn(title,m){annEl.innerHTML=`<b>📢 ${escH(title)}</b><span>${escH(m)}</span>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>{if(!document.getElementById('verBtn'))annEl.hidden=true},12000);
   const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level')}
+/* 每天 8:00～22:00 每個整點自動廣播（台灣時間，整點後 10 分鐘內上線也會補看到，同一時段只顯示一次） */
 function autoAnn(){if(!ONLINE)return;let P;try{P=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]))}catch(e){return}
-  const day=P.year+P.month+P.day,mins=+P.hour*60+ +P.minute;for(const[t,m]of AUTO_ANN){const[h,mm]=t.split(':').map(Number),st=h*60+mm;if(mins<st||mins>=st+10)continue;const key='axnet-auto-'+day+'-'+t;let done=false;try{done=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch(e){}if(!done)showAnn('伺服器公告',m)}}
+  const day=P.year+P.month+P.day,h=+P.hour,mi=+P.minute;if(h<8||h>22||mi>=10)return;const key='axnet-auto-'+day+'-'+h;let done=false;try{done=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch(e){}if(!done)showAnn('伺服器廣播',autoMsg(h,day))}
 setInterval(autoAnn,20000);
 
 /* --- 改版自動通知 --- */
@@ -2694,6 +2697,7 @@ function nearRester(){if(scene!=='village')return null;let best=null,bd=34;for(c
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v5.2','2026/12/02',['伺服器自動廣播改為每天 8:00～22:00 每個整點一次：報時＋提醒休息、喝水等關心小語（早安、午餐、晚餐、晚安有專屬內容）']],
  ['v5.1','2026/12/02',['英雄休憩所：走近休息中的隊友按 J 可以聊天，並查看他的三個技能']],
  ['v5.0','2026/12/02',['自然回復加快：地城內生命 2／秒、魔力 0.2／秒（隊友同步），村莊休息區回復更快','第三、四章魔物血量下修約 20～45%，擊殺時間平順銜接第二章','魔王戰時小地圖下方顯示 4 人傷害輸出排名']],
  ['v4.9','2026/12/02',['四大魔王血量 ×1.5、攻擊 ×1.5（走位機制保留）']],

@@ -1239,9 +1239,9 @@ const ITEMS={
 const SLOTN={weapon:'武器',armor:'防具',acc:'飾品'},STATN={str:'力量',vit:'體力',int:'智力',agi:'敏捷'};
 const STATD={str:'提升攻擊力（每點 +2）',vit:'提升生命上限與防禦',int:'提升魔力上限與魔法攻擊（彈鼻屎）',agi:'提升移動速度'};
 const SKILLS={nose:{name:'彈鼻屎',mp:6,cd:3,range:256,lv:5,el:'毒',desc:'單體毒屬性魔法攻擊：按住先挖鼻孔蓄力（至少 0.4 秒），放開後用手指把鼻屎彈向鎖定的敵人。蓄力越久傷害越高（90%～200% 魔法攻擊力），並有 30%～70% 機率讓敵人中毒 4 秒，每秒受到傷害。傷害隨「智力」提升。'}};
-Object.assign(pl,{base:{str:5,vit:5,int:5,agi:5},pts:5,eq:{weapon:'w1',armor:'a1',acc:null},bag:Object.keys(ITEMS),slot:['nose',null],kills:0,spin:0,dash:0,cd:0,atkP:10,defP:2,spd:92});
+Object.assign(pl,{base:{str:5,vit:5,int:5,agi:5},pts:5,eq:{weapon:'w1',armor:'a1',acc:null},bag:Object.keys(ITEMS),slot:['nose',null],kills:0,spin:0,dash:0,cd:0,atkP:10,defP:2,spd:100});
 function totals(){const t={...pl.base,atk:0,def:0,mp:0};{const bb=blessStats();for(const k in bb)t[k]+=bb[k]}for(const id of Object.values(pl.eq)){if(!id)continue;const it=ITEMS[id];for(const k of['str','vit','int','agi','atk','def','mp'])if(it[k])t[k]+=it[k]}return t}
-function derive(t){return{max:60+t.vit*8+pl.lv*10,maxMp:20+t.int*4+t.mp+pl.lv*2,atk:4+t.str*2+t.atk,matk:Math.round(4+t.int*2.5)+pl.lv,def:Math.floor(t.vit/2)+t.def,spd:Math.round(92+36*(1-Math.exp(-t.agi/30)))}}
+function derive(t){return{max:60+t.vit*8+pl.lv*10,maxMp:20+t.int*4+t.mp+pl.lv*2,atk:4+t.str*2+t.atk,matk:Math.round(4+t.int*2.5)+pl.lv,def:Math.floor(t.vit/2)+t.def,spd:Math.round(100+36*(1-Math.exp(-t.agi/30)))}}
 function recalc(full){const d=derive(totals()),hr=pl.max?pl.hp/pl.max:1;pl.max=d.max;pl.maxMp=d.maxMp;pl.atkP=d.atk;pl.matkP=d.matk;pl.defP=d.def;pl.spd=d.spd;
   if(full){pl.hp=pl.max;pl.mp=pl.maxMp}else{pl.hp=Math.max(1,Math.min(pl.max,Math.round(pl.max*hr)));pl.mp=Math.min(pl.mp,pl.maxMp)}pl.ghost=Math.min(Math.max(pl.ghost,pl.hp),pl.max)}
 recalc(true);
@@ -2535,6 +2535,7 @@ function miniPOI(vx,vy,sc,W,H){const P=[],pulse=1+.14*Math.sin(time*4);
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v3.5','2026/12/02',['角色基礎移動速度提升約 8%']],
  ['v3.4','2026/12/02',['玩家與隊友名字改到腳下，排名王冠更貼近人物','小地圖圖示放大並標註建築名稱（英雄祭壇、地下城、英雄祝福……），圖示有縮放動畫','改版通知的兩個按鈕調整為同樣大小']],
  ['v3.3','2026/12/02',['村長可花 10,000 G 重置數值點數','英雄休憩所右邊新增「英雄祝福」：繳交素材換祝福經驗，每升一級依序提升力量、體力、智力、敏捷 1 點','有玩家上線時會發出上線通知','排行榜新增「等級」，等級前三名頭上有金、銀、銅王冠']],
  ['v3.2','2026/12/02',['魔王召喚物調弱：不再套用章節前幾層的強化，血量 ×0.75、傷害 ×0.8，場上最多同時 5 隻（2-1 召喚的水蛭血量約從 1,120 降到 340、傷害從 169 降到 78）']],

@@ -1171,7 +1171,8 @@ function rStatsAll(){const kk=Object.entries(STA.kk||{}).sort((a,b)=>b[1]-a[1]);
   return `<div class="derive">${row('擊倒魔物',STA.kills)}${row('擊敗 BOSS',STA.boss)}${row('通關樓層',totalCleared())}${row('累計金幣',STA.goldTotal.toLocaleString()+' G')}${row('收集素材',STA.mats)}${row('開啟寶箱',STA.chests)}${row('倒下次數',STA.deaths)}${row('阿祥等級',pl.lv)}</div><h4>擊倒紀錄</h4><div class="eqg">`+(kk.length?kk.map(([k,n])=>`<div class="eqi"><span class="nm"><b>${MOBNAME[k]||k}</b><u>× ${n}</u></span></div>`).join(''):'<p class="hint2">還沒有擊倒紀錄</p>')+`</div>`}
 const MOBNAME={slime:'史萊姆',gslime:'綠史萊姆',bat:'蝙蝠',skel:'骷髏',mush:'毒菇',ghost:'幽靈',rat:'鼠',spider:'毒蛛',spiderling:'小蜘蛛',frog:'沼蛙',plant:'食人花',beetle:'鐵甲蟲',imp:'小惡魔',wisp:'火靈',golem:'岩魔像',lizard:'熔岩蜥',lich:'骷髏術士',frostling:'冰晶怪',icebat:'冰蝠',snowmage:'雪法師',sporeling:'孢子菇',leech:'水蛭',shroomknight:'菇騎士',skelarcher:'骷髏弓手',bonehound:'骨犬',wraith:'怨靈',crystalgolem:'水晶魔像',gemscarab:'寶石甲蟲',prism:'稜鏡',shade:'暗影',voideye:'虛空之眼',nightstalker:'夜行者',magmaslime:'熔岩史萊姆',firebat:'火蝠',salamander:'火蜥蜴',ashknight:'灰燼騎士',cinderwraith:'餘燼怨靈',ashlich:'灰燼術士',boss:'BOSS'};
 function claimAch(key){const r=achRows().find(q=>q.key===key);if(!r||!r.done||STA.claimed[key])return;STA.claimed[key]=1;pl.gold+=r.rw;0;sfx('level')}
-let achN=0;function checkAch(){const n=achRows().filter(r=>r.done).length;if(n>achN){if(achN||n)for(const r of achRows().filter(r=>r.done).slice(achN))logLoot(`達成成就 <b class="ac">★ ${r.nm}</b>`);achN=n}}
+/* 已通知過的成就記在存檔（STA.achSeen），重新登入不再重複；舊存檔第一次載入時，已達成的成就直接記為已通知 */
+function checkAch(){if(typeof ONLINE==='undefined'||!ONLINE)return;const done=achRows().filter(r=>r.done);if(!Array.isArray(STA.achSeen)){STA.achSeen=done.map(r=>r.nm);return}for(const r of done)if(!STA.achSeen.includes(r.nm)){STA.achSeen.push(r.nm);logLoot(`達成成就 <b class="ac">★ ${r.nm}</b>`)}}
 
 const infoEl=document.getElementById('info');let infoK='';
 function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=nightF()>.6,W=WEATHERS[weather],ic=night&&weather==='sun'?'☾':W.i;const k=gDay+'|'+h+'|'+m+'|'+weather+'|'+pl.gold+'|'+scene+curFloor+curCh;if(k===infoK)return;infoK=k;
@@ -1388,7 +1389,7 @@ function applySnap(d){if(!d||typeof d.lv!=='number')throw new Error('bad');pl.lv
   pl.slot=(d.slot||['nose',null]).map(x=>x&&SKILLS[x]?x:null);pl.kills=d.kills||0;pl.mats=migMats(d.mats);
   pl.owned=Array.isArray(d.owned)?d.owned.filter(x=>ALLY_DEF[x]):ROSTER.slice();pl.party=(d.party||[null,null,null]).map(x=>x&&ALLY_DEF[x]&&pl.owned.includes(x)?x:null);for(const k in d.alv||{})if(ALLY_LV[k])ALLY_LV[k]=d.alv[k];
   for(const k of Object.keys(cleared))delete cleared[k];Object.assign(cleared,d.c1||{});for(const k of Object.keys(cleared2))delete cleared2[k];Object.assign(cleared2,d.c2||{});for(const k of Object.keys(cleared3))delete cleared3[k];Object.assign(cleared3,d.c3||{});for(const k of Object.keys(cleared4))delete cleared4[k];Object.assign(cleared4,d.c4||{});
-  Object.assign(STA,d.sta||{});if(d.time)time=d.time;for(const k of Object.keys(DGS))delete DGS[k];
+  delete STA.achSeen;Object.assign(STA,d.sta||{});if(d.time)time=d.time;for(const k of Object.keys(DGS))delete DGS[k];
   recalc(true);syncParty();for(const a of allies){a.ko=0;allyStats(a,true)}updateSkillBtns();ahudC._k='';if(scene!=='village')exitDungeon(false);else placeParty()}
 function svWrite(k){if(!lsOK)return false;try{localStorage.setItem(SV_KEY+k,JSON.stringify(snap()));return true}catch(e){return false}}
 function svRead(k){if(!lsOK)return null;try{return JSON.parse(localStorage.getItem(SV_KEY+k)||'null')}catch(e){return null}}
@@ -2564,6 +2565,7 @@ function drawFount(o){const bx=o.x-camX+o.ox,by=o.y-camY+o.oy,S=3,T=time;ctx.dra
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v3.9','2026/12/02',['修正重新登入後所有成就會重新通知一次：每個成就只會通知一次']],
  ['v3.8','2026/12/02',['村莊中央廣場改建為噴水池：三層石砌水池、旋轉水柱、漣漪與水花，夜晚會發出淡藍色光芒']],
  ['v3.7','2026/12/02',['單體攻擊（J／攻擊鍵、彈鼻屎）直接鎖定射程內最近的敵人；非指定技（哈啾）依 WASD 決定方向。滑鼠操作時仍以滑鼠位置瞄準']],
  ['v3.6','2026/12/02',['施放技能時按住 WASD 可決定方向（可斜向）：哈啾朝按住的方向噴出，鼻屎會鎖定該方向前方的敵人，沒有敵人就直接朝該方向彈出','限制粒子與特效數量上限，多人同時放大招時更順暢']],

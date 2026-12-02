@@ -422,6 +422,8 @@ footer{color:var(--mute);font-size:13px}
 .rr .no{font:800 16px "Noto Serif TC",serif;text-align:center;color:#c8bca0}.rr .n1{color:#ffd040;text-shadow:0 0 8px rgba(255,200,60,.6)}.rr .n2{color:#e0e8f0}.rr .n3{color:#e0a070}
 .rr .nm{font-weight:700;color:#f4ead4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr .v{text-align:right}.rr .v b{color:#ffd870}.rr .v small{display:block;opacity:.7;font-size:11.5px}
 @media (pointer:coarse){#chat.typing .cl{pointer-events:auto}}
+#onl{display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 6px;border-top:1px solid rgba(236,226,204,.18);background:rgba(6,8,16,.7);font:700 11.5px 'Noto Sans TC',sans-serif;color:#d8f0ff;white-space:nowrap}#onl i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80}
+@media (pointer:coarse),(max-width:620px){#onl{font-size:10px;padding:2px 4px}}
 </style>
 </head>
 <body>
@@ -437,7 +439,7 @@ footer{color:var(--mute);font-size:13px}
   <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
   <div id="labels"></div>
   <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
-  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
+  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
@@ -926,8 +928,9 @@ function drawCustom(C,X,Y,dir,moving,walk,p,npc){const fr=C.dirs[dir]||C.dirs.do
   const lunge=p>.15&&p<.7?1:0,b=BASE[dir],lx=Math.round(Math.cos(b))*lunge,ly=Math.round(Math.sin(b))*lunge,[px,py]=C===pl.custom?getPiv():[0,0];
   if(p>0&&C.atk&&(dir==='left'||dir==='right')){const a=C.atk,ax=C.atkX;if(dir==='left'){ctx.save();ctx.translate(X+ax+lx,Y-a.height+C.foot+ly);ctx.scale(-1,1);ctx.drawImage(a,0,0);ctx.restore()}else ctx.drawImage(a,X-ax+lx,Y-a.height+C.foot+ly);return}
   ctx.drawImage(img,X-(img.width>>1)+lx,Y-img.height+C.foot+ly)}
+function pRing(X,Y,col){const a=.75+.25*Math.sin(time*3.2);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.globalAlpha=a*.3;ctx.beginPath();ctx.ellipse(X,Y,13,5,0,0,7);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.globalAlpha=a;ctx.beginPath();ctx.ellipse(X,Y,13,5,0,0,7);ctx.stroke();ctx.globalAlpha=a*.5;ctx.beginPath();ctx.ellipse(X,Y,15.5,6,0,0,7);ctx.stroke();ctx.restore()}
 function drawPlayer(){
-  const X=Math.round(pl.x)-camX,Y=Math.round(pl.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);
+  const X=Math.round(pl.x)-camX,Y=Math.round(pl.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);if(ONLINE)pRing(X,Y,'#ffcc50');
   if(pl.inv>0&&Math.floor(pl.inv*18)%2)return;
   if(pl.custom){drawCustom(pl.custom,X,Y,pl.dir,pl.moving&&pl.atk<=0,pl.walk,pl.atk>0?1-Math.max(0,pl.atk)/ATK:0);return}
   const[d,fi]=frameFor();let img=SPR[d][fi][pl.atk>0?0:1];if(d==='down'&&fi===0&&pl.atk<=0&&time%3.2<.13)img=BLINK;
@@ -2142,18 +2145,19 @@ mB.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]
   if(a==='cloudsave'){cloudMsg='儲存中……';renderMenu();await cloudSave();if(!cloudMsg.startsWith('❌'))cloudMsg='✔ 已存到雲端';sfx('level');if(menuOpen==='save')renderMenu()}
   else if(a==='logout'){await cloudSave();NET.presence(null);location.reload()}});
 /* --- 其他玩家 --- */
-NET.onPresence((k,d)=>{if(k===NET.me)return;if(!d){OPS.delete(k);return}let o=OPS.get(k);if(!o){o={k,x:d.x,y:d.y,walk:0,bub:null};OPS.set(k,o)}Object.assign(o,{tx:d.x,ty:d.y,dir:d.d||'down',mv:!!d.m,n:d.n||'旅人',lv:d.lv||1,rt:Date.now()})});
+const ONL=new Map();function updOnl(){const now=Date.now();for(const[k,t]of ONL)if(now-t>15000)ONL.delete(k);const e=document.getElementById('onl');if(e){const n=(ONLINE?1:0)+ONL.size,t=`<i></i>在線 ${n} 人`;if(e.innerHTML!==t)e.innerHTML=t}}setInterval(updOnl,1000);
+NET.onPresence((k,d)=>{if(k===NET.me)return;if(!d){OPS.delete(k);ONL.delete(k);updOnl();return}ONL.set(k,Date.now());if(d.dg){OPS.delete(k);return}let o=OPS.get(k);if(!o){o={k,x:d.x,y:d.y,walk:0,bub:null};OPS.set(k,o)}Object.assign(o,{tx:d.x,ty:d.y,dir:d.d||'down',mv:!!d.m,n:d.n||'旅人',lv:d.lv||1,rt:Date.now()})});
 let opT=performance.now();
 function stepOPS(){const now=performance.now(),dt=Math.min(.1,(now-opT)/1000);opT=now;for(const[k,o]of OPS){if(Date.now()-o.rt>15000){OPS.delete(k);continue}const dx=o.tx-o.x,dy=o.ty-o.y,dd=Math.hypot(dx,dy);if(dd>300){o.x=o.tx;o.y=o.ty}else{const f=Math.min(1,dt*10);o.x+=dx*f;o.y+=dy*f}o.moving=o.mv||dd>2;o.walk=o.moving?o.walk+dt:0}}
-function drawOP(o){const X=Math.round(o.x)-camX,Y=Math.round(o.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);if(DEFAULT_HERO)drawCustom(DEFAULT_HERO,X,Y,o.dir,o.moving,o.walk,0)}
+function drawOP(o){const X=Math.round(o.x)-camX,Y=Math.round(o.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);pRing(X,Y,'#60d0ff');if(DEFAULT_HERO)drawCustom(DEFAULT_HERO,X,Y,o.dir,o.moving,o.walk,0)}
 function opItems(items){const now=Date.now(),H=DEFAULT_HERO?DEFAULT_HERO.h-DEFAULT_HERO.foot:48;
   for(const[k,el]of LBL)if((k.startsWith('op_')||k.startsWith('ob_'))&&(scene!=='village'||!OPS.has(k.slice(3))))el.style.display='none';
   const bubs=[];if(scene==='village'){for(const o of OPS.values()){let le=LBL.get('op_'+o.k);if(!le){le=document.createElement('span');le.className='op';labelsEl.appendChild(le);LBL.set('op_'+o.k,le)}const nt=o.n+'　Lv'+o.lv;if(le.textContent!==nt)le.textContent=nt;items.push(['op_'+o.k,nt,o.x,o.y-H-1,true]);if(o.bub&&o.bub.until>now)bubs.push(['ob_'+o.k,o.bub.m,o.x,o.y-H-16]);else{const el=LBL.get('ob_'+o.k);if(el)el.style.display='none'}}}
   const mb=LBL.get('ob_me');if(myBub&&myBub.until>now)bubs.push(['ob_me',myBub.m,pl.x,pl.y-H-16]);else if(mb)mb.style.display='none';
   for(const[k,t,wx,wy]of bubs){let el=LBL.get(k);if(!el){el=document.createElement('span');el.className='bub';labelsEl.appendChild(el);LBL.set(k,el)}if(el.textContent!==t)el.textContent=t;const sx=(wx-camX)*CS+offX,sy=(wy-camY)*CS+offY;el.style.display='';el.style.left=sx.toFixed(1)+'px';el.style.top=sy.toFixed(1)+'px'}}
 let lastP=null,lastPT=0,presOn=false;
-setInterval(()=>{if(!ONLINE)return;if(scene!=='village'){if(presOn){NET.presence(null);presOn=false}return}
-  const d={n:PNAME,x:Math.round(pl.x),y:Math.round(pl.y),d:pl.dir,m:pl.moving?1:0,lv:pl.lv},s=JSON.stringify(d),now=Date.now();
+setInterval(()=>{if(!ONLINE)return;
+  const d=scene!=='village'?{n:PNAME,lv:pl.lv,dg:1}:{n:PNAME,x:Math.round(pl.x),y:Math.round(pl.y),d:pl.dir,m:pl.moving?1:0,lv:pl.lv},s=JSON.stringify(d),now=Date.now();
   if(s!==lastP||now-lastPT>4000){d.t=now;NET.presence(d);lastP=s;lastPT=now;presOn=true}},150);
 /* --- 聊天 --- */
 NET.onChat(m=>{if(!m||!m.m)return;const own=m.k===NET.me;const el=document.createElement('div');el.className='cm';const t=new Date(m.t||Date.now());

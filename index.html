@@ -782,7 +782,7 @@ function free(x,y,rad){const X=x*F,Y=y*F;if(pondE(X,Y)<1.4||roadD(X,Y)<10*F||vil
 function placeAll(){
   const HP=[[168,176,0],[300,176,1],[72,316,2],[150,454,3],[322,454,4]];
   for(const[x,y,i]of HP){const H=HOUSES[i];const o=putObj(H.img,x,y,-(H.w>>1),-H.h+1,[-(H.w>>1)+1,-30,H.w-2,30],null,0,H.w/2);for(const[wx,wy]of H.wins)lights.push({x:x-(H.w>>1)+wx,y:y-H.h+1+wy,r:20,col:'#ffb050',f:2})}
-  putObj(WELL,240,270,-14,-33,[-13,-8,26,8],'well',-4,16);
+  {const fo=putObj(FOUNT_IMG,240,284,-32,-45,[-29,-10,58,12],null,0,30);fo.fount=true;{const c3=cv(FOUNT_IMG.width*3,FOUNT_IMG.height*3),g3=c3.getContext('2d');g3.imageSmoothingEnabled=false;g3.drawImage(FOUNT_IMG,0,0,c3.width,c3.height);fo.img=c3}fo.ox=-32*3;fo.oy=-45*3+8;fo.box=[-84,-26,168,30];fo.r=90;lights.push({x:240,y:268,r:52,col:'#7ac8ff',f:3})}
   for(const[x,y]of[[136,200],[346,200],[136,346],[346,346],[420,272]]){putObj(LAMP,x,y,-4,-27,[-2,-2,4,2],null,0,4);lights.push({x,y:y-24,r:46,col:'#ffb050',f:1})}
   for(let x=28;x<210;x+=16)putObj(FENCE,x,494,0,-11,[0,-3,16,3],null,0,6);putObj(POST,204,494,0,-11,[0,-3,4,3]);
   for(let x=256;x<430;x+=16)putObj(FENCE,x,494,0,-11,[0,-3,16,3],null,0,6);putObj(POST,432,494,0,-11,[0,-3,4,3]);
@@ -1015,7 +1015,7 @@ function render(){
   for(const o of vis)if(o.sh){const s=SH[o.sh];ctx.drawImage(s,o.x-camX-(s.width>>1),o.y-camY+o.sy)}
   for(const s of slimes)ctx.drawImage(SH.sl,Math.round(s.x)-camX-9,Math.round(s.y)-camY-3);
   const list=vis.map(o=>({y:o.y,f:o.npc?()=>{const n=o.npc,X=Math.round(n.x)-camX,Y=Math.round(n.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);if(n.custom){drawCustom(n.custom,X,Y,n.dir,n.moving,n.walk,0,n);return}const v=n.dir==='left'||n.dir==='right'?'side':n.dir;let fi=0;if(n.moving){const k=Math.floor(n.walk*6);fi=v==='side'?(k%2?0:1):[1,0,2,0][k%4]}let img=n.spr[v][fi];if(!n.moving){if(n.blinkT<.13)img=n.idle[v].blink;else if((time+n.ph)%2.2<.75)img=n.idle[v].breathe}if(n.dir==='left'){ctx.save();ctx.translate(X+12,Y-43);ctx.scale(-1,1);ctx.drawImage(img,0,0);ctx.restore()}else ctx.drawImage(img,X-12,Y-43);}
-    :o.brazier?()=>{const X=o.x-camX,Y=o.y-camY;ctx.drawImage(up2c(BRAZ),X-12,Y-16);drawFire(X,Y-16,13)}
+    :o.fount?()=>drawFount(o):o.brazier?()=>{const X=o.x-camX,Y=o.y-camY;ctx.drawImage(up2c(BRAZ),X-12,Y-16);drawFire(X,Y-16,13)}
     :o.critter?()=>drawCritter(o.critter)
     :o.sheep?()=>{const sh=o.sheep,X=Math.round(sh.x)-camX,Y=Math.round(sh.y)-camY-(sh.walk&&Math.sin(time*12)>0?1:0);ctx.drawImage(SH.sl,X-5,Y-2);if(sh.dir<0){ctx.save();ctx.translate(X+7,Y-9);ctx.scale(-1,1);ctx.drawImage(SHEEP,0,0);ctx.restore()}else ctx.drawImage(SHEEP,X-7,Y-9)}
     :o.chest?()=>drawChest(o):o.stairs?()=>drawStairsObj(o)
@@ -2541,8 +2541,30 @@ function miniPOI(vx,vy,sc,W,H){const P=[],pulse=1+.14*Math.sin(time*4);
     mctx.font=`800 ${small?22:27}px 'Noto Sans TC',sans-serif`;const ty=Y+r+15,tx=Math.min(W-4-mctx.measureText(name).width/2,Math.max(4+mctx.measureText(name).width/2,X));mctx.lineWidth=5;mctx.strokeStyle='rgba(0,0,0,.85)';mctx.strokeText(name,tx,Math.min(H-12,ty));mctx.fillStyle=small?'#bfe8ff':'#fff4dc';mctx.fillText(name,tx,Math.min(H-12,ty))}
   mctx.textAlign='start';mctx.textBaseline='alphabetic'}
 
+
+/* --- 村莊中央噴水池 --- */
+const FOUNT_IMG=(()=>{const W=64,H=46,c=cv(W,H),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const E=(cx,cy,rx,ry,col)=>{g.fillStyle=col;for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(1-(y*y)/(ry*ry)));g.fillRect(cx-w,cy+y,w*2+1,1)}};
+  const R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  E(32,35,31,11,'#1a1418');E(32,34,30,10,'#6a6474');E(32,33,30,9,'#8a8494');E(32,32,29,8,'#a8a2b2');
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2,x=Math.round(32+Math.cos(a)*27),y=Math.round(33+Math.sin(a)*8.5);R('#5a5464',x,y,1,2)}
+  E(32,32,25,6,'#1a1418');E(32,32,24,5.5,'#1e4a72');E(32,32,22,4.5,'#2a6a9a');E(30,31,14,2.5,'#3a8ac0');
+  R('#1a1418',27,11,10,22);R('#8a8494',28,12,8,21);R('#b0aab8',28,12,2,21);R('#6a6474',34,12,2,21);
+  E(32,12,11,4,'#1a1418');E(32,11,10,3,'#a8a2b2');E(32,11,8,2,'#2a6a9a');E(31,10,5,1,'#5ab0e0');
+  R('#1a1418',30,2,4,9);R('#c8c2d0',31,3,2,8);R('#1a1418',29,1,6,2);R('#d8a830',30,1,4,1);
+  return c})();
+function drawFount(o){const bx=o.x-camX+o.ox,by=o.y-camY+o.oy,S=3,T=time;ctx.drawImage(o.img,bx,by);const cx=bx+32*S,ty=by+2*S;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let k=0;k<6;k++){const p=(T*2.2+k/6)%1;ctx.globalAlpha=.9-p*.5;ctx.fillStyle=k%2?'#dff4ff':'#9ad8ff';ctx.fillRect(Math.round(cx-2+Math.sin(T*9+k)),Math.round(ty-p*9*S),4,4)}
+  for(let i=0;i<6;i++){const a=(i/6)*Math.PI*2+T*.5,rx=Math.cos(a),sy=Math.sin(a);for(let k=0;k<9;k++){const p=((T*1.6+i*.17+k/9)%1),x=cx+rx*p*10*S,y=ty-9*S+(-Math.sin(p*Math.PI)*4+p*19)*S+sy*p*2*S;ctx.globalAlpha=(.95-p*.45)*(sy>-.2?1:.65);ctx.fillStyle=k%3?'#bfe8ff':'#ffffff';ctx.fillRect(Math.round(x)-1,Math.round(y)-1,3,3)}}
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2+T*.25,p=(T*1.1+i*.37)%1,x=cx+Math.cos(a)*(9+p*12)*S,y=by+12*S+Math.sin(a)*3*S+(-Math.sin(p*Math.PI)*3+p*19)*S;ctx.globalAlpha=.8-p*.5;ctx.fillStyle=p<.5?'#dff4ff':'#7ac8f0';ctx.fillRect(Math.round(x)-1,Math.round(y)-1,3,3)}
+  ctx.strokeStyle='#cfeeff';ctx.lineWidth=1.5;for(let i=0;i<3;i++){const p=(T*.45+i/3)%1;ctx.globalAlpha=(1-p)*.6;ctx.beginPath();ctx.ellipse(cx,by+32*S,(9+p*14)*S,(2+p*3.3)*S,0,0,7);ctx.stroke()}
+  ctx.globalAlpha=.45+.35*Math.sin(T*3);ctx.fillStyle='#ffffff';for(let i=0;i<5;i++){const x=bx+(14+i*9+Math.sin(T*1.3+i)*3)*S,y=by+(31+((i%2)?1.5:-1.5))*S;ctx.fillRect(Math.round(x),Math.round(y),S*3,2)}
+  ctx.restore();if(Math.random()<.35)parts.push({x:o.x+(Math.random()-.5)*60,y:o.y-40,vx:(Math.random()-.5)*40,vy:-25-Math.random()*30,life:.5,col:'#dff4ff'})}
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v3.8','2026/12/02',['村莊中央廣場改建為噴水池：三層石砌水池、旋轉水柱、漣漪與水花，夜晚會發出淡藍色光芒']],
  ['v3.7','2026/12/02',['單體攻擊（J／攻擊鍵、彈鼻屎）直接鎖定射程內最近的敵人；非指定技（哈啾）依 WASD 決定方向。滑鼠操作時仍以滑鼠位置瞄準']],
  ['v3.6','2026/12/02',['施放技能時按住 WASD 可決定方向（可斜向）：哈啾朝按住的方向噴出，鼻屎會鎖定該方向前方的敵人，沒有敵人就直接朝該方向彈出','限制粒子與特效數量上限，多人同時放大招時更順暢']],
  ['v3.5','2026/12/02',['角色基礎移動速度提升約 8%']],

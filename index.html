@@ -276,9 +276,9 @@ footer{color:var(--mute);font-size:13px}
 .mb{scrollbar-gutter:stable}
 @media(max-width:520px){#menu .mp{height:100%!important}}
 
-#chat{position:absolute;left:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 40px);width:min(320px,46vw);z-index:2;pointer-events:none;border-radius:12px;background:rgba(6,8,16,.55);border:1px solid rgba(236,226,204,.14);overflow:hidden}
+#chat{position:absolute;left:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 40px);width:min(440px,46vw);z-index:2;pointer-events:none;border-radius:12px;background:rgba(6,8,16,.55);border:1px solid rgba(236,226,204,.14);overflow:hidden}
 #chat .ct{padding:4px 10px;font:600 11px "Noto Sans TC",sans-serif;color:#b8ae98;background:rgba(255,255,255,.05);letter-spacing:.06em}
-#chat .cl{height:112px;overflow-y:auto;padding:4px 10px 6px;pointer-events:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(236,226,204,.3) transparent;touch-action:pan-y}#chat .cm{flex:none}
+#chat .cl{height:180px;overflow-y:auto;padding:4px 10px 6px;pointer-events:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(236,226,204,.3) transparent;touch-action:pan-y}#chat .cm{flex:none}
 #chat .cm{font:500 12.5px/1.6 "Noto Sans TC",sans-serif;color:#efe4cc;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:chatIn .25s ease-out}
 #chat .tm{color:#8a8070;font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
 #chat b.g{color:#ffe070}#chat b.it{color:#9cd8ff}
@@ -372,16 +372,16 @@ footer{color:var(--mute);font-size:13px}
 @media(max-height:520px){.mh{padding:6px 14px 2px!important}.mtabs{display:none!important}.fsec:not(.in){display:none}.chcards{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-bottom:6px!important;padding-bottom:6px}.chc{padding:4px 6px!important}.chc .tx em,.chc .tx small{display:none}.chc .ic{width:24px;height:24px;font-size:15px}.chc .tx b{font-size:13px}.chc .pg{top:3px;font-size:10px}
  .fpanel{padding:5px}.fsec.in{margin-bottom:4px;font-size:12px}.flist2{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px}.fb{flex-direction:column;align-items:flex-start;gap:2px!important;padding:4px 6px!important}.fb .tx small{display:none}.fb .tx b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fb .flv{min-width:30px;font-size:11px;padding:1px 4px}.fb .tx{min-width:0;max-width:100%}}
 @media (pointer:coarse){
-:root{--chh:92px}
+:root{--chh:122px}
 #chat{left:0!important;right:0;transform:none!important;width:auto!important;bottom:0!important;border-radius:0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom);background:rgba(6,8,16,.72)}
 #chat .ct{padding:3px 12px;font-size:10.5px}
-#chat .cl{height:68px;padding:2px 12px 4px}
+#chat .cl{height:98px;padding:2px 12px 4px}
 .pad{bottom:calc(var(--chh) + env(safe-area-inset-bottom))!important}
 #msg{bottom:calc(var(--chh) + 190px)!important}
 }
 @media (pointer:coarse) and (max-height:500px){
-:root{--chh:62px}
-#chat .cl{height:40px}#chat .cm{font-size:11px;line-height:1.5}
+:root{--chh:78px}
+#chat .cl{height:56px}#chat .cm{font-size:11px;line-height:1.5}
 #msg{bottom:calc(var(--chh) + 120px)!important}
 }
 
@@ -1300,11 +1300,12 @@ const MENUS={char:{title:'角色',tabs:['數值','技能'],r:[rStats,rSkills]},b
 /* ===== 英雄祭壇 ===== */
 let altarMsg='',altarLast=null;const ROLEN={atk:'近戰',heal:'治療',range:'遠程',mana:'補魔',magic:'魔法'};
 function rAltar(){const left=ROSTER.filter(r=>!pl.owned.includes(r));
-  return `<div class="cur"><small>持有金幣</small><b>${pl.gold.toLocaleString()} G</b><span>${altarMsg||'祭壇低語：「獻上 1000 金幣，召喚一位英雄。」'}</span></div>`+
+  return `<div class="cur"><small>持有金幣</small><b>${pl.gold.toLocaleString()} G</b><span>${altarMsg||'祭壇低語：「獻上 ${gachaCost().toLocaleString()} 金幣，召喚一位英雄。」'}</span></div>`+
   (altarLast?`<div class="gres"><img src="${ALLY_SRC[altarLast][2]}" alt=""><div><small>召喚成功</small><b>${ALLY_DEF[altarLast].name}</b><span>${ROLEN[ALLY_DEF[altarLast].role]}・技能「${ALLY_DEF[altarLast].skill}」</span></div></div>`:'')+
-  `<div class="gbtn"><button data-act="gacha" ${left.length&&pl.gold>=1000?'':'disabled'}>${left.length?'召喚英雄（1,000 G）':'所有英雄都已召喚'}</button><small>${left.length?'還有 '+left.length+' 位英雄沒召喚，不會抽到重複的':'已集齊全部英雄'}${left.length&&pl.gold<1000?'・金幣不足':''}</small></div>`+
+  `<div class="gbtn"><button data-act="gacha" ${left.length&&pl.gold>=gachaCost()?'':'disabled'}>${left.length?'召喚英雄（'+gachaCost().toLocaleString()+' G）':'所有英雄都已召喚'}</button><small>${left.length?'還有 '+left.length+' 位英雄沒召喚，不會抽到重複的':'已集齊全部英雄'}${left.length?'・下一次 '+gachaCost().toLocaleString()+' G，之後每次漲價':''}${left.length&&pl.gold<gachaCost()?'・金幣不足':''}</small></div>`+
   `<div class="gall">`+ROSTER.map(id=>pl.owned.includes(id)?`<div class="gc on"><img src="${ALLY_SRC[id][2]}" alt=""><b>${ALLY_DEF[id].name}</b><small>${pl.party.includes(id)?'出戰中':'休憩所'}</small></div>`:`<div class="gc"><i>？</i><b>？？？</b><small>未召喚</small></div>`).join('')+`</div>`}
-function doGacha(){const left=ROSTER.filter(r=>!pl.owned.includes(r));if(!left.length||pl.gold<1000)return;pl.gold-=1000;const id=left[Math.random()*left.length|0];pl.owned.push(id);altarLast=id;
+const GACHA_COST=[500,1000,2000,3000,4000,5000,6000,7000];function gachaCost(){return GACHA_COST[Math.min(GACHA_COST.length-1,pl.owned.length)]}
+function doGacha(){const left=ROSTER.filter(r=>!pl.owned.includes(r));if(!left.length||pl.gold<gachaCost())return;pl.gold-=gachaCost();const id=left[Math.random()*left.length|0];pl.owned.push(id);altarLast=id;
   const slot=pl.party.indexOf(null);if(slot>=0){pl.party[slot]=id;syncParty();setTimeout(()=>{const a=allies.find(q=>q.id===id);if(a){a.x=pl.x-24;a.y=pl.y+14}},20);altarMsg=ALLY_DEF[id].name+' 回應了召喚，加入隊伍！'}else altarMsg=ALLY_DEF[id].name+' 回應了召喚！隊伍已滿，先到英雄休憩所休息。';
   sfx('level');logLoot(`英雄祭壇召喚：<b style="color:#d8a0ff">${ALLY_DEF[id].name}</b>`);ahudC._k='';burst(42*F,240*F,['#b060ff','#f0d0ff','#ffffff'],30,110)}
 /* ===== 英雄休憩所 ===== */
@@ -2135,7 +2136,7 @@ const ALLY_SRC={tian:[TIAN_SRC,TIAN_BL,TIAN_FACE['通常']],shui:[SHUI_SRC,SHUI_
 const allyReady=Promise.all(Object.entries(ALLY_SRC).map(([id,[sh,bl,fc]])=>Promise.all([loadImg(sh),loadImg(bl),loadImg(fc)]).then(([im,b2,f])=>{if(!im)return;const C=buildCustom(im,{cols:4,rows:4,order:'dlru',scale:1,foot:1});if(b2)C.blink=toCanvas(b2);C.face=f;ALLY_C[id]=C}))).then(()=>syncParty());
 const heroReady=Promise.all([loadImg(HERO_SRC),loadImg(HERO_ATK_SRC),loadImg(HERO_FACE_SRC)]).then(([h,a,f])=>{if(h){DEFAULT_HERO=buildCustom(h,{cols:4,rows:4,order:'dlru',scale:1,foot:1});if(a){const c=cv(a.width,a.height);c.getContext('2d').drawImage(a,0,0);DEFAULT_HERO.atk=c;DEFAULT_HERO.atkX=22}if(!pl.custom)pl.custom=DEFAULT_HERO}if(f){HERO_FACE_IMG.src=f.src}return f});
 heroReady.then(f=>{if(f&&(!pl.custom||pl.custom===DEFAULT_HERO))setFace(f,0,0,f.width,f.height)});
-Promise.all([heroReady,extraReady,allyReady]).then(()=>setTimeout(()=>{try{if(GATE.hidden)wrap.focus({preventScroll:true})}catch(_){}setTimeout(showFocusHint,300);buildRoads();buildGround();placeAll();placeCritters();for(let i=0;i<7;i++)spawnSlime();allies.forEach((a,i)=>{a.x=pl.x-24-i*16;a.y=pl.y+14+i*10});setTimeout(()=>{if(!pl.owned.length)say('村莊最西邊的「英雄祭壇」可以花 1000 金幣召喚隊友！')},3200);fit();say(matchMedia('(pointer:coarse)').matches?'在畫面任意處拖曳即可移動，右下按鈕攻擊或交談':'走近村民按 J 交談，往東的石門可進入地城');logLoot('<span style="color:#b8ae98">裝備、素材與玩家聊天會顯示在這裡</span>');requestAnimationFrame(loop)},30));
+Promise.all([heroReady,extraReady,allyReady]).then(()=>setTimeout(()=>{try{if(GATE.hidden)wrap.focus({preventScroll:true})}catch(_){}setTimeout(showFocusHint,300);buildRoads();buildGround();placeAll();placeCritters();for(let i=0;i<7;i++)spawnSlime();allies.forEach((a,i)=>{a.x=pl.x-24-i*16;a.y=pl.y+14+i*10});setTimeout(()=>{if(!pl.owned.length)say('村莊最西邊的「英雄祭壇」可以花 500 金幣召喚第一位隊友！')},3200);fit();say(matchMedia('(pointer:coarse)').matches?'在畫面任意處拖曳即可移動，右下按鈕攻擊或交談':'走近村民按 J 交談，往東的石門可進入地城');logLoot('<span style="color:#b8ae98">裝備、素材與玩家聊天會顯示在這裡</span>');requestAnimationFrame(loop)},30));
 
 /* ===================== 線上功能 ===================== */
 function netBlk(){const ae=document.activeElement;return !!(GATE&&!GATE.hidden)||!!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))}
@@ -2193,7 +2194,7 @@ setInterval(()=>{if(!ONLINE)return;
   const d=scene!=='village'?{n:PNAME,lv:pl.lv,dg:1}:{n:PNAME,x:Math.round(pl.x),y:Math.round(pl.y),d:pl.dir,m:pl.moving?1:0,lv:pl.lv},s=JSON.stringify(d),now=Date.now();
   if(s!==lastP||now-lastPT>4000){d.t=now;NET.presence(d);lastP=s;lastPT=now;presOn=true}},150);
 /* --- 聊天 --- */
-NET.onChat(m=>{if(!m||!m.m)return;const own=m.k===NET.me;const el=document.createElement('div');el.className='cm';const t=new Date(m.t||Date.now());
+NET.onChat(m=>{if(!m||!m.m)return;if((m.t||0)<loginAt-2000)return;const own=m.k===NET.me;const el=document.createElement('div');el.className='cm';const t=new Date(m.t||Date.now());
   el.innerHTML=`<span class="tm">${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</span><b class="${own?'pme':'pn'}">${escH(m.n||'旅人')}</b>：${escH(m.m)}`;
   const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;chatL.appendChild(el);while(chatL.children.length>60)chatL.firstChild.remove();if(atB||own)chatL.scrollTop=chatL.scrollHeight;
   if((m.t||0)>loginAt-3000){const b={m:m.m.length>24?m.m.slice(0,24)+'…':m.m,until:Date.now()+5000};if(own)myBub=b;else{const o=OPS.get(m.k);if(o)o.bub=b}}});
@@ -2363,6 +2364,15 @@ mB.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]
   catch(x){megaMsg=/permission/i.test(String(x&&(x.code||x.message)))?'❌ 這台裝置還沒有廣播權限：請把下方「管理員代碼」加到 Firebase（見說明）':'❌ 廣播失敗：'+(x.message||x)}if(menuOpen==='mega')renderMenu()});
 
 
+
+/* --- 定時自動廣播（台灣時間） --- */
+const AUTO_ANN=[['12:00','各位玩家們午安，午餐時間到了，記得吃飯多休息喔 ~'],['18:00','各位玩家們晚安，晚餐時間到了，記得吃飯多休息唷 ~']];
+function showAnn(title,m){annEl.innerHTML=`<b>📢 ${escH(title)}</b><span>${escH(m)}</span>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>{if(!document.getElementById('verBtn'))annEl.hidden=true},12000);
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level')}
+function autoAnn(){if(!ONLINE)return;let P;try{P=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]))}catch(e){return}
+  const day=P.year+P.month+P.day,mins=+P.hour*60+ +P.minute;for(const[t,m]of AUTO_ANN){const[h,mm]=t.split(':').map(Number),st=h*60+mm;if(mins<st||mins>=st+10)continue;const key='axnet-auto-'+day+'-'+t;let done=false;try{done=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch(e){}if(!done)showAnn('伺服器公告',m)}}
+setInterval(autoAnn,20000);
+
 /* --- 改版自動通知 --- */
 let verShown='';
 async function checkVer(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j.v||j.v===CHANGELOG[0][0]||j.v===verShown)return;verShown=j.v;
@@ -2433,6 +2443,7 @@ addEventListener('keydown',e=>{if(!ONLINE||netBlk()||menuOpen||talk||e.repeat)re
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v3.0','2026/12/02',['英雄祭壇召喚改為遞增價格：500、1,000、2,000、3,000……最後一位 7,000 G','聊天視窗加大，重新登入時不再顯示舊訊息','每天 12:00、18:00（台灣時間）自動廣播用餐提醒']],
  ['v2.9','2026/12/02',['新增終極技能（Lv 60 習得）：主角「海草領域」（U 鍵／必殺鍵），8 位隊友各一招必殺技，施放時有特寫演出','新狀態「黑暗」：敵人攻擊有一半機率落空','配合終極技能，第三、四章魔物與魔王再強化']],
  ['v2.8','2026/12/02',['遊戲改版時會自動通知所有在線玩家重新整理']],
  ['v2.7','2026/12/02',['配合第二技能，強化第二～四章：魔物血量 +10%／+25%／+30%，第三、四章傷害 +10%／+15%','魔王血量 +10%／+20%／+25%，第三、四章傷害 +10%／+15%']],
@@ -2457,7 +2468,7 @@ const CHANGELOG=[
   acc.value=NET.lastAcc();$('gMode').textContent=NET.mode==='firebase'?'連線中…':'本機測試模式（尚未設定 Firebase）';
   let loaded=null;
   async function enter(){busy(true);info('進入灰燼村……');await Promise.all([heroReady,extraReady,allyReady]);await new Promise(r=>setTimeout(r,450));
-    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}setPName(NET.hero);ONLINE=true;bgmStart();loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
+    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}setPName(NET.hero);ONLINE=true;bgmStart();setTimeout(autoAnn,3000);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
     try{wrap.focus({preventScroll:true})}catch(_){}say(`歡迎，${PNAME}！按 💬${matchMedia('(pointer:coarse)').matches?'':'（或 Enter）'}可以和其他玩家聊天`);cloudSave()}
   async function go(reg){const a=acc.value.trim(),e=NET.validAcc(a);if(e)return err(e);busy(true);info(reg?'註冊中……':'登入中……');
     try{const r=reg?await NET.register(a):await NET.login(a);loaded=r.save;busy(false);

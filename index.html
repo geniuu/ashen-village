@@ -832,7 +832,8 @@ const ATK=.26,BASE={down:PI/2,up:-PI/2,right:0,left:PI},PIV={down:[-7,-19],up:[7
 const pl={x:SPX,y:SPY,dir:'down',walk:0,moving:false,atk:0,hp:100,max:100,ghost:100,mp:40,maxMp:40,lv:1,exp:0,inv:0,calm:0,kx:0,ky:0,hits:null};
 const slimes=[],parts=[],flies=[];let shake=0,time=0,camX=0,camY=0,near=null,talk=null,archMsg=0;
 function spawnSlime(){const r=Math.random;for(let i=0;i<300;i++){const x=(560+r()*404)*F,y=(70+r()*594)*F;if(Math.hypot(x-pl.x,y-pl.y)>260&&!blocked(x,y,8,4)&&pondE(x,y)>1.3){const P=typeof totalCleared==='function'?totalCleared():0,hp=Math.round(30*(1+.5*P));slimes.push({x,y,hp,max:hp,ghost:hp,dmg:Math.round(18*(1+.25*P)),exp:Math.round(12*(1+.5*P)),z:0,hop:0,timer:r()*1.5,vx:0,vy:0,kx:0,ky:0,hurt:0});return}}}
-function burst(x,y,cols,n,sp){for(let i=0;i<n;i++){const a=Math.random()*PI*2,v=sp*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,life:.35+Math.random()*.35,col:cols[i%cols.length]})}}
+const PART_MAX=450,FX_MAX=90,POP_MAX=45;
+function burst(x,y,cols,n,sp){if(parts.length>PART_MAX*.6)n=Math.ceil(n*(parts.length>PART_MAX*.85?.25:.5));for(let i=0;i<n;i++){const a=Math.random()*PI*2,v=sp*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,life:.35+Math.random()*.35,col:cols[i%cols.length]})}}
 for(let i=0;i<50;i++)flies.push({x:(560+Math.random()*440)*F,y:(60+Math.random()*620)*F,ph:Math.random()*9});
 
 /* ================= 輸入 ================= */
@@ -1258,13 +1259,16 @@ function updateShots(dt){for(let i=shots.length-1;i>=0;i--){const b=shots[i];b.l
     if(b.life<=0||(scene==='dungeon'&&DG.solidAt(b.x,b.y+22))){shots.splice(i,1);continue}
     for(const s of slimes){if(s.hp<=0)continue;const r=s.kind==='boss'?(s.rad||30):14;if(Math.hypot(s.x-b.x,s.y-12-(s.z||0)-b.y)<r){hitSlime(s,1,b.x-b.vx*.05,b.y-b.vy*.05);shots.splice(i,1);break}}}}
 function drawShots(){for(const b of shots){const X=Math.round(b.x)-camX,Y=Math.round(b.y)-camY,a=Math.atan2(b.vy,b.vx);ctx.globalAlpha=.35;ctx.fillStyle='#8ac8ff';ctx.fillRect(X-4,Y-4,8,8);ctx.globalAlpha=1;for(let k=0;k<6;k++){ctx.fillStyle=k<2?'#ffffff':'#a8d8ff';ctx.fillRect(Math.round(X-Math.cos(a)*k*1.5)-1,Math.round(Y-Math.sin(a)*k*1.5)-1,k<2?3:2,k<2?3:2)}}}
-function pickTarget(){if(mouseAim&&time-mouseAim.t<4)return pickTargetR(NOSE.range);let best=null,bs=1e9;const b=BASE[pl.dir];for(const s of slimes){if(s.hp<=0)continue;const dx=s.x-pl.x,dy=s.y-pl.y,d=Math.hypot(dx,dy);if(d>NOSE.range)continue;let rel=Math.atan2(dy,dx)-b;rel=Math.abs(Math.atan2(Math.sin(rel),Math.cos(rel)));const sc=d*(rel<1?1:1.8);if(sc<bs){bs=sc;best=s}}return best}
+function keyAim(){const kx=(K2.right?1:0)-(K2.left?1:0)+(pad.x||0),ky=(K2.down?1:0)-(K2.up?1:0)+(pad.y||0);return Math.hypot(kx,ky)>.2?Math.atan2(ky,kx):null}
+function aimAng(){const k=keyAim();if(k!==null)return k;if(mouseAim&&time-mouseAim.t<4)return Math.atan2(mouseAim.y-pl.y,mouseAim.x-pl.x);return pl.aimA!=null?pl.aimA:BASE[pl.dir]}
+/* 鎖定目標：優先依 WASD 方向（前方約 45° 內最近的敵人），其次滑鼠，最後是最後移動方向 */
+function pickTarget(){if(keyAim()===null&&mouseAim&&time-mouseAim.t<4)return pickTargetR(NOSE.range);let best=null,bs=1e9;const b=aimAng();for(const s of slimes){if(s.hp<=0)continue;const dx=s.x-pl.x,dy=s.y-pl.y,d=Math.hypot(dx,dy);if(d>NOSE.range)continue;let rel=Math.atan2(dy,dx)-b;rel=Math.abs(Math.atan2(Math.sin(rel),Math.cos(rel)));if(rel>.8&&d>28)continue;const sc=d*(1+rel);if(sc<bs){bs=sc;best=s}}return best}
 function startCharge(i){const id=pl.slot[i];if(!id||charge||pl.stun>0||pl.cd>0||talk||menuOpen)return;const S=SKILLS[id];
   if(pl.lv<S.lv){say(S.name+'：Lv '+S.lv+' 解鎖');sfx('err');return}if((pl.cds[id]||0)>0){say(S.name+' 冷卻中（'+pl.cds[id].toFixed(1)+' 秒）');sfx('err');return}if(pl.mp<S.mp){say('魔力不足');sfx('err');return}
   charge={t:0,rel:false,slot:i,target:null,dig:0};pop(pl.x,pl.y-60,S.ch||'挖……','#e8d8a8');sfx('dig')}
 function releaseCharge(i){if(charge&&charge.slot===i)charge.rel=true}
 function throwBooger(){const S=SKILLS.nose,pw=Math.min(1,(charge.t-NOSE.min)/(NOSE.max-NOSE.min)),T=charge.target&&charge.target.hp>0?charge.target:pickTarget();pl.mp-=S.mp;pl.cds.nose=S.cd||0;pl.cd=.35;
-  const sx=pl.x+(pl.dir==='left'?-6:pl.dir==='right'?6:0),sy=pl.y-30;let tx,ty;if(T){tx=T.x;ty=T.y-10}else{const b=BASE[pl.dir];tx=pl.x+Math.cos(b)*150;ty=pl.y-10+Math.sin(b)*150}
+  const sx=pl.x+(pl.dir==='left'?-6:pl.dir==='right'?6:0),sy=pl.y-30;let tx,ty;if(T){tx=T.x;ty=T.y-10}else{const b=aimAng();tx=pl.x+Math.cos(b)*150;ty=pl.y-10+Math.sin(b)*150}
   const d=Math.hypot(tx-sx,ty-sy);boogers.push({sx,sy,tx,ty,T,t:0,dur:.1+d/900,pw,h:4+d*.02});pop(pl.x,pl.y-60,'彈！','#c8f060');sfx('throw');charge=null}
 function updateNose(dt){if(charge){charge.t+=dt;charge.dig+=dt;if(charge.dig>.12){charge.dig=0;parts.push({x:pl.x+(Math.random()-.5)*6,y:pl.y-40,vx:(Math.random()-.5)*20,vy:-25,life:.35,col:Math.random()<.5?'#9ab040':'#c8d070'})}
     if(!charge.target||charge.target.hp<=0||Math.hypot(charge.target.x-pl.x,charge.target.y-pl.y)>NOSE.range)charge.target=pickTarget();
@@ -1282,7 +1286,7 @@ function drawNose(){for(const g of boogers){const p=Math.min(1,g.t/g.dur),x=Math
     for(let k=3;k>=1;k--){ctx.fillStyle=k===1?'#7a9a28':'#5a7a20';ctx.beginPath();ctx.arc(x-ux*k*r*.9,y-uy*k*r*.9,Math.max(1,r*(1-k*.25)),0,7);ctx.fill()}
     ctx.fillStyle='#1e2808';ctx.beginPath();ctx.arc(x,y,r+1,0,7);ctx.fill();ctx.fillStyle='#8ab030';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='#b8d850';ctx.beginPath();ctx.arc(x-r*.25,y-r*.25,r*.6,0,7);ctx.fill();
     ctx.fillStyle='#f0ffc8';ctx.fillRect(Math.round(x-r*.45),Math.round(y-r*.5),2,2);ctx.fillStyle='#4a6a18';ctx.fillRect(Math.round(x+r*.3),Math.round(y+r*.2),2,1)}
-  if(!charge)return;if(pl.slot[charge.slot]==='sneeze'){const T2=pickTarget(),bb=T2?Math.atan2(T2.y-pl.y,T2.x-pl.x):BASE[pl.dir],X2=Math.round(pl.x)-camX,Y2=Math.round(pl.y)-camY-12,R2=SKILLS.sneeze.range,k2=Math.min(1,charge.t/NOSE.max);ctx.save();ctx.globalAlpha=.1+.12*k2;ctx.fillStyle='#5ac0ff';ctx.beginPath();ctx.moveTo(X2,Y2);ctx.arc(X2,Y2,R2,bb-.9,bb+.9);ctx.closePath();ctx.fill();ctx.globalAlpha=.55+Math.sin(time*8)*.2;ctx.strokeStyle='#bfe8ff';ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(X2,Y2,R2*k2,bb-.9,bb+.9);ctx.stroke();ctx.restore();return}const T=charge.target,k=Math.min(1,charge.t/NOSE.max),X=Math.round(pl.x)-camX,Y=Math.round(pl.y)-camY;ctx.globalAlpha=.6+Math.sin(time*6)*.15;ctx.fillStyle='#c8f060';for(let a=0;a<PI*2;a+=.012)ctx.fillRect(Math.round(X+Math.cos(a)*NOSE.range),Math.round(Y-12+Math.sin(a)*NOSE.range),2,2);ctx.globalAlpha=.06;ctx.beginPath();ctx.arc(X,Y-12,NOSE.range,0,7);ctx.fill();ctx.globalAlpha=1;
+  if(!charge)return;if(pl.slot[charge.slot]==='sneeze'){const bb=aimAng(),X2=Math.round(pl.x)-camX,Y2=Math.round(pl.y)-camY-12,R2=SKILLS.sneeze.range,k2=Math.min(1,charge.t/NOSE.max);ctx.save();ctx.globalAlpha=.1+.12*k2;ctx.fillStyle='#5ac0ff';ctx.beginPath();ctx.moveTo(X2,Y2);ctx.arc(X2,Y2,R2,bb-.9,bb+.9);ctx.closePath();ctx.fill();ctx.globalAlpha=.55+Math.sin(time*8)*.2;ctx.strokeStyle='#bfe8ff';ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(X2,Y2,R2*k2,bb-.9,bb+.9);ctx.stroke();ctx.restore();return}const T=charge.target,k=Math.min(1,charge.t/NOSE.max),X=Math.round(pl.x)-camX,Y=Math.round(pl.y)-camY;ctx.globalAlpha=.6+Math.sin(time*6)*.15;ctx.fillStyle='#c8f060';for(let a=0;a<PI*2;a+=.012)ctx.fillRect(Math.round(X+Math.cos(a)*NOSE.range),Math.round(Y-12+Math.sin(a)*NOSE.range),2,2);ctx.globalAlpha=.06;ctx.beginPath();ctx.arc(X,Y-12,NOSE.range,0,7);ctx.fill();ctx.globalAlpha=1;
   for(let a=0;a<k*PI*2;a+=.09){ctx.fillStyle=charge.t>=NOSE.min?'#c8f060':'#e8d8a8';ctx.fillRect(Math.round(X+Math.sin(a)*16),Math.round(Y+2-Math.cos(a)*6),1,1)}
   if(T){const tx=Math.round(T.x)-camX,ty=Math.round(T.y-10-T.z)-camY,r=14+Math.round(Math.sin(time*10)),c='#c8f060';ctx.fillStyle=c;for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.fillRect(tx+sx*r-(sx>0?3:0),ty+sy*r,4,1);ctx.fillRect(tx+sx*r,ty+sy*r-(sy>0?3:0),1,4)}}}
 function drawPops(dt){ctx.font='bold 9px ui-monospace,Menlo,monospace';ctx.textAlign='center';for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.life-=dt;q.y-=dt*22;if(q.life<=0){pops.splice(i,1);continue}
@@ -2281,7 +2285,7 @@ const SK2={
   tian:{n:'滿地菸頭',mp:24,cd:16,lv:30,d:'全體火屬性攻擊：在身邊撒滿燒紅的菸頭，對 200 範圍內所有敵人造成 130% 攻擊力的火焰傷害，並讓它們「燃燒」4 秒。冷卻 16 秒。'}};
 for(const k in SK2){ALLY_DEF[k].skill2=SK2[k].n;ALLY_DEF[k].desc2=SK2[k].d}
 SKILLS.sneeze={name:'哈啾',mp:14,cd:6,range:130,lv:30,el:'水',ch:'哈……',desc:'扇形範圍水屬性魔法：按住吸氣蓄力（至少 0.4 秒），放開後朝前方打一個超大噴嚏，對前方 130 範圍、約 100° 扇形內的所有敵人造成 110%～200% 魔法攻擊力的傷害，並讓它們「濕透」3 秒（移動變慢）。蓄力越久傷害越高。'};
-function sneeze(pw){const S=SKILLS.sneeze;pl.mp-=S.mp;pl.cds.sneeze=S.cd;pl.cd=.4;let b=BASE[pl.dir];const T=pickTarget();if(T)b=Math.atan2(T.y-pl.y,T.x-pl.x);
+function sneeze(pw){const S=SKILLS.sneeze;pl.mp-=S.mp;pl.cds.sneeze=S.cd;pl.cd=.4;let b=aimAng();
   const sx=pl.x,sy=pl.y-26;pop(pl.x,pl.y-62,'哈啾！！','#9ad8ff');fxCone(pl.x,pl.y-14,b,S.range,'#5ac0ff');fxRing(pl.x,pl.y,'#9ad8ff',6,44,.45,2);sfx('splat');if(SET.shake)shake=.15;
   for(let k=0;k<46;k++){const a=b+(Math.random()-.5)*1.75,v=80+Math.random()*190;parts.push({x:sx,y:sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.35+Math.random()*.35,col:['#3aa8f0','#9ad8ff','#ffffff','#5ac0ff'][k%4]})}
   for(const s of slimes){if(s.hp<=0)continue;const dx=s.x-pl.x,dy=s.y-pl.y,d=Math.hypot(dx,dy);if(d>S.range+12)continue;let rel=Math.atan2(dy,dx)-b;rel=Math.abs(Math.atan2(Math.sin(rel),Math.cos(rel)));if(rel>.9&&d>20)continue;
@@ -2306,7 +2310,8 @@ function ally2(a,dt){const S=SK2[a.id];if(!S||a.ko>0||(a.lv||1)<S.lv)return;a.sk
 /* 愛心 */
 const HEARTS=[];const HEART_IMG=up2c(spr(['.rr.rr.','rRRrRRr','rRWRRRr','rRRRRRr','.rRRRr.','..rRr..','...r...'],{r:'#5a0a1a',R:'#ff4a6a',W:'#ffd0d8'}));
 function dropHeart(s){if(Math.random()<.05)HEARTS.push({x:s.x,y:s.y,z:6,vz:70,t:0})}
-function updHearts(dt){updFX(dt);updUlt(dt);for(const k of['def','agi','atk'])TB[k]=Math.max(0,TB[k]-dt);for(const o of[pl].concat(allies))if(o.defB>0)o.defB-=dt;
+function updHearts(dt){updFX(dt);updUlt(dt);{const k=keyAim();if(k!==null)pl.aimA=k}
+  if(parts.length>PART_MAX)parts.splice(0,parts.length-PART_MAX);if(FX.length>FX_MAX)FX.splice(0,FX.length-FX_MAX);if(pops.length>POP_MAX)pops.splice(0,pops.length-POP_MAX);for(const k of['def','agi','atk'])TB[k]=Math.max(0,TB[k]-dt);for(const o of[pl].concat(allies))if(o.defB>0)o.defB-=dt;
   for(const a of allies)ally2(a,dt);
   if(!STA.snz&&pl.lv>=30){STA.snz=1;const i=pl.slot.indexOf(null);if(i>=0){pl.slot[i]='sneeze';updateSkillBtns()}say('學會新技能「哈啾」！可在「角色 → 技能」設定');sfx('level')}
   for(const a of allies){const S=SK2[a.id];if(S&&(a.lv||1)>=30&&!STA['s2'+a.id]){STA['s2'+a.id]=1;say(a.name+' 學會新技能「'+S.n+'」！')}}
@@ -2535,6 +2540,7 @@ function miniPOI(vx,vy,sc,W,H){const P=[],pulse=1+.14*Math.sin(time*4);
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v3.6','2026/12/02',['施放技能時按住 WASD 可決定方向（可斜向）：哈啾朝按住的方向噴出，鼻屎會鎖定該方向前方的敵人，沒有敵人就直接朝該方向彈出','限制粒子與特效數量上限，多人同時放大招時更順暢']],
  ['v3.5','2026/12/02',['角色基礎移動速度提升約 8%']],
  ['v3.4','2026/12/02',['玩家與隊友名字改到腳下，排名王冠更貼近人物','小地圖圖示放大並標註建築名稱（英雄祭壇、地下城、英雄祝福……），圖示有縮放動畫','改版通知的兩個按鈕調整為同樣大小']],
  ['v3.3','2026/12/02',['村長可花 10,000 G 重置數值點數','英雄休憩所右邊新增「英雄祝福」：繳交素材換祝福經驗，每升一級依序提升力量、體力、智力、敏捷 1 點','有玩家上線時會發出上線通知','排行榜新增「等級」，等級前三名頭上有金、銀、銅王冠']],

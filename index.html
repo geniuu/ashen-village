@@ -441,6 +441,15 @@ footer{color:var(--mute);font-size:13px}
 #ann.show{animation:annIn .5s cubic-bezier(.2,1.4,.4,1)}@keyframes annIn{from{opacity:0;transform:translate(-50%,-16px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
 #chat b.ann{color:#ffc860}#ann button{margin-top:8px;font:700 14px 'Noto Sans TC',sans-serif;color:#fff6e0;background:linear-gradient(180deg,#e08a30,#a8501a);border:1px solid #ffc070;border-radius:9px;padding:7px 18px;cursor:pointer}
 @media (pointer:coarse),(max-width:620px){#ann{top:calc(max(8px,env(safe-area-inset-top)) + 236px);width:min(340px,90vw);padding:8px 12px 10px}#ann span{font-size:13px}}
+#sk3{right:112px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 92px);background:radial-gradient(circle at 45% 38%,rgba(40,130,70,.95),rgba(8,20,10,.92))!important;border-color:#9cf0a0!important;box-shadow:0 0 0 3px rgba(6,8,16,.45),0 0 14px rgba(90,255,140,.45)!important}#sk3[hidden]{display:none}
+.pad.left #sk3{right:auto;left:112px}
+#cutin{position:absolute;left:0;right:0;top:30%;z-index:29;pointer-events:none;overflow:hidden;height:110px}#cutin[hidden]{display:none}
+#cutin .cb{position:absolute;left:0;right:0;top:10px;height:88px;display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.75) 18%,color-mix(in srgb,var(--c) 45%,#000) 50%,rgba(0,0,0,.75) 82%,transparent);border-top:2px solid var(--c);border-bottom:2px solid var(--c);transform:translateX(-110%) skewX(-12deg)}
+#cutin.go .cb{animation:cutin 1.5s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes cutin{0%{transform:translateX(-110%) skewX(-12deg)}18%{transform:translateX(0) skewX(-12deg)}78%{transform:translateX(2%) skewX(-12deg);opacity:1}100%{transform:translateX(110%) skewX(-12deg);opacity:0}}
+#cutin img{width:74px;height:74px;border-radius:50%;border:3px solid var(--c);background:#000;transform:skewX(12deg);box-shadow:0 0 16px var(--c)}
+#cutin .cb>div{transform:skewX(12deg);text-align:left}#cutin small{display:block;font:700 13px 'Noto Sans TC',sans-serif;color:#f0e6d0;letter-spacing:.2em}#cutin b{display:block;font:900 34px/1.15 'Noto Serif TC',serif;color:#fff;text-shadow:0 0 12px var(--c),0 2px 0 #000;letter-spacing:.08em}
+@media (pointer:coarse),(max-width:620px){#cutin{top:24%}#cutin img{width:56px;height:56px}#cutin b{font-size:24px}#cutin small{font-size:11px}}
 </style>
 </head>
 <body>
@@ -456,13 +465,13 @@ footer{color:var(--mute);font-size:13px}
   <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
   <div id="labels"></div>
   <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
-  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div></div><div id="ann" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
+  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatS" type="button">送出</button></div></div>
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
   <div class="keys" id="keys">移動 <b>WASD</b>　攻擊・交談 <b>左鍵</b>/<b>J</b>　彈鼻屎 按住 <b>右鍵</b>/<b>K</b>　角色 <b>C</b>　背包 <b>B</b>　設定 <b>Esc</b></div>
   <div id="joy" hidden><i></i></div>
-  <div class="pad"><button class="sk" id="sk1" aria-label="技能 1"></button><button class="sk" id="sk2" aria-label="技能 2"></button><button id="atk" aria-label="攻擊或交談">攻</button></div>
+  <div class="pad"><button class="sk" id="sk1" aria-label="技能 1"></button><button class="sk" id="sk2" aria-label="技能 2"></button><button class="sk" id="sk3" aria-label="必殺技" hidden>必殺</button><button id="atk" aria-label="攻擊或交談">攻</button></div>
   <div id="menu" hidden><div class="mp" role="dialog" aria-labelledby="mT"><div class="mh"><h3 id="mT"></h3><button id="mX" aria-label="關閉選單">✕</button></div><nav class="mtabs" id="mTabs" role="tablist"></nav><div class="mb" id="mB"></div></div></div>
   <div id="dlg" hidden><canvas id="dface" width="56" height="56"></canvas><div class="dtx"><b id="dn"></b><p id="dt"></p></div><i>▼</i></div>
 </section>
@@ -1335,7 +1344,7 @@ function rSwap(){const i=swapSlot,cur=pl.party[i];
    `<button data-act="swapto" data-v="" ${cur?'':'disabled'}><span class="sw2"><span class="emp"></span><span><b>空位</b><small>讓這個位置空著</small></span></span></button></div><div class="acts"><button data-act="swapcancel">返回</button></div>`}
 function rSkills(){const slotTxt=i=>{const id=pl.slot[i];return id?SKILLS[id].name:'（空）'};
   return `<div class="slots"><div><small>技能 1　<kbd>K</kbd></small><b>${slotTxt(0)}</b></div><div><small>技能 2　<kbd>L</kbd></small><b>${slotTxt(1)}</b></div></div>`+
-  Object.entries(SKILLS).map(([id,S])=>{const ok=!S.locked&&pl.lv>=S.lv;return `<div class="card${ok?'':' off'}"><div class="ch"><b>${S.name}</b><span>MP ${S.mp}</span>${S.cd?`<span>冷卻 ${S.cd} 秒</span>`:''}${S.range?`<span>${rangeTxt(S.range)}</span>`:''}${S.el?`<span class="el">${S.el}屬性</span>`:''}<span>${ok?'已習得':S.locked?'尚未開放':'Lv '+S.lv+' 解鎖'}</span></div><p>${S.desc}</p>${ok?`<div class="acts"><button data-act="sk" data-v="0:${id}" ${pl.slot[0]===id?'disabled':''}>設為技能 1</button><button data-act="sk" data-v="1:${id}" ${pl.slot[1]===id?'disabled':''}>設為技能 2</button></div>`:''}</div>`}).join('')}
+  Object.entries(SKILLS).map(([id,S])=>{const ok=!S.locked&&pl.lv>=S.lv;return `<div class="card${ok?'':' off'}"><div class="ch"><b>${S.name}</b><span>MP ${S.mp}</span>${S.cd?`<span>冷卻 ${S.cd} 秒</span>`:''}${S.range?`<span>${rangeTxt(S.range)}</span>`:''}${S.el?`<span class="el">${S.el}屬性</span>`:''}<span>${ok?'已習得':S.locked?'尚未開放':'Lv '+S.lv+' 解鎖'}</span></div><p>${S.desc}</p>${ok?`<div class="acts"><button data-act="sk" data-v="0:${id}" ${pl.slot[0]===id?'disabled':''}>設為技能 1</button><button data-act="sk" data-v="1:${id}" ${pl.slot[1]===id?'disabled':''}>設為技能 2</button></div>`:''}</div>`}).join('')+ultCard()}
 let eqSlot='weapon',eqPrev=null;
 const DSTAT=[['atk','攻擊'],['matk','魔攻'],['def','防禦'],['max','生命'],['maxMp','魔力'],['spd','速度']];
 function deriveWith(sl,id){const o=pl.eq[sl];pl.eq[sl]=id;const d=derive(totals());pl.eq[sl]=o;return d}
@@ -1445,7 +1454,7 @@ const MOBIMG={bat:BAT.map(b=>up2c(b)),skel:up2c(SKEL),skelR:tint(up2c(SKEL),'rgb
 const MOBW={};for(const k of['skel','mush','ghost','gslime'])MOBW[k]=whiten(MOBIMG[k]);MOBW.bat=MOBIMG.bat.map(whiten);
 Object.assign(ITEMS,{c4:{slot:'acc',name:'幽光護符',int:3,mp:10,desc:'地城深處找到的護符，散發淡淡的藍光。'},w4:{slot:'weapon',name:'黏液王劍',atk:11,str:2,desc:'從黏液之王體內找到的劍，意外地鋒利。'},c5:{slot:'acc',name:'黏液王冠',vit:5,def:2,desc:'黏液之王的王冠，戴起來黏黏的。'}});
 const CHE={2:[4.5,2.6,1.8,1.4],3:[2.2,1.6,1.5,1.2],4:[1.8,1.6,1.3,1.1]},CHB={2:[2.5,1.55,1.15,1.05],3:[1.65,1.15,1.55,1],4:[1.25,1.45,1,1]},CHBB={2:[3,1.8,1.3,1],3:[1.4,1.15,1,1],4:[1,1,1,1]};
-const CHM={2:[1.1,1],3:[1.25,1.1],4:[1.3,1.15]},CHBM={2:[1.1,1],3:[1.2,1.1],4:[1.25,1.15]};
+const CHM={2:[1.1,1],3:[1.44,1.155],4:[1.56,1.21]},CHBM={2:[1.1,1],3:[1.38,1.155],4:[1.5,1.21]};
 function mob(kind,tx,ty){const d=MOBDEF[kind],XM=scene==='dungeon'&&kind!=='boss'&&CHM[curCh]||[1,1],L=scene==='dungeon'&&typeof NATIVE!=='undefined'&&NATIVE[kind]?Math.max(0,curFloor+(curCh-1)*10-NATIVE[kind]):0,CB=scene==='dungeon'&&curCh>1&&curFloor<=4?CHB[curCh][curFloor-1]:1,hm=(1+.45*L)*CB,dm=(1+.22*L)*Math.pow(CB,.6),em=(1+.3*L)*(scene==='dungeon'&&curCh>1&&curFloor<=4?CHE[curCh][curFloor-1]:1)*(scene==='dungeon'?[1,1,1.3,1.5,1.5][curCh]:1),hp=Math.round(d.hp*hm*XM[0]);return{kind,x:tx*TS+16,y:ty*TS+24,hp,max:hp,ghost:hp,dmg:Math.round(d.dmg*dm*XM[1]),exp:Math.round(d.exp*em),z:0,hop:0,timer:Math.random()*1.5,vx:0,vy:0,kx:0,ky:0,hurt:0,t:Math.random()*5,aggro:false,atkCd:0,wind:0}}
 const SP_RAT=spr(["..kk...........", "..kPk.kkkkk....", ".kGGkkGGGGGkk..", "kGeGGGGGGGGGGk.", "kPGGGGGGGGGGGGk", ".kkGGGGGGGGGGk.", "..kGk.kk.kGk.TT", "..kk..kk..kk..T"],{"k": "#1a1418", "G": "#7a6a5a", "P": "#e8a0a8", "e": "#ff3030", "T": "#d88890"});
 const SP_SPIDER=spr(["..k..........k..", "...k..kkkk..k...", "k...kkPPPPkk...k", ".k.kPPPPPPPPk.k.", "..kPPeePPeePPk..", "kkkPPPYYYYPPPkkk", "..kPPPPYYPPPPk..", ".k.kkPPPPPPkk.k.", "k....kkkkkk....k"],{"k": "#120a10", "P": "#4a2a3a", "e": "#ff3a3a", "Y": "#d8a020"});
@@ -2019,9 +2028,9 @@ function enterDungeon(f,ch){f=f||1;ch=ch||1;fade(()=>{curCh=ch;if(scene==='villa
 function exitDungeon(dead){fade(()=>{scene='village';document.getElementById('shafts').style.opacity='';ground=VSTATE.ground;objs.length=0;objs.push(...VSTATE.objs);lights.length=0;lights.push(...VSTATE.lights);MW=VSTATE.MW;MH=VSTATE.MH;slimes.length=0;slimes.push(...VSTATE.slimes.filter(s=>s.hp>0));while(slimes.length<7)spawnSlime();
   boss=null;hazards.length=0;waves.length=0;bossBar(false);pl.slow=0;pl.burnP=0;pl.poison=0;pl.x=960*F;pl.y=340*F;pl.dir='down';if(dead){pl.hp=pl.ghost=pl.max;pl.mp=pl.maxMp;for(const a of allies){a.hp=a.max;a.mp=a.maxMp;a.ko=0}}placeParty();say(dead?'全員撤退，回到村子……':'回到灰燼村')})}
 const bbEl=document.getElementById('bossbar');function bossBar(on){bbEl.hidden=!on;if(on&&boss)bbEl.querySelector('i').style.width=(Math.max(0,boss.hp)/boss.max*100)+'%'}
-function hurtPlayer(s,dmg){dmg*=dmM(pl);if(pl.hp-Math.max(3,dmg-pl.defP)<=0&&pl.hp>0&&!(pl.inv>0))STA.deaths++;if(pl.inv>0)return;if(s&&s.dumb>0)dmg*=.7;engage(s);const dm=Math.round(Math.max(3,dmg-pl.defP));pl.hp=Math.max(0,pl.hp-dm);pop(pl.x,pl.y-54,dm,'#ff9a8a');sfx('hurt');pl.calm=0;pl.inv=1.1;const a=Math.atan2(pl.y-s.y,pl.x-s.x);pl.kx=Math.cos(a)*160;pl.ky=Math.sin(a)*160;if(SET.shake)shake=.2;burst(pl.x,pl.y-14,['#ff8080','#ffffff'],6,50);
+function hurtPlayer(s,dmg){if(s&&s.blindE>0&&Math.random()<.5&&!(pl.inv>0)){pop(pl.x,pl.y-54,'MISS','#c8a0ff');pl.inv=.35;return}dmg*=dmM(pl);if(pl.hp-Math.max(3,dmg-pl.defP)<=0&&pl.hp>0&&!(pl.inv>0))STA.deaths++;if(pl.inv>0)return;if(s&&s.dumb>0)dmg*=.7;engage(s);const dm=Math.round(Math.max(3,dmg-pl.defP));pl.hp=Math.max(0,pl.hp-dm);pop(pl.x,pl.y-54,dm,'#ff9a8a');sfx('hurt');pl.calm=0;pl.inv=1.1;const a=Math.atan2(pl.y-s.y,pl.x-s.x);pl.kx=Math.cos(a)*160;pl.ky=Math.sin(a)*160;if(SET.shake)shake=.2;burst(pl.x,pl.y-14,['#ff8080','#ffffff'],6,50);
   if(pl.hp<=0){if(scene==='dungeon')exitDungeon(true);else{pl.hp=pl.ghost=pl.max;pl.x=SPX;pl.y=SPY;pl.kx=pl.ky=0;placeParty();say('倒下了……醒來時回到村子廣場')}}}
-function hurtAlly(a,dmg,s){dmg*=dmM(a);if(a.ko>0||a.inv>0)return;if(s&&s.dumb>0)dmg*=.7;const dm=Math.round(Math.max(2,dmg-a.def));a.hp=Math.max(0,a.hp-dm);a.inv=1;pop(a.x,a.y-50,dm,'#ff9a8a');sfx('hurt');engage(s);if(a.hp<=0){a.ko=12;a.combat=0;a.target=null;say(a.name+'倒下了……12 秒後會重新站起來')}}
+function hurtAlly(a,dmg,s){if(s&&s.blindE>0&&Math.random()<.5&&!(a.inv>0)){pop(a.x,a.y-50,'MISS','#c8a0ff');a.inv=.35;return}dmg*=dmM(a);if(a.ko>0||a.inv>0)return;if(s&&s.dumb>0)dmg*=.7;const dm=Math.round(Math.max(2,dmg-a.def));a.hp=Math.max(0,a.hp-dm);a.inv=1;pop(a.x,a.y-50,dm,'#ff9a8a');sfx('hurt');engage(s);if(a.hp<=0){a.ko=12;a.combat=0;a.target=null;say(a.name+'倒下了……12 秒後會重新站起來')}}
 const near2=(s,o,r)=>Math.hypot(s.x-o.x,s.y-o.y)<r;
 function dumbWander(s,dt){s.t=(s.t||0)+dt;s.hurt=Math.max(0,(s.hurt||0)-dt);if(s.stun>0){s.stun-=dt;return}s.z=s.kind==='bat'?12:s.kind==='ghost'?8:0;if(Math.random()<dt*.8)s.wa=Math.random()*7;const sp=s.kind==='mush'?0:18,mx=Math.cos(s.wa)*sp*dt,my=Math.sin(s.wa)*sp*dt;const kx=(s.kx||0)*dt,ky=(s.ky||0)*dt;s.kx=(s.kx||0)*Math.pow(.002,dt);s.ky=(s.ky||0)*Math.pow(.002,dt);if(!blocked(s.x+mx+kx,s.y,6,3))s.x+=mx+kx;else s.wa+=PI;if(!blocked(s.x,s.y+my+ky,6,3))s.y+=my+ky;else s.wa+=PI;if(mx)s.face=mx<0?-1:1}
 function updateMob(s,dt){s.t+=dt;s.hurt=Math.max(0,s.hurt-dt);s.atkCd-=dt;const d=Math.hypot(pl.x-s.x,pl.y-s.y);if(!s.aggro&&d<250)s.aggro=true;if(s.stun>0){s.stun-=dt;return}
@@ -2284,7 +2293,7 @@ function ally2(a,dt){const S=SK2[a.id];if(!S||a.ko>0||(a.lv||1)<S.lv)return;a.sk
 /* 愛心 */
 const HEARTS=[];const HEART_IMG=up2c(spr(['.rr.rr.','rRRrRRr','rRWRRRr','rRRRRRr','.rRRRr.','..rRr..','...r...'],{r:'#5a0a1a',R:'#ff4a6a',W:'#ffd0d8'}));
 function dropHeart(s){if(Math.random()<.05)HEARTS.push({x:s.x,y:s.y,z:6,vz:70,t:0})}
-function updHearts(dt){updFX(dt);for(const k of['def','agi','atk'])TB[k]=Math.max(0,TB[k]-dt);for(const o of[pl].concat(allies))if(o.defB>0)o.defB-=dt;
+function updHearts(dt){updFX(dt);updUlt(dt);for(const k of['def','agi','atk'])TB[k]=Math.max(0,TB[k]-dt);for(const o of[pl].concat(allies))if(o.defB>0)o.defB-=dt;
   for(const a of allies)ally2(a,dt);
   if(!STA.snz&&pl.lv>=30){STA.snz=1;const i=pl.slot.indexOf(null);if(i>=0){pl.slot[i]='sneeze';updateSkillBtns()}say('學會新技能「哈啾」！可在「角色 → 技能」設定');sfx('level')}
   for(const a of allies){const S=SK2[a.id];if(S&&(a.lv||1)>=30&&!STA['s2'+a.id]){STA['s2'+a.id]=1;say(a.name+' 學會新技能「'+S.n+'」！')}}
@@ -2297,7 +2306,7 @@ const buffEl=document.getElementById('buffs');setInterval(()=>{if(!buffEl)return
   const h=L.map(([i,n,t])=>`<span>${i}${n} ${Math.ceil(t)}s</span>`).join('');if(buffEl.innerHTML!==h)buffEl.innerHTML=h},200);
 function rAllySk(){const L=ROSTER.filter(r=>pl.owned.includes(r));if(!L.length)return '<p class="hint2">還沒有任何隊友，先到英雄祭壇召喚吧！</p>';
   return L.map(id=>{const D=ALLY_DEF[id],lv=ALLY_LV[id].lv;const c=(n,d,need)=>`<div class="card${lv>=need?'':' off'}"><div class="ch"><b>${n}</b><span>${lv>=need?'已習得':'Lv '+need+' 解鎖'}</span></div><p>${d}</p></div>`;
-    return `<h4 style="display:flex;align-items:center;gap:8px"><img src="${ALLY_SRC[id][2]}" alt="" style="width:28px;height:28px;border-radius:50%">${D.name}　<small style="opacity:.7">Lv ${lv}</small></h4>`+c(D.skill,D.desc,5)+c(D.skill2,D.desc2,30)}).join('')}
+    return `<h4 style="display:flex;align-items:center;gap:8px"><img src="${ALLY_SRC[id][2]}" alt="" style="width:28px;height:28px;border-radius:50%">${D.name}　<small style="opacity:.7">Lv ${lv}</small></h4>`+c(D.skill,D.desc,5)+c(D.skill2,D.desc2,30)+(D.skill3?c('★ '+D.skill3,D.desc3,60):'')}).join('')}
 MENUS.party.tabs=['隊伍編成','隊友技能'];MENUS.party.r=[MENUS.party.r[0],rAllySk];
 
 
@@ -2316,13 +2325,14 @@ const fxPillar=(x,y,col,dur)=>FX.push({k:'pil',x,y,col,dur:dur||.9,t:0});
 const fxCone=(x,y,b,R,col)=>FX.push({k:'cone',x,y,b,R,col,dur:.5,t:0});
 const fxSlash=(x,y,r,col)=>FX.push({k:'slash',x,y,r,col,dur:.42,t:0});
 const fxStars=(o,dur)=>FX.push({k:'stars',o,dur,t:0});
-function updFX(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;if(f.t>=f.dur)FX.splice(i,1)}}
+function updFX(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;if(f.t>=f.dur){FX.splice(i,1);if(f.hit)try{f.hit()}catch(e){}}}}
 function drawFX(){ctx.save();ctx.globalCompositeOperation='lighter';
   const aura=(col,k)=>{for(const o of team()){const X=Math.round(o.x)-camX,Y=Math.round(o.y)-camY,a=.35+.2*Math.sin(time*5+k);ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(X,Y-2,15+k*2,6+k,0,0,7);ctx.stroke();
     if(Math.random()<.12)parts.push({x:o.x+(Math.random()-.5)*20,y:o.y-4,vx:0,vy:-30-Math.random()*20,life:.5,col})}};
   if(TB.def>0)aura('#9ab8ff',0);if(TB.atk>0)aura('#ff8aa8',1);if(TB.agi>0)aura('#8affa8',2);
   for(const o of[pl].concat(allies))if(o.defB>0&&!(o.ko>0)){const X=Math.round(o.x)-camX,Y=Math.round(o.y)-camY;ctx.globalAlpha=.25+.1*Math.sin(time*6);ctx.fillStyle='#7ad0ff';ctx.beginPath();ctx.ellipse(X,Y-20,15,24,0,0,7);ctx.fill();ctx.globalAlpha=.7;ctx.strokeStyle='#bfe8ff';ctx.beginPath();ctx.ellipse(X,Y-20,15,24,0,0,7);ctx.stroke()}
-  for(const f of FX){const p=f.t/f.dur,X=Math.round(f.x)-camX,Y=Math.round(f.y)-camY,fade=1-p;
+  for(const s of slimes)if(s.blindE>0&&s.hp>0){const X=Math.round(s.x)-camX,Y=Math.round(s.y)-camY-(s.kind==='boss'?74:40);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.7;ctx.fillStyle='#1a0a28';for(let j=0;j<3;j++){ctx.beginPath();ctx.arc(X-6+j*6,Y+Math.sin(time*4+j)*1.5,4,0,7);ctx.fill()}ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;ctx.fillStyle='#a060ff';ctx.fillRect(X-1,Y-1,2,2)}
+  for(const f of FX){const p=f.t/f.dur,X=Math.round(f.x)-camX,Y=Math.round(f.y)-camY,fade=1-p;if(f.k==='flash'||f.k==='weed'||f.k==='boar'||f.k==='dark'||f.k==='proj'){drawUltFX(f,X,Y,p,fade);continue}
     if(f.k==='ring'){const r=f.r0+(f.r1-f.r0)*(1-Math.pow(1-p,3));ctx.globalAlpha=fade*.9;ctx.strokeStyle=f.col;ctx.lineWidth=f.w;ctx.beginPath();ctx.ellipse(X,Y,r,r*.45,0,0,7);ctx.stroke();ctx.globalAlpha=fade*.18;ctx.fillStyle=f.col;ctx.fill()}
     else if(f.k==='pil'){const h=70,w=14*(p<.2?p/.2:1);ctx.globalAlpha=fade*.5;const g=ctx.createLinearGradient(0,Y-h,0,Y);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,f.col);ctx.fillStyle=g;ctx.fillRect(X-w,Y-h,w*2,h);ctx.globalAlpha=fade;ctx.fillStyle='#ffffff';ctx.fillRect(X-1,Y-h*p-6,2,6);ctx.strokeStyle=f.col;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(X,Y,10+p*10,4+p*4,0,0,7);ctx.stroke()}
     else if(f.k==='cone'){const R=f.R*(.25+.75*(1-Math.pow(1-p,2)));for(let j=0;j<3;j++){const rr=R-j*14;if(rr<8)continue;ctx.globalAlpha=fade*(j?.35:.9);ctx.strokeStyle=j?f.col:'#ffffff';ctx.lineWidth=j?2:2.5;ctx.beginPath();ctx.arc(X,Y,rr,f.b-.9,f.b+.9);ctx.stroke()}
@@ -2361,8 +2371,69 @@ async function checkVer(){try{const r=await fetch('version.json?t='+Date.now(),{
   document.getElementById('verBtn').onclick=async e=>{e.stopPropagation();e.target.textContent='存檔中……';try{await cloudSave()}catch(_){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v))}}catch(e){}}
 setInterval(checkVer,60000);setTimeout(checkVer,8000);addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
 
+
+/* --- 終極技能（Lv60） --- */
+const ULT={
+  me:{n:'海草領域',mp:40,cd:45,d:'全畫面毒屬性魔法：腳下長出整片海草，纏住畫面內所有敵人，造成 160% 魔法攻擊力的傷害，並必定中毒 6 秒。按 U 或「必殺」鍵施放。冷卻 45 秒。'},
+  ayu:{n:'野豬騎士',mp:60,cd:50,d:'騎著野豬衝過整個畫面，撞擊畫面內所有敵人，造成 200% 攻擊力的傷害並必定暈眩 3 秒（魔王 1.5 秒）。冷卻 50 秒。'},
+  aya:{n:'恐怖情人',mp:50,cd:30,d:'對單體連續爆射三箭，每箭 260% 攻擊力的物理傷害並大幅擊退。優先鎖定魔王。冷卻 30 秒。'},
+  hui:{n:'黑色奶罩',mp:60,cd:45,d:'全畫面黑暗攻擊：造成 150% 攻擊力的傷害，並讓畫面內所有敵人必定「黑暗」6 秒（攻擊有 50% 機率落空）。冷卻 45 秒。'},
+  yun:{n:'老公站起來',mp:70,cd:60,d:'全體治療：全隊（含主角）回復 45% 最大生命，並讓倒下的隊友立刻站起來。有人倒下或全隊血量偏低時施放。冷卻 60 秒。'},
+  yang:{n:'哈哈哈哈',mp:55,cd:45,d:'全畫面物理攻擊：魔性笑聲響徹地城，對畫面內所有敵人造成 160% 攻擊力的傷害並必定「混亂」5 秒。冷卻 45 秒。'},
+  shui:{n:'噴屎導彈',mp:60,cd:40,d:'蓄力 1.5 秒後噴出 16 發屎彈，隨機轟炸畫面內的敵人，每發 70% 攻擊力的傷害。冷卻 40 秒。'},
+  song:{n:'阿松沒救了',mp:0,cd:120,d:'全畫面自爆：對畫面內所有敵人造成 400% 攻擊力的傷害，阿松自己會倒下 12 秒。只在魔王戰或被 4 隻以上敵人包圍時使用。冷卻 120 秒。'},
+  tian:{n:'火煙瓶投擲',mp:60,cd:40,d:'連續投出 5 瓶火煙瓶，每瓶在落點小範圍爆炸，造成 180% 攻擊力的火屬性魔法傷害並燃燒。冷卻 40 秒。'}};
+for(const k in ULT)if(ALLY_DEF[k]){ALLY_DEF[k].skill3=ULT[k].n;ALLY_DEF[k].desc3=ULT[k].d}
+const onScr=()=>slimes.filter(s=>s.hp>0&&s.x>camX-20&&s.x<camX+VW+20&&s.y>camY-20&&s.y<camY+VH+40);
+const cutEl=document.getElementById('cutin');let cutT=0;
+function cutIn(face,who,name,col){cutEl.innerHTML=`<div class="cb" style="--c:${col}"><img src="${face}" alt=""><div><small>${escH(who)}・必殺技</small><b>${escH(name)}</b></div></div>`;cutEl.hidden=false;cutEl.classList.remove('go');void cutEl.offsetWidth;cutEl.classList.add('go');clearTimeout(cutT);cutT=setTimeout(()=>cutEl.hidden=true,1500)}
+const fxFlash=(col,dur)=>FX.push({k:'flash',col,dur:dur||.5,t:0,x:0,y:0});
+const fxProj=(sx,sy,T,col,size,dur,h,hit,delay)=>FX.push({k:'proj',sx,sy,T,tx:T.x,ty:T.y,col,size,dur,h,hit,t:-(delay||0),x:0,y:0});
+const fxWeed=(x,y,dur)=>FX.push({k:'weed',x,y,dur,t:0,ph:Math.random()*9});
+const fxBoar=(y,dir)=>FX.push({k:'boar',x:0,y,dir,dur:1.1,t:0});
+const fxDark=(x,y)=>FX.push({k:'dark',x,y,dur:1,t:0});
+let ultCd=0;
+function castUlt(){const U=ULT.me;if(pl.lv<60){say('海草領域：Lv 60 解鎖');sfx('err');return}if(ultCd>0){say('海草領域 冷卻中（'+ultCd.toFixed(1)+' 秒）');sfx('err');return}if(pl.mp<U.mp){say('魔力不足');sfx('err');return}if(talk||menuOpen||pl.stun>0)return;
+  pl.mp-=U.mp;ultCd=U.cd;cutIn(document.getElementById('face').toDataURL(),PNAME,U.n,'#5ad070');fxFlash('#40ff80',.45);sfx('level');if(SET.shake)shake=.3;
+  for(let k=0;k<26;k++)fxWeed(camX+Math.random()*VW,camY+20+Math.random()*(VH-20),1.6+Math.random()*.6);
+  setTimeout(()=>{for(const s of onScr()){fxWeed(s.x,s.y+2,1.6);hitSlime(s,1.6,pl.x,pl.y,'#9cf080',true);if(s.hp>0){s.poison={t:6,acc:0};pop(s.x,s.y-40,'中毒','#9cf080')}}sfx('splat')},350)}
+function ally3(a,dt){const U=ULT[a.id];if(!U||a.ko>0||(a.lv||1)<60)return;a.sk3T=(a.sk3T||0)-dt;if(a.sk3T>0||a.mp<U.mp||scene!=='dungeon'||a.ult)return;
+  const L=onScr(),bossOn=!!(boss&&boss.active&&boss.hp>0),tm=team();if(!L.length&&a.id!=='yun')return;
+  const go=col=>{a.mp-=U.mp;a.sk3T=U.cd;cutIn(ALLY_SRC[a.id][2],a.name,U.n,col);sfx('level');if(SET.shake)shake=.25};
+  switch(a.id){
+    case'ayu':if(!(bossOn||L.length>=3))break;go('#c08a50');{const dir=Math.random()<.5?1:-1;fxBoar(pl.y,dir);setTimeout(()=>{for(const s of onScr()){allyHit(a,s,2,true);if(s.hp>0){s.stun=s.kind==='boss'?1.5:3;pop(s.x,s.y-40,'暈眩','#ffe070')}burst(s.x,s.y-8,['#c08a50','#ffe0b0','#ffffff'],10,90)}},450)}break;
+    case'aya':{const T=bossOn&&L.includes(boss)?boss:L.slice().sort((p,q)=>q.hp-p.hp)[0];if(!T||!(bossOn||T.hp>T.max*.5))break;go('#ff5a8a');for(let k=0;k<3;k++)fxProj(a.x,a.y-24,T,'#ff4a7a',4,.22,6,()=>{if(T.hp<=0)return;allyHit(a,T,2.6,true);if(T.kind!=='boss'){T.kx*=2.6;T.ky*=2.6}fxRing(T.x,T.y,'#ff8ab0',6,40,.35,3);burst(T.x,T.y-10,['#ff4a7a','#ffffff','#ffb0c8'],14,120)},k*.18);break}
+    case'hui':if(!(bossOn||L.length>=3))break;go('#8a4ad8');fxFlash('#2a0a40',.6);for(const s of L){fxDark(s.x,s.y);allyHit(a,s,1.5,true);if(s.hp>0){s.blindE=6;pop(s.x,s.y-40,'黑暗','#c8a0ff')}}break;
+    case'yun':{const ko=allies.some(q=>q.ko>0),avg=tm.reduce((t,o)=>t+o.hp/o.max,0)/tm.length;if(!(ko||avg<.55))break;go('#ff8ab0');fxFlash('#ffd0e0',.5);
+      for(const q of allies)if(q.ko>0){q.ko=.001;q.inv=1.5}setTimeout(()=>{for(const o of team()){const v=Math.round(o.max*.45),b4=o.hp;o.hp=Math.min(o.max,o.hp+v);pop(o.x,o.y-52,'+'+Math.round(o.hp-b4),'#7aff9a');fxPillar(o.x,o.y,'#ff9ac0',1.2)}sfx('heal')},60);break}
+    case'yang':if(!(bossOn||L.length>=3))break;go('#ffd040');fxRing(a.x,a.y,'#ffe070',10,260,.9,4);fxRing(a.x,a.y,'#ffffff',8,200,.7,2);for(let k=0;k<6;k++)pop(a.x+(Math.random()-.5)*120,a.y-40-Math.random()*60,'哈','#ffe070');
+      for(const s of L){allyHit(a,s,1.6,true);if(s.hp>0){s.dumb=5;s.wa=Math.random()*7;pop(s.x,s.y-44,'混亂','#ffd070');fxStars(s,5)}}break;
+    case'shui':if(!(bossOn||L.length>=3))break;a.mp-=U.mp;a.sk3T=U.cd;a.ult=1.5;pop(a.x,a.y-58,'蓄力中……','#c8a070');fxRing(a.x,a.y,'#a07040',30,6,1.5,2);
+      setTimeout(()=>{a.ult=0;if(a.ko>0)return;cutIn(ALLY_SRC[a.id][2],a.name,U.n,'#a0703a');sfx('throw');for(let k=0;k<16;k++){const LL=onScr();if(!LL.length)break;const T=LL[Math.random()*LL.length|0];fxProj(a.x,a.y-26,T,'#7a4a1a',3,.35+Math.random()*.2,30+Math.random()*40,()=>{if(T.hp>0)allyHit(a,T,.7,false);burst(T.x,T.y-6,['#7a4a1a','#a07040','#5a3010'],8,60);fxRing(T.x,T.y,'#a07040',4,20,.3,2)},k*.07)}},1500);break;
+    case'song':if(!(bossOn||L.length>=4))break;go('#ff4020');a.ult=1;pop(a.x,a.y-58,'我先走了……','#ffb0a0');setTimeout(()=>{a.ult=0;fxFlash('#ffffff',.6);fxRing(a.x,a.y,'#ff6a20',10,320,.9,6);fxRing(a.x,a.y,'#ffe070',8,240,.7,3);burst(a.x,a.y-12,['#ff6a20','#ffe070','#ffffff','#d83a1a'],60,260);if(SET.shake)shake=.5;sfx('kill');
+      for(const s of onScr())allyHit(a,s,4,true);a.hp=0;a.ko=12;a.combat=0;a.target=null;say('阿松沒救了……12 秒後會重新站起來')},900);break;
+    case'tian':{if(!(bossOn||L.length>=2))break;go('#ff7a20');for(let k=0;k<5;k++){const LL=onScr();if(!LL.length)break;const T=LL[k%LL.length];fxProj(a.x,a.y-26,T,'#ff9a30',3,.45,50,()=>{const X=T.x,Y=T.y;fxRing(X,Y,'#ff7a20',8,62,.5,4);fxPillar(X,Y,'#ff8a30',.7);burst(X,Y-8,['#ff6a20','#ffe070','#d83a1a'],22,120);sfx('splat');for(const s of foes(X,Y,62)){allyHit(a,s,1.8,true);if(s.hp>0){s.burn=4;s.burnA=a;s.bacc=0}}},k*.3)}break}}}
+function updUlt(dt){ultCd=Math.max(0,ultCd-dt);for(const a of allies)ally3(a,dt);for(const s of slimes)if(s.blindE>0)s.blindE-=dt;
+  const b3=document.getElementById('sk3');if(b3){b3.hidden=!(ONLINE&&pl.lv>=60);b3.classList.toggle('cd',ultCd>0);b3.dataset.cd=ultCd>0?Math.ceil(ultCd):''}
+  if(!STA.ultme&&pl.lv>=60){STA.ultme=1;say('學會終極技能「海草領域」！按 U 或「必殺」鍵施放');sfx('level')}
+  for(const a of allies){const U=ULT[a.id];if(U&&(a.lv||1)>=60&&!STA['s3'+a.id]){STA['s3'+a.id]=1;say(a.name+' 學會終極技能「'+U.n+'」！')}}}
+function drawUltFX(f,X,Y,p,fade){
+  if(f.k==='flash'){ctx.globalAlpha=fade*.45;ctx.fillStyle=f.col;ctx.fillRect(0,0,VW,VH);return}
+  if(f.k==='weed'){const h=Math.min(1,p*4)*(p>.75?(1-p)*4:1)*34;for(let j=0;j<4;j++){const ox=(j-1.5)*5;ctx.globalAlpha=.85;ctx.strokeStyle=j%2?'#3ab060':'#6ae890';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X+ox,Y);for(let k=1;k<=6;k++)ctx.lineTo(X+ox+Math.sin(time*6+f.ph+k*.9+j)*3*k/6,Y-h*k/6);ctx.stroke()}return}
+  if(f.k==='boar'){const W=VW+120,x=f.dir>0?-60+W*p:VW+60-W*p,y=Y,d=f.dir;ctx.globalAlpha=1;ctx.save();ctx.translate(Math.round(x),y);ctx.scale(d,1);const R=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h)};const bob=Math.round(Math.sin(time*30)*1.5);
+    R('#2a1a10',-22,-26+bob,40,20);R('#7a4a2a',-20,-24+bob,36,16);R('#9a6a3a',-18,-24+bob,30,5);R('#2a1a10',14,-22+bob,12,12);R('#7a4a2a',15,-21+bob,10,10);R('#f0e8d0',24,-14+bob,5,2);R('#f0e8d0',27,-17+bob,2,4);R('#000',20,-19+bob,2,2);R('#5a3a20',-14,-36+bob,10,12);R('#c8604a',-12,-46+bob,6,10);R('#3a2a20',-12,-50+bob,7,4);
+    for(const lx of[-16,-8,4,10])R('#2a1a10',lx,-8+((Math.floor(time*20)+lx)%2?0:-2),4,8);ctx.restore();for(let k=0;k<3;k++)parts.push({x:x+camX-d*20,y:y+camY,vx:-d*40*Math.random(),vy:-20*Math.random(),life:.5,col:'#c8a878'});return}
+  if(f.k==='dark'){const r=6+p*26;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade*.75;ctx.fillStyle='#14061e';ctx.beginPath();ctx.ellipse(X,Y-12,r,r*.8,0,0,7);ctx.fill();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fade;ctx.strokeStyle='#a060ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(X,Y-12,r,r*.8,0,0,7);ctx.stroke();return}
+  if(f.k==='proj'){if(f.t<0)return;if(f.T&&f.T.hp>0){f.tx=f.T.x;f.ty=f.T.y}const x=f.sx+(f.tx-f.sx)*p-camX,y=f.sy+(f.ty-10-f.sy)*p-Math.sin(p*PI)*f.h-camY;ctx.globalAlpha=.4;ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(x,y,f.size+4,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,f.size,0,7);ctx.fill();ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x)-1,Math.round(y)-1,2,2);if(Math.random()<.6)parts.push({x:x+camX,y:y+camY,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:.3,col:f.col});return}}
+
+
+function ultCard(){const U=ULT.me,ok=pl.lv>=60;return `<div class="card${ok?'':' off'}"><div class="ch"><b>★ ${U.n}</b><span>MP ${U.mp}</span><span>冷卻 ${U.cd} 秒</span><span class="el">毒屬性</span><span>${ok?'已習得・按 U 施放':'Lv 60 解鎖'}</span></div><p>${U.d}</p></div>`}
+{const b3=document.getElementById('sk3');b3.addEventListener('pointerdown',e=>{castUlt();e.preventDefault()})}
+addEventListener('keydown',e=>{if(!ONLINE||netBlk()||menuOpen||talk||e.repeat)return;if(e.code==='KeyU'||e.key==='u'||e.key==='U')castUlt()});
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v2.9','2026/12/02',['新增終極技能（Lv 60 習得）：主角「海草領域」（U 鍵／必殺鍵），8 位隊友各一招必殺技，施放時有特寫演出','新狀態「黑暗」：敵人攻擊有一半機率落空','配合終極技能，第三、四章魔物與魔王再強化']],
  ['v2.8','2026/12/02',['遊戲改版時會自動通知所有在線玩家重新整理']],
  ['v2.7','2026/12/02',['配合第二技能，強化第二～四章：魔物血量 +10%／+25%／+30%，第三、四章傷害 +10%／+15%','魔王血量 +10%／+20%／+25%，第三、四章傷害 +10%／+15%']],
  ['v2.6','2026/12/02',['技能特效全面強化：鼻屎變大顆、哈啾扇形水波與蓄力範圍預覽、隊友技能加入光柱與衝擊波','增益期間隊員腳下會出現對應顏色的光環','管理員大聲公：可在村莊直接打字廣播']],

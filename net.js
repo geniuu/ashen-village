@@ -10,6 +10,8 @@
   const NET = { mode: useFB ? 'firebase' : 'local', me: null, acc: null, hero: null, ready: false, keyOf };
   const presCbs = [], chatCbs = [], annCbs = [];
   NET.onAnnounce = cb => annCbs.push(cb);
+  const annNorm = v => { if (!v) return ['', '']; if (typeof v === 'object') return [String(v.m || ''), String(v.m || '') + '|' + (v.t || '')]; return [String(v), String(v)]; };
+  const annFire = v => { const [m, k] = annNorm(v); annCbs.forEach(cb => cb(m, k)); };
   NET.onPresence = cb => presCbs.push(cb);
   NET.onChat = cb => chatCbs.push(cb);
   NET.validAcc = a => {
@@ -61,7 +63,7 @@
       pr.on('child_changed', s => presCbs.forEach(cb => cb(s.key, s.val())));
       pr.on('child_removed', s => presCbs.forEach(cb => cb(s.key, null)));
       db.ref('chat').orderByChild('t').limitToLast(30).on('child_added', s => chatCbs.forEach(cb => cb(s.val())));
-      db.ref('announce').on('value', s => annCbs.forEach(cb => cb(s.exists() ? String(s.val()) : '')), () => {});
+      db.ref('announce').on('value', s => annFire(s.exists() ? s.val() : null), () => {});
     },
     chat(m) { return db.ref('chat').push({ k: NET.me, n: NET.hero, m, t: firebase.database.ServerValue.TIMESTAMP }); },
     async board() { const s = await db.ref('board').get(); return s.exists() ? Object.entries(s.val()).map(([k, v]) => Object.assign({ k }, v)) : []; }
@@ -79,7 +81,7 @@
         const d = e.data || {};
         if (d.type === 'pres') { peers[d.k] = d.d; presCbs.forEach(cb => cb(d.k, d.d)); }
         else if (d.type === 'chat') chatCbs.forEach(cb => cb(d.msg));
-        else if (d.type === 'ann') annCbs.forEach(cb => cb(d.m || ''));
+        else if (d.type === 'ann') annFire(d.m);
         else if (d.type === 'hello' && NET.me && LOC._last) bc.postMessage({ type: 'pres', k: NET.me, d: LOC._last });
       };
       addEventListener('pagehide', () => { if (bc && NET.me) bc.postMessage({ type: 'pres', k: NET.me, d: null }); });
@@ -94,7 +96,7 @@
     async setHero(k, n) { const A = lget('accounts') || {}; if (A[k]) { A[k].hero = n; lset('accounts', A); } },
     async save(k, snap, board) { lset('save-' + k, snap); const B = lget('board') || {}; B[k] = board; lset('board', B); },
     presence(k, d) { LOC._last = d; if (bc) bc.postMessage({ type: 'pres', k, d }); },
-    listen() { if (bc) bc.postMessage({ type: 'hello' }); const an = lget('announce'); if (an) setTimeout(() => annCbs.forEach(cb => cb(an)), 0); (lget('chat') || []).slice(-30).forEach(m => chatCbs.forEach(cb => cb(m))); },
+    listen() { if (bc) bc.postMessage({ type: 'hello' }); const an = lget('announce'); if (an) setTimeout(() => annFire(an), 0); (lget('chat') || []).slice(-30).forEach(m => chatCbs.forEach(cb => cb(m))); },
     chat(m) {
       const msg = { k: NET.me, n: NET.hero, m, t: Date.now() };
       const C = lget('chat') || []; C.push(msg); lset('chat', C.slice(-60));
@@ -123,7 +125,13 @@
   NET.chat = m => { m = String(m || '').trim().slice(0, 100); if (m && NET.me) return B.chat(m); };
   NET.board = () => B.board();
   // 本機測試模式用：在瀏覽器主控台輸入 NET.announce('內容') 模擬公告
-  NET.announce = m => { if (useFB) return; lset('announce', m); annCbs.forEach(cb => cb(m)); if (bc) bc.postMessage({ type: 'ann', m }); };
+  NET.announce = m => { if (useFB) return; lset('announce', m); annFire(m); if (bc) bc.postMessage({ type: 'ann', m }); };
+  NET.uid = () => (useFB && window.firebase && firebase.auth().currentUser) ? firebase.auth().currentUser.uid : '';
+  NET.sendAnnounce = async m => {
+    const v = m ? { m: String(m).slice(0, 120), t: useFB ? firebase.database.ServerValue.TIMESTAMP : Date.now(), by: NET.hero || '' } : null;
+    if (useFB) return db.ref('announce').set(v);
+    NET.announce(v);
+  };
   NET.lastAcc = () => { try { return localStorage.getItem('axnet-last') || ''; } catch (e) { return ''; } };
   window.NET = NET;
 })();

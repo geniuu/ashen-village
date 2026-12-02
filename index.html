@@ -512,6 +512,19 @@ footer{color:var(--mute);font-size:13px}
 @media (max-width:700px){.smwrap{grid-template-columns:1fr}.smlist{max-height:28vh}}
 
 .afx{font-style:normal;font-size:11px;color:#b0e0ff;border:1px solid rgba(150,210,255,.5);border-radius:5px;padding:0 4px;margin-left:4px}
+#menu[data-k="tailor"] .mp{width:min(980px,96vw)!important;background:linear-gradient(160deg,#3a2438,#22243a 55%,#2a3a34)!important;border-color:#f0b0d0!important}
+.wdwrap{display:grid;grid-template-columns:1fr 180px;gap:12px}.wdpv .svrow{display:grid;grid-template-columns:1fr;gap:6px}.wdpv .svrow button{height:32px}
+.wdgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.wdi{display:grid;gap:2px;justify-items:center;padding:3px 2px 4px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.wdi.on{border-color:#ffd070;background:rgba(255,210,110,.14)}.wdi.try{box-shadow:0 0 0 2px #f0a0d0}
+.wdth{padding:0;border:0;background:none;cursor:pointer;height:46px;width:100%;display:flex;align-items:center;justify-content:center}.wdth img{max-height:44px;max-width:100%;image-rendering:pixelated}
+.wdi small{font-size:10px;line-height:1.1;text-align:center;min-height:22px;color:#f0e4f0;display:flex;align-items:center}
+.wdi button:not(.wdth){width:100%;height:22px;font-size:11px;font-weight:800;border-radius:6px;cursor:pointer;color:#3a1030;background:linear-gradient(180deg,#ffe0a0,#f0a0c8);border:1px solid #fff0d0;padding:0}
+.wdi button:disabled{background:rgba(255,255,255,.12);color:#d0c0d8;border-color:transparent;cursor:default}
+.wdpv{display:grid;gap:8px;align-content:start}.wdfig{display:grid;grid-template-columns:1fr 1fr;gap:0 4px;max-width:150px;margin:0 auto;padding:8px;border-radius:12px;background:radial-gradient(circle at 50% 60%,rgba(255,220,240,.18),rgba(0,0,0,.2))}
+.wdfig img{width:100%;image-rendering:pixelated}.wdmsg{margin:0;text-align:center;font-weight:700;color:#ffe8a0;font-size:13px}.wdmsg.dim{color:#d8c8e0;font-weight:400}
+@media (max-width:900px){.wdgrid{grid-template-columns:repeat(6,1fr)}.wdwrap{grid-template-columns:1fr}.wdfig{grid-template-columns:repeat(4,1fr)}}
+
 </style>
 </head>
 <body>
@@ -1026,10 +1039,12 @@ function drawCustom(C,X,Y,dir,moving,walk,p,npc){const fr=C.dirs[dir]||C.dirs.do
   if(p>0&&C.atk&&(dir==='left'||dir==='right')){const a=C.atk,ax=C.atkX;if(dir==='left'){ctx.save();ctx.translate(X+ax+lx,Y-a.height+C.foot+ly);ctx.scale(-1,1);ctx.drawImage(a,0,0);ctx.restore()}else ctx.drawImage(a,X-ax+lx,Y-a.height+C.foot+ly);return}
   ctx.drawImage(img,X-(img.width>>1)+lx,Y-img.height+C.foot+ly)}
 function pRing(X,Y,col){const a=.75+.25*Math.sin(time*3.2);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=col;ctx.globalAlpha=a*.3;ctx.beginPath();ctx.ellipse(X,Y,13,5,0,0,7);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.globalAlpha=a;ctx.beginPath();ctx.ellipse(X,Y,13,5,0,0,7);ctx.stroke();ctx.globalAlpha=a*.5;ctx.beginPath();ctx.ellipse(X,Y,15.5,6,0,0,7);ctx.stroke();ctx.restore()}
+function fullClear(){return!!(cleared[10]&&cleared2[10]&&cleared3[10]&&cleared4[10])}
+function goldAura(X,Y,front){const t=time,a=.55+.25*Math.sin(t*2.6);ctx.save();ctx.globalCompositeOperation='lighter';if(!front){const g=ctx.createRadialGradient(X,Y-22,2,X,Y-22,30);g.addColorStop(0,`rgba(255,220,110,${a*.55})`);g.addColorStop(1,'rgba(255,190,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(X,Y-22,26,34,0,0,7);ctx.fill()}else{for(let i=0;i<4;i++){const ph=(t*.7+i/4)%1,ax=X+Math.sin(t*1.7+i*2.1)*12,ay=Y-6-ph*44;ctx.globalAlpha=(1-ph)*.9;ctx.fillStyle=i%2?'#fff0a0':'#ffc840';ctx.fillRect(ax,ay,i%2?1:2,i%2?1:2)}}ctx.restore()}
 function drawPlayer(){
-  const X=Math.round(pl.x)-camX,Y=Math.round(pl.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);if(ONLINE)pRing(X,Y,'#ffcc50');
+  const X=Math.round(pl.x)-camX,Y=Math.round(pl.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);if(ONLINE)pRing(X,Y,'#ffcc50');const GA=fullClear();if(GA)goldAura(X,Y,0);
   if(pl.inv>0&&Math.floor(pl.inv*18)%2)return;
-  if(pl.custom){drawCustom(pl.custom,X,Y,pl.dir,pl.moving&&pl.atk<=0,pl.walk,pl.atk>0?1-Math.max(0,pl.atk)/ATK:0);return}
+  if(pl.custom){drawCustom(pl.custom,X,Y,pl.dir,pl.moving&&pl.atk<=0,pl.walk,pl.atk>0?1-Math.max(0,pl.atk)/ATK:0);if(GA)goldAura(X,Y,1);return}
   const[d,fi]=frameFor();let img=SPR[d][fi][pl.atk>0?0:1];if(d==='down'&&fi===0&&pl.atk<=0&&time%3.2<.13)img=BLINK;
   const p=pl.atk>0?1-Math.max(0,pl.atk)/ATK:0,lunge=p>.15&&p<.7?1:0,b=BASE[pl.dir],lx=Math.round(Math.cos(b))*lunge,ly=Math.round(Math.sin(b))*lunge;
   const[px,py]=getPiv(),sx=X+px+lx,sy=Y+py+ly;
@@ -1451,7 +1466,7 @@ function applySnap(d){if(!d||typeof d.lv!=='number')throw new Error('bad');pl.lv
   pl.slot=(d.slot||['nose',null]).map(x=>x&&SKILLS[x]?x:null);pl.kills=d.kills||0;pl.mats=migMats(d.mats);
   pl.owned=Array.isArray(d.owned)?d.owned.filter(x=>ALLY_DEF[x]):ROSTER.slice();pl.party=(d.party||[null,null,null]).map(x=>x&&ALLY_DEF[x]&&pl.owned.includes(x)?x:null);for(const k in d.alv||{})if(ALLY_LV[k])ALLY_LV[k]=d.alv[k];
   for(const k of Object.keys(cleared))delete cleared[k];Object.assign(cleared,d.c1||{});for(const k of Object.keys(cleared2))delete cleared2[k];Object.assign(cleared2,d.c2||{});for(const k of Object.keys(cleared3))delete cleared3[k];Object.assign(cleared3,d.c3||{});for(const k of Object.keys(cleared4))delete cleared4[k];Object.assign(cleared4,d.c4||{});
-  delete STA.achSeen;Object.assign(STA,d.sta||{});if(d.time)time=d.time;for(const k of Object.keys(DGS))delete DGS[k];
+  delete STA.achSeen;Object.assign(STA,d.sta||{});setTimeout(()=>{try{applyOutfit()}catch(_){}},0);if(d.time)time=d.time;for(const k of Object.keys(DGS))delete DGS[k];
   recalc(true);syncParty();for(const a of allies){a.ko=0;allyStats(a,true)}updateSkillBtns();ahudC._k='';if(scene!=='village')exitDungeon(false);else placeParty()}
 function svWrite(k){if(!lsOK)return false;try{localStorage.setItem(SV_KEY+k,JSON.stringify(snap()));return true}catch(e){return false}}
 function svRead(k){if(!lsOK)return null;try{return JSON.parse(localStorage.getItem(SV_KEY+k)||'null')}catch(e){return null}}
@@ -2262,10 +2277,10 @@ mB.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]
 /* --- 其他玩家 --- */
 const ONL=new Map();function updOnl(){const now=Date.now();for(const[k,o]of ONL)if(now-o.t>15000)ONL.delete(k);const e=document.getElementById('onl');if(e){const n=(ONLINE?1:0)+ONL.size,t=`<i></i>在線 ${n} 人`;if(e.innerHTML!==t)e.innerHTML=t}
   const L=document.getElementById('onlL');if(L){const show=ONLINE&&scene==='village';L.hidden=!show;if(show){const mx=matchMedia('(pointer:coarse),(max-width:620px)').matches?4:8,arr=[{n:PNAME,lv:pl.lv,me:1}].concat([...ONL.values()].sort((a,b)=>a.dg-b.dg||b.lv-a.lv));let h=arr.slice(0,mx).map(o=>`<div class="${o.me?'me':''}${o.dg?' dg':''}"><b>${escH(o.n)}</b><span>${o.dg?'地城':'Lv'+o.lv}</span></div>`).join('');if(arr.length>mx)h+=`<div class="more">…還有 ${arr.length-mx} 人</div>`;if(L.innerHTML!==h)L.innerHTML=h}}}setInterval(updOnl,1000);
-NET.onPresence((k,d)=>{if(k===NET.me)return;if(!d){OPS.delete(k);ONL.delete(k);updOnl();return}ONL.set(k,{t:Date.now(),n:d.n||'旅人',lv:d.lv||1,dg:!!d.dg});if(d.dg){OPS.delete(k);return}let o=OPS.get(k);if(!o){o={k,x:d.x,y:d.y,walk:0,bub:null};OPS.set(k,o)}Object.assign(o,{tx:d.x,ty:d.y,dir:d.d||'down',mv:!!d.m,n:d.n||'旅人',lv:d.lv||1,rt:Date.now()})});
+NET.onPresence((k,d)=>{if(k===NET.me)return;if(!d){OPS.delete(k);ONL.delete(k);updOnl();return}ONL.set(k,{t:Date.now(),n:d.n||'旅人',lv:d.lv||1,dg:!!d.dg});if(d.dg){OPS.delete(k);return}let o=OPS.get(k);if(!o){o={k,x:d.x,y:d.y,walk:0,bub:null};OPS.set(k,o)}Object.assign(o,{tx:d.x,ty:d.y,dir:d.d||'down',mv:!!d.m,oc:d.o||'',gl:!!d.g,n:d.n||'旅人',lv:d.lv||1,rt:Date.now()})});
 let opT=performance.now();
 function stepOPS(){const now=performance.now(),dt=Math.min(.1,(now-opT)/1000);opT=now;for(const[k,o]of OPS){if(Date.now()-o.rt>15000){OPS.delete(k);continue}const dx=o.tx-o.x,dy=o.ty-o.y,dd=Math.hypot(dx,dy);if(dd>300){o.x=o.tx;o.y=o.ty}else{const f=Math.min(1,dt*10);o.x+=dx*f;o.y+=dy*f}o.moving=o.mv||dd>2;o.walk=o.moving?o.walk+dt:0}}
-function drawOP(o){const X=Math.round(o.x)-camX,Y=Math.round(o.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);pRing(X,Y,'#60d0ff');if(DEFAULT_HERO)drawCustom(DEFAULT_HERO,X,Y,o.dir,o.moving,o.walk,0)}
+function drawOP(o){const X=Math.round(o.x)-camX,Y=Math.round(o.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);pRing(X,Y,'#60d0ff');if(o.gl)goldAura(X,Y,0);if(DEFAULT_HERO)drawCustom(outfitC(o.oc)||DEFAULT_HERO,X,Y,o.dir,o.moving,o.walk,0);if(o.gl)goldAura(X,Y,1)}
 function opItems(items){const now=Date.now(),H=DEFAULT_HERO?DEFAULT_HERO.h-DEFAULT_HERO.foot:48;
   for(const[k,el]of LBL)if(((k.startsWith('op_')||k.startsWith('ob_'))&&(scene!=='village'||!OPS.has(k.slice(3))))||(k.startsWith('cn_')&&scene!=='village'))el.style.display='none';
   const bubs=[];if(scene==='village'){for(const o of OPS.values()){let le=LBL.get('op_'+o.k);if(!le){le=document.createElement('span');le.className='op';labelsEl.appendChild(le);LBL.set('op_'+o.k,le)}const nt=o.n+'　Lv'+o.lv;if(le.textContent!==nt)le.textContent=nt;items.push(['op_'+o.k,nt,o.x,o.y+5,true]);if(o.bub&&o.bub.until>now)bubs.push(['ob_'+o.k,o.bub.m,o.x,o.y-H-16]);else{const el=LBL.get('ob_'+o.k);if(el)el.style.display='none'}}}
@@ -2273,7 +2288,7 @@ function opItems(items){const now=Date.now(),H=DEFAULT_HERO?DEFAULT_HERO.h-DEFAU
   for(const[k,t,wx,wy]of bubs){let el=LBL.get(k);if(!el){el=document.createElement('span');el.className='bub';labelsEl.appendChild(el);LBL.set(k,el)}if(el.textContent!==t)el.textContent=t;const sx=(wx-camX)*CS+offX,sy=(wy-camY)*CS+offY;el.style.display='';el.style.left=sx.toFixed(1)+'px';el.style.top=sy.toFixed(1)+'px'}}
 let lastP=null,lastPT=0,presOn=false;
 setInterval(()=>{if(!ONLINE)return;
-  const d=scene!=='village'?{n:PNAME,lv:pl.lv,dg:1}:{n:PNAME,x:Math.round(pl.x),y:Math.round(pl.y),d:pl.dir,m:pl.moving?1:0,lv:pl.lv},s=JSON.stringify(d),now=Date.now();
+  const d=scene!=='village'?{n:PNAME,lv:pl.lv,dg:1}:{n:PNAME,x:Math.round(pl.x),y:Math.round(pl.y),d:pl.dir,m:pl.moving?1:0,lv:pl.lv,o:myOutfit(),g:fullClear()?1:0},s=JSON.stringify(d),now=Date.now();
   if(s!==lastP||now-lastPT>4000){d.t=now;NET.presence(d);lastP=s;lastPT=now;presOn=true}},150);
 /* --- 聊天 --- */
 NET.onChat(m=>{if(!m||!m.m)return;if((m.t||0)<loginAt-2000)return;const own=m.k===NET.me;const el=document.createElement('div');el.className='cm';const t=new Date(m.t||Date.now());
@@ -2787,7 +2802,7 @@ function drawCN(n){const C=CN_C[n.id];if(!C)return;const X=Math.round(n.wx)-camX
 function nearCN(){if(scene!=='village')return null;let best=null,bd=40;for(const n of CNPCS){if(n.wx==null)continue;const d=Math.hypot(pl.x-n.wx,pl.y-n.wy);if(d<bd){bd=d;best=n}}return best}
 
 function openCN(n){if(n.id==='li'){openLi();return}if(n.id==='smith'){openSmith();return}if(n.id==='tailor'){openTailor();return}}
-function openTailor(){say('阿繡：'+CNPCS[2].line)}
+
 
 /* --- 服務員 阿瓈：每日任務／登入獎勵／祝福卷軸（管理員另有大聲公） --- */
 STA.scr=STA.scr||{s:0,l:0};
@@ -2859,8 +2874,81 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 function chainLightning(src){let from=src;const hit=new Set([src]);for(let n=0;n<2;n++){let best=null,bd=110;for(const s of slimes){if(s.hp<=0||hit.has(s))continue;const d=Math.hypot(s.x-from.x,s.y-from.y);if(d<bd){bd=d;best=s}}if(!best)break;hit.add(best);
   FX.push({k:'bolt',x:from.x,y:from.y-14,x2:best.x,y2:best.y-14,dur:.28,t:0,col:'#9ad8ff'});hitSlime(best,.5,from.x,from.y,'#9ad8ff');from=best}}
 
+
+/* --- 服飾店 阿繡：紙娃娃（帽子／上衣／褲子 各 30 種） --- */
+const WPAL=[['紅','#4a0c18','#b02838','#f06a78'],['藍','#0c2452','#2a5ab0','#78b0f4'],['綠','#0e3a1a','#2a8a3a','#82dc82'],['黃','#5a3c06','#d0a020','#ffe680'],['紫','#341050','#7a3ab0','#cc98f4'],['黑','#101014','#2e2e36','#62626e'],
+  ['白','#7a7a84','#cfd0d8','#ffffff'],['粉','#7a2848','#e070a0','#ffc4dc'],['橘','#5e2406','#d06020','#ffa868'],['青','#08403f','#20a0a0','#88f0e8'],['棕','#34200e','#7a5030','#bc9068'],['卡其','#4e4628','#a09060','#dccc9c']];
+const W_ACC=['#ffffff','#ffe070','#1a1a22','#ff6a8a','#7ae0ff','#c8ff70'];
+const WPAT=[['素色',()=>0],['橫條紋',(x,y)=>(y>>1)%2],['直條紋',(x,y)=>(x>>1)%2],['格紋',(x,y)=>((x>>1)+(y>>1))%2],['圓點',(x,y)=>(x%4===1&&y%4===1)||(x%4===3&&y%4===3)?1:0],
+  ['星星',(x,y)=>{const a=x%7,b=y%7;return(a===3&&b>=2&&b<=4)||(b===3&&a>=2&&a<=4)?1:0}],['漸層',(x,y)=>-1],['雙色',(x,y,c)=>x<c?1:0],['迷彩',(x,y)=>{const h=Math.sin((x>>1)*12.99+(y>>1)*78.23)*43758.5;return h-Math.floor(h)>.62?1:0}],['菱格',(x,y)=>((x+y)%6===0||(x-y+60)%6===0)?1:0]];
+const HATS=[['棒球帽'],['毛線帽'],['巫師帽'],['王冠'],['草帽'],['高禮帽'],['頭巾'],['貝雷帽'],['貓耳髮箍'],['廚師帽'],['兔耳髮箍'],['維京角盔'],['花冠'],['聖誕帽'],['天使光環']];
+const HATPAL=[[0,1],[7,9],[4,5],[3,6],[11,3],[5,0],[0,1],[0,4],[5,7],[6,6],[6,7],[10,5],[7,3],[0,2],[3,6]];
+const WDR={h:[],t:[],p:[]};
+HATS.forEach(([n],i)=>HATPAL[i].forEach((pi,v)=>{let P=WPAL[pi];if(i===9&&v)P=WPAL[7];if(i===14&&v)P=['銀','#8a8a90','#d8dce8','#ffffff'];WDR.h.push({k:i,n:(i===14&&!v?'金':P[0])+'色'+n,P,a:W_ACC[(i+v*3)%W_ACC.length]})}));
+for(let i=0;i<30;i++){const pt=Math.floor(i/3),P=WPAL[(i*5+pt)%12],a=W_ACC[(i*7+1)%W_ACC.length];WDR.t.push({k:pt,n:P[0]+'色'+WPAT[pt][0]+'上衣',P,a})}
+for(let i=0;i<30;i++){const pt=Math.floor(i/3),P=WPAL[(i*7+pt*3+2)%12],a=W_ACC[(i*5+2)%W_ACC.length];WDR.p.push({k:pt,n:P[0]+'色'+WPAT[pt][0]+'褲',P,a})}
+const WPRICE=5000,HPAD=18;
+const wHx=h=>parseInt(h.slice(1),16),wRgb=h=>[wHx(h)>>16&255,wHx(h)>>8&255,wHx(h)&255];
+function wLerp(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+function wRecolor(g,w,h,oy,dir,top,pan){if(!top&&!pan)return;const D=g.getImageData(0,oy,w,h),d=D.data,cx=w/2;
+  const mk=it=>it&&{d:wRgb(it.P[1]),m:wRgb(it.P[2]),l:wRgb(it.P[3]),a:wRgb(it.a),f:WPAT[it.k][1]};const T=mk(top),Pn=mk(pan);
+  for(let y=17;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,r=d[i],gg=d[i+1],b=d[i+2];if(d[i+3]<100)continue;const L=r*.3+gg*.59+b*.11;if(!(b>=r-3&&L>26&&L<160))continue;
+    const S=y<35?T:Pn;if(!S)continue;let t=Math.max(0,Math.min(1,(L-34)/80)),c=t<.5?wLerp(S.d,S.m,t*2):wLerp(S.m,S.l,(t-.5)*2);const pv=S.f(x,y,cx);
+    if(pv===-1)c=wLerp(c,wLerp(S.a,c,.4),Math.max(0,Math.min(1,(y-17)/(y<35?18:10)))*.75);else if(pv)c=wLerp(c,S.a,t<.25?.45:.8);d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}
+  g.putImageData(D,0,oy)}
+function hatRects(k,c,T,f,dir){const R=[],r=(x,y,w,h,col)=>R.push([x,y,w,h,col]),tri=(x,y,hh,flip,col)=>{for(let j=0;j<hh;j++)r(flip?x-j:x,y+j,j+1,1,col)};let noOut=0;
+  switch(k){
+  case 0:r(c-9,T-1,18,3,'m');r(c-10,T+2,20,4,'m');r(c-6,T,6,1,'l');r(c-1,T-2,2,1,'a');if(dir==='down')r(c-10,T+6,20,2,'a');else if(dir!=='up')r(f>0?c+5:c-15,T+5,10,2,'a');break;
+  case 1:r(c-8,T-3,16,3,'m');r(c-10,T,20,5,'m');r(c-11,T+5,22,3,'a');r(c-6,T,1,4,'l');r(c,T-2,1,6,'l');r(c+5,T,1,4,'l');r(c-2,T-7,4,4,'l');break;
+  case 2:r(c-14,T+4,28,2,'m');r(c-8,T,16,4,'m');r(c-6,T-4,12,4,'m');r(c-4,T-8,8,4,'m');r(c-2,T-12,5,4,'m');r(c+(f||1),T-15,3,3,'m');r(c-8,T+2,16,2,'a');r(c-1,T-5,2,2,'a');r(c-5,T-3,1,5,'l');break;
+  case 3:r(c-8,T,16,4,'m');r(c-8,T-3,3,3,'m');r(c-2,T-4,4,4,'m');r(c+5,T-3,3,3,'m');r(c-7,T,14,1,'l');r(c-1,T+1,2,2,'a');if(dir!=='up'){r(c-6,T+1,2,2,'a');r(c+4,T+1,2,2,'a')}break;
+  case 4:r(c-16,T+4,32,3,'m');r(c-8,T-3,16,7,'m');r(c-8,T+2,16,2,'a');r(c-6,T-2,8,1,'l');r(c-16,T+6,32,1,'d');break;
+  case 5:r(c-7,T-10,14,12,'m');r(c-7,T-1,14,3,'a');r(c-11,T+2,22,2,'m');r(c-5,T-9,2,8,'l');break;
+  case 6:r(c-9,T-1,18,2,'m');r(c-11,T+1,22,5,'m');for(const[a,b]of[[-7,2],[-2,4],[4,2],[8,4],[-9,4],[1,1]])r(c+a,T+b,1,1,'l');if(dir==='up')r(c-2,T+6,4,4,'a');else if(dir!=='down')r(f>0?c-14:c+10,T+2,4,5,'a');break;
+  case 7:r(c-10,T-2,20,3,'m');r(c-12+(f>0?1:0),T+1,23,3,'m');r(c-1,T-4,2,2,'d');r(c-8,T-1,8,1,'l');break;
+  case 8:r(c-11,T+3,22,1,'d');tri(c-9,T-4,6,0,'m');tri(c+8,T-4,6,1,'m');tri(c-8,T-2,3,0,'a');tri(c+7,T-2,3,1,'a');break;
+  case 9:r(c-9,T-3,18,6,'m');r(c-10,T-9,7,7,'m');r(c-4,T-11,8,8,'m');r(c+3,T-9,7,7,'m');r(c-7,T-8,3,2,'l');r(c-2,T-10,4,2,'l');r(c-9,T+2,18,1,'d');break;
+  case 10:r(c-11,T+2,22,2,'m');r(c-7,T-12,4,14,'m');r(c+3,T-12,4,14,'m');r(c-6,T-10,2,10,'a');r(c+4,T-10,2,10,'a');break;
+  case 11:r(c-10,T-2,20,8,'m');r(c-11,T+5,22,2,'a');r(c-7,T-1,5,1,'l');r(c-15,T-1,4,4,'l');r(c-16,T-5,2,4,'l');r(c+11,T-1,4,4,'l');r(c+14,T-5,2,4,'l');if(dir==='down')r(c-1,T+7,2,3,'a');break;
+  case 12:r(c-11,T+3,22,2,'d');for(const k2 of[-9,-4,1,6])if(dir!=='up'||k2%2){r(c+k2,T+1,4,3,'m');r(c+k2+1,T+2,2,1,'a')}break;
+  case 13:r(c-9,T-1,18,4,'m');r(c-7,T-4,14,3,'m');r(c-4,T-6,9,2,'m');r(c+1,T-8,7,2,'m');r(c+6,T-7,3,3,'m');r(c-11,T+3,22,3,'a');r(c+7,T-6,4,4,'a');break;
+  case 14:noOut=1;r(c-7,T-7,14,1,'l');r(c-9,T-6,2,1,'l');r(c+7,T-6,2,1,'l');r(c-7,T-5,14,1,'m');break}
+  return[R,noOut]}
+function wDrawHat(g,it,c,T,f,dir){const[R,no]=hatRects(it.k,Math.round(c),T,f,dir);const P={d:it.P[1],m:it.P[2],l:it.P[3],a:it.a};
+  if(!no){g.fillStyle='#1a1210';for(const[x,y,w,h]of R)g.fillRect(x-1,y-1,w+2,h+2)}else{g.save();g.shadowColor=P.l;g.shadowBlur=4}
+  for(const[x,y,w,h,col]of R){g.fillStyle=P[col];g.fillRect(x,y,w,h)}if(no)g.restore()}
+function wHead(cvs,oy){const g=cvs.getContext('2d'),w=cvs.width,D=g.getImageData(0,oy,w,Math.min(14,cvs.height-oy)).data;let top=null,mn=w,mx=0;
+  for(let y=0;y<14;y++)for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>100){if(top===null)top=y;if(y>=top&&y<=top+8){mn=Math.min(mn,x);mx=Math.max(mx,x)}}return{top:top||0,c:(mn+mx)/2}}
+const OUTC=new Map();
+function myOutfit(){const W=STA.wd||{};return[W.h??-1,W.t??-1,W.p??-1].join('.')}
+function outfitC(code){if(!DEFAULT_HERO||!code||code==='-1.-1.-1')return DEFAULT_HERO;if(OUTC.has(code))return OUTC.get(code);const[hi,ti,pi]=code.split('.').map(Number),H=WDR.h[hi],Tp=WDR.t[ti],Pn=WDR.p[pi];
+  const B=DEFAULT_HERO,mk=(src,dir)=>{const c=cv(src.width,src.height+HPAD),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,HPAD);wRecolor(g,src.width,src.height,HPAD,dir,Tp,Pn);
+    if(H){const hi2=wHead(c,HPAD);wDrawHat(g,H,hi2.c,HPAD+hi2.top,dir==='left'?-1:dir==='right'?1:0,dir)}return c};
+  const dirs={};for(const d of['down','left','right','up'])dirs[d]=B.dirs[d].map(fr=>mk(fr,d));
+  const C=Object.assign({},B,{dirs});if(B.atk){C.atk=mk(B.atk,'right')}if(OUTC.size>24)OUTC.delete(OUTC.keys().next().value);OUTC.set(code,C);return C}
+function applyOutfit(){if(!DEFAULT_HERO)return;if(!pl.custom||pl.custom===DEFAULT_HERO||pl.custom.isOutfit){const C=outfitC(myOutfit());if(C!==DEFAULT_HERO)C.isOutfit=1;pl.custom=C}}
+heroReady.then(()=>setTimeout(applyOutfit,50));
+/* 商店 UI */
+let wdTab=0,wdTry=null,wdMsg='';const WK=['h','t','p'],WKN=['帽子','上衣','褲子'];
+const W_THUMB=new Map();
+function wThumb(k,i){const key=k+i;if(W_THUMB.has(key))return W_THUMB.get(key);const code=k==='h'?i+'.-1.-1':k==='t'?'-1.'+i+'.-1':'-1.-1.'+i,C=outfitC(code);if(!C)return '';const im=C.dirs[k==='t'?'up':'down'][0],[y0,y1]=k==='h'?[0,36]:k==='t'?[34,56]:[50,64],c=cv(im.width*2,(y1-y0)*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,y0,im.width,y1-y0,0,0,c.width,c.height);const u=c.toDataURL();W_THUMB.set(key,u);return u}
+function codeWith(k,i){const a=myOutfit().split('.');a[WK.indexOf(k)]=i;return a.join('.')}
+function rWdShop(k){return()=>{STA.wd=STA.wd||{};const own=STA.wd.own||[],cur=STA.wd[k]??-1,tryC=wdTry||myOutfit();
+  const prev=`<div class="wdpv"><div class="wdfig">${['down','left','right','up'].map(d=>{const C=outfitC(tryC),im=C&&C.dirs[d][0];if(!im)return '';const c=cv(im.width*2,im.height*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);return `<img src="${c.toDataURL()}" alt="">`}).join('')}</div>${wdMsg?`<p class="wdmsg">${wdMsg}</p>`:'<p class="wdmsg dim">點選衣服可以先試穿喔～</p>'}<div class="svrow"><button data-act="wdoff" data-v="${k}" ${cur>=0?'':'disabled'}>脫下${WKN[WK.indexOf(k)]}</button><button data-act="wdreset">取消試穿</button></div></div>`;
+  const grid=`<div class="wdgrid">`+WDR[k].map((it,i)=>{const id=k+i,has=own.includes(id),on=cur===i,tc=codeWith(k,i);return `<div class="wdi${on?' on':''}${tryC===tc?' try':''}"><button class="wdth" data-act="wdtry" data-v="${k}.${i}"><img src="${wThumb(k,i)}" alt=""></button><small>${it.n}</small>${on?'<button disabled>穿著中</button>':has?`<button data-act="wdwear" data-v="${k}.${i}">穿上</button>`:`<button data-act="wdbuy" data-v="${k}.${i}" ${pl.gold>=WPRICE?'':'disabled'}>💰5,000</button>`}</div>`}).join('')+`</div>`;
+  return `<div class="wdwrap">${grid}${prev}</div>`}}
+MENUS.tailor={title:'服飾店',tabs:WKN,r:WK.map(rWdShop)};
+function openTailor(){wdTry=null;wdMsg='';openMenu('tailor')}
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='tailor')return;const a=b.dataset.act;STA.wd=STA.wd||{};STA.wd.own=STA.wd.own||[];const[k,i]=(b.dataset.v||'').split('.');const n=+i;
+  if(a==='wdtry'){wdTry=codeWith(k,n);wdMsg=`試穿：${WDR[k][n].n}`}
+  else if(a==='wdbuy'){if(pl.gold<WPRICE)return;pl.gold-=WPRICE;STA.wd.own.push(k+n);STA.wd[k]=n;wdTry=null;applyOutfit();wdMsg=`買下並穿上「${WDR[k][n].n}」！`;sfx('level');cloudSave()}
+  else if(a==='wdwear'){STA.wd[k]=n;wdTry=null;applyOutfit();wdMsg=`換上「${WDR[k][n].n}」`;sfx('ui');cloudSave()}
+  else if(a==='wdoff'){STA.wd[k]=-1;wdTry=null;applyOutfit();wdMsg='已脫下';sfx('ui');cloudSave()}
+  else if(a==='wdreset'){wdTry=null;wdMsg=''}else return;renderMenu()});
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v5.6','2026/12/03',['服飾店開張！帽子、上衣、褲子各 30 款，每件 5,000 G，可以先試穿再購買','紙娃娃系統：換上的服裝會顯示在角色身上，其他玩家在村莊也看得到你的打扮','打倒四個章節所有大魔王的玩家，身上會散發金色光芒（其他玩家也看得到）']],
  ['v5.5','2026/12/03',['鐵匠鋪開張！鐵匠阿鋼可以強化裝備 +1～+5（每級能力 +15%），需要各章魔王素材與金幣','鐵匠可以為裝備打造詞條（10 萬 G）：金幣 +50%、一般攻擊兩連發、連鎖閃電、10% 閃避、暴擊、吸血、冷卻縮短…共 15 種','強化後的裝備名稱會發光：+1 白、+2 綠、+3 藍、+4 紫、+5 金']],
  ['v5.4','2026/12/03',['村莊擴建：建築與 NPC 更分散，前往地下城的野外道路縮短（魔物數量不變）','旅人凱爾（成就）搬進村莊，房屋窗戶的燈光會像路燈一樣閃爍','村莊入口新增服務員「阿瓈」：每日任務、7 天連續登入獎勵、祝福卷軸','村莊左上新增鐵匠鋪、右上新增服飾店（功能陸續開放）']],
  ['v5.3','2026/12/03',['主角倒下不再直接撤退：跳出視窗選擇「繼續挑戰」（在魔王房門口重生、全隊補滿）或「退出地下城」','地下城可以中途存檔：下次登入會回到同一層、同樣的位置，已打倒的魔物不會復活']],

@@ -419,18 +419,19 @@ footer{color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
-<section id="wrap" tabindex="0" aria-label="遊戲畫面">
-  <canvas id="game"></canvas><canvas id="fxBlur"></canvas><canvas id="fxBloom"></canvas>
-  <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
-  <div id="labels"></div>
-  <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
-  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div></div><div id="gate"><div class="gbg"></div><div class="gin">
+<div id="gate"><div class="gbg"></div><div class="gin">
 <h1>灰燼村<small>像素 ARPG・線上版</small></h1>
 <div class="gp"><div id="gStep1"><label>帳號<input id="gAcc" maxlength="16" autocomplete="username" placeholder="2～16 個字，免密碼"></label>
 <div class="gb"><button id="gLogin" type="button" class="pri">登入</button><button id="gReg" type="button">註冊新帳號</button></div></div>
 <div id="gStep2" hidden><label>主角的名字<input id="gHero" maxlength="8" placeholder="1～8 個字，其他玩家會看到"></label><div class="gb"><button id="gName" type="button" class="pri">開始冒險</button></div></div>
 <p id="gMsg" class="gm"></p><p class="gmode">伺服器：<span id="gMode">連線中…</span></p></div></div></div>
-<div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出"><button id="chatS" type="button">送出</button></div></div>
+
+<section id="wrap" tabindex="0" aria-label="遊戲畫面">
+  <canvas id="game"></canvas><canvas id="fxBlur"></canvas><canvas id="fxBloom"></canvas>
+  <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
+  <div id="labels"></div>
+  <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
+  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出"><button id="chatS" type="button">送出</button></div></div>
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
@@ -2093,7 +2094,7 @@ const ALLY_SRC={tian:[TIAN_SRC,TIAN_BL,TIAN_FACE['通常']],shui:[SHUI_SRC,SHUI_
 const allyReady=Promise.all(Object.entries(ALLY_SRC).map(([id,[sh,bl,fc]])=>Promise.all([loadImg(sh),loadImg(bl),loadImg(fc)]).then(([im,b2,f])=>{if(!im)return;const C=buildCustom(im,{cols:4,rows:4,order:'dlru',scale:1,foot:1});if(b2)C.blink=toCanvas(b2);C.face=f;ALLY_C[id]=C}))).then(()=>syncParty());
 const heroReady=Promise.all([loadImg(HERO_SRC),loadImg(HERO_ATK_SRC),loadImg(HERO_FACE_SRC)]).then(([h,a,f])=>{if(h){DEFAULT_HERO=buildCustom(h,{cols:4,rows:4,order:'dlru',scale:1,foot:1});if(a){const c=cv(a.width,a.height);c.getContext('2d').drawImage(a,0,0);DEFAULT_HERO.atk=c;DEFAULT_HERO.atkX=22}if(!pl.custom)pl.custom=DEFAULT_HERO}if(f){HERO_FACE_IMG.src=f.src}return f});
 heroReady.then(f=>{if(f&&(!pl.custom||pl.custom===DEFAULT_HERO))setFace(f,0,0,f.width,f.height)});
-Promise.all([heroReady,extraReady,allyReady]).then(()=>setTimeout(()=>{try{wrap.focus({preventScroll:true})}catch(_){}setTimeout(showFocusHint,300);buildRoads();buildGround();placeAll();placeCritters();for(let i=0;i<7;i++)spawnSlime();allies.forEach((a,i)=>{a.x=pl.x-24-i*16;a.y=pl.y+14+i*10});setTimeout(()=>{if(!pl.owned.length)say('村莊最西邊的「英雄祭壇」可以花 1000 金幣召喚隊友！')},3200);fit();say(matchMedia('(pointer:coarse)').matches?'在畫面任意處拖曳即可移動，右下按鈕攻擊或交談':'走近村民按 J 交談，往東的石門可進入地城');logLoot('<span style="color:#b8ae98">裝備、素材與玩家聊天會顯示在這裡</span>');requestAnimationFrame(loop)},30));
+Promise.all([heroReady,extraReady,allyReady]).then(()=>setTimeout(()=>{try{if(GATE.hidden)wrap.focus({preventScroll:true})}catch(_){}setTimeout(showFocusHint,300);buildRoads();buildGround();placeAll();placeCritters();for(let i=0;i<7;i++)spawnSlime();allies.forEach((a,i)=>{a.x=pl.x-24-i*16;a.y=pl.y+14+i*10});setTimeout(()=>{if(!pl.owned.length)say('村莊最西邊的「英雄祭壇」可以花 1000 金幣召喚隊友！')},3200);fit();say(matchMedia('(pointer:coarse)').matches?'在畫面任意處拖曳即可移動，右下按鈕攻擊或交談':'走近村民按 J 交談，往東的石門可進入地城');logLoot('<span style="color:#b8ae98">裝備、素材與玩家聊天會顯示在這裡</span>');requestAnimationFrame(loop)},30));
 
 /* ===================== 線上功能 ===================== */
 function netBlk(){return !!(GATE&&!GATE.hidden)||document.activeElement===chatI}

@@ -401,6 +401,12 @@ footer{color:var(--mute);font-size:13px}
 #gate .gb button.pri{background:linear-gradient(180deg,#e08a30,#a8501a);border-color:#ffc070;color:#fff6e0;text-shadow:0 1px 1px #5a2408}
 #gate.busy .gb button{opacity:.5;pointer-events:none}
 @media (max-aspect-ratio:1/1){#gate .gbg{background-position:80% 0;background-size:auto 68%}#gate .gbg::after{background:linear-gradient(180deg,rgba(8,6,4,.3) 0%,rgba(8,6,4,0) 25%,rgba(8,6,4,0) 52%,#0b0806 68%)}}
+@media (min-aspect-ratio:1/1){#gate{align-items:center;justify-content:flex-start}
+#gate .gin{margin:0 0 0 max(5vw,env(safe-area-inset-left));width:min(440px,40vw);text-align:center}
+#gate .gbg::after{background:linear-gradient(90deg,rgba(8,6,4,.82) 0%,rgba(8,6,4,.55) 32%,rgba(8,6,4,0) 58%),linear-gradient(180deg,rgba(8,6,4,.25),rgba(8,6,4,0) 30%,rgba(8,6,4,0) 75%,rgba(8,6,4,.4))}
+#gate h1{font-size:clamp(64px,8.5vw,128px);margin-bottom:22px}#gate h1 small{font-size:clamp(15px,1.5vw,20px);margin-top:12px}}
+@media (min-aspect-ratio:1/1) and (max-height:500px){#gate .gin{width:min(380px,44vw)}#gate h1{font-size:clamp(44px,9vh,64px);margin-bottom:10px}#gate h1 small{margin-top:6px;font-size:13px}#gate .gp{padding:10px 14px 6px}#gate input{padding:8px 12px}#gate .gb button{min-height:38px}}
+@media (max-aspect-ratio:1/1){#gate h1{font-size:clamp(56px,16vw,84px)}}
 #gate .gm{min-height:20px;margin:10px 0 0;font-size:14px;color:#ffe0a8}#gate .gm.err{color:#ff9a8a}
 #gate .gmode{margin:6px 0 0;font-size:11.5px;color:#a89878}
 #chat .ct{display:flex;align-items:center;justify-content:space-between}

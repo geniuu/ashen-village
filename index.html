@@ -107,7 +107,7 @@ h2{font-size:24px;margin:0 0 4px}
 .pad .sk{position:absolute;width:58px;height:58px;border-radius:50%;border:1px solid rgba(236,226,204,.6);background:radial-gradient(circle at 45% 38%,rgba(40,60,110,.9),rgba(8,10,20,.9));color:#fbf6ea;font:700 12px "Noto Serif TC",serif;box-shadow:0 0 0 3px rgba(6,8,16,.45),0 0 12px rgba(90,160,255,.3);touch-action:none;padding:0}
 #sk1{right:112px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 4px)}#sk2{right:30px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 92px)}
 .pad.left{right:auto;left:0}.pad.left #atk{right:auto;left:22px}.pad.left #sk1{right:auto;left:112px}.pad.left #sk2{right:auto;left:30px}
-.top .btns{display:grid;grid-template-columns:repeat(7,auto);gap:5px}
+.top .btns{display:grid;grid-auto-flow:column;gap:5px}
 @media(max-width:520px){.top .btns{grid-template-columns:repeat(4,auto)}}
 #menu{position:absolute;inset:0;z-index:6;background:rgba(4,4,10,.55);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px}
 #menu[hidden]{display:none}
@@ -361,7 +361,7 @@ footer{color:var(--mute);font-size:13px}
 .fb .tx b{display:block;font:700 14px 'Noto Serif TC',serif}.fb .tx small{display:block;font-size:11px;color:#b8ae9a}.fb.cl .tx small{color:#9cf0a0}.fb:disabled{opacity:.45;cursor:default}.fb:not(:disabled):hover{border-color:var(--cc)!important}
 @media(max-width:620px){.chcards{grid-template-columns:1fr 1fr;gap:6px}.chc .tx em{display:none}.chc{padding:7px 8px!important}.chc .ic{width:30px;height:30px;font-size:20px}.flist2{gap:5px}.fb{padding:6px 8px!important;gap:7px}.fb .flv{min-width:36px;font-size:12px}.fb .tx b{font-size:13px}.fb .tx small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fb .tx{min-width:0}}
 
-.top .btns{grid-template-columns:repeat(7,auto)}
+.top .btns{grid-template-columns:none;grid-auto-flow:column}
 
 .fsec{font:700 12px 'Noto Sans TC',sans-serif;letter-spacing:.18em;color:#a89c88;margin:0 0 6px}
 .fsec.in{color:var(--cc);margin:0 0 8px;display:flex;align-items:center;gap:6px;font-size:13px;letter-spacing:.1em}.fsec.in span{font-size:15px}
@@ -589,6 +589,10 @@ footer{color:var(--mute);font-size:13px}
 @media (max-width:700px){.s4w{grid-template-columns:repeat(2,1fr)}.ptW{grid-template-columns:1fr}.ptIdle{grid-template-columns:repeat(4,1fr)}.chw{grid-template-columns:1fr}.chv{grid-template-columns:auto 1fr;justify-items:start}}
 
 #mapw{transition:opacity .25s}#mapw.fade{opacity:.22}
+#bExit{background:linear-gradient(180deg,#7a2a22,#4a1612)!important;border-color:#ff8a70!important;color:#ffe0d8!important}#bExit[hidden]{display:none!important}
+#exitDlg{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}#exitDlg[hidden]{display:none}
+#exitDlg .dbox{width:min(420px,92vw);padding:20px 22px;border-radius:16px;text-align:center;background:rgba(16,18,30,.96);border:1px solid rgba(236,226,204,.4);box-shadow:0 10px 40px rgba(0,0,0,.6)}#exitDlg h3{margin:0 0 8px;font-size:20px;color:#ffe0b0}#exitDlg p{margin:0;color:#e8e0d0;line-height:1.6;font-size:14px}
+#exitDlg .dbt{display:flex;gap:12px;justify-content:center;margin-top:16px}#exitDlg button{min-width:130px;height:40px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff}#exitDlg button.pri{background:linear-gradient(180deg,#e0603a,#a83a20);border-color:#ffa080}
 </style>
 </head>
 <body>
@@ -603,8 +607,8 @@ footer{color:var(--mute);font-size:13px}
   <canvas id="game"></canvas><canvas id="fxBlur"></canvas><canvas id="fxBloom"></canvas>
   <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
   <div id="labels"></div>
-  <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bEq" title="E">裝備</button><button id="bSk" title="H">技能</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
-  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div><div id="dmeter" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="tut" hidden></div><div id="death" hidden></div><div id="trInv" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatE" type="button" aria-label="表情符號">😊</button><button id="chatS" type="button">送出</button></div><div id="chatEm" hidden></div></div>
+  <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bEq" title="E">裝備</button><button id="bSk" title="H">技能</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bExit" hidden>退出地城</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
+  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div><div id="dmeter" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="tut" hidden></div><div id="death" hidden></div><div id="trInv" hidden></div><div id="exitDlg" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatE" type="button" aria-label="表情符號">😊</button><button id="chatS" type="button">送出</button></div><div id="chatEm" hidden></div></div>
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
@@ -617,7 +621,7 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v7.0"></script>
+<script src="net.js?v=v7.1"></script>
 <script>
 {
 const GX=840,RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
@@ -3293,8 +3297,19 @@ MENUS.bag={title:'背包',tabs:['素材'],r:[rMats]};
    if(boss&&boss.hp>0&&boss.active){const r=boss.rad||30;hit=ov(boss.x,boss.y,r+30,r*3+40,14)}if(!hit)hit=ov(pl.x,pl.y,16,56,6)}
   if(hit!==fadeOn){fadeOn=hit;MW_.classList.toggle('fade',hit)}},120)}
 
+
+/* 退出地下城按鈕 */
+{const bx=document.getElementById('bExit'),dlg=document.getElementById('exitDlg');
+ setInterval(()=>{const show=scene==='dungeon'&&!deathOn;if(bx.hidden===show)bx.hidden=!show},300);
+ const close=()=>{dlg.hidden=true;if(menuOpen==='exitdlg')menuOpen=null};
+ bx.addEventListener('click',e=>{e.stopPropagation();if(scene!=='dungeon'||deathOn||menuOpen)return;menuOpen='exitdlg';sfx('ui');
+   dlg.innerHTML=`<div class="dbox"><h3>退出地下城？</h3><p>${boss&&boss.active&&boss.hp>0?'正在挑戰魔王，':''}這一層的進度會中斷，下次要從頭開始。<br>已經獲得的經驗、金幣、裝備和素材都會保留。</p><div class="dbt"><button type="button" id="exYes" class="pri">🏠 退出地下城</button><button type="button" id="exNo">繼續冒險</button></div></div>`;dlg.hidden=false;
+   document.getElementById('exYes').onclick=()=>{close();exitDungeon(false);setTimeout(()=>{try{cloudSave()}catch(_){}},1200)};document.getElementById('exNo').onclick=()=>{close();sfx('ui')}});
+ addEventListener('keydown',e=>{if(!dlg.hidden&&e.key==='Escape'){e.stopImmediatePropagation();close()}},true)}
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v7.1','2026/12/03',['地下城右上角新增「退出地城」按鈕，打到一半不想打時可以直接回村（經驗、金幣、裝備、素材都會保留）']],
  ['v7.0','2026/12/03',['各章 1～9 層魔王傷害 ×0.8']],
  ['v6.9','2026/12/03',['打王時如果魔王或主角走到小地圖後面，小地圖會自動變透明，不會再擋住']],
  ['v6.8','2026/12/03',['技能與攻擊不能再隔牆打到其他房間的魔物（即使畫面上看得到），只會打到同一個房間與通道裡、視線沒被牆擋住的敵人','自動鎖定也只會選視線內的敵人']],

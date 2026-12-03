@@ -9,11 +9,13 @@
   const keyOf = a => encodeURIComponent(String(a).trim().toLowerCase()).replace(/\./g, '%2E');
   const NET = { mode: useFB ? 'firebase' : 'local', me: null, acc: null, hero: null, ready: false, keyOf };
   const presCbs = [], chatCbs = [], annCbs = [];
+  /* 事件訂閱：公告、其他玩家位置、聊天 */
   NET.onAnnounce = cb => annCbs.push(cb);
   const annNorm = v => { if (!v) return ['', '']; if (typeof v === 'object') return [String(v.m || ''), String(v.m || '') + '|' + (v.t || '')]; return [String(v), String(v)]; };
   const annFire = v => { const [m, k] = annNorm(v); annCbs.forEach(cb => cb(m, k)); };
   NET.onPresence = cb => presCbs.push(cb);
   NET.onChat = cb => chatCbs.push(cb);
+  /* 帳號與英雄名稱格式檢查 */
   NET.validAcc = a => {
     a = String(a || '').trim();
     if (a.length < 2 || a.length > 16) return '帳號需 2～16 個字';
@@ -32,6 +34,7 @@
     return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('無法載入 ' + src)); document.head.appendChild(s); });
   }
   let db = null, presRef = null;
+  /* ===== Firebase 後端：帳號、存檔、排行榜、在線狀態、聊天、公告、通用 kv（交易用） ===== */
   const FB = {
     async init() {
       await loadScript(SDK + 'firebase-app-compat.js');
@@ -77,6 +80,7 @@
   const lget = k => { try { return JSON.parse(localStorage.getItem(LP + k) || 'null'); } catch (e) { return null; } };
   const lset = (k, v) => { try { localStorage.setItem(LP + k, JSON.stringify(v)); } catch (e) { } };
   let bc = null; const peers = {};
+  /* ===== 本機測試後端：localStorage 存資料，BroadcastChannel 讓同瀏覽器的分頁互相同步 ===== */
   const LOC = {
     async init() {
       try { bc = new BroadcastChannel('axnet'); } catch (e) { bc = null; }
@@ -111,10 +115,12 @@
     kvUpd(p, o) { const K = 'kv-' + p, cur = JSON.parse(JSON.stringify(kvGet(p) || {})); for (const [k, v] of Object.entries(o)) { const ks = k.split('/'); let t = cur; for (let i = 0; i < ks.length - 1; i++) { if (typeof t[ks[i]] !== 'object' || !t[ks[i]]) t[ks[i]] = {}; t = t[ks[i]]; } if (v === null) delete t[ks[ks.length - 1]]; else t[ks[ks.length - 1]] = v; } lset(K, cur); kvMem[p] = cur; kvFire(p); if (bc) bc.postMessage({ type: 'kv', p, v: cur }); return Promise.resolve(); },
     kvOn(p, cb) { const L = kvL[p] = kvL[p] || []; L.push(cb); setTimeout(() => cb(kvGet(p)), 0); return () => { const i = L.indexOf(cb); if (i >= 0) L.splice(i, 1); }; }
   };
+  /* 本機模式 kv 的訂閱者與記憶體快取（廣播訊息直接帶值，避免分頁間 localStorage 延遲） */
   const kvL = {}, kvMem = {};
   function kvGet(p) { return p in kvMem ? kvMem[p] : lget('kv-' + p); }
   function kvFire(p) { const v = kvGet(p); (kvL[p] || []).slice().forEach(cb => { try { cb(v); } catch (e) { console.error(e); } }); }
 
+  /* ===== 對外 API：遊戲只透過 NET.* 呼叫，不直接接觸後端 ===== */
   const B = useFB ? FB : LOC;
   let initP = null;
   NET.init = () => initP || (initP = B.init().then(() => { NET.ready = true; }));

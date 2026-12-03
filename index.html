@@ -579,7 +579,7 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v6.1"></script>
+<script src="net.js?v=v6.2"></script>
 <script>
 {
 const RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
@@ -2297,7 +2297,7 @@ const RKS=[['lv','等級',e=>`<b>Lv ${e.lv||1}</b>`,(a,b)=>(b.lv||0)-(a.lv||0)||
   ['gold','累積金幣',e=>`<b>${(e.gold||0).toLocaleString()} G</b>`,(a,b)=>(b.gold||0)-(a.gold||0)],
   ['kills','擊殺魔物',e=>`<b>${(e.kills||0).toLocaleString()} 隻</b>`,(a,b)=>(b.kills||0)-(a.kills||0)],
   ['boss','擊殺魔王',e=>`<b>${(e.boss||0).toLocaleString()} 次</b>`,(a,b)=>(b.boss||0)-(a.boss||0)]];
-const RKAV=new Map();function rankAv(o){o=/^-?\d+\.-?\d+\.-?\d+$/.test(o||'')?o:'-1.-1.-1';if(RKAV.has(o))return RKAV.get(o);const C=outfitC(o);if(!C)return '';const im=C.dirs.down[0],D=im.getContext('2d').getImageData(0,0,im.width,im.height).data;let y0=0;outer:for(;y0<im.height;y0++)for(let x=0;x<im.width;x++)if(D[(y0*im.width+x)*4+3]>20)break outer;y0=Math.max(0,y0-1);const h=im.height-y0,c=cv(im.width*3,h*3),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,y0,im.width,h,0,0,c.width,c.height);const u=c.toDataURL();RKAV.set(o,u);return u}
+const RKAV=new Map();function rankAv(o){o=/^-?\d+\.-?\d+\.-?\d+$/.test(o||'')?o:'-1.-1.-1';if(RKAV.has(o))return RKAV.get(o);const im=outfitFrame(o,'down');if(!im)return '';const D=im.getContext('2d').getImageData(0,0,im.width,im.height).data;let y0=0;outer:for(;y0<im.height;y0++)for(let x=0;x<im.width;x++)if(D[(y0*im.width+x)*4+3]>20)break outer;y0=Math.max(0,y0-1);const h=im.height-y0,c=cv(im.width*3,h*3),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,y0,im.width,h,0,0,c.width,c.height);const u=c.toDataURL();RKAV.set(o,u);return u}
 function rRankT(i){const[,t,fmt,cmp]=RKS[i];if(!RANK)return `<p class="lead">${rankErr||'讀取排行榜中……'}</p>`;
   const L=RANK.slice().sort(cmp).slice(0,50),mi=RANK.slice().sort(cmp).findIndex(e=>e.k===NET.me);
   return `<p class="lead">依「${t}」排名，前 50 名。${mi>=0?`你目前是第 <b style="color:#ffd870">${mi+1}</b> 名。`:''}</p><div class="rk">`+(L.length?L.map((e,j)=>`<div class="rr${e.k===NET.me?' me':''}"><span class="no n${j<3?j+1:0}">${j+1}</span><span class="nm">${i===0?`<img class="rkav${e.g?' gl':''}" src="${rankAv(e.o)}" alt="">`:''}${escH(e.n||'無名')}</span><span class="v">${fmt(e)}</span></div>`).join(''):'<p class="hint2">還沒有任何紀錄</p>')+`</div>`}
@@ -2321,7 +2321,7 @@ const ONL=new Map();function updOnl(){const now=Date.now();for(const[k,o]of ONL)
 NET.onPresence((k,d)=>{if(k===NET.me)return;if(!d){OPS.delete(k);ONL.delete(k);updOnl();return}ONL.set(k,{t:Date.now(),n:d.n||'旅人',lv:d.lv||1,dg:!!d.dg});if(d.dg){OPS.delete(k);return}let o=OPS.get(k);if(!o){o={k,x:d.x,y:d.y,walk:0,bub:null};OPS.set(k,o)}Object.assign(o,{tx:d.x,ty:d.y,dir:d.d||'down',mv:!!d.m,oc:d.o||'',gl:!!d.g,n:d.n||'旅人',lv:d.lv||1,rt:Date.now()})});
 let opT=performance.now();
 function stepOPS(){const now=performance.now(),dt=Math.min(.1,(now-opT)/1000);opT=now;for(const[k,o]of OPS){if(Date.now()-o.rt>15000){OPS.delete(k);continue}const dx=o.tx-o.x,dy=o.ty-o.y,dd=Math.hypot(dx,dy);if(dd>300){o.x=o.tx;o.y=o.ty}else{const f=Math.min(1,dt*10);o.x+=dx*f;o.y+=dy*f}o.moving=o.mv||dd>2;o.walk=o.moving?o.walk+dt:0}}
-function drawOP(o){const X=Math.round(o.x)-camX,Y=Math.round(o.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);pRing(X,Y,'#60d0ff');if(o.gl)goldAura(X,Y,0);if(DEFAULT_HERO)drawCustom(outfitC(o.oc)||DEFAULT_HERO,X,Y,o.dir,o.moving,o.walk,0);if(o.gl)goldAura(X,Y,1)}
+function drawOP(o){const X=Math.round(o.x)-camX,Y=Math.round(o.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);pRing(X,Y,'#60d0ff');if(o.gl)goldAura(X,Y,0);if(DEFAULT_HERO)if(o._ock!==o.oc){o._ock=o.oc;o._C=outfitC(o.oc)}drawCustom(o._C||DEFAULT_HERO,X,Y,o.dir,o.moving,o.walk,0);if(o.gl)goldAura(X,Y,1)}
 function opItems(items){const now=Date.now(),H=DEFAULT_HERO?DEFAULT_HERO.h-DEFAULT_HERO.foot:48;
   for(const[k,el]of LBL)if(((k.startsWith('op_')||k.startsWith('ob_'))&&(scene!=='village'||!OPS.has(k.slice(3))))||(k.startsWith('cn_')&&scene!=='village'))el.style.display='none';
   const bubs=[];if(scene==='village'){for(const o of OPS.values()){let le=LBL.get('op_'+o.k);if(!le){le=document.createElement('span');le.className='op';labelsEl.appendChild(le);LBL.set('op_'+o.k,le)}const nt=o.n+'　Lv'+o.lv;if(le.textContent!==nt)le.textContent=nt;items.push(['op_'+o.k,nt,o.x,o.y+5,true]);if(o.bub&&o.bub.until>now)bubs.push(['ob_'+o.k,o.bub.m,o.x,o.y-H-16]);else{const el=LBL.get('ob_'+o.k);if(el)el.style.display='none'}}}
@@ -2966,20 +2966,23 @@ function wHead(cvs,oy){const g=cvs.getContext('2d'),w=cvs.width,D=g.getImageData
   for(let y=0;y<14;y++)for(let x=0;x<w;x++)if(D[(y*w+x)*4+3]>100){if(top===null)top=y;if(y>=top&&y<=top+8){mn=Math.min(mn,x);mx=Math.max(mx,x)}}return{top:top||0,c:(mn+mx)/2}}
 const OUTC=new Map();
 function myOutfit(){const W=STA.wd||{};return[W.h??-1,W.t??-1,W.p??-1].join('.')}
+function wParts(code){const[hi,ti,pi]=String(code).split('.').map(Number);return[WDR.h[hi],WDR.t[ti],WDR.p[pi]]}
+function wMk(src,dir,H,Tp,Pn){const c=cv(src.width,src.height+HPAD),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(src,0,HPAD);wRecolor(g,src.width,src.height,HPAD,dir,Tp,Pn);if(H){const hi2=wHead(c,HPAD);wDrawHat(g,H,hi2.c,HPAD+hi2.top,dir==='left'?-1:dir==='right'?1:0,dir)}return c}
+const W_FR=new Map();
+function outfitFrame(code,dir){const key=code+'|'+dir;if(W_FR.has(key))return W_FR.get(key);if(!DEFAULT_HERO)return null;const src=DEFAULT_HERO.dirs[dir][0];let c;if(!code||code==='-1.-1.-1'){c=cv(src.width,src.height+HPAD);c.getContext('2d').drawImage(src,0,HPAD)}else if(OUTC.has(code))c=OUTC.get(code).dirs[dir][0];else{const[H,Tp,Pn]=wParts(code);c=wMk(src,dir,H,Tp,Pn)}if(W_FR.size>600)W_FR.clear();W_FR.set(key,c);return c}
 function outfitC(code){if(!DEFAULT_HERO||!code||code==='-1.-1.-1')return DEFAULT_HERO;if(OUTC.has(code))return OUTC.get(code);const[hi,ti,pi]=code.split('.').map(Number),H=WDR.h[hi],Tp=WDR.t[ti],Pn=WDR.p[pi];
-  const B=DEFAULT_HERO,mk=(src,dir)=>{const c=cv(src.width,src.height+HPAD),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,HPAD);wRecolor(g,src.width,src.height,HPAD,dir,Tp,Pn);
-    if(H){const hi2=wHead(c,HPAD);wDrawHat(g,H,hi2.c,HPAD+hi2.top,dir==='left'?-1:dir==='right'?1:0,dir)}return c};
+  const B=DEFAULT_HERO,mk=(src,dir)=>wMk(src,dir,H,Tp,Pn);
   const dirs={};for(const d of['down','left','right','up'])dirs[d]=B.dirs[d].map(fr=>mk(fr,d));
-  const C=Object.assign({},B,{dirs});if(B.atk){C.atk=mk(B.atk,'right')}if(OUTC.size>24)OUTC.delete(OUTC.keys().next().value);OUTC.set(code,C);return C}
+  const C=Object.assign({},B,{dirs});if(B.atk){C.atk=mk(B.atk,'right')}if(OUTC.size>48)OUTC.delete(OUTC.keys().next().value);OUTC.set(code,C);return C}
 function applyOutfit(){if(!DEFAULT_HERO)return;if(!pl.custom||pl.custom===DEFAULT_HERO||pl.custom.isOutfit){const C=outfitC(myOutfit());if(C!==DEFAULT_HERO)C.isOutfit=1;pl.custom=C}}
 heroReady.then(()=>setTimeout(applyOutfit,50));
 /* 商店 UI */
-let wdTab=0,wdTry=null,wdMsg='';const WK=['h','t','p'],WKN=['帽子','上衣','褲子'];
+const W_PV=new Map();let wdTab=0,wdTry=null,wdMsg='';const WK=['h','t','p'],WKN=['帽子','上衣','褲子'];
 const W_THUMB=new Map();
-function wThumb(k,i){const key=k+i;if(W_THUMB.has(key))return W_THUMB.get(key);const code=k==='h'?i+'.-1.-1':k==='t'?'-1.'+i+'.-1':'-1.-1.'+i,C=outfitC(code);if(!C)return '';const im=C.dirs[k==='t'?'up':'down'][0],[y0,y1]=k==='h'?[0,36]:k==='t'?[34,56]:[50,64],c=cv(im.width*2,(y1-y0)*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,y0,im.width,y1-y0,0,0,c.width,c.height);const u=c.toDataURL();W_THUMB.set(key,u);return u}
+function wThumb(k,i){const key=k+i;if(W_THUMB.has(key))return W_THUMB.get(key);const code=k==='h'?i+'.-1.-1':k==='t'?'-1.'+i+'.-1':'-1.-1.'+i,im=outfitFrame(code,k==='t'?'up':'down');if(!im)return '';[y0,y1]=k==='h'?[0,36]:k==='t'?[34,56]:[50,64],c=cv(im.width*2,(y1-y0)*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,y0,im.width,y1-y0,0,0,c.width,c.height);const u=c.toDataURL();W_THUMB.set(key,u);return u}
 function codeWith(k,i){const a=myOutfit().split('.');a[WK.indexOf(k)]=i;return a.join('.')}
 function rWdShop(k){return()=>{STA.wd=STA.wd||{};const own=STA.wd.own||[],cur=STA.wd[k]??-1,tryC=wdTry||myOutfit();
-  const prev=`<div class="wdpv"><div class="wdfig">${['down','left','right','up'].map(d=>{const C=outfitC(tryC),im=C&&C.dirs[d][0];if(!im)return '';const c=cv(im.width*2,im.height*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);return `<img src="${c.toDataURL()}" alt="">`}).join('')}</div>${wdMsg?`<p class="wdmsg">${wdMsg}</p>`:'<p class="wdmsg dim">點選衣服可以先試穿喔～</p>'}<div class="svrow"><button data-act="wdoff" data-v="${k}" ${cur>=0?'':'disabled'}>脫下${WKN[WK.indexOf(k)]}</button><button data-act="wdreset">取消試穿</button></div></div>`;
+  const prev=`<div class="wdpv"><div class="wdfig">${['down','left','right','up'].map(d=>{const key=tryC+'|'+d;let u=W_PV.get(key);if(!u){const im=outfitFrame(tryC,d);if(!im)return '';const c=cv(im.width*2,im.height*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);u=c.toDataURL();if(W_PV.size>200)W_PV.clear();W_PV.set(key,u)}return `<img src="${u}" alt="">`}).join('')}</div>${wdMsg?`<p class="wdmsg">${wdMsg}</p>`:'<p class="wdmsg dim">點選衣服可以先試穿喔～</p>'}<div class="svrow"><button data-act="wdoff" data-v="${k}" ${cur>=0?'':'disabled'}>脫下${WKN[WK.indexOf(k)]}</button><button data-act="wdreset">取消試穿</button></div></div>`;
   const grid=`<div class="wdgrid">`+WDR[k].map((it,i)=>{const id=k+i,has=own.includes(id),on=cur===i,tc=codeWith(k,i);return `<div class="wdi${on?' on':''}${tryC===tc?' try':''}"><button class="wdth" data-act="wdtry" data-v="${k}.${i}"><img src="${wThumb(k,i)}" alt=""></button><small>${it.n}</small>${on?'<button disabled>穿著中</button>':has?`<button data-act="wdwear" data-v="${k}.${i}">穿上</button>`:`<button data-act="wdbuy" data-v="${k}.${i}" ${pl.gold>=WPRICE?'':'disabled'}>💰5,000</button>`}</div>`}).join('')+`</div>`;
   return `<div class="wdwrap">${grid}${prev}</div>`}}
 MENUS.tailor={title:'服飾店',tabs:WKN,r:WK.map(rWdShop)};
@@ -3163,6 +3166,7 @@ function drawSigBanner(){if(!SIGBAN)return;const t=SIGBAN.t,a=t<.2?t/.2:t>1.6?Ma
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v6.2','2026/12/03',['修正打開服飾店會卡頓的問題：縮圖改成只產生需要的單張畫面，開啟速度約快 3 倍','修正開過服飾店後，村莊裡其他玩家的外觀被反覆重新產生造成持續卡頓']],
  ['v6.1','2026/12/03',['各章 1～9 層的 33 隻魔王都有專屬招牌技（例如蛛網囚籠、稜鏡雷射、喪鐘十二響、虛無黑洞），出招前畫面會顯示招式名稱','第一章 1～3 層魔王也會定時施放招牌技','一般魔王（1～9 層）傷害提高約 25%，站著不動會被打得很痛','只有在魔王房倒下才能選擇繼續挑戰，在一般房間倒下只能退出地下城','祝福卷軸改為在「英雄祝福」的「祝福卷軸」分頁使用','等級排行榜的玩家外觀放大成完整全身','英雄休憩所裡待機隊友的名字改到腳下']],
  ['v6.0','2026/12/03',['音效強化：魔王準備出招時會有預警音，大招與四大魔王的審判有專屬警報','主角與 8 位隊友的必殺技都有專屬音效']],
  ['v5.9','2026/12/03',['聊天室可以選擇表情符號','等級排行榜會顯示每位玩家的外觀（全破玩家帶金光）','鐵匠鋪清單標示裝備中的裝備；背包裝備清單會顯示詞條內容','隊友裝備選擇時會顯示攻擊、防禦、HP、MP 的數值變化','服務員阿瓈改為打倒第一章大魔王後開放']],

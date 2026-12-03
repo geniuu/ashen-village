@@ -593,6 +593,7 @@ footer{color:var(--mute);font-size:13px}
 #exitDlg{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}#exitDlg[hidden]{display:none}
 #exitDlg .dbox{width:min(420px,92vw);padding:20px 22px;border-radius:16px;text-align:center;background:rgba(16,18,30,.96);border:1px solid rgba(236,226,204,.4);box-shadow:0 10px 40px rgba(0,0,0,.6)}#exitDlg h3{margin:0 0 8px;font-size:20px;color:#ffe0b0}#exitDlg p{margin:0;color:#e8e0d0;line-height:1.6;font-size:14px}
 #exitDlg .dbt{display:flex;gap:12px;justify-content:center;margin-top:16px}#exitDlg button{min-width:130px;height:40px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff}#exitDlg button.pri{background:linear-gradient(180deg,#e0603a,#a83a20);border-color:#ffa080}
+.cm.old{opacity:.6}
 </style>
 </head>
 <body>
@@ -621,7 +622,7 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v7.1"></script>
+<script src="net.js?v=v7.2"></script>
 <script>
 {
 const GX=840,RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
@@ -2386,7 +2387,7 @@ setInterval(()=>{if(!ONLINE)return;
   const d=scene!=='village'?{n:PNAME,lv:pl.lv,dg:1}:{n:PNAME,x:Math.round(pl.x),y:Math.round(pl.y),d:pl.dir,m:pl.moving?1:0,lv:pl.lv,o:myOutfit(),g:fullClear()?1:0},s=JSON.stringify(d),now=Date.now();
   if(s!==lastP||now-lastPT>4000){d.t=now;NET.presence(d);lastP=s;lastPT=now;presOn=true}},150);
 /* --- 聊天 --- */
-NET.onChat(m=>{if(!m||!m.m)return;if((m.t||0)<loginAt-2000)return;const own=m.k===NET.me;const el=document.createElement('div');el.className='cm';const t=new Date(m.t||Date.now());
+NET.onChat(m=>{if(!m||!m.m)return;const old=(m.t||0)<loginAt-2000;const own=m.k===NET.me;const el=document.createElement('div');el.className='cm'+(old?' old':'');const t=new Date(m.t||Date.now());
   el.innerHTML=`<span class="tm">${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</span><b class="${own?'pme':'pn'}">${escH(m.n||'旅人')}</b>：${escH(m.m)}`;
   const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;chatL.appendChild(el);while(chatL.children.length>60)chatL.firstChild.remove();if(atB||own)chatL.scrollTop=chatL.scrollHeight;
   if((m.t||0)>loginAt-3000){const b={m:m.m.length>24?m.m.slice(0,24)+'…':m.m,until:Date.now()+5000};if(own)myBub=b;else{const o=OPS.get(m.k);if(o)o.bub=b}}});
@@ -2513,7 +2514,7 @@ MENUS.party.tabs=['隊伍編成','隊友技能'];MENUS.party.r=[MENUS.party.r[0]
 
 /* --- 伺服器公告 --- */
 const annEl=document.getElementById('ann');let annT=0;
-NET.onAnnounce((m,key)=>{m=(m||'').trim();key=key||m;if(!m){annEl.hidden=true;return}let seen='';try{seen=localStorage.getItem('axnet-ann')||''}catch(e){}if(seen===key)return;try{localStorage.setItem('axnet-ann',key)}catch(e){}
+NET.onAnnounce((m,key)=>{m=(m||'').trim();key=key||m;if(!m){annEl.hidden=true;return}let seen='';try{seen=localStorage.getItem('axnet-ann')||''}catch(e){}if(seen===key)return;try{localStorage.setItem('axnet-ann',key)}catch(e){}{const at=+String(key).split('|').pop();if(at&&at<loginAt-5000)return}
   annEl.innerHTML=`<b>📢 伺服器公告</b><span>${escH(m)}</span>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>{annEl.hidden=true},12000);
   const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level')});
 annEl.addEventListener('click',()=>{if(!document.getElementById('verBtn'))annEl.hidden=true});
@@ -3309,6 +3310,7 @@ MENUS.bag={title:'背包',tabs:['素材'],r:[rMats]};
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v7.2','2026/12/03',['重新登入時會顯示最近 30 則玩家聊天紀錄（包含你離線時大家說的話），舊訊息顯示較淡','登入前的公告與掉落紀錄不會再出現']],
  ['v7.1','2026/12/03',['地下城右上角新增「退出地城」按鈕，打到一半不想打時可以直接回村（經驗、金幣、裝備、素材都會保留）']],
  ['v7.0','2026/12/03',['各章 1～9 層魔王傷害 ×0.8']],
  ['v6.9','2026/12/03',['打王時如果魔王或主角走到小地圖後面，小地圖會自動變透明，不會再擋住']],

@@ -594,6 +594,7 @@ footer{color:var(--mute);font-size:13px}
 #exitDlg .dbox{width:min(420px,92vw);padding:20px 22px;border-radius:16px;text-align:center;background:rgba(16,18,30,.96);border:1px solid rgba(236,226,204,.4);box-shadow:0 10px 40px rgba(0,0,0,.6)}#exitDlg h3{margin:0 0 8px;font-size:20px;color:#ffe0b0}#exitDlg p{margin:0;color:#e8e0d0;line-height:1.6;font-size:14px}
 #exitDlg .dbt{display:flex;gap:12px;justify-content:center;margin-top:16px}#exitDlg button{min-width:130px;height:40px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff}#exitDlg button.pri{background:linear-gradient(180deg,#e0603a,#a83a20);border-color:#ffa080}
 .cm.old{opacity:.6}
+.cm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;word-break:break-word}
 </style>
 </head>
 <body>
@@ -622,7 +623,7 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v7.4"></script>
+<script src="net.js?v=v7.5"></script>
 <script>
 {
 const GX=840,RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
@@ -3312,6 +3313,7 @@ MENUS.bag={title:'背包',tabs:['素材'],r:[rMats]};
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v7.5','2026/12/03',['聊天訊息太長時會自動換行，不會再被截斷']],
  ['v7.4','2026/12/03',['鐵匠費用調降為十分之一：強化 +1～+5 分別為 1 萬／2 萬／3 萬／4 萬／5 萬 G（素材需求不變），打造詞條 1 萬 G']],
  ['v7.3','2026/12/03',['修正魔王房門口重生時可能卡在牆裡（主角與隊友都會自動找最近的空地）','魔王發射物、光束、追蹤球的命中判定改成貼合角色身形，明明閃開卻被打到的情況會少很多']],
  ['v7.2','2026/12/03',['重新登入時會顯示最近 30 則玩家聊天紀錄（包含你離線時大家說的話），舊訊息顯示較淡','登入前的公告與掉落紀錄不會再出現']],

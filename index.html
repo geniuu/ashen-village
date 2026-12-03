@@ -370,7 +370,7 @@ footer{color:var(--mute);font-size:13px}
 @media(max-width:620px){.fpanel{padding:7px}.chcards{margin-bottom:10px!important;padding-bottom:10px}}
 
 .fb{padding:5px 10px!important}.chcards{margin-bottom:10px!important;padding-bottom:10px}.fsec{margin-bottom:4px}.fpanel{padding:8px 10px}
-@media(max-height:520px){.mh{padding:6px 14px 2px!important}.mtabs{display:none!important}.fsec:not(.in){display:none}.chcards{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-bottom:6px!important;padding-bottom:6px}.chc{padding:4px 6px!important}.chc .tx em,.chc .tx small{display:none}.chc .ic{width:24px;height:24px;font-size:15px}.chc .tx b{font-size:13px}.chc .pg{top:3px;font-size:10px}
+@media(max-height:520px){.mh{padding:6px 14px 2px!important}.mtabs:not(:has(button + button)){display:none!important}.mtabs{padding-top:0!important;padding-bottom:0!important;min-height:0!important}.mtabs button{padding:3px 10px!important;min-height:0!important;height:26px!important;font-size:12.5px!important}.fsec:not(.in){display:none}.chcards{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-bottom:6px!important;padding-bottom:6px}.chc{padding:4px 6px!important}.chc .tx em,.chc .tx small{display:none}.chc .ic{width:24px;height:24px;font-size:15px}.chc .tx b{font-size:13px}.chc .pg{top:3px;font-size:10px}
  .fpanel{padding:5px}.fsec.in{margin-bottom:4px;font-size:12px}.flist2{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px}.fb{flex-direction:column;align-items:flex-start;gap:2px!important;padding:4px 6px!important}.fb .tx small{display:none}.fb .tx b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fb .flv{min-width:30px;font-size:11px;padding:1px 4px}.fb .tx{min-width:0;max-width:100%}}
 @media (pointer:coarse){
 :root{--chh:122px}
@@ -551,6 +551,14 @@ footer{color:var(--mute);font-size:13px}
 .rr .nm:has(.rkav){display:flex;align-items:center;overflow:visible}.rkav{height:66px;width:auto;flex:none;image-rendering:pixelated;margin:0 12px 0 0}.rkav.gl{filter:drop-shadow(0 0 4px #ffd060)}
 #chatE{width:38px;font-size:18px;padding:0;border-radius:8px;cursor:pointer;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
 #chatEm{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:6px 8px;margin:0 8px 6px;border-radius:10px;background:rgba(20,16,30,.92);border:1px solid rgba(255,255,255,.18);pointer-events:auto}#chatEm[hidden]{display:none}#chatEm button{font-size:20px;height:34px;padding:0;background:none;border:0;border-radius:6px;cursor:pointer}#chatEm button:hover{background:rgba(255,255,255,.12)}
+
+.skgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:stretch}.skgrid .card{display:flex;flex-direction:column;margin:0!important;padding:10px 12px!important}.skgrid .card .ch{flex-wrap:wrap;gap:4px 6px}.skgrid .card .ch b{width:100%;font-size:16px}.skgrid .card p{font-size:12.5px;line-height:1.55;margin:6px 0;flex:1}.skgrid .acts{display:grid;gap:6px}.skgrid .acts button{width:100%;min-height:32px;font-size:12.5px}
+.pc2{justify-items:stretch!important;text-align:left!important;padding:10px!important;gap:6px!important;align-content:start}.pc2 .pch{display:flex;gap:8px;align-items:center}.pc2 .pch img{width:48px;height:48px;border-radius:10px;border:1px solid rgba(236,226,204,.3);background:rgba(30,36,58,.9);flex:none}.pc2 .pch b{margin:0!important;font-size:15px;display:block}.pc2 .pch small{display:block;font-size:11.5px!important;line-height:1.35!important}
+.psk{display:grid;gap:4px}.psk div{padding:4px 7px;border-radius:8px;background:rgba(255,200,120,.07);border:1px solid rgba(255,200,120,.2);cursor:help}.psk div.off{opacity:.5}.psk b{margin:0!important;font:700 12.5px "Noto Sans TC",sans-serif!important;color:#ffd890}.psk em{font-style:normal;font-size:10.5px;color:#ff9a8a;margin-left:6px}.psk small{display:block;font-size:11px!important;color:#d8ccb4!important;line-height:1.35!important}
+.pc2 .pbtn{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pc2 .pbtn button{margin:0!important;padding:4px!important;min-height:30px!important}.pc2.empty{justify-items:center!important;text-align:center!important;align-content:center}
+@media (max-width:900px){.skgrid .card p{font-size:11.5px}.psk small{font-size:10.5px!important}}
+@media (max-height:500px){.skgrid{gap:6px}.skgrid .card{padding:6px 8px!important}.skgrid .card .ch b{font-size:14px}.skgrid .card .ch span{font-size:10.5px}.skgrid .card p{font-size:10.5px;line-height:1.4;margin:3px 0}.skgrid .acts{grid-template-columns:1fr 1fr;gap:4px}.skgrid .acts button{min-height:26px;font-size:10.5px;padding:2px}
+ .party+*{display:none}#mB>.lead:has(+.party){display:none}.pc2{padding:6px!important;gap:4px!important}.pc2 .pch img{width:34px;height:34px}.pc2 .pch b{font-size:13px}.pc2 .pch small{font-size:10px!important}.pc2 .pch small+small{display:none!important}.psk{gap:3px}.psk div{padding:2px 6px}.psk b{font-size:11.5px!important}.psk small{font-size:9.5px!important;line-height:1.25!important}.pc2 .pbtn button{min-height:24px!important;font-size:11px!important}}
 </style>
 </head>
 <body>
@@ -579,7 +587,7 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v6.3"></script>
+<script src="net.js?v=v6.4"></script>
 <script>
 {
 const RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
@@ -1477,8 +1485,7 @@ function rSwap(){const i=swapSlot,cur=pl.party[i];
   return `<p class="lead">替換「支援隊友 ${i+1}」：點一下要上場的人。已經在隊伍裡的人，會和這個位置互換。</p><div class="list">`+(pl.owned.length?'':'<p class="hint2">還沒有任何隊友，先到英雄祭壇召喚吧！</p>')+ROSTER.filter(r=>pl.owned.includes(r)).map(id=>{const D=ALLY_DEF[id],j=pl.party.indexOf(id);return `<button data-act="swapto" data-v="${id}" ${id===cur?'disabled':''}><span class="sw2"><img src="${ALLY_SRC[id][2]}" alt=""><span><b>${D.name}</b><small>${{atk:'近戰',heal:'治療',range:'遠程',mana:'補魔',magic:'魔法'}[D.role]}・${D.skill}・Lv ${ALLY_LV[id].lv}${j>=0?'　（目前在位置 '+(j+1)+'）':'　（候補）'}</small></span></span></button>`}).join('')+
    `<button data-act="swapto" data-v="" ${cur?'':'disabled'}><span class="sw2"><span class="emp"></span><span><b>空位</b><small>讓這個位置空著</small></span></span></button></div><div class="acts"><button data-act="swapcancel">返回</button></div>`}
 function rSkills(){const slotTxt=i=>{const id=pl.slot[i];return id?SKILLS[id].name:'（空）'};
-  return `<div class="slots"><div><small>技能 1　<kbd>K</kbd></small><b>${slotTxt(0)}</b></div><div><small>技能 2　<kbd>L</kbd></small><b>${slotTxt(1)}</b></div></div>`+
-  Object.entries(SKILLS).map(([id,S])=>{const ok=!S.locked&&pl.lv>=S.lv;return `<div class="card${ok?'':' off'}"><div class="ch"><b>${S.name}</b><span>MP ${S.mp}</span>${S.cd?`<span>冷卻 ${S.cd} 秒</span>`:''}${S.range?`<span>${rangeTxt(S.range)}</span>`:''}${S.el?`<span class="el">${S.el}屬性</span>`:''}<span>${ok?'已習得':S.locked?'尚未開放':'Lv '+S.lv+' 解鎖'}</span></div><p>${S.desc}</p>${ok?`<div class="acts"><button data-act="sk" data-v="0:${id}" ${pl.slot[0]===id?'disabled':''}>設為技能 1</button><button data-act="sk" data-v="1:${id}" ${pl.slot[1]===id?'disabled':''}>設為技能 2</button></div>`:''}</div>`}).join('')+ultCard()}
+  return `<div class="skgrid">`+Object.entries(SKILLS).map(([id,S])=>{const ok=!S.locked&&pl.lv>=S.lv;return `<div class="card${ok?'':' off'}"><div class="ch"><b>${S.name}</b><span>MP ${S.mp}</span>${S.cd?`<span>冷卻 ${S.cd} 秒</span>`:''}${S.range?`<span>${rangeTxt(S.range)}</span>`:''}${S.el?`<span class="el">${S.el}屬性</span>`:''}<span>${ok?'已習得':S.locked?'尚未開放':'Lv '+S.lv+' 解鎖'}</span></div><p>${S.desc}</p>${ok?`<div class="acts"><button data-act="sk" data-v="0:${id}" ${pl.slot[0]===id?'disabled':''}>${pl.slot[0]===id?'✔ 技能 1（K）':'設為技能 1（K）'}</button><button data-act="sk" data-v="1:${id}" ${pl.slot[1]===id?'disabled':''}>${pl.slot[1]===id?'✔ 技能 2（L）':'設為技能 2（L）'}</button></div>`:''}</div>`}).join('')+ultCard()+`</div>`}
 let eqSlot='weapon',eqPrev=null;
 const DSTAT=[['atk','攻擊'],['matk','魔攻'],['def','防禦'],['max','生命'],['maxMp','魔力'],['spd','速度']];
 function deriveWith(sl,id){const o=pl.eq[sl];pl.eq[sl]=id;const d=derive(totals());pl.eq[sl]=o;return d}
@@ -1492,10 +1499,18 @@ function rEquip(){const cur=derive(totals()),sl=eqSlot,curId=pl.eq[sl],items=pl.
   const grid=items.length?items.map(id=>{const it=ITEMS[id],on=id===curId;return `<button class="eqi${on?' on':''}${id===pv?' sel':''}" data-act="eqsel" data-v="${id}"><span class="nm">${itemTag(id)}${enhAf(id)?`<i class="afx" title="${AFX[enhAf(id)]}">詞</i>`:''}${enhAf(id)?`<small class="afl">✦ ${AFX[enhAf(id)]}</small>`:''}${on?'<u>裝備中</u>':allyUsing(id)>=0?`<u>${ALLY_DEF[pl.party[allyUsing(id)]]?.name||'隊友'} 使用中</u>`:''}</span><span class="cp">${on?'<em class="eq0">卸下時：</em>':''}${chips(id)}</span></button>`}).join(''):'<p class="hint2">這個欄位還沒有裝備</p>';
   return `<div class="eqtabs">${tabs}</div><div class="eqw"><div class="eqst"><div class="stt">${stats}</div>${pit?`<p class="eqd">${pit.desc}</p>`:''}<div class="eqa">${act}</div></div><div class="eqg">${grid}</div></div>`}
 let swapSlot=-1;const inTown=()=>scene==='village'&&pl.x<RX(540)*F;
-function rParty(){if(swapSlot>=0&&inTown())return rSwap();const town=inTown();const face=document.getElementById('face').toDataURL();const card=i=>{const id=pl.party[i];if(id){const D=ALLY_DEF[id],a=allies.find(q=>q.id===id),f=ALLY_SRC[id][2];
-    return `<div class="pcard"><div class="dia2"><img src="${f}" alt=""></div><b>${D.name}</b><small>${{atk:'近戰',heal:'治療',range:'遠程',mana:'補魔',magic:D.el==='fire'?'火魔法':'水魔法'}[D.role]}・Lv ${ALLY_LV[id].lv}</small><small>${a?(a.ko>0?'倒下中':'HP '+Math.round(a.hp)+' / '+a.max+'<br>MP '+Math.round(a.mp)+' / '+a.maxMp+'<br>EXP '+ALLY_LV[id].exp+' / '+need(ALLY_LV[id].lv)):''}</small><div class="pbtn"><button class="on" data-act="swap" data-v="${i}" ${town?'':'disabled'}>替換</button><button data-act="pout" data-v="${i}" ${town?'':'disabled'}>離隊</button></div></div>`}
-   const free=ROSTER.filter(r=>pl.owned.includes(r)&&!pl.party.includes(r));return `<div class="pcard empty"><div class="dia2"></div><b>支援隊友 ${i+1}</b><small>${free.length?'可加入：'+free.map(r=>ALLY_DEF[r].name).join('、'):(pl.owned.length?'沒有候補隊友':'到英雄祭壇召喚隊友')}</small>${free.length?`<button class="on" data-act="swap" data-v="${i}" ${town?'':'disabled'}>選擇隊友</button>`:'<button disabled>替換</button>'}</div>`};
-  return `<p class="lead">支援隊友最多 3 人，會跟在阿祥後面。阿祥攻擊、使用技能或受到傷害時，隊友會自動加入戰鬥。${town?'':'<br><strong style="color:#ffb080">目前不在灰燼村，無法更換隊友。回到村子裡（西側房屋區）再更換。</strong>'}</p><div class="party"><div class="pcard lead1"><div class="dia2"><img src="${face}" alt=""></div><b>阿祥</b><small>隊長・Lv ${pl.lv}</small><small>HP ${Math.round(pl.hp)} / ${pl.max}<br>MP ${Math.round(pl.mp)} / ${pl.maxMp}</small></div>${[0,1,2].map(card).join('')}</div>`}
+const SKSH={ayu:['坦克','單體重擊＋暈眩，挑釁敵人改打自己','全隊受到的傷害降低','騎野豬衝撞全畫面敵人並暈眩'],hui:['治療','替血量最低的隊友補血','甩出倒鉤刀刃範圍砍擊','全畫面黑暗攻擊'],aya:['遠程','弓箭兩連射','全隊移動速度提升','對單體連續爆射五箭'],yun:['治療','優先替阿祥補血','全隊攻擊力提升','全隊大量回血'],
+ yang:['近戰','重擊並讓敵人智力下降','拖鞋啪啪單體攻擊','魔性笑聲全畫面攻擊'],song:['補魔','替魔力最低的隊友補魔','全隊回復魔力','全畫面自爆大傷害'],shui:['水魔法','水球砸擊敵人','替隊友提升防禦','24 發屎彈隨機轟炸'],tian:['火魔法','菸頭火攻並讓敵人燃燒','身邊撒滿菸頭火焰攻擊','連丟 8 瓶火煙瓶範圍燃燒']};
+function pSkRows(rows){return `<div class="psk">${rows.map(([n,t,lv,on,tip])=>`<div class="${on?'':'off'}" title="${(tip||'').replace(/"/g,'&quot;')}"><b>${n}</b>${lv?`<em>${on?'':'Lv'+lv}</em>`:''}<small>${t}</small></div>`).join('')}</div>`}
+function rParty(){if(swapSlot>=0&&inTown())return rSwap();const town=inTown();const face=document.getElementById('face').toDataURL();
+  const card=i=>{const id=pl.party[i];if(id){const D=ALLY_DEF[id],a=allies.find(q=>q.id===id),f=ALLY_SRC[id][2],lv=ALLY_LV[id].lv,H=SKSH[id]||[ROLEN[D.role],'','',''];
+    return `<div class="pcard pc2"><div class="pch"><img src="${f}" alt=""><div><b>${D.name}</b><small>${H[0]}・Lv ${lv}</small><small>${a?(a.ko>0?'倒下中':'HP '+Math.round(a.hp)+'/'+a.max+'　MP '+Math.round(a.mp)+'/'+a.maxMp):''}</small></div></div>`+
+      pSkRows([[D.skill,H[1],0,1,D.desc],[SK2[id]?.n||'',H[2],30,lv>=30,SK2[id]?.d],['★'+(ULT[id]?.n||''),H[3],60,lv>=60,ULT[id]?.d]])+
+      `<div class="pbtn"><button class="on" data-act="swap" data-v="${i}" ${town?'':'disabled'}>替換</button><button data-act="pout" data-v="${i}" ${town?'':'disabled'}>離隊</button></div></div>`}
+   const free=ROSTER.filter(r=>pl.owned.includes(r)&&!pl.party.includes(r));return `<div class="pcard pc2 empty"><b>支援隊友 ${i+1}</b><small>${free.length?'可加入：'+free.map(r=>ALLY_DEF[r].name).join('、'):(pl.owned.length?'沒有候補隊友':'到英雄祭壇召喚隊友')}</small>${free.length?`<button class="on" data-act="swap" data-v="${i}" ${town?'':'disabled'}>選擇隊友</button>`:'<button disabled>替換</button>'}</div>`};
+  const hs=k=>{const id=pl.slot[k],S=id&&SKILLS[id];return S?[S.name,(S.desc.split('：')[0]||'').slice(0,18),0,1,S.desc]:['（空）','到角色→技能設定',0,1,'']};
+  const lead=`<div class="pcard pc2 lead1"><div class="pch"><img src="${face}" alt=""><div><b>阿祥</b><small>隊長・Lv ${pl.lv}</small><small>HP ${Math.round(pl.hp)}/${pl.max}　MP ${Math.round(pl.mp)}/${pl.maxMp}</small></div></div>${pSkRows([hs(0),hs(1),['★'+ULT.me.n,(ULT.me.d.split('：')[0]||'').slice(0,18),60,pl.lv>=60,ULT.me.d]])}</div>`;
+  return `<p class="lead">支援隊友最多 3 人，會跟在阿祥後面自動戰鬥。${town?'把游標停在技能上可以看完整說明。':'<strong style="color:#ffb080">目前不在灰燼村，回到村子裡才能更換隊友。</strong>'}</p><div class="party">${lead}${[0,1,2].map(card).join('')}</div>`}
 /* ===== 存檔 ===== */
 const SV_KEY='arpg-save-';let svCodeTxt='',svMsg='';
 const lsOK=(()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true}catch(e){return false}})();
@@ -3169,6 +3184,7 @@ function drawSigBanner(){if(!SIGBAN)return;const t=SIGBAN.t,a=t<.2?t/.2:t>1.6?Ma
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v6.4','2026/12/03',['角色的技能視窗改成三欄並排，不用再上下滑動','隊伍編成卡片會顯示每位隊友的三個技能與簡短介紹（游標停留可看完整說明）','修正手機橫向時視窗分頁不見的問題（例如角色→技能、隊伍→隊友裝備）']],
  ['v6.3','2026/12/03',['阿瑜改為坦克定位：生命 ×1.6、防禦大幅提高、受到傷害 -25%','阿瑜會挑釁敵人：每 3 秒自動挑釁身邊的小怪；「瑜祥拳」命中時挑釁目標與周圍敵人（魔王 2.5 秒），被挑釁的敵人會改打阿瑜','阿瑜攻擊力略降（×0.85）']],
  ['v6.2','2026/12/03',['修正打開服飾店會卡頓的問題：縮圖改成只產生需要的單張畫面，開啟速度約快 3 倍','修正開過服飾店後，村莊裡其他玩家的外觀被反覆重新產生造成持續卡頓']],
  ['v6.1','2026/12/03',['各章 1～9 層的 33 隻魔王都有專屬招牌技（例如蛛網囚籠、稜鏡雷射、喪鐘十二響、虛無黑洞），出招前畫面會顯示招式名稱','第一章 1～3 層魔王也會定時施放招牌技','一般魔王（1～9 層）傷害提高約 25%，站著不動會被打得很痛','只有在魔王房倒下才能選擇繼續挑戰，在一般房間倒下只能退出地下城','祝福卷軸改為在「英雄祝福」的「祝福卷軸」分頁使用','等級排行榜的玩家外觀放大成完整全身','英雄休憩所裡待機隊友的名字改到腳下']],

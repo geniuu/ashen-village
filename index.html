@@ -1075,7 +1075,7 @@ function update(dtm){
   pl.walk=pl.moving?pl.walk+dtm:0;pl.inv=Math.max(0,pl.inv-dtm);pl.calm+=dtm;pl.mp=Math.min(pl.maxMp,pl.mp+dtm*(scene==='village'&&pl.x<RX(450)*F?4:.2)*(1+AF('mpreg')));for(const k in pl.cds)pl.cds[k]=Math.max(0,pl.cds[k]-dtm*(1+.25*AF('cdr')));updCdBtns();if(pl.calm>3&&pl.hp<pl.max)pl.hp=Math.min(pl.max,pl.hp+dtm*(scene==='village'&&pl.x<RX(450)*F?16:2));pl.ghost=pl.ghost>pl.hp?Math.max(pl.hp,pl.ghost-dtm*40):pl.hp;for(const s of slimes)s.ghost=s.ghost>s.hp?Math.max(s.hp,s.ghost-dtm*25):s.hp;
   near=null;let best=40;sceneInteract();if(scene==='village')for(const n of NPCS){const d=Math.hypot(n.x-pl.x,n.y-pl.y);if(d<best){best=d;near=n}}
   ab.textContent=near?'談':nearAct?nearAct.l:'攻';ab.classList.toggle('talk',!!(near||nearAct));
-  if(SET.autoAtk&&scene==='dungeon'&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&time>=(pl.autoT||0)&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false;pl.autoT=time+.65}
+  if(SET.autoAtk&&scene==='dungeon'&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&time>=(pl.autoT||0)&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false;pl.autoT=time+.4}
   if(actQ&&pl.atk<=0&&!charge){if(near){openTalk(near);actQ=false;return}if(doInteract()){actQ=false;return}pl.atk=ATK;pl.shot=0;const viaM=actMouse;actMouse=false;const T0=viaM?pickTargetR(ATK_RANGE):nearestFoe(ATK_RANGE);if(!T0&&viaM&&mouseAim&&time-mouseAim.t<4){const dx=mouseAim.x-pl.x,dy=mouseAim.y-pl.y;pl.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}if(T0)pl.dir=Math.abs(T0.x-pl.x)>Math.abs(T0.y-pl.y)?(T0.x>pl.x?'right':'left'):(T0.y>pl.y?'down':'up');pl.shotT=T0;engage(null)}actQ=false;
   if(pl.atk>0){pl.atk-=dtm;const p=1-Math.max(0,pl.atk)/ATK;if(p>.3&&!pl.shot){pl.shot=1;fireShot(pl.shotT)}}
   updateShots(dtm);
@@ -3324,7 +3324,7 @@ function syncAutoBtn(){const b=document.getElementById('autoA');if(!b)return;b.c
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
- ['v7.8','2026/12/03',['自動攻擊速度放慢：約每 0.65 秒攻擊一次（原本約 0.26 秒）']],
+ ['v7.8','2026/12/03',['自動攻擊速度調整為每秒 2.5 下（每 0.4 秒一次）']],
  ['v7.7','2026/12/03',['新增「自動攻擊」按鈕（攻擊鈕上方，或按 R）：開啟後在地下城會自動對附近視線內的敵人一般攻擊，設定會記住']],
  ['v7.6','2026/12/03',['修正在魔王房邊緣（貼牆、門口）倒下時被誤判成不在魔王房，沒有出現「繼續挑戰」按鈕']],
  ['v7.5','2026/12/03',['聊天訊息太長時會自動換行，不會再被截斷']],

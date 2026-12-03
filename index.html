@@ -623,7 +623,7 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v7.5"></script>
+<script src="net.js?v=v7.6"></script>
 <script>
 {
 const GX=840,RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
@@ -2861,7 +2861,7 @@ function nearRester(){if(scene!=='village')return null;let best=null,bd=34;for(c
 
 /* --- 死亡視窗：繼續挑戰（魔王房門口重生）或退出地下城 --- */
 var deathOn=false;
-function showDeath(){deathOn=true;menuOpen='death';sfx('hurt');const el=document.getElementById('death');const bossFight=!!(boss&&boss.active&&boss.hp>0&&DG&&DG.R&&DG.R.boss&&inBossRoom(pl.x,pl.y));
+function showDeath(){deathOn=true;menuOpen='death';sfx('hurt');const el=document.getElementById('death');const bossFight=!!(boss&&boss.active&&boss.hp>0&&DG&&DG.R&&DG.R.boss&&(()=>{const[bx,by,bw,bh]=DG.R.boss,m=TS*1.5;return pl.x>bx*TS-m&&pl.x<(bx+bw)*TS+m&&pl.y>by*TS-m&&pl.y<(by+bh)*TS+m})());
   el.innerHTML=`<div class="dbox"><h3>你倒下了……</h3><p>${bossFight?`${bossNm(curFloor,curCh)} 還剩 <b>${Math.ceil(boss.hp/boss.max*100)}%</b> 血量。`:''}${bossFight?'要從魔王房門口重新出發，還是先撤退回村子？':'只有在魔王房倒下才能繼續挑戰，這次只能先撤退回村子了。'}</p><div class="dbt">${bossFight?'<button type="button" id="dCont" class="pri">⚔ 繼續挑戰</button>':''}<button type="button" id="dExit"${bossFight?'':' class="pri"'}>🏠 退出地下城</button></div>${bossFight?'<small>繼續挑戰：全隊血量魔力補滿，在魔王房門口重生，魔王血量會回滿</small>':''}</div>`;el.hidden=false;
   if(bossFight)document.getElementById('dCont').onclick=()=>{hideDeath();respawnAtDoor()};document.getElementById('dExit').onclick=()=>{hideDeath();exitDungeon(true)}}
 function hideDeath(){deathOn=false;document.getElementById('death').hidden=true;if(menuOpen==='death')menuOpen=false}
@@ -3313,6 +3313,7 @@ MENUS.bag={title:'背包',tabs:['素材'],r:[rMats]};
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v7.6','2026/12/03',['修正在魔王房邊緣（貼牆、門口）倒下時被誤判成不在魔王房，沒有出現「繼續挑戰」按鈕']],
  ['v7.5','2026/12/03',['聊天訊息太長時會自動換行，不會再被截斷']],
  ['v7.4','2026/12/03',['鐵匠費用調降為十分之一：強化 +1～+5 分別為 1 萬／2 萬／3 萬／4 萬／5 萬 G（素材需求不變），打造詞條 1 萬 G']],
  ['v7.3','2026/12/03',['修正魔王房門口重生時可能卡在牆裡（主角與隊友都會自動找最近的空地）','魔王發射物、光束、追蹤球的命中判定改成貼合角色身形，明明閃開卻被打到的情況會少很多']],

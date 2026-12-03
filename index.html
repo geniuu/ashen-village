@@ -588,6 +588,7 @@ footer{color:var(--mute);font-size:13px}
  .chw{grid-template-columns:100px 1fr;gap:8px}.chw .sthead{margin:0 0 4px;font-size:12px}.chw .sc2{padding:4px 8px!important}.chw .sc2 small{display:none}.chw .sgrid{gap:4px}.chw .derive{margin:6px 0;padding:6px 8px;gap:2px 8px;grid-template-columns:repeat(3,1fr)}.chw .derive small{font-size:10px}.chw .derive b{font-size:12px}.chw .acts button{min-height:28px;padding:2px 12px}.chw .pm button{width:28px;height:28px}.chv canvas{width:86px;height:130px}.chv{padding:4px}}
 @media (max-width:700px){.s4w{grid-template-columns:repeat(2,1fr)}.ptW{grid-template-columns:1fr}.ptIdle{grid-template-columns:repeat(4,1fr)}.chw{grid-template-columns:1fr}.chv{grid-template-columns:auto 1fr;justify-items:start}}
 
+#mapw{transition:opacity .25s}#mapw.fade{opacity:.22}
 </style>
 </head>
 <body>
@@ -616,7 +617,7 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v6.8"></script>
+<script src="net.js?v=v6.9"></script>
 <script>
 {
 const GX=840,RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
@@ -3284,8 +3285,17 @@ function drawEmote(){if(!pl.emote||pl.emote.t<=0)return;const X=Math.round(pl.x)
 MENUS.char={title:'角色',tabs:['數值'],r:[()=>`<div class="chw"><div class="chv"><canvas id="chCv" width="130" height="200"></canvas><b>${PNAME}</b><small>Lv ${pl.lv}${fullClear()?'・全破英雄':''}</small></div><div>${rStats()}</div></div>`]};
 MENUS.bag={title:'背包',tabs:['素材'],r:[rMats]};
 
+
+/* 小地圖遮到魔王或主角時自動變透明 */
+{const GC=document.getElementById('game'),MW_=document.getElementById('mapw');let fadeOn=false;
+ setInterval(()=>{if(!GC||!MW_)return;let hit=false;if(scene==='dungeon'){const gr=GC.getBoundingClientRect(),mr=MW_.getBoundingClientRect(),k=gr.width/VW;
+   const ov=(x,y,hw,top,bot)=>{const L=gr.left+(x-camX-hw)*k,Rr=gr.left+(x-camX+hw)*k,T=gr.top+(y-camY-top)*k,B=gr.top+(y-camY+bot)*k;return Rr>mr.left-6&&L<mr.right+6&&B>mr.top-6&&T<mr.bottom+6};
+   if(boss&&boss.hp>0&&boss.active){const r=boss.rad||30;hit=ov(boss.x,boss.y,r+30,r*3+40,14)}if(!hit)hit=ov(pl.x,pl.y,16,56,6)}
+  if(hit!==fadeOn){fadeOn=hit;MW_.classList.toggle('fade',hit)}},120)}
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v6.9','2026/12/03',['打王時如果魔王或主角走到小地圖後面，小地圖會自動變透明，不會再擋住']],
  ['v6.8','2026/12/03',['技能與攻擊不能再隔牆打到其他房間的魔物（即使畫面上看得到），只會打到同一個房間與通道裡、視線沒被牆擋住的敵人','自動鎖定也只會選視線內的敵人']],
  ['v6.7','2026/12/03',['村莊的地下城入口往左移，不會再被右上角的小地圖擋住','電腦遊玩時，進入地下城也能看到線上玩家清單','各章 1～9 層魔王再強化：血量 ×1.3、傷害 ×2.5']],
  ['v6.6','2026/12/03',['新增「裝備」按鈕（E）：左邊四人由上到下，右邊直接比較數值並替主角或隊友換裝','新增「技能」按鈕（H）：一次看四個人的技能，隊友必殺的自動／手動改在這裡設定，主畫面不再顯示切換鈕','「隊伍」改為站位調整：左邊出戰隊伍（▲▼ 調整順序），右邊待機隊友，點選即可替換','「角色」視窗左側顯示角色外觀動畫，確認分配點數時角色頭上會冒出開心的表情','「背包」只保留素材']],

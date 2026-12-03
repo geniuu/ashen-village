@@ -616,10 +616,10 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v6.6"></script>
+<script src="net.js?v=v6.7"></script>
 <script>
 {
-const RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
+const GX=840,RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
 const PI=Math.PI,F=2.5;const ALTAR_ROWS=["...........kk.............", "..........kPPk............", "..kk.....kPLLPk.....kk....", ".kYYk....kPLPPk....kYYk...", ".kYYk...kPPPPPPk...kYYk...", ".kSSk...kPPPPPPk...kSSk...", ".kSSk....kPPPPk....kSSk...", ".kSDk.....kPPk.....kSDk...", ".kSDk......kk......kSDk...", ".kSDk...kkkkkkkk...kSDk...", ".kSDk..kYYYYYYYYk..kSDk...", ".kSDk..kSSSSSSSSk..kSDk...", ".kSDk..kSDDSSDDSk..kSDk...", ".kSDk..kSSSSSSSSk..kSDk...", ".kSDk..kSDDSSDDSk..kSDk...", ".kSDk..kSSSSSSSSk..kSDk...", "kSSSSkkkkkkkkkkkkkkSSSSk..", "kkkkkkSSSSSSSSSSSSkkkkkk..", "kSSSSSSSSSSSSSSSSSSSSSSk..", "kDDDDDDDDDDDDDDDDDDDDDDk..", "kSSSSSSSSSSSSSSSSSSSSSSSk.", "kkkkkkkkkkkkkkkkkkkkkkkkk."],ALTAR_PAL={"k": "#1a1420", "Y": "#e8c060", "S": "#b8b0a8", "D": "#7a7270", "P": "#b060ff", "L": "#f0d0ff"};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(x,y,s){let h=(x*374761393+y*668265263+(s||0)*982451653)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296}
@@ -866,7 +866,7 @@ const HOUSES=[makeHouse(56,ROOFS[0],1),makeHouse(64,ROOFS[1],2),makeHouse(52,ROO
 /* ================= 地圖 ================= */
 /* 村莊橫向放大 1.35 倍、東邊野外壓縮為 0.55 倍：舊座標 x → RX(x) */
 let MW=Math.round(RX(1024)*F),MH=704*F;const SPX=RX(240)*F,SPY=352*F;
-const ROADS0=[{w:10,p:[[350,262],[440,256],[520,240],[610,268],[700,296],[800,290],[880,286],[960,300]]},{w:8,p:[[232,340],[236,420],[226,520],[236,620],[232,720]]},{w:6,p:[[290,176],[320,140],[380,116],[440,108]]}];
+const ROADS0=[{w:10,p:[[350,262],[440,256],[520,240],[610,268],[700,296],[780,292],[GX,300]]},{w:8,p:[[232,340],[236,420],[226,520],[236,620],[232,720]]},{w:6,p:[[290,176],[320,140],[380,116],[440,108]]}];
 const ROADS=ROADS0.map(r=>({w:r.w*F,p:r.p.map(([x,y])=>[RX(x)*F,y*F])}));
 const DF=new Float32Array(MW*MH).fill(99);
 function buildRoads(){for(const rd of ROADS){const c=rd.p;for(let i=0;i<c.length-1;i++){const p0=c[Math.max(0,i-1)],p1=c[i],p2=c[i+1],p3=c[Math.min(c.length-1,i+2)],n=Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/1.5);
@@ -911,7 +911,7 @@ function add(o){objs.push(o);return o}
 const putObj=(img,x,y,ox,oy,box,sh,sy,r)=>add({img:up2c(img),x:Math.round(RX(x)*F),y:Math.round(y*F),ox:ox*2,oy:oy*2,box:box?box.map(v=>v*2):null,sh,sy:(sy||-3)*2,r:(r||8)*2});
 const addTree=(x,y)=>R()<.45?putObj(CONIFERS[R()*3|0],x,y,-13,-48,[-3,-3,6,3],'dead',-2,9):putObj(TREES[R()*3|0],x,y,-16,-38,[-4,-4,8,4],'tree',-3,11);
 const village=(x,y)=>(x<450&&y>70&&y<500)||(x<215&&y>500&&y<670);
-function free(x,y,rad){const X=RX(x)*F,Y=y*F;if(pondE(X,Y)<1.4||roadD(X,Y)<10*F||village(x,y)||Math.hypot(x-480,y-110)<64||Math.hypot(x-960,y-290)<60)return false;for(const o of objs)if(Math.hypot(o.x-X,o.y-Y)<rad*2+o.r)return false;return true}
+function free(x,y,rad){const X=RX(x)*F,Y=y*F;if(pondE(X,Y)<1.4||roadD(X,Y)<10*F||village(x,y)||Math.hypot(x-480,y-110)<64||Math.hypot(x-GX,y-290)<60)return false;for(const o of objs)if(Math.hypot(o.x-X,o.y-Y)<rad*2+o.r)return false;return true}
 function placeAll(){
   const HP=[[168,176,0],[300,176,1],[72,316,2],[150,454,3],[322,454,4]];
   for(const[x,y,i]of HP){const H=HOUSES[i];const o=putObj(H.img,x,y,-(H.w>>1),-H.h+1,[-(H.w>>1)+1,-30,H.w-2,30],null,0,H.w/2);for(const[wx,wy]of H.wins)lights.push({x:x-(H.w>>1)+wx,y:y-H.h+1+wy,r:20,col:'#ffb050',f:4})}
@@ -929,9 +929,9 @@ function placeAll(){
   putObj(DEADS[0],530,86,-15,-41,[-3,-3,6,3],'dead',-2,8);
   for(const[x,y]of[[440,140],[512,140],[462,72],[534,124]]){putObj(MUSH,x,y,-2,-4,null,null,0,3);lights.push({x,y:y-2,r:14,col:'#40e0d0',f:3})}
   for(const[x,y,i]of[[640,420,0],[676,404,1],[714,430,2],[600,640,1],[930,450,0]])putObj(PILLARS[i],x,y,-7,-PILLARS[i].height+1,[-6,-4,12,4],'pil',-3,9);
-  const A=putObj(ARCH,960,300,-24,-45,[-24,-6,48,6],null,0,26);A.arch=true;
-  for(const x of[930,990]){const t=add({torch:true,x:RX(x)*F,y:302*F,ox:-2,oy:-26,r:2,box:null,img:null});lights.push({x,y:286,r:48,col:'#ff8a30',f:1})}
-  lights.push({x:960,y:284,r:30,col:'#8a40ff',f:0,purple:true});
+  const A=putObj(ARCH,GX,300,-24,-45,[-24,-6,48,6],null,0,26);A.arch=true;
+  for(const x of[GX-30,GX+30]){const t=add({torch:true,x:RX(x)*F,y:302*F,ox:-2,oy:-26,r:2,box:null,img:null});lights.push({x,y:286,r:48,col:'#ff8a30',f:1})}
+  lights.push({x:GX,y:284,r:30,col:'#8a40ff',f:0,purple:true});
   const edge=(x,y,dead)=>{if(roadD(RX(x)*F,y*F)>20*F){if(dead)putObj(DEADS[R()*2|0],x,y,-15,-41,[-3,-3,6,3],'dead',-2,8);else addTree(x,y)}};
   for(let x=6;x<1024;x+=17){edge(x+R()*6,30+R()*8,x>620&&R()<.4);edge(x+R()*6,702-R()*5,x>620&&R()<.4)}
   for(let y=56;y<692;y+=19){if(y<200||y>300)edge(8+R()*6,y);edge(1016-R()*6,y,R()<.5)}
@@ -2208,7 +2208,7 @@ function enterDungeon(f,ch){f=f||1;ch=ch||1;fade(()=>{curCh=ch;if(scene==='villa
   ground=DG.ground;objs.length=0;objs.push(...DG.objs);lights.length=0;lights.push(...DG.lights);if(clr()[f]){if(DG.exitB.obj){objs.push(DG.exitB.obj);lights.push({x:DG.exitB.x,y:DG.exitB.y-20,r:100,col:'#8ab8ff',f:0})}}MW=DG.W;MH=DG.H;spawnDungeonMobs();pl.x=DG.start.x;pl.y=DG.start.y;pl.dir='right';pl.slow=0;pl.burnP=0;placeParty();
   say(CHN[ch]+'・地下 '+f+' 層・'+flName(f,ch)+(clr()[f]?'（已通關）':''));const B=[['ayu','好暗……大家跟緊！'],['hui','受傷了要跟我說喔。'],['aya','我先瞄準一下。'],['yun','老公～小心腳下喔。'],['yang','喂～立偉，你走前面啦。'],['song','我先開個 YT，邊上班邊打。'],['shui','水啦！準備好了！'],['tian','等我抽完這根……']];let k=0;for(const[id,t]of B)if(pl.party.includes(id))setTimeout(()=>bark(id,t),900+(k++)*1300)})}
 function exitDungeon(dead){fade(()=>{scene='village';document.getElementById('shafts').style.opacity='';ground=VSTATE.ground;objs.length=0;objs.push(...VSTATE.objs);lights.length=0;lights.push(...VSTATE.lights);MW=VSTATE.MW;MH=VSTATE.MH;slimes.length=0;slimes.push(...VSTATE.slimes.filter(s=>s.hp>0));while(slimes.length<7)spawnSlime();
-  boss=null;hazards.length=0;waves.length=0;bossBar(false);pl.slow=0;pl.burnP=0;pl.poison=0;pl.x=RX(960)*F;pl.y=340*F;pl.dir='down';if(dead){pl.hp=pl.ghost=pl.max;pl.mp=pl.maxMp;for(const a of allies){a.hp=a.max;a.mp=a.maxMp;a.ko=0}}placeParty();say(dead?'全員撤退，回到村子……':'回到灰燼村')})}
+  boss=null;hazards.length=0;waves.length=0;bossBar(false);pl.slow=0;pl.burnP=0;pl.poison=0;pl.x=RX(GX)*F;pl.y=340*F;pl.dir='down';if(dead){pl.hp=pl.ghost=pl.max;pl.mp=pl.maxMp;for(const a of allies){a.hp=a.max;a.mp=a.maxMp;a.ko=0}}placeParty();say(dead?'全員撤退，回到村子……':'回到灰燼村')})}
 const bbEl=document.getElementById('bossbar');function bossBar(on){bbEl.hidden=!on;if(on&&boss)bbEl.querySelector('i').style.width=(Math.max(0,boss.hp)/boss.max*100)+'%'}
 let TAUNT=null;function hurtPlayer(s,dmg){if(TAUNT&&TAUNT.ko<=0){const T=TAUNT;TAUNT=null;hurtAlly(T,dmg,s);TAUNT=T;return}if(s&&s===boss&&isBig())dmg*=.6;if(AF('dodge')&&!(pl.inv>0)&&Math.random()<.1*AF('dodge')){pop(pl.x,pl.y-54,'閃避','#9ae0ff');pl.inv=.25;return}if(AF('tough'))dmg*=1-.1*AF('tough');if(s&&s.blindE>0&&Math.random()<.5&&!(pl.inv>0)){pop(pl.x,pl.y-54,'MISS','#c8a0ff');pl.inv=.35;return}dmg*=dmM(pl);if(pl.hp-Math.max(3,dmg-pl.defP)<=0&&pl.hp>0&&!(pl.inv>0))STA.deaths++;if(pl.inv>0)return;if(s&&s.dumb>0)dmg*=.7;engage(s);const dm=Math.round(Math.max(3,dmg-pl.defP));pl.hp=Math.max(0,pl.hp-dm);pop(pl.x,pl.y-54,dm,'#ff9a8a');sfx('hurt');pl.calm=0;pl.inv=1.1;const a=Math.atan2(pl.y-s.y,pl.x-s.x);pl.kx=Math.cos(a)*160;pl.ky=Math.sin(a)*160;if(SET.shake)shake=.2;burst(pl.x,pl.y-14,['#ff8080','#ffffff'],6,50);
   if(pl.hp<=0){if(scene==='dungeon'){if(!deathOn)showDeath()}else{pl.hp=pl.ghost=pl.max;pl.x=SPX;pl.y=SPY;pl.kx=pl.ky=0;placeParty();say('倒下了……醒來時回到村子廣場')}}}
@@ -2267,7 +2267,7 @@ function openChest(ch){if(ch.open)return;ch.open=true;STA.chests++;sfx('level');
 function drawChest(o){const ch=o.chest,c2=up2c(ch.open?CHEST_O:CHEST);ctx.drawImage(SH.rock,o.x-camX-16,o.y-camY-8);ctx.drawImage(c2,o.x-camX-(c2.width>>1),o.y-camY-c2.height+2);if(!ch.open&&Math.sin(time*4)>.5){ctx.fillStyle='#fff4c0';ctx.fillRect(o.x-camX+8,o.y-camY-22,1,3);ctx.fillRect(o.x-camX+7,o.y-camY-21,3,1)}}
 function drawStairsObj(o){const X=o.x-camX,Y=o.y-camY;for(let k=0;k<4;k++){ctx.fillStyle=k%2?'#5a5464':'#7a7488';ctx.fillRect(X-26+k*3,Y-34+k*9,52-k*6,8)}ctx.globalAlpha=.4+Math.sin(time*3)*.2;ctx.fillStyle='#8ab8ff';ctx.fillRect(X-22,Y-36,44,3);ctx.globalAlpha=1}
 let nearAct=null;
-function sceneInteract(){nearAct=null;if(scene==='village'){if(ONLINE&&typeof OPS!=='undefined'){let bo=null,bd=30;for(const o of OPS.values()){const d=Math.hypot(o.x-pl.x,o.y-pl.y);if(d<bd){bd=d;bo=o}}if(bo)nearAct={k:'trade',l:'易',t:'按 J 邀請 '+bo.n+' 交易',o:bo}}if(Math.hypot(pl.x-RX(42)*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-RX(378)*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-RX(BLESS.x)*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};{const rr=nearRester();if(rr)nearAct={k:'rest',l:'談',t:'按 J 和'+rr.name+'聊天',r:rr}}{const cn=nearCN();if(cn)nearAct={k:'cn',l:'談',t:'按 J 和'+cn.name+'說話',n:cn}}if(Math.hypot(pl.x-RX(960)*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
+function sceneInteract(){nearAct=null;if(scene==='village'){if(ONLINE&&typeof OPS!=='undefined'){let bo=null,bd=30;for(const o of OPS.values()){const d=Math.hypot(o.x-pl.x,o.y-pl.y);if(d<bd){bd=d;bo=o}}if(bo)nearAct={k:'trade',l:'易',t:'按 J 邀請 '+bo.n+' 交易',o:bo}}if(Math.hypot(pl.x-RX(42)*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-RX(378)*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-RX(BLESS.x)*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};{const rr=nearRester();if(rr)nearAct={k:'rest',l:'談',t:'按 J 和'+rr.name+'聊天',r:rr}}{const cn=nearCN();if(cn)nearAct={k:'cn',l:'談',t:'按 J 和'+cn.name+'說話',n:cn}}if(Math.hypot(pl.x-RX(GX)*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
   else{if(Math.hypot(pl.x-DG.exitA.x,pl.y-DG.exitA.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};if(!DG.exitB.hidden&&Math.hypot(pl.x-DG.exitB.x,pl.y-DG.exitB.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};
     for(const ch of DG.chests)if(!ch.hidden&&!ch.open&&Math.hypot(pl.x-ch.x,pl.y-ch.y)<44)nearAct={k:'chest',l:'開',t:'按 J 打開寶箱',ch}}
   if(nearAct&&time-archMsg>3.5){archMsg=time;say(nearAct.t)}}
@@ -2364,7 +2364,7 @@ mB.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]
   else if(a==='logout'){await cloudSave();NET.presence(null);location.reload()}});
 /* --- 其他玩家 --- */
 const ONL=new Map();function updOnl(){const now=Date.now();for(const[k,o]of ONL)if(now-o.t>15000)ONL.delete(k);const e=document.getElementById('onl');if(e){const n=(ONLINE?1:0)+ONL.size,t=`<i></i>在線 ${n} 人`;if(e.innerHTML!==t)e.innerHTML=t}
-  const L=document.getElementById('onlL');if(L){const show=ONLINE&&scene==='village';L.hidden=!show;if(show){const mx=matchMedia('(pointer:coarse),(max-width:620px)').matches?4:8,arr=[{n:PNAME,lv:pl.lv,me:1}].concat([...ONL.values()].sort((a,b)=>a.dg-b.dg||b.lv-a.lv));let h=arr.slice(0,mx).map(o=>`<div class="${o.me?'me':''}${o.dg?' dg':''}"><b>${escH(o.n)}</b><span>${o.dg?'地城':'Lv'+o.lv}</span></div>`).join('');if(arr.length>mx)h+=`<div class="more">…還有 ${arr.length-mx} 人</div>`;if(L.innerHTML!==h)L.innerHTML=h}}}setInterval(updOnl,1000);
+  const L=document.getElementById('onlL');if(L){const small=matchMedia('(pointer:coarse),(max-width:620px)').matches,show=ONLINE&&(scene==='village'||!small);L.hidden=!show;if(show){const dmOn=!document.getElementById('dmeter').hidden,mx=small?4:dmOn?5:8,arr=[{n:PNAME,lv:pl.lv,me:1}].concat([...ONL.values()].sort((a,b)=>a.dg-b.dg||b.lv-a.lv));let h=arr.slice(0,mx).map(o=>`<div class="${o.me?'me':''}${o.dg?' dg':''}"><b>${escH(o.n)}</b><span>${o.dg?'地城':'Lv'+o.lv}</span></div>`).join('');if(arr.length>mx)h+=`<div class="more">…還有 ${arr.length-mx} 人</div>`;if(L.innerHTML!==h)L.innerHTML=h}}}setInterval(updOnl,1000);
 NET.onPresence((k,d)=>{if(k===NET.me)return;if(!d){OPS.delete(k);ONL.delete(k);updOnl();return}ONL.set(k,{t:Date.now(),n:d.n||'旅人',lv:d.lv||1,dg:!!d.dg});if(d.dg){OPS.delete(k);return}let o=OPS.get(k);if(!o){o={k,x:d.x,y:d.y,walk:0,bub:null};OPS.set(k,o)}Object.assign(o,{tx:d.x,ty:d.y,dir:d.d||'down',mv:!!d.m,oc:d.o||'',gl:!!d.g,n:d.n||'旅人',lv:d.lv||1,rt:Date.now()})});
 let opT=performance.now();
 function stepOPS(){const now=performance.now(),dt=Math.min(.1,(now-opT)/1000);opT=now;for(const[k,o]of OPS){if(Date.now()-o.rt>15000){OPS.delete(k);continue}const dx=o.tx-o.x,dy=o.ty-o.y,dd=Math.hypot(dx,dy);if(dd>300){o.x=o.tx;o.y=o.ty}else{const f=Math.min(1,dt*10);o.x+=dx*f;o.y+=dy*f}o.moving=o.mv||dd>2;o.walk=o.moving?o.walk+dt:0}}
@@ -2707,7 +2707,7 @@ function drawCrowns(){if(!ONLINE)return;const H=DEFAULT_HERO?DEFAULT_HERO.h-DEFA
 
 /* --- 小地圖地標 --- */
 function miniPOI(vx,vy,sc,W,H){const P=[],pulse=1+.14*Math.sin(time*4);
-  if(scene==='village'){P.push([42,252,'英雄祭壇','✦','#b060ff'],[960,300,'地下城','⛩','#ff7a40'],[120,560,'英雄休憩所','♨','#5ab0ff'],[BLESS.x,BLESS.y-10,'英雄祝福','✚','#ffd040'],[240,100,'村長家','⌂','#e0c090'],[378,284,'排行榜','♛','#ffd870'],[SMITHY.x,SMITHY.y-20,'鐵匠鋪','⚒','#ff8a40'],[TAILOR.x,TAILOR.y-20,'服飾店','👗','#ff7ab0'],[LIPOS.x,LIPOS.y,'阿瓈','★','#ffe060'],[330,402,'凱爾（成就）','✎','#a0d8ff']);
+  if(scene==='village'){P.push([42,252,'英雄祭壇','✦','#b060ff'],[GX,300,'地下城','⛩','#ff7a40'],[120,560,'英雄休憩所','♨','#5ab0ff'],[BLESS.x,BLESS.y-10,'英雄祝福','✚','#ffd040'],[240,100,'村長家','⌂','#e0c090'],[378,284,'排行榜','♛','#ffd870'],[SMITHY.x,SMITHY.y-20,'鐵匠鋪','⚒','#ff8a40'],[TAILOR.x,TAILOR.y-20,'服飾店','👗','#ff7ab0'],[LIPOS.x,LIPOS.y,'阿瓈','★','#ffe060'],[330,402,'凱爾（成就）','✎','#a0d8ff']);
     const mc=NPCS.find(n=>n.id==='merchant');if(mc&&mc.x!==undefined)P.push([IRX(mc.x/F),mc.y/F,'商人','$','#7ae080']);
     for(const o of OPS.values())P.push([IRX(o.x/F),o.y/F,o.n,'●','#60d0ff',1])}
   else if(DG){const seen=(x,y)=>DG.seen&&DG.seen[Math.floor(y/TS)*DG.tw+Math.floor(x/TS)];P.push([DG.exitA.x/F,DG.exitA.y/F,'出口','⇧','#9ad0ff']);if(!DG.exitB.hidden)P.push([DG.exitB.x/F,DG.exitB.y/F,'回村樓梯','⇧','#8ab8ff']);
@@ -2749,7 +2749,7 @@ function drawFount(o){const bx=o.x-camX+o.ox,by=o.y-camY+o.oy,S=3,T=time;ctx.dra
 /* --- 各層時間調整：[魔物數量倍率, 魔物血量倍率, 魔王血量倍率]（目標：第一章約 5 分、第二章約 7 分、第三四章約 10 分／層） --- */
 const FLT={"1-1":[1.4,1.0,1.2],"1-2":[1.4,1.0,1.2],"1-3":[1.4,1.0,1.2],"1-4":[1.4,1.0,1.2],"1-5":[1.14,1.0,1.2],"1-6":[1.4,1.0,1.2],"1-7":[1.4,1.0,1.2],"1-8":[1.3,1.0,1.2],"1-9":[1.26,1.0,1.2],"1-10":[1.07,1.0,1.14],"2-1":[1.4,1.0,1.2],"2-2":[1.4,1.0,1.2],"2-3":[1.4,1.0,1.2],"2-4":[1.4,1.0,1.2],"2-5":[1.4,1.0,1.2],"2-6":[1.17,1.0,1.2],"2-7":[1.4,1.0,1.2],"2-8":[1.36,1.0,1.2],"2-9":[1.35,1.0,1.2],"2-10":[1.07,1.0,1.14],"3-1":[1.49,0.734,1.8],"3-2":[1.52,0.792,1.8],"3-3":[1.76,0.793,1.8],"3-4":[1.06,0.638,1.8],"3-5":[1.63,0.935,1.8],"3-6":[1.45,0.787,1.8],"3-7":[1.19,0.626,1.41],"3-8":[1.21,0.716,1.46],"3-9":[1.08,0.778,1.16],"3-10":[1.1,0.82,1.2],"4-1":[1.01,0.718,1.8],"4-2":[1.41,0.726,1.8],"4-3":[1.25,0.735,1.52],"4-4":[1.18,0.776,1.36],"4-5":[1.14,0.758,1.29],"4-6":[1.0,0.693,1.01],"4-7":[1.0,0.729,1.0],"4-8":[1.0,0.551,1.0],"4-9":[1.0,0.737,1.0],"4-10":[1.0,0.631,1.0]};
 /* 魔王強化：各章 1～9 層魔王 血量 ×1.3、傷害 ×1.56；各章第 10 層大魔王 血量 ×1.8、傷害 ×1.8 */
-const BOSS_UP={n:[1.3,1.66],big:[1.875,2.295]};
+const BOSS_UP={n:[1.69,4.15],big:[1.875,2.295]};
 function floorTune(){if(boss){const U=curFloor>=10?BOSS_UP.big:BOSS_UP.n;boss.hp=boss.max=boss.ghost=Math.round(boss.hp*U[0]);boss.dmg=Math.round(boss.dmg*U[1]);boss.dmgMul=U[1]}const T=FLT[curCh+'-'+curFloor];if(!T)return;const[c,h,b]=T,base=slimes.filter(m=>m.kind!=='boss');
   for(const m of base){m.hp=m.max=m.ghost=Math.max(1,Math.round(m.hp*h));m.exp=Math.max(1,Math.round(m.exp/c))}
   const extra=Math.round(base.length*(c-1));for(let i=0;i<extra;i++){const src=base[i%base.length];for(let tr=0;tr<6;tr++){const q=Object.assign({},src,{x:src.x+(Math.random()-.5)*56,y:src.y+(Math.random()-.5)*40,timer:Math.random()*1.5,t:Math.random()*5,aggro:false,hop:0,vx:0,vy:0});if(!DG.solidAt(q.x,q.y)){slimes.push(q);break}}}
@@ -3284,6 +3284,7 @@ MENUS.bag={title:'背包',tabs:['素材'],r:[rMats]};
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v6.7','2026/12/03',['村莊的地下城入口往左移，不會再被右上角的小地圖擋住','電腦遊玩時，進入地下城也能看到線上玩家清單','各章 1～9 層魔王再強化：血量 ×1.3、傷害 ×2.5']],
  ['v6.6','2026/12/03',['新增「裝備」按鈕（E）：左邊四人由上到下，右邊直接比較數值並替主角或隊友換裝','新增「技能」按鈕（H）：一次看四個人的技能，隊友必殺的自動／手動改在這裡設定，主畫面不再顯示切換鈕','「隊伍」改為站位調整：左邊出戰隊伍（▲▼ 調整順序），右邊待機隊友，點選即可替換','「角色」視窗左側顯示角色外觀動畫，確認分配點數時角色頭上會冒出開心的表情','「背包」只保留素材']],
  ['v6.5','2026/12/03',['隊伍編成：12 格技能統一大小，替換／離隊按鈕統一對齊在底部','隊友裝備重新設計：左邊由上到下列出隊友，右邊選擇武器／防具／飾品並直接比較數值變化']],
  ['v6.4','2026/12/03',['角色的技能視窗改成三欄並排，不用再上下滑動','隊伍編成卡片會顯示每位隊友的三個技能與簡短介紹（游標停留可看完整說明）','修正手機橫向時視窗分頁不見的問題（例如角色→技能、隊伍→隊友裝備）']],

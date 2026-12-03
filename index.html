@@ -107,8 +107,8 @@ h2{font-size:24px;margin:0 0 4px}
 .pad .sk{position:absolute;width:58px;height:58px;border-radius:50%;border:1px solid rgba(236,226,204,.6);background:radial-gradient(circle at 45% 38%,rgba(40,60,110,.9),rgba(8,10,20,.9));color:#fbf6ea;font:700 12px "Noto Serif TC",serif;box-shadow:0 0 0 3px rgba(6,8,16,.45),0 0 12px rgba(90,160,255,.3);touch-action:none;padding:0}
 #sk1{right:112px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 4px)}#sk2{right:30px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 92px)}
 .pad.left{right:auto;left:0}.pad.left #atk{right:auto;left:22px}.pad.left #sk1{right:auto;left:112px}.pad.left #sk2{right:auto;left:30px}
-.top .btns{display:grid;grid-template-columns:repeat(4,auto);gap:6px}
-@media(max-width:520px){.top .btns{grid-template-columns:repeat(2,auto)}}
+.top .btns{display:grid;grid-template-columns:repeat(7,auto);gap:5px}
+@media(max-width:520px){.top .btns{grid-template-columns:repeat(4,auto)}}
 #menu{position:absolute;inset:0;z-index:6;background:rgba(4,4,10,.55);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px}
 #menu[hidden]{display:none}
 .mp{position:relative;width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(14,16,28,.97),rgba(6,8,16,.97));color:#f4efe6;font:15px/1.6 "Noto Sans TC",sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -361,7 +361,7 @@ footer{color:var(--mute);font-size:13px}
 .fb .tx b{display:block;font:700 14px 'Noto Serif TC',serif}.fb .tx small{display:block;font-size:11px;color:#b8ae9a}.fb.cl .tx small{color:#9cf0a0}.fb:disabled{opacity:.45;cursor:default}.fb:not(:disabled):hover{border-color:var(--cc)!important}
 @media(max-width:620px){.chcards{grid-template-columns:1fr 1fr;gap:6px}.chc .tx em{display:none}.chc{padding:7px 8px!important}.chc .ic{width:30px;height:30px;font-size:20px}.flist2{gap:5px}.fb{padding:6px 8px!important;gap:7px}.fb .flv{min-width:36px;font-size:12px}.fb .tx b{font-size:13px}.fb .tx small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fb .tx{min-width:0}}
 
-.top .btns{grid-template-columns:repeat(5,auto)}
+.top .btns{grid-template-columns:repeat(7,auto)}
 
 .fsec{font:700 12px 'Noto Sans TC',sans-serif;letter-spacing:.18em;color:#a89c88;margin:0 0 6px}
 .fsec.in{color:var(--cc);margin:0 0 8px;display:flex;align-items:center;gap:6px;font-size:13px;letter-spacing:.1em}.fsec.in span{font-size:15px}
@@ -569,6 +569,25 @@ footer{color:var(--mute);font-size:13px}
 .aeList{display:grid;gap:4px;max-height:min(40vh,300px);overflow:auto;padding-right:2px}.aeI{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}.aeIn{display:grid;gap:1px;min-width:0}.aeIn u{text-decoration:none;font-size:10.5px;color:#ffc890}.aeIn small{font-size:11px;opacity:.7}.aeI button{height:30px;border-radius:7px;cursor:pointer;font-weight:700}
 @media (max-height:500px){.pc2 .pch{height:36px}.psk div{height:38px}.aeA{padding:4px 6px}.aeA img{width:34px;height:34px}.aeAi span{font-size:10px}.aeList{max-height:120px}.aeNow{padding:4px 8px}.aeT button{height:26px}}
 @media (max-width:700px){.aeW{grid-template-columns:1fr}.aeL{grid-template-columns:repeat(3,1fr)}.aeAi span:not(.aeAe){display:none}}
+#menu[data-k="gear"] .mp,#menu[data-k="skill"] .mp,#menu[data-k="party"] .mp{width:min(980px,96vw)!important}
+.aeA img{background:rgba(30,36,58,.9)}
+.s4w{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:stretch}.s4c{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;border:1px solid rgba(236,226,204,.25);background:rgba(255,255,255,.035)}.s4c.empty{align-items:center;justify-content:center;opacity:.5;border-style:dashed}
+.s4c .pch{display:flex;gap:8px;align-items:center;height:46px}.s4c .pch img{width:42px;height:42px;border-radius:9px;border:1px solid rgba(236,226,204,.3);background:rgba(30,36,58,.9)}.s4c .pch b{display:block;font-size:14.5px}.s4c .pch small{font-size:11.5px;color:#b8ae9a}
+.s4c .psk{grid-template-rows:repeat(3,1fr)}.s4c .psk div{height:74px;position:relative}.s4c .psk small{-webkit-line-clamp:2}.s4k{position:absolute;right:5px;top:4px;display:flex;gap:3px}.s4k button{width:24px;height:20px;padding:0;font-size:11px;border-radius:5px;cursor:pointer;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3)}.s4k button:disabled{background:#e0a040;color:#2a1a08;border-color:transparent;opacity:1}
+.psk em{font-style:normal;font-size:10.5px;color:#9ad0ff;margin-left:6px}.psk .off em{color:#ff9a8a}
+.s4m{display:grid;grid-template-columns:auto 1fr 1.3fr;gap:4px;align-items:center;margin-top:auto;font-size:12px}.s4m button{height:28px;border-radius:7px;cursor:pointer;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(255,255,255,.15);font-size:12px;padding:0 4px}.s4m button.on{background:#e0a040;color:#2a1a08;border-color:transparent;font-weight:800}.s4m button:disabled{opacity:.4}
+.s4n{margin:6px 0 0}
+.ptTip{margin:0 0 8px}.ptW{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}.ptW h4{margin:0 0 6px;font-size:13px;color:#c8bca0}.ptL{display:grid;gap:6px;align-content:start}
+.ptA{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(236,226,204,.2);color:inherit;text-align:left;width:100%;min-height:58px;box-sizing:border-box}.ptA.on{border-color:#ffc860;background:rgba(255,200,100,.13);box-shadow:0 0 0 1px rgba(255,200,100,.35)}.ptA.empty{border-style:dashed;cursor:pointer}.ptA.lead{opacity:.9}
+.ptA img{width:44px;height:44px;border-radius:9px;background:rgba(30,36,58,.9);flex:none}.ptN{width:22px;text-align:center;font:800 14px "Noto Serif TC",serif;color:#ffd890;flex:none}.ptA.lead .ptN{font-size:11px;width:30px}
+.ptMain{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;color:inherit;text-align:left;cursor:pointer;padding:0}.ptOps{display:flex;gap:4px}.ptOps button{height:30px;min-width:30px;border-radius:7px;cursor:pointer;font-size:12px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.18)}.ptOps button:disabled{opacity:.3;cursor:default}
+.ptIdle{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start}.ptI{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(236,226,204,.2);color:inherit;cursor:pointer}.ptI:hover:not(:disabled){border-color:#ffc860;background:rgba(255,200,100,.1)}.ptI img{width:46px;height:46px;border-radius:9px;background:rgba(30,36,58,.9)}.ptI b{font-size:13px}.ptI small{font-size:10.5px;color:#b8ae9a}
+.chw{display:grid;grid-template-columns:150px 1fr;gap:14px}.chv{display:grid;gap:4px;justify-items:center;align-content:start;padding:8px;border-radius:12px;background:radial-gradient(circle at 50% 70%,rgba(255,220,160,.12),rgba(0,0,0,.25));border:1px solid rgba(236,226,204,.2)}.chv canvas{width:130px;height:200px;image-rendering:pixelated}.chv b{font-size:15px}.chv small{font-size:11.5px;color:#b8ae9a}
+@media (max-height:500px){.s4c{padding:5px;gap:4px}.s4c .pch{height:30px}.s4c .pch img{width:28px;height:28px}.s4c .psk div{height:52px}.s4c .psk small{-webkit-line-clamp:2}.s4m button{height:22px;font-size:10.5px}.s4n{display:none}
+ .ptA{min-height:40px;padding:3px 6px}.ptA img{width:30px;height:30px}.ptI{padding:4px 2px}.ptI img{width:32px;height:32px}.ptTip{font-size:11px;margin-bottom:4px}.ptOps button{height:24px;min-width:24px}
+ .chw{grid-template-columns:100px 1fr;gap:8px}.chw .sthead{margin:0 0 4px;font-size:12px}.chw .sc2{padding:4px 8px!important}.chw .sc2 small{display:none}.chw .sgrid{gap:4px}.chw .derive{margin:6px 0;padding:6px 8px;gap:2px 8px;grid-template-columns:repeat(3,1fr)}.chw .derive small{font-size:10px}.chw .derive b{font-size:12px}.chw .acts button{min-height:28px;padding:2px 12px}.chw .pm button{width:28px;height:28px}.chv canvas{width:86px;height:130px}.chv{padding:4px}}
+@media (max-width:700px){.s4w{grid-template-columns:repeat(2,1fr)}.ptW{grid-template-columns:1fr}.ptIdle{grid-template-columns:repeat(4,1fr)}.chw{grid-template-columns:1fr}.chv{grid-template-columns:auto 1fr;justify-items:start}}
+
 </style>
 </head>
 <body>
@@ -583,12 +602,12 @@ footer{color:var(--mute);font-size:13px}
   <canvas id="game"></canvas><canvas id="fxBlur"></canvas><canvas id="fxBloom"></canvas>
   <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
   <div id="labels"></div>
-  <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
+  <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bEq" title="E">裝備</button><button id="bSk" title="H">技能</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
   <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div><div id="dmeter" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="tut" hidden></div><div id="death" hidden></div><div id="trInv" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatE" type="button" aria-label="表情符號">😊</button><button id="chatS" type="button">送出</button></div><div id="chatEm" hidden></div></div>
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
-  <div class="keys" id="keys">移動 <b>WASD</b>　攻擊 <b>J</b>　技能 <b>K</b>/<b>L</b>　必殺 <b>U</b>　隊友必殺 <b>I</b>/<b>O</b>/<b>P</b>　角色 <b>C</b>　背包 <b>B</b>　隊伍 <b>G</b>　聊天 <b>Enter</b></div>
+  <div class="keys" id="keys">移動 <b>WASD</b>　攻擊 <b>J</b>　技能 <b>K</b>/<b>L</b>　必殺 <b>U</b>　隊友必殺 <b>I</b>/<b>O</b>/<b>P</b>　角色 <b>C</b>　背包 <b>B</b>　裝備 <b>E</b>　技能 <b>H</b>　隊伍 <b>G</b>　聊天 <b>Enter</b></div>
   <div id="joy" hidden><i></i></div>
   <div class="pad"><button class="sk" id="sk1" aria-label="技能 1"></button><button class="sk" id="sk2" aria-label="技能 2"></button><button class="sk" id="sk3" aria-label="必殺技" hidden>必殺</button><button id="atk" aria-label="攻擊或交談">攻</button></div>
   <div id="menu" hidden><div class="mp" role="dialog" aria-labelledby="mT"><div class="mh"><h3 id="mT"></h3><button id="mX" aria-label="關閉選單">✕</button></div><nav class="mtabs" id="mTabs" role="tablist"></nav><div class="mb" id="mB"></div></div></div>
@@ -597,7 +616,7 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v6.5"></script>
+<script src="net.js?v=v6.6"></script>
 <script>
 {
 const RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
@@ -1088,7 +1107,7 @@ function goldAura(X,Y,front){const t=time,a=.55+.25*Math.sin(t*2.6);ctx.save();c
 function drawPlayer(){
   const X=Math.round(pl.x)-camX,Y=Math.round(pl.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);if(ONLINE)pRing(X,Y,'#ffcc50');const GA=fullClear();if(GA)goldAura(X,Y,0);
   if(pl.inv>0&&Math.floor(pl.inv*18)%2)return;
-  if(pl.custom){drawCustom(pl.custom,X,Y,pl.dir,pl.moving&&pl.atk<=0,pl.walk,pl.atk>0?1-Math.max(0,pl.atk)/ATK:0);if(GA)goldAura(X,Y,1);return}
+  if(pl.custom){drawCustom(pl.custom,X,Y,pl.dir,pl.moving&&pl.atk<=0,pl.walk,pl.atk>0?1-Math.max(0,pl.atk)/ATK:0);if(GA)goldAura(X,Y,1);drawEmote();return}
   const[d,fi]=frameFor();let img=SPR[d][fi][pl.atk>0?0:1];if(d==='down'&&fi===0&&pl.atk<=0&&time%3.2<.13)img=BLINK;
   const p=pl.atk>0?1-Math.max(0,pl.atk)/ATK:0,lunge=p>.15&&p<.7?1:0,b=BASE[pl.dir],lx=Math.round(Math.cos(b))*lunge,ly=Math.round(Math.sin(b))*lunge;
   const[px,py]=getPiv(),sx=X+px+lx,sy=Y+py+ly;
@@ -1478,7 +1497,7 @@ function rSellEq(){const eqd=new Set(Object.values(pl.eq).filter(Boolean)),L=pl.
   return shopHead()+`<p class="lead">裝備中的物品不能賣，要先到「角色 → 裝備」卸下。賣掉的裝備之後還能從魔王寶箱再打到。</p><div class="sell">`+(L.length?L.map(id=>{const it=ITEMS[id];return `<div class="sr"><div class="i"><b>${itemTag(id)}</b><small>${SLOTN[it.slot]}・${itemBonus(it)}</small></div><span class="pr">${itemVal(id).toLocaleString()} G</span><button data-act="selleq" data-v="${id}">賣出</button></div>`}).join(''):'<p class="hint2">沒有可以賣的裝備</p>')+`</div>`}
 function rSellMat(){const L=Object.entries(pl.mats).filter(([,c])=>c>0).sort((a,b)=>matVal(b[0])-matVal(a[0]));const tot=L.reduce((s,[n,c])=>s+matVal(n)*c,0);
   return shopHead()+`<div class="sellall"><span>全部素材共可賣 <b>${tot.toLocaleString()} G</b></span><button data-act="sellmatall" ${L.length?'':'disabled'}>全部賣出</button></div><div class="sell">`+(L.length?L.map(([n,c])=>`<div class="sr"><div class="i"><b class="mt g${matTier(n)}" style="color:${matCol(n)}">${micImg(n)}${n}</b><small>持有 ${c}・單價 ${matVal(n)} G</small></div><button data-act="sellmat" data-v="${n}">賣 1 個</button><button data-act="sellmatn" data-v="${n}">全賣 ${(matVal(n)*c).toLocaleString()} G</button></div>`).join(''):'<p class="hint2">沒有素材可以賣</p>')+`</div>`}
-function openMenu(k,t){swapSlot=-1;if(talk)return;menuOpen=k;menuTab=t||0;tmp={str:0,vit:0,int:0,agi:0};pad.x=pad.y=0;for(const d in K2)K2[d]=false;menuEl.hidden=false;menuEl.dataset.k=k;sfx('ui');renderMenu()}
+function openMenu(k,t){swapSlot=-1;if(talk)return;menuOpen=k;menuTab=t||0;tmp={str:0,vit:0,int:0,agi:0};pad.x=pad.y=0;for(const d in K2)K2[d]=false;if(k==='party'){try{pSel=null;pMsg=''}catch(_){}}menuEl.hidden=false;menuEl.dataset.k=k;sfx('ui');renderMenu()}
 function closeMenu(){menuOpen=null;menuEl.hidden=true;sfx('ui')}
 function renderMenu(){const M=MENUS[menuOpen];if(!M)return;if(menuOpen==='shop')shopTab=menuTab;mT.textContent=M.title;mTabs.innerHTML=M.tabs.map((t,i)=>`<button role="tab" aria-selected="${i===menuTab}" data-act="tab" data-v="${i}">${t}</button>`).join('');mTabs.hidden=M.tabs.length<2;mB.innerHTML=M.r[menuTab]();mB.scrollTop=0}
 const sgn=v=>v>0?'+'+v:String(v);
@@ -1550,14 +1569,14 @@ const tg=(k,l,d)=>`<label class="tg"><span><b>${l}</b>${d?`<small>${d}</small>`:
 const sl=(k,l,mn,mx,d,dis)=>`<label class="sl"><span><b>${l}</b><output>${SET[k]}</output>${d?`<small>${d}</small>`:''}</span><input type="range" min="${mn}" max="${mx}" value="${SET[k]}" data-set="${k}" ${dis?'disabled':''}></label>`;
 const seg=(k,l,opts)=>`<div class="seg"><b>${l}</b><div>${opts.map(([v,t])=>`<button data-act="set" data-v="${k}:${v}" aria-pressed="${SET[k]===v}">${t}</button>`).join('')}</div></div>`;
 function rCtl(){return seg('joy','搖桿位置',[['any','畫面任意處'],['left','只在左半邊']])+seg('atkSide','攻擊鍵位置',[['right','右下'],['left','左下']])+
-  `<h4>鍵盤</h4><table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵</td></tr><tr><td>攻擊／交談</td><td><kbd>J</kbd> 或 <kbd>空白</kbd></td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友欄切成「手動」時）</td></tr><tr><td>角色／背包／隊伍</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>G</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定／關閉選單</td><td><kbd>Esc</kbd></td></tr></table>`}
+  `<h4>鍵盤</h4><table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵</td></tr><tr><td>攻擊／交談</td><td><kbd>J</kbd> 或 <kbd>空白</kbd></td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友欄切成「手動」時）</td></tr><tr><td>角色／背包／裝備／技能／隊伍</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>E</kbd>／<kbd>H</kbd>／<kbd>G</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定／關閉選單</td><td><kbd>Esc</kbd></td></tr></table>`}
 function rVid(){return tg('dof','景深模糊','畫面上下兩端的移軸模糊')+tg('bloom','泛光','燈火與亮處的柔光')+tg('fx','光束與暗角','斜向光束、色調與四角暗角')+sl('bright','畫面亮度',70,140,'100 為預設')+tg('names','顯示名牌','角色頭上與腳下的名字')+tg('shake','畫面震動','受傷與命中時')}
 function rAud(){return sl('master','主音量',0,100)+sl('sfx','音效',0,100,'揮劍、命中、技能、升級')+sl('music','音樂',0,100,'村莊與地下城的背景音樂')+`<div class="acts"><button data-act="test">試聽音效</button></div>`}
 function rEtc(){return `<div class="list"><button data-act="tutorial"><b>遊戲說明</b><small>操作方式與遊玩方向</small></button>${document.getElementById('fs').hidden?'':`<button data-act="fs"><b>全螢幕</b><small>切換全螢幕顯示</small></button>`}</div>`}
 mTabs.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){menuTab=+b.dataset.v;sfx('ui');renderMenu()}});
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
   if(a==='st+'){tmp[v]++}else if(a==='st-'){tmp[v]--}else if(a==='streset'){tmp={str:0,vit:0,int:0,agi:0}}
-  else if(a==='stok'){for(const k in tmp){pl.base[k]+=tmp[k];pl.pts-=tmp[k]}tmp={str:0,vit:0,int:0,agi:0};recalc(false);sfx('level')}
+  else if(a==='stok'){for(const k in tmp){pl.base[k]+=tmp[k];pl.pts-=tmp[k]}tmp={str:0,vit:0,int:0,agi:0};recalc(false);sfx('level');heroEmote()}
   else if(a==='sk'){const[i,id]=v.split(':');const j=1-+i;if(pl.slot[j]===id)pl.slot[j]=pl.slot[+i];pl.slot[+i]=id;updateSkillBtns()}
   else if(a==='svsave'){svMsg=svWrite(v)?'已儲存到存檔 '+v:'❌ 儲存失敗';sfx('level')}
   else if(a==='svload'){const d=svRead(v);if(d){closeMenu();svLoad(d,v==='auto'?'自動存檔':'存檔 '+v);svMsg='';return}}
@@ -1583,14 +1602,14 @@ mB.addEventListener('change',e=>{if(e.target.id!=='svFile'||!e.target.files[0])r
 mB.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.set)return;const k=el.dataset.set;SET[k]=el.type==='checkbox'?(el.checked?1:0):+el.value;const o=el.parentElement.querySelector('output');if(o)o.textContent=SET[k];saveSet()});
 document.getElementById('mX').addEventListener('click',closeMenu);
 menuEl.addEventListener('pointerdown',e=>{if(e.target===menuEl)closeMenu()});
-for(const[id,k]of[['bBag','bag'],['bChar','char'],['bParty','party'],['bSave','save'],['bSet','set']])document.getElementById(id).addEventListener('click',()=>menuOpen===k?closeMenu():openMenu(k));
+for(const[id,k]of[['bBag','bag'],['bEq','gear'],['bSk','skill'],['bChar','char'],['bParty','party'],['bSave','save'],['bSet','set']])document.getElementById(id).addEventListener('click',()=>menuOpen===k?closeMenu():openMenu(k));
 const sk1=document.getElementById('sk1'),sk2=document.getElementById('sk2');
 function updateSkillBtns(){sk1.textContent=pl.slot[0]?SKILLS[pl.slot[0]].name:'—';sk2.textContent=pl.slot[1]?SKILLS[pl.slot[1]].name:'—';sk1.hidden=!pl.slot[0]||pl.lv<5;sk2.hidden=!pl.slot[1]}
 updateSkillBtns();
 sk1.addEventListener('pointerdown',e=>{startCharge(0);e.preventDefault()});for(const ev of['pointerup','pointercancel','pointerleave'])sk1.addEventListener(ev,()=>releaseCharge(0));sk2.addEventListener('pointerdown',e=>{startCharge(1);e.preventDefault()});for(const ev of['pointerup','pointercancel','pointerleave'])sk2.addEventListener(ev,()=>releaseCharge(1));
 addEventListener('keydown',e=>{if(netBlk())return;
   const cc=codeOf(e);if(cc==='Escape'){menuOpen?closeMenu():openMenu('set');e.preventDefault();return}
-  if(cc==='KeyC'){menuOpen==='char'?closeMenu():openMenu('char');return}if(cc==='KeyB'){menuOpen==='bag'?closeMenu():openMenu('bag');return}if(e.code==='KeyG'){menuOpen==='party'?closeMenu():openMenu('party');return}
+  if(cc==='KeyC'){menuOpen==='char'?closeMenu():openMenu('char');return}if(cc==='KeyB'){menuOpen==='bag'?closeMenu():openMenu('bag');return}if(e.code==='KeyG'){menuOpen==='party'?closeMenu():openMenu('party');return}if(cc==='KeyE'){menuOpen==='gear'?closeMenu():openMenu('gear');return}if(cc==='KeyH'){menuOpen==='skill'?closeMenu():openMenu('skill');return}
   if(menuOpen)return;if(cc==='KeyK'&&!e.repeat)startCharge(0);if(cc==='KeyL'&&!e.repeat)startCharge(1)});
 addEventListener('keyup',e=>{const cc=codeOf(e);if(cc==='KeyK')releaseCharge(0);if(cc==='KeyL')releaseCharge(1)});
 applySet();
@@ -2467,7 +2486,7 @@ function ally2(a,dt){const S=SK2[a.id];if(!S||a.ko>0||(a.lv||1)<S.lv)return;a.sk
 const HEARTS=[];const HEART_IMG=up2c(spr(['.rr.rr.','rRRrRRr','rRWRRRr','rRRRRRr','.rRRRr.','..rRr..','...r...'],{r:'#5a0a1a',R:'#ff4a6a',W:'#ffd0d8'}));
 function dropHeart(s){if(Math.random()<.05)HEARTS.push({x:s.x,y:s.y,z:6,vz:70,t:0})}
 let warnT=0;function bossWarnTick(dt){warnT-=dt;if(scene!=='dungeon')return;for(const b of slimes){if(b.kind!=='boss'||b.hp<=0)continue;if(b.state!==b._ps){const big=['aoe','ring','holy','smite','summon','spell'].includes(b.mv)||(typeof isBig==='function'&&isBig()&&b===boss);if(b.state==='wind'&&b.mv==='sig'){sigBanner(b);warnT=.9}else if((b.state==='wind'||b.state==='cast'||b.state==='summon')&&warnT<=0){sfx(big?'warnBig':'warn');warnT=big?.9:.5}b._ps=b.state}}}
-function updHearts(dt){updCN(dt);bossWarnTick(dt);tankTick(dt);if(scene==='dungeon'&&pl.hp<=0&&!deathOn&&ONLINE){showDeath();return}updFX(dt);updUlt(dt);{const k=keyAim();if(k!==null)pl.aimA=k}
+function updHearts(dt){updCN(dt);if(pl.emote&&pl.emote.t>0)pl.emote.t-=dt;bossWarnTick(dt);tankTick(dt);if(scene==='dungeon'&&pl.hp<=0&&!deathOn&&ONLINE){showDeath();return}updFX(dt);updUlt(dt);{const k=keyAim();if(k!==null)pl.aimA=k}
   if(parts.length>PART_MAX)parts.splice(0,parts.length-PART_MAX);if(FX.length>FX_MAX)FX.splice(0,FX.length-FX_MAX);if(pops.length>POP_MAX)pops.splice(0,pops.length-POP_MAX);for(const k of['def','agi','atk'])TB[k]=Math.max(0,TB[k]-dt);for(const o of[pl].concat(allies))if(o.defB>0)o.defB-=dt;
   for(const a of allies)ally2(a,dt);
   if(!STA.snz&&pl.lv>=30){STA.snz=1;const i=pl.slot.indexOf(null);if(i>=0){pl.slot[i]='sneeze';updateSkillBtns()}say('學會新技能「哈啾」！可在「角色 → 技能」設定');sfx('level')}
@@ -2767,16 +2786,16 @@ const umOf=id=>(STA.um&&STA.um[id])==='manual'?'manual':'auto';
 function allyUltKey(i){const a=allies[i];if(!a){say('這個位置沒有隊友');sfx('err');return}const U=ULT[a.id];if(!U)return;if((a.lv||1)<60){say(a.name+' 的必殺 Lv 60 解鎖');sfx('err');return}if(a.ko>0){say(a.name+' 倒下中');sfx('err');return}if(scene!=='dungeon'){say('必殺技只能在地下城使用');sfx('err');return}if(a.ult)return;
   if((a.sk3T||0)>0){say(U.n+' 冷卻中（'+Math.ceil(a.sk3T)+' 秒）');sfx('err');return}if(a.mp<U.mp){say(a.name+' 魔力不足');sfx('err');return}const before=a.sk3T||0;ally3(a,0,true);if((a.sk3T||0)<=before&&!a.ult){say(U.n+'：附近沒有目標');sfx('err')}}
 addEventListener('keydown',e=>{if(!ONLINE||netBlk()||menuOpen||talk||e.repeat)return;const i={KeyI:0,KeyO:1,KeyP:2}[e.code];if(i!==undefined){e.preventDefault();e.stopImmediatePropagation();allyUltKey(i)}},true);
-function decorAhud(){if(!ahudC)return;allies.forEach((a,i)=>{const r=ahudC.children[i];if(!r||r.dataset.id!==a.id)return;let b=r.querySelector('.umb');const show=(a.lv||1)>=60&&ULT[a.id];
-  if(!b){b=document.createElement('button');b.type='button';b.className='umb';b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const id=b.dataset.id;if(e.target.closest('.uk')&&umOf(id)==='manual'){allyUltKey(allies.findIndex(q=>q.id===id));return}STA.um[id]=umOf(id)==='manual'?'auto':'manual';say(ALLY_DEF[id].name+' 的必殺改為'+(STA.um[id]==='manual'?'手動（按 '+'IOP'[allies.findIndex(q=>q.id===id)]+' 或點這裡施放）':'自動施放'));sfx('ui');b._k=''});r.appendChild(b)}
+function decorAhud(){if(!ahudC)return;allies.forEach((a,i)=>{const r=ahudC.children[i];if(!r||r.dataset.id!==a.id)return;let b=r.querySelector('.umb');const show=(a.lv||1)>=60&&ULT[a.id]&&umOf(a.id)==='manual';
+  if(!b){b=document.createElement('button');b.type='button';b.className='umb';b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const id=b.dataset.id;allyUltKey(allies.findIndex(q=>q.id===id))});r.appendChild(b)}
   b.dataset.id=a.id;b.style.display=show?'':'none';if(!show)return;const m=umOf(a.id)==='manual',rdy=!(a.sk3T>0)&&a.mp>=ULT[a.id].mp&&!(a.ko>0),k=m+'|'+rdy+'|'+i;if(b._k===k)return;b._k=k;
-  b.className='umb'+(m?' man':'')+(m&&rdy?' rdy':'');b.innerHTML=m?`<span class="uk">${'IOP'[i]}</span>手動`:'自動'})}
+  b.className='umb'+(m?' man':'')+(m&&rdy?' rdy':'');b.innerHTML=`<span class="uk">${'IOP'[i]}</span>必殺`})}
 setInterval(decorAhud,150);
 /* --- 新手說明 --- */
 function showTutorial(){const mob=matchMedia('(pointer:coarse)').matches;const el=document.getElementById('tut');
   el.innerHTML=`<div class="tbox"><h3>歡迎來到灰燼村，${escH(PNAME)}！</h3>
-  <div class="tcols"><section><h4>🎮 操作方式</h4>${mob?`<ul><li><b>移動</b>：在畫面上拖曳出搖桿</li><li><b>攻擊／交談</b>：右下「攻」</li><li><b>技能</b>：按住技能鍵蓄力，放開施放</li><li><b>必殺</b>：Lv60 後出現綠色「必殺」鍵</li><li><b>隊友必殺</b>：左側隊友欄的「自動／手動」可切換，手動時點它施放</li><li><b>聊天</b>：聊天框右上「💬 聊天」</li></ul>`:
-  `<table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr><tr><td>一般攻擊／交談</td><td><kbd>J</kbd>（自動鎖定最近的敵人）</td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友設為手動時）</td></tr><tr><td>角色／背包／隊伍</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>G</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定</td><td><kbd>Esc</kbd></td></tr></table>`}</section>
+  <div class="tcols"><section><h4>🎮 操作方式</h4>${mob?`<ul><li><b>移動</b>：在畫面上拖曳出搖桿</li><li><b>攻擊／交談</b>：右下「攻」</li><li><b>技能</b>：按住技能鍵蓄力，放開施放</li><li><b>必殺</b>：Lv60 後出現綠色「必殺」鍵</li><li><b>隊友必殺</b>：在「技能」視窗切換自動／手動，手動時點左側隊友欄的必殺鈕施放</li><li><b>聊天</b>：聊天框右上「💬 聊天」</li></ul>`:
+  `<table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr><tr><td>一般攻擊／交談</td><td><kbd>J</kbd>（自動鎖定最近的敵人）</td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友設為手動時）</td></tr><tr><td>角色／背包／裝備／技能／隊伍</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>E</kbd>／<kbd>H</kbd>／<kbd>G</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定</td><td><kbd>Esc</kbd></td></tr></table>`}</section>
   <section><h4>🧭 遊玩方向</h4><ol><li>到村莊<b>最西邊的英雄祭壇</b>，花 500 G 召喚第一位隊友（最多可帶 3 位）。</li><li>往<b>東邊的石門</b>進入地下城，一層一層往下打，擊倒魔王就能解鎖下一層。</li><li>共四章、40 層，每章第 10 層是大魔王。Lv5、30、60 會學會新技能。</li><li>打到的素材可以賣給<b>商人</b>換金幣，或拿到<b>英雄祝福</b>換永久能力。</li><li>廣場右側的<b>排行榜</b>可以和其他玩家比進度。主角倒下時可以選擇在魔王房門口重生繼續挑戰，或退出地下城。</li></ol></section></div>
   <div class="tact"><button type="button" id="tutOk">開始冒險！</button></div><p class="tnote">之後可以在「設定 → 其他 → 遊戲說明」再看一次</p></div>`;
   el.hidden=false;menuOpen='tut';document.getElementById('tutOk').onclick=()=>{el.hidden=true;menuOpen=false;STA.tutDone=1;cloudSave();try{wrap.focus({preventScroll:true})}catch(_){}}}
@@ -3195,8 +3214,77 @@ function drawSig(){if(scene!=='dungeon')return;ctx.save();for(const e of SIGE){i
   ctx.restore();ctx.globalAlpha=1}
 function drawSigBanner(){if(!SIGBAN)return;const t=SIGBAN.t,a=t<.2?t/.2:t>1.6?Math.max(0,(2-t)/.4):1;ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.font='900 26px "Noto Sans TC",sans-serif';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.8)';const y=VH*.26;ctx.strokeText('「'+SIGBAN.txt+'」',VW/2,y);ctx.fillStyle=SIGBAN.col;ctx.fillText('「'+SIGBAN.txt+'」',VW/2,y);ctx.restore()}
 
+
+/* ===== 介面整合：裝備（四人）、技能（四人）、隊伍（站位）、角色外觀 ===== */
+const heroFace=()=>{try{return document.getElementById('face').toDataURL()}catch(e){return ''}};
+const mEq=i=>i<0?pl.eq:aeqArr()[i];
+const mName=i=>i<0?PNAME:ALLY_DEF[pl.party[i]].name;
+let gSel={i:-1,k:'weapon'},gMsg='';
+function heroDelta(k,id){const now=derive(totals()),nx=deriveWith(k,id);const out=[['atk','攻'],['matk','魔攻'],['def','防'],['max','HP'],['maxMp','MP'],['spd','速']].map(([q,l])=>{const v=Math.round(nx[q]-now[q]);return v?`<em class="${v>0?'up':'dn'}">${l}${v>0?'▲':'▼'}${Math.abs(v)}</em>`:''}).join('');return out||'<em class="eq0">不變</em>'}
+function rGear(){if(gSel.i>=0&&!pl.party[gSel.i])gSel={i:-1,k:gSel.k};const{i:si,k:sk}=gSel;const A=aeqArr(),stl=it=>['atk','def','str','vit','int','agi','mp'].filter(q=>ITEMS[it][q]).map(q=>`${STN2[q]} ${itemStat(it,q)}`).join('・');
+  const row=i=>{if(i>=0&&!pl.party[i])return `<div class="aeA empty"><small>支援隊友 ${i+1}（空）</small></div>`;const E=mEq(i);let img,sub;
+    if(i<0){const d=derive(totals());img=heroFace();sub=`攻 ${d.atk}　魔攻 ${d.matk}　防 ${d.def}　HP ${d.max}`}else{const id=pl.party[i],a=allies.find(q=>q.id===id);img=ALLY_SRC[id][2];sub=`攻 ${a?Math.round(a.atk):'-'}　防 ${a?a.def:'-'}　HP ${a?a.max:'-'}　MP ${a?a.maxMp:'-'}`}
+    return `<button class="aeA${i===si?' on':''}" data-act="gsel" data-v="${i}"><img src="${img}" alt=""><div class="aeAi"><b>${mName(i)} <small>Lv ${i<0?pl.lv:ALLY_LV[pl.party[i]].lv}</small></b><span>${sub}</span><span class="aeAe">${Object.keys(SLOTN).map(k=>E[k]&&ITEMS[E[k]]?itemIco(E[k]):`<i class="aeX">—</i>`).join('')}</span></div></button>`};
+  const E=mEq(si),cur=E[sk];
+  const tabs=`<div class="aeT">${Object.keys(SLOTN).map(k=>`<button class="${k===sk?'on':''}" data-act="gslot" data-v="${k}">${SLOTN[k]}</button>`).join('')}</div>`;
+  const now=`<div class="aeNow"><small>目前${SLOTN[sk]}</small>${cur&&ITEMS[cur]?`<div>${itemTag(cur)}<span>${stl(cur)}${enhAf(cur)?`　✦ ${AFX[enhAf(cur)]}`:''}</span></div><button data-act="goff">卸下</button>`:'<div><em>（未裝備）</em></div>'}</div>`;
+  const L=pl.bag.filter(x=>ITEMS[x]&&ITEMS[x].slot===sk&&x!==cur).sort((x,y)=>itemVal(y)-itemVal(x));
+  const list=`<div class="aeList">`+(L.length?L.map(x=>{const u=allyUsing(x),me=Object.values(pl.eq).includes(x),tag=me?PNAME+' 使用中':u>=0?(ALLY_DEF[pl.party[u]]?.name||'隊友')+' 使用中':'';
+    return `<div class="aeI"><div class="aeIn">${itemTag(x)}${tag?`<u>${tag}</u>`:''}<small>${stl(x)}${enhAf(x)?`　✦ ${AFX[enhAf(x)]}`:''}</small></div><div class="aqd">${si<0?heroDelta(sk,x):aeqDelta(si,sk,x)}</div><button data-act="gset" data-v="${x}">裝備</button></div>`}).join(''):`<p class="hint2">背包裡沒有其他${SLOTN[sk]}</p>`)+`</div>`;
+  return `<div class="aeW">${'<div class="aeL">'+[-1,0,1,2].map(row).join('')+'</div>'}<div class="aeR"><div class="aeRh"><b>${mName(si)} 的裝備</b>${gMsg?`<span class="aeqm">${gMsg}</span>`:''}</div>${tabs}${now}${list}</div></div>`}
+MENUS.gear={title:'裝備',tabs:['隊伍裝備'],r:[rGear]};
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='gear')return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==='gsel'){gSel={i:+v,k:gSel.k};gMsg=''}else if(a==='gslot'){gSel.k=v;gMsg=''}
+  else if(a==='gset'){const{i,k}=gSel;if(allyUsing(v)>=0)allyUnequipId(v);for(const s in pl.eq)if(pl.eq[s]===v)pl.eq[s]=null;if(i<0)pl.eq[k]=v;else aeqArr()[i][k]=v;recalc(false);aeqRefresh();gMsg=`${mName(i)} 裝備了 ${ITEMS[v].name}`;sfx('level')}
+  else if(a==='goff'){const{i,k}=gSel;mEq(i)[k]=null;recalc(false);aeqRefresh();gMsg='已卸下，放回背包';sfx('ui')}else return;cloudSave();renderMenu()});
+/* 技能（四人） */
+function rSkill4(){const col=(img,name,sub,boxes,foot)=>`<div class="s4c"><div class="pch"><img src="${img}" alt=""><div><b>${name}</b><small>${sub}</small></div></div><div class="psk">${boxes}</div>${foot||''}</div>`;
+  const box=(n,t,meta,on,tip,extra)=>`<div class="${on?'':'off'}" title="${(tip||'').replace(/"/g,'&quot;')}"><b>${n}</b>${meta?`<em>${meta}</em>`:''}<small>${t}</small>${extra||''}</div>`;
+  const hero=Object.entries(SKILLS).map(([id,S])=>{const ok=!S.locked&&pl.lv>=S.lv,k=pl.slot[0]===id?'K':pl.slot[1]===id?'L':'';return box(S.name,(S.desc.split('：')[0]||'').slice(0,20)+`・MP ${S.mp}・冷卻 ${S.cd}s`,ok?(k?'按 '+k:''):'Lv'+S.lv,ok,S.desc,ok?`<span class="s4k"><button data-act="s4slot" data-v="0:${id}" ${pl.slot[0]===id?'disabled':''}>K</button><button data-act="s4slot" data-v="1:${id}" ${pl.slot[1]===id?'disabled':''}>L</button></span>`:'')}).join('')+box('★'+ULT.me.n,(ULT.me.d.split('：')[0]||'').slice(0,20)+`・MP ${ULT.me.mp}`,pl.lv>=60?'按 U':'Lv60',pl.lv>=60,ULT.me.d);
+  let html=col(heroFace(),PNAME,'隊長・Lv '+pl.lv,hero);
+  for(let i=0;i<3;i++){const id=pl.party[i];if(!id){html+=`<div class="s4c empty"><small>支援隊友 ${i+1}（空）</small></div>`;continue}const D=ALLY_DEF[id],lv=ALLY_LV[id].lv,H=SKSH[id]||['','','',''],U=ULT[id],m=umOf(id)==='manual';
+    const bx=box(D.skill,H[1],'',1,D.desc)+box(SK2[id]?.n||'',H[2],lv>=30?'':'Lv30',lv>=30,SK2[id]?.d)+box('★'+(U?.n||''),H[3],lv>=60?'按 '+'IOP'[i]:'Lv60',lv>=60,U?.d);
+    const foot=`<div class="s4m"><span>必殺</span><button data-act="s4um" data-v="${id}" class="${m?'':'on'}" ${lv>=60?'':'disabled'}>自動</button><button data-act="s4um" data-v="${id}" class="${m?'on':''}" ${lv>=60?'':'disabled'}>手動（${'IOP'[i]}）</button></div>`;
+    html+=col(ALLY_SRC[id][2],D.name,(H[0]||'')+'・Lv '+lv,bx,foot)}
+  return `<div class="s4w">${html}</div><p class="hint2 s4n">游標停在技能上可看完整說明。必殺設為「手動」時，在地下城按 I／O／P 施放。</p>`}
+MENUS.skill={title:'技能',tabs:['隊伍技能'],r:[rSkill4]};
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='skill')return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==='s4slot'){const[k,id]=v.split(':');const o=1-(+k);if(pl.slot[o]===id)pl.slot[o]=pl.slot[+k];pl.slot[+k]=id;updateSkillBtns();sfx('ui')}
+  else if(a==='s4um'){STA.um=STA.um||{};STA.um[v]=umOf(v)==='manual'?'auto':'manual';say(ALLY_DEF[v].name+' 的必殺改為'+(STA.um[v]==='manual'?'手動':'自動施放'));sfx('ui')}else return;cloudSave();renderMenu()});
+/* 隊伍（站位與替換） */
+let pSel=null,pMsg='';
+function rParty4(){const town=inTown(),free=ROSTER.filter(r=>pl.owned.includes(r)&&!pl.party.includes(r));
+  const row=i=>{if(i<0){const d=derive(totals());return `<div class="ptA lead"><span class="ptN">隊長</span><img src="${heroFace()}" alt=""><div class="aeAi"><b>${PNAME} <small>Lv ${pl.lv}</small></b><span>HP ${d.max}・MP ${d.maxMp}</span></div></div>`}
+    const id=pl.party[i];if(!id)return `<button class="ptA empty${pSel===i?' on':''}" data-act="ptsel" data-v="${i}"><span class="ptN">${i+1}</span><div class="aeAi"><b>（空位）</b><span>${free.length?'點這裡，再點右邊的隊友加入':'沒有待機的隊友'}</span></div></button>`;
+    const D=ALLY_DEF[id],a=allies.find(q=>q.id===id),H=SKSH[id]||[''];
+    return `<div class="ptA${pSel===i?' on':''}"><button class="ptMain" data-act="ptsel" data-v="${i}"><span class="ptN">${i+1}</span><img src="${ALLY_SRC[id][2]}" alt=""><div class="aeAi"><b>${D.name} <small>${H[0]}・Lv ${ALLY_LV[id].lv}</small></b><span>${a?(a.ko>0?'倒下中':'HP '+a.max+'・MP '+a.maxMp):''}</span></div></button><div class="ptOps"><button data-act="ptup" data-v="${i}" ${i>0&&town?'':'disabled'} title="往前">▲</button><button data-act="ptdn" data-v="${i}" ${i<2&&town?'':'disabled'} title="往後">▼</button><button data-act="ptout" data-v="${i}" ${town?'':'disabled'}>離隊</button></div></div>`};
+  const idle=`<div class="ptIdle">${free.length?free.map(id=>{const D=ALLY_DEF[id],H=SKSH[id]||[''];return `<button class="ptI" data-act="ptin" data-v="${id}" ${town?'':'disabled'}><img src="${ALLY_SRC[id][2]}" alt=""><b>${D.name}</b><small>${H[0]}・Lv ${ALLY_LV[id].lv}</small></button>`}).join(''):`<p class="hint2">${pl.owned.length?'所有隊友都在隊伍裡':'到英雄祭壇召喚隊友'}</p>`}</div>`;
+  const tip=!town?'<b style="color:#ffb080">目前不在灰燼村，回到村子才能調整隊伍。</b>':pSel!==null?`已選擇第 ${pSel+1} 位，點右邊的待機隊友替換${pl.party[pSel]?'（裝備會轉移給新隊友）':''}。`:'先點左邊的隊伍位置，再點右邊的待機隊友就能替換；▲▼ 調整站位（裝備跟著人走）。';
+  return `<p class="lead ptTip">${tip}${pMsg?` <span class="aeqm">${pMsg}</span>`:''}</p><div class="ptW"><div class="ptL"><h4>出戰隊伍</h4>${[-1,0,1,2].map(row).join('')}</div><div class="ptR"><h4>待機隊友（${free.length}）</h4>${idle}</div></div>`}
+MENUS.party={title:'隊伍',tabs:['隊伍站位'],r:[rParty4]};
+function openPartyMenu(){pSel=null;pMsg='';openMenu('party')}
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='party')return;const a=b.dataset.act,v=b.dataset.v;if(!/^pt/.test(a))return;if(!inTown()&&a!=='ptsel')return;pMsg='';const A=aeqArr();
+  if(a==='ptsel'){pSel=pSel===+v?null:+v}
+  else if(a==='ptin'){let i=pSel;if(i===null)i=pl.party.findIndex(x=>!x);if(i<0||i===null){pMsg='請先點左邊要替換的位置';renderMenu();return}const old=pl.party[i];pl.party[i]=v;pMsg=old?`${ALLY_DEF[old].name} ↔ ${ALLY_DEF[v].name}`:`${ALLY_DEF[v].name} 加入隊伍`;pSel=null;syncParty();aeqRefresh();sfx('level')}
+  else if(a==='ptup'||a==='ptdn'){const i=+v,j=a==='ptup'?i-1:i+1;if(j<0||j>2)return;[pl.party[i],pl.party[j]]=[pl.party[j],pl.party[i]];[A[i],A[j]]=[A[j],A[i]];pSel=pSel===i?j:pSel;syncParty();aeqRefresh();sfx('ui')}
+  else if(a==='ptout'){const i=+v;pMsg=`${ALLY_DEF[pl.party[i]].name} 離隊，裝備已放回背包`;pl.party[i]=null;A[i]={};if(pSel===i)pSel=null;syncParty();sfx('ui')}else return;cloudSave();renderMenu()});
+/* 角色：外觀動畫與開心表情 */
+let chAnim=0;
+function chPrevDraw(){const c=document.getElementById('chCv');if(!c||menuOpen!=='char'){return}const C=pl.custom||DEFAULT_HERO;if(!C)return;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);chAnim++;
+  const dirs=['down','right','up','left'],d=dirs[Math.floor(chAnim/24)%4],fr=C.dirs[d],im=fr[Math.floor(chAnim/4)%fr.length]||fr[0],sc=Math.min((c.width-10)/im.width,(c.height-40)/im.height);
+  const w=im.width*sc,h=im.height*sc,x=(c.width-w)/2,y=c.height-h-8;g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(c.width/2,c.height-10,w*.4,6,0,0,7);g.fill();if(fullClear()){g.fillStyle='rgba(255,210,100,.18)';g.beginPath();g.ellipse(c.width/2,c.height-h/2-8,w*.7,h*.55,0,0,7);g.fill()}g.drawImage(im,x,y,w,h);
+  if(pl.emote&&pl.emote.t>0){const k=pl.emote.t,b=Math.sin(k*10)*3;g.font='30px serif';g.textAlign='center';g.globalAlpha=Math.min(1,k);g.fillText(pl.emote.e,c.width/2+w*.3,y+18+b);g.globalAlpha=1}}
+setInterval(chPrevDraw,50);
+const EMO=['😄','😆','🥳','😎','✨'];
+function heroEmote(){pl.emote={t:2.2,e:EMO[Math.random()*EMO.length|0]}}
+function drawEmote(){if(!pl.emote||pl.emote.t<=0)return;const X=Math.round(pl.x)-camX,Y=Math.round(pl.y)-camY-((pl.custom&&pl.custom.h)||46)-26,k=pl.emote.t;ctx.save();ctx.globalAlpha=Math.min(1,k*2);ctx.font='22px serif';ctx.textAlign='center';ctx.fillText(pl.emote.e,X,Y+Math.sin(k*9)*3-(2.2-k)*6);ctx.restore()}
+
+MENUS.char={title:'角色',tabs:['數值'],r:[()=>`<div class="chw"><div class="chv"><canvas id="chCv" width="130" height="200"></canvas><b>${PNAME}</b><small>Lv ${pl.lv}${fullClear()?'・全破英雄':''}</small></div><div>${rStats()}</div></div>`]};
+MENUS.bag={title:'背包',tabs:['素材'],r:[rMats]};
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v6.6','2026/12/03',['新增「裝備」按鈕（E）：左邊四人由上到下，右邊直接比較數值並替主角或隊友換裝','新增「技能」按鈕（H）：一次看四個人的技能，隊友必殺的自動／手動改在這裡設定，主畫面不再顯示切換鈕','「隊伍」改為站位調整：左邊出戰隊伍（▲▼ 調整順序），右邊待機隊友，點選即可替換','「角色」視窗左側顯示角色外觀動畫，確認分配點數時角色頭上會冒出開心的表情','「背包」只保留素材']],
  ['v6.5','2026/12/03',['隊伍編成：12 格技能統一大小，替換／離隊按鈕統一對齊在底部','隊友裝備重新設計：左邊由上到下列出隊友，右邊選擇武器／防具／飾品並直接比較數值變化']],
  ['v6.4','2026/12/03',['角色的技能視窗改成三欄並排，不用再上下滑動','隊伍編成卡片會顯示每位隊友的三個技能與簡短介紹（游標停留可看完整說明）','修正手機橫向時視窗分頁不見的問題（例如角色→技能、隊伍→隊友裝備）']],
  ['v6.3','2026/12/03',['阿瑜改為坦克定位：生命 ×1.6、防禦大幅提高、受到傷害 -25%','阿瑜會挑釁敵人：每 3 秒自動挑釁身邊的小怪；「瑜祥拳」命中時挑釁目標與周圍敵人（魔王 2.5 秒），被挑釁的敵人會改打阿瑜','阿瑜攻擊力略降（×0.85）']],

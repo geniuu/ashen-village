@@ -595,6 +595,10 @@ footer{color:var(--mute);font-size:13px}
 #exitDlg .dbt{display:flex;gap:12px;justify-content:center;margin-top:16px}#exitDlg button{min-width:130px;height:40px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff}#exitDlg button.pri{background:linear-gradient(180deg,#e0603a,#a83a20);border-color:#ffa080}
 .cm.old{opacity:.6}
 .cm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;word-break:break-word}
+#autoA{position:absolute;right:30px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 160px);width:58px;height:40px;padding:0;border-radius:12px;pointer-events:auto;cursor:pointer;font:800 11px/1.15 "Noto Sans TC",sans-serif;color:#d8ccb4;background:rgba(8,10,20,.82);border:1px solid rgba(236,226,204,.45);box-shadow:0 0 0 3px rgba(6,8,16,.4)}
+#autoA.on{color:#1a1208;background:linear-gradient(180deg,#ffd870,#e09a30);border-color:#fff0b0;box-shadow:0 0 0 3px rgba(6,8,16,.4),0 0 14px rgba(255,200,90,.7);animation:autoP 1.6s ease-in-out infinite}@keyframes autoP{50%{box-shadow:0 0 0 3px rgba(6,8,16,.4),0 0 22px rgba(255,210,110,.95)}}
+.pad.left #autoA{right:auto;left:30px}
+@media (max-height:500px){#autoA{right:182px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 12px);width:50px;height:38px;font-size:10.5px}.pad.left #autoA{right:auto;left:182px}}
 </style>
 </head>
 <body>
@@ -614,16 +618,16 @@ footer{color:var(--mute);font-size:13px}
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
-  <div class="keys" id="keys">移動 <b>WASD</b>　攻擊 <b>J</b>　技能 <b>K</b>/<b>L</b>　必殺 <b>U</b>　隊友必殺 <b>I</b>/<b>O</b>/<b>P</b>　角色 <b>C</b>　背包 <b>B</b>　裝備 <b>E</b>　技能 <b>H</b>　隊伍 <b>G</b>　聊天 <b>Enter</b></div>
+  <div class="keys" id="keys">移動 <b>WASD</b>　攻擊 <b>J</b>　技能 <b>K</b>/<b>L</b>　必殺 <b>U</b>　自動攻擊 <b>R</b>　隊友必殺 <b>I</b>/<b>O</b>/<b>P</b>　角色 <b>C</b>　背包 <b>B</b>　裝備 <b>E</b>　技能 <b>H</b>　隊伍 <b>G</b>　聊天 <b>Enter</b></div>
   <div id="joy" hidden><i></i></div>
-  <div class="pad"><button class="sk" id="sk1" aria-label="技能 1"></button><button class="sk" id="sk2" aria-label="技能 2"></button><button class="sk" id="sk3" aria-label="必殺技" hidden>必殺</button><button id="atk" aria-label="攻擊或交談">攻</button></div>
+  <div class="pad"><button class="sk" id="sk1" aria-label="技能 1"></button><button class="sk" id="sk2" aria-label="技能 2"></button><button class="sk" id="sk3" aria-label="必殺技" hidden>必殺</button><button id="atk" aria-label="攻擊或交談">攻</button><button id="autoA" aria-pressed="false" title="自動攻擊（R）">自動<br>攻擊</button></div>
   <div id="menu" hidden><div class="mp" role="dialog" aria-labelledby="mT"><div class="mh"><h3 id="mT"></h3><button id="mX" aria-label="關閉選單">✕</button></div><nav class="mtabs" id="mTabs" role="tablist"></nav><div class="mb" id="mB"></div></div></div>
   <div id="dlg" hidden><canvas id="dface" width="56" height="56"></canvas><div class="dtx"><b id="dn"></b><p id="dt"></p></div><i>▼</i></div>
 </section>
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v7.6"></script>
+<script src="net.js?v=v7.7"></script>
 <script>
 {
 const GX=840,RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
@@ -1071,6 +1075,7 @@ function update(dtm){
   pl.walk=pl.moving?pl.walk+dtm:0;pl.inv=Math.max(0,pl.inv-dtm);pl.calm+=dtm;pl.mp=Math.min(pl.maxMp,pl.mp+dtm*(scene==='village'&&pl.x<RX(450)*F?4:.2)*(1+AF('mpreg')));for(const k in pl.cds)pl.cds[k]=Math.max(0,pl.cds[k]-dtm*(1+.25*AF('cdr')));updCdBtns();if(pl.calm>3&&pl.hp<pl.max)pl.hp=Math.min(pl.max,pl.hp+dtm*(scene==='village'&&pl.x<RX(450)*F?16:2));pl.ghost=pl.ghost>pl.hp?Math.max(pl.hp,pl.ghost-dtm*40):pl.hp;for(const s of slimes)s.ghost=s.ghost>s.hp?Math.max(s.hp,s.ghost-dtm*25):s.hp;
   near=null;let best=40;sceneInteract();if(scene==='village')for(const n of NPCS){const d=Math.hypot(n.x-pl.x,n.y-pl.y);if(d<best){best=d;near=n}}
   ab.textContent=near?'談':nearAct?nearAct.l:'攻';ab.classList.toggle('talk',!!(near||nearAct));
+  if(SET.autoAtk&&scene==='dungeon'&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false}
   if(actQ&&pl.atk<=0&&!charge){if(near){openTalk(near);actQ=false;return}if(doInteract()){actQ=false;return}pl.atk=ATK;pl.shot=0;const viaM=actMouse;actMouse=false;const T0=viaM?pickTargetR(ATK_RANGE):nearestFoe(ATK_RANGE);if(!T0&&viaM&&mouseAim&&time-mouseAim.t<4){const dx=mouseAim.x-pl.x,dy=mouseAim.y-pl.y;pl.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}if(T0)pl.dir=Math.abs(T0.x-pl.x)>Math.abs(T0.y-pl.y)?(T0.x>pl.x?'right':'left'):(T0.y>pl.y?'down':'up');pl.shotT=T0;engage(null)}actQ=false;
   if(pl.atk>0){pl.atk-=dtm;const p=1-Math.max(0,pl.atk)/ATK;if(p>.3&&!pl.shot){pl.shot=1;fireShot(pl.shotT)}}
   updateShots(dtm);
@@ -1618,7 +1623,7 @@ updateSkillBtns();
 sk1.addEventListener('pointerdown',e=>{startCharge(0);e.preventDefault()});for(const ev of['pointerup','pointercancel','pointerleave'])sk1.addEventListener(ev,()=>releaseCharge(0));sk2.addEventListener('pointerdown',e=>{startCharge(1);e.preventDefault()});for(const ev of['pointerup','pointercancel','pointerleave'])sk2.addEventListener(ev,()=>releaseCharge(1));
 addEventListener('keydown',e=>{if(netBlk())return;
   const cc=codeOf(e);if(cc==='Escape'){menuOpen?closeMenu():openMenu('set');e.preventDefault();return}
-  if(cc==='KeyC'){menuOpen==='char'?closeMenu():openMenu('char');return}if(cc==='KeyB'){menuOpen==='bag'?closeMenu():openMenu('bag');return}if(e.code==='KeyG'){menuOpen==='party'?closeMenu():openMenu('party');return}if(cc==='KeyE'){menuOpen==='gear'?closeMenu():openMenu('gear');return}if(cc==='KeyH'){menuOpen==='skill'?closeMenu():openMenu('skill');return}
+  if(cc==='KeyC'){menuOpen==='char'?closeMenu():openMenu('char');return}if(cc==='KeyB'){menuOpen==='bag'?closeMenu():openMenu('bag');return}if(cc==='KeyR'&&!e.repeat){toggleAutoAtk();return}if(e.code==='KeyG'){menuOpen==='party'?closeMenu():openMenu('party');return}if(cc==='KeyE'){menuOpen==='gear'?closeMenu():openMenu('gear');return}if(cc==='KeyH'){menuOpen==='skill'?closeMenu():openMenu('skill');return}
   if(menuOpen)return;if(cc==='KeyK'&&!e.repeat)startCharge(0);if(cc==='KeyL'&&!e.repeat)startCharge(1)});
 addEventListener('keyup',e=>{const cc=codeOf(e);if(cc==='KeyK')releaseCharge(0);if(cc==='KeyL')releaseCharge(1)});
 applySet();
@@ -3311,8 +3316,15 @@ MENUS.bag={title:'背包',tabs:['素材'],r:[rMats]};
    document.getElementById('exYes').onclick=()=>{close();exitDungeon(false);setTimeout(()=>{try{cloudSave()}catch(_){}},1200)};document.getElementById('exNo').onclick=()=>{close();sfx('ui')}});
  addEventListener('keydown',e=>{if(!dlg.hidden&&e.key==='Escape'){e.stopImmediatePropagation();close()}},true)}
 
+
+/* 自動攻擊 */
+function toggleAutoAtk(v){SET.autoAtk=v===undefined?!SET.autoAtk:v;saveSet();syncAutoBtn();say(SET.autoAtk?'自動攻擊：開啟（地下城中會自動攻擊附近的敵人）':'自動攻擊：關閉');sfx('ui')}
+function syncAutoBtn(){const b=document.getElementById('autoA');if(!b)return;b.classList.toggle('on',!!SET.autoAtk);b.setAttribute('aria-pressed',SET.autoAtk?'true':'false')}
+{const b=document.getElementById('autoA');b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleAutoAtk()});syncAutoBtn()}
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v7.7','2026/12/03',['新增「自動攻擊」按鈕（攻擊鈕上方，或按 R）：開啟後在地下城會自動對附近視線內的敵人一般攻擊，設定會記住']],
  ['v7.6','2026/12/03',['修正在魔王房邊緣（貼牆、門口）倒下時被誤判成不在魔王房，沒有出現「繼續挑戰」按鈕']],
  ['v7.5','2026/12/03',['聊天訊息太長時會自動換行，不會再被截斷']],
  ['v7.4','2026/12/03',['鐵匠費用調降為十分之一：強化 +1～+5 分別為 1 萬／2 萬／3 萬／4 萬／5 萬 G（素材需求不變），打造詞條 1 萬 G']],

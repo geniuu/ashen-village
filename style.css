@@ -563,3 +563,27 @@ footer{color:var(--mute);font-size:13px}
 /* 背包：魔王素材金色字＋「王」標籤 */
 .eqi.bm .nm b,.bmn{color:#ffd34a!important;text-shadow:0 0 6px rgba(255,190,40,.55)}.eqi.bm .nm u{color:#ffe28a}
 .bmt{display:inline-block;font-style:normal;font-size:10.5px;font-weight:800;line-height:1;padding:2px 4px;margin-right:4px;border-radius:4px;background:linear-gradient(#ffe070,#e0a020);color:#3a2200;vertical-align:1px}
+
+/* ===== 手機直式版面（v9.0）：狀態列縮小、右上按鈕排成 4 欄兩列、小地圖下移 ===== */
+@media (orientation:portrait) and (max-width:600px){
+ .top{padding:max(6px,env(safe-area-inset-top)) 6px 0!important;gap:6px!important}
+ #hud{width:min(150px,40vw)!important;flex:none;padding:3px 8px 3px 3px!important;gap:5px!important}
+ #hud .dia{width:34px!important;height:34px!important}
+ #hud .nm{gap:4px!important}#hud .nm span{font-size:11px!important;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hud .nm em{font-size:9px!important;white-space:nowrap}
+ #hud .stat{grid-template-columns:20px auto minmax(0,1fr)!important;column-gap:3px!important}
+ #hud .stat label{font-size:7.5px!important}#hud .stat strong{font-size:10px!important;white-space:nowrap}#hud .stat small{font-size:7.5px!important;white-space:nowrap;overflow:hidden;text-overflow:clip}
+ #hud .ln{height:3px!important;margin:1px 0!important}
+ .top .btns{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;flex-direction:row!important;gap:4px!important;width:min(196px,54vw);flex:none}
+ .top .btns button{min-width:0!important;min-height:30px!important;height:30px;padding:0 2px!important;font-size:11px!important;letter-spacing:0!important;white-space:nowrap!important;overflow:visible;line-height:1}
+ .top .btns button.dot::after{width:7px!important;height:7px!important;top:-2px!important;right:-2px!important;border-width:1.5px!important}
+ #bExit{color:#ffd0c8!important}
+ #mapw{width:min(104px,28vw)!important;right:6px!important;top:calc(max(6px,env(safe-area-inset-top)) + 72px)!important}
+ .ahud{width:min(118px,32vw)!important;padding:2px 8px 2px 2px!important;gap:5px!important;font-size:9px!important}
+ .ahud canvas{width:30px!important;height:30px!important;align-self:center!important}
+ .ahud b{font-size:10px!important}.ahud b em{font-size:8px!important}.ahud span{font-size:8.5px!important}
+}
+/* 自動攻擊：圓形按鈕 */
+#autoA{width:56px!important;height:56px!important;border-radius:50%!important;font-size:11px!important;line-height:1.15!important}
+@media (max-height:500px){#autoA{width:48px!important;height:48px!important;font-size:10px!important}}
+#bExit .smx{display:none}@media (orientation:portrait) and (max-width:600px){#bExit .lgx{display:none}#bExit .smx{display:inline}}
+@media (orientation:portrait) and (max-width:600px){.chv{grid-template-columns:auto 1fr;align-items:center}.chv canvas{height:110px!important;width:auto!important}}

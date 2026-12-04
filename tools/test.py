@@ -62,7 +62,7 @@ async def trade(b):
     check(not ea and not eb,'沒有程式錯誤');await ctx.close()
 async def worldboss(b):
     print('[世界王]');pg,errs,ctx=await newpage(b,'andy80104s','管')
-    await pg.evaluate("__t.openLi()");await pg.wait_for_timeout(300);await pg.click('#mTabs button[data-v="3"]');await pg.fill('#wbH','60000');await pg.click('button[data-act=wbnow]');await pg.wait_for_timeout(400);await pg.keyboard.press('Escape');await pg.wait_for_timeout(4000)
+    await pg.evaluate("__t.openLi()");await pg.wait_for_timeout(300);await pg.click('#mTabs button[data-v="3"]');await pg.evaluate("document.querySelector('#mB .lidt').open=true");await pg.fill('#wbH','60000');await pg.click('button[data-act=wbnow]');await pg.wait_for_timeout(400);await pg.keyboard.press('Escape');await pg.wait_for_timeout(4000)
     await pg.evaluate("(()=>{__t.pl.x=800*__t.F-140;__t.pl.y=168*__t.F+70;__t.pl.max=__t.pl.hp=1e7})()");await pg.keyboard.press('r');await pg.wait_for_timeout(5000)
     s=await pg.evaluate("[!!__t.WBE,__t.WBS.hp]");check(s[0] and s[1]<60000,f'魔龍出現並受到傷害（血量 {s[1]}）')
     await pg.evaluate("NET.kvSet('wboss/hp',10)");await pg.wait_for_timeout(5000)

@@ -53,7 +53,7 @@ function drawWBArena(){if(scene!=='village')return;const X=WBX()-camX,Y=WBY()-ca
   ctx.globalAlpha=live?.55+.15*Math.sin(time*3):.22;if(im&&im.complete&&im.width){const w=WBA.rx*F*2.1,h=w*im.height/im.width*.62;ctx.drawImage(im,X-w/2,Y-h/2,w,h)}else{ctx.strokeStyle='#a060ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X,Y,WBA.rx*F,WBA.ry*F,0,0,7);ctx.stroke()}ctx.restore()}
 /* 世界王 HUD：血條、倒數、你的傷害與排名 */
 function wbHud(ph){const el=document.getElementById('wbHud');if(!el)return;let html='';const S=WBS;
-  if(ph==='sched')html=`<div class="wbn">🐉 <span class="wbsep">世界王 </span><b>${wbFmtT(S.start)}</b> 降臨<span class="wbsep">・倒數</span> <small>${wbCountdown(S.start-Date.now())}</small></div>`;
+  if(ph==='sched'&&S.start-Date.now()<=6e5)html=`<div class="wbn">🐉 <span class="wbsep">世界王 </span><b>${wbFmtT(S.start)}</b> 降臨<span class="wbsep">・倒數</span> <small>${wbCountdown(S.start-Date.now())}</small></div>`;
   else if(ph==='live'){if(scene!=='village')html=`<div class="wbn hot">🐉 世界王討伐中！回到村莊東北的龍之祭壇參戰</div>`;else{const R=wbRanks(),me=R.findIndex(e=>e.k===NET.me),hp=wbHpNow(),mx=S.max||1;
     html=`<div class="wbbar"><img class="wbi" src="img/wb/icon.webp" alt=""><div class="wbm"><div class="wbt"><b>深淵魔龍・尼德拉斯</b><span>${Math.ceil(hp).toLocaleString()} / ${mx.toLocaleString()}</span><em>⏱ ${wbClock((S.start+(S.dur||9e5)-Date.now())/1000)}</em></div><div class="wbg"><i style="width:${(hp/mx*100).toFixed(2)}%"></i></div>
       <div class="wbr">${R.slice(0,3).map((e,i)=>`<span>${['🥇','🥈','🥉'][i]} ${escH(e.n)} ${Math.round(e.d).toLocaleString()}</span>`).join('')}<span class="me">你：${me>=0?`第 ${me+1} 名・${Math.round(R[me].d).toLocaleString()}`:'尚未造成傷害'}</span></div></div></div>`}}

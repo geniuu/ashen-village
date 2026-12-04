@@ -2260,7 +2260,7 @@ function giveRw(type,n){STA.scr=STA.scr||{s:0,l:0};if(type==='g'){const g=n;pl.g
 let liMsg='';
 function rLiDaily(){const D=dailyInit();const all=D.t.every(t=>t.done);
   return `<div class="libox"><div class="lihd"><img src="${CN_FACE.li}" alt=""><div><b>阿瓈</b><p>「今天的 ${D.t.length} 項任務在這裡！全部完成還有額外驚喜喔～」</p></div></div>`+
-  D.t.map((t,i)=>{const p=taskProg(t),ok=p>=t.n,rw=t.rw==='s'?'祝福卷軸（小）':taskGold().toLocaleString()+' G';return `<div class="litk${t.done?' got':ok?' ok':''}"><span class="lin">${['🌸','🍀','⭐','🍄','🔥','💎','🌙','🎯','🪙','🌈','🧭'][i]||'✨'}</span><div class="lit"><b>${DTASK[t.k][0]} ${t.n.toLocaleString()}</b><i><em style="width:${(p/t.n*100).toFixed(0)}%"></em></i><small>${p.toLocaleString()} / ${t.n.toLocaleString()}　獎勵：${rw}</small></div><button data-act="litask" data-v="${i}" ${ok&&!t.done?'':'disabled'}>${t.done?'已領取':ok?'領取':'進行中'}</button></div>`}).join('')+
+  '<div class="litkg">'+D.t.map((t,i)=>{const p=taskProg(t),ok=p>=t.n,rw=t.rw==='s'?'祝福卷軸（小）':taskGold().toLocaleString()+' G';return `<div class="litk${t.done?' got':ok?' ok':''}"><span class="lin">${['🌸','🍀','⭐','🍄','🔥','💎','🌙','🎯','🪙','🌈','🧭'][i]||'✨'}</span><div class="lit"><b>${DTASK[t.k][0]} ${t.n.toLocaleString()}</b><i><em style="width:${(p/t.n*100).toFixed(0)}%"></em></i><small>${p.toLocaleString()} / ${t.n.toLocaleString()}・${rw.replace('祝福卷軸（小）','小卷軸')}</small></div><button data-act="litask" data-v="${i}" ${ok&&!t.done?'':'disabled'}>${t.done?'已領取':ok?'領取':'進行中'}</button></div>`}).join('')+'</div>'+
   `<div class="litk bonus${D.all?' got':all?' ok':''}"><span class="lin">🎁</span><div class="lit"><b>全部完成獎勵</b><small>祝福卷軸（大）×1</small></div><button data-act="liall" ${all&&!D.all?'':'disabled'}>${D.all?'已領取':all?'領取':'未完成'}</button></div>${liMsg?`<p class="limsg">${liMsg}</p>`:''}</div>`}
 function rLiLogin(){const D=dailyInit(),today=twDay(),canGet=D.last!==today,next=canGet?(D.last===twDay(-1)?D.streak%7+1:1):(D.streak-1)%7+1;
   return `<div class="libox"><p class="lih2">連續登入第 <b>${canGet?next:D.streak}</b> 天${canGet?'，今天的獎勵還沒領喔！':'，明天再來領下一份～'}</p><div class="lidays">`+
@@ -2698,7 +2698,7 @@ function drawWBArena(){if(scene!=='village')return;const X=WBX()-camX,Y=WBY()-ca
   ctx.globalAlpha=live?.55+.15*Math.sin(time*3):.22;if(im&&im.complete&&im.width){const w=WBA.rx*F*2.1,h=w*im.height/im.width*.62;ctx.drawImage(im,X-w/2,Y-h/2,w,h)}else{ctx.strokeStyle='#a060ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X,Y,WBA.rx*F,WBA.ry*F,0,0,7);ctx.stroke()}ctx.restore()}
 /* 世界王 HUD：血條、倒數、你的傷害與排名 */
 function wbHud(ph){const el=document.getElementById('wbHud');if(!el)return;let html='';const S=WBS;
-  if(ph==='sched')html=`<div class="wbn">🐉 <span class="wbsep">世界王 </span><b>${wbFmtT(S.start)}</b> 降臨<span class="wbsep">・倒數</span> <small>${wbCountdown(S.start-Date.now())}</small></div>`;
+  if(ph==='sched'&&S.start-Date.now()<=6e5)html=`<div class="wbn">🐉 <span class="wbsep">世界王 </span><b>${wbFmtT(S.start)}</b> 降臨<span class="wbsep">・倒數</span> <small>${wbCountdown(S.start-Date.now())}</small></div>`;
   else if(ph==='live'){if(scene!=='village')html=`<div class="wbn hot">🐉 世界王討伐中！回到村莊東北的龍之祭壇參戰</div>`;else{const R=wbRanks(),me=R.findIndex(e=>e.k===NET.me),hp=wbHpNow(),mx=S.max||1;
     html=`<div class="wbbar"><img class="wbi" src="img/wb/icon.webp" alt=""><div class="wbm"><div class="wbt"><b>深淵魔龍・尼德拉斯</b><span>${Math.ceil(hp).toLocaleString()} / ${mx.toLocaleString()}</span><em>⏱ ${wbClock((S.start+(S.dur||9e5)-Date.now())/1000)}</em></div><div class="wbg"><i style="width:${(hp/mx*100).toFixed(2)}%"></i></div>
       <div class="wbr">${R.slice(0,3).map((e,i)=>`<span>${['🥇','🥈','🥉'][i]} ${escH(e.n)} ${Math.round(e.d).toLocaleString()}</span>`).join('')}<span class="me">你：${me>=0?`第 ${me+1} 名・${Math.round(R[me].d).toLocaleString()}`:'尚未造成傷害'}</span></div></div></div>`}}
@@ -2907,6 +2907,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v9.9','2026/12/04',['阿瓈各分頁重新排版，電腦與手機都盡量不用上下滑動（每日任務改成卡片、每週日程改成七欄）','畫面上方的世界王倒數改成開打前 10 分鐘才顯示']],
  ['v9.8','2026/12/04',['每日活動：週一、四經驗 ×1.5，週二、五金幣 ×1.5，週三、六素材掉落率 ×1.5，週日三種全部 ×1.5；登入時會跳出今日活動公告，畫面右上也會顯示','噴水池前方新增信箱：可以收到信件與獎勵（金幣、祝福卷軸），有新信時信箱上會出現「!」','阿瓈改版：每週日程（活動加倍日與世界王時段）、登入獎勵、每日任務（增加到 10 項）','世界王改為每週固定時段自動開打']],
  ['v9.7','2026/12/04',['等級排行榜顯示每位玩家多久沒上線（在線中、幾分鐘／小時／天前上線）','地城魔王血量與攻擊力再調降為 90%（四個章節 1～10 層，含困難模式與挑戰）']],
  ['v9.6','2026/12/04',['魔王與召喚物恢復可以被擊退，但擊退不會把牠們推到牆邊；萬一還是被逼到牆邊，會瞬間回到魔王房中心，不再卡牆']],
@@ -3025,6 +3026,7 @@ function evLabel(list){return list.length===3?'經驗・金幣・素材 全部 �
 function evChip(){const L=evToday();return `<span class="evc" title="今日活動">${L.length===3?'🎉 全部 ×1.5':EV_DEF[L[0]].ic+' '+EV_DEF[L[0]].n.replace('素材掉落率','素材')+' ×1.5'}</span>`}
 
 /* --- 世界王每週排程 --- */
+let wbsOpen=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('lidt'))wbsOpen=e.target.open},true);
 let WBSCH=null,wbsUn=null,wbsDraft=null,wbsMsg='',wbAutoT=0;
 function wbSlotList(n=15){const C=WBSCH;if(!C||!C.on||!(C.days||[]).length||!/^\d\d:\d\d$/.test(C.time||''))return[];const[hh,mm]=C.time.split(':').map(Number),b=new Date(Date.now()+8*3600e3),out=[];
   for(let i=-1;i<n;i++){const t=Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate()+i,hh,mm)-8*3600e3;if(C.days.includes(new Date(t+8*3600e3).getUTCDay()))out.push(t)}return out}
@@ -3035,12 +3037,11 @@ function wbAuto(){if(!ONLINE||!NET.me||Date.now()<wbAutoT)return;wbAutoT=Date.no
   if(S&&S.id===id||busy(S))return;
   NET.kvTx('wboss',cur=>{if(cur&&(cur.id===id||busy(cur)))return;return wbAutoMake(st)}).catch(()=>{})}
 function rWbSched(){const C=WBSCH||{};if(!wbsDraft)wbsDraft={on:C.on!==false&&!!(C.days||[]).length,days:(C.days||[6]).slice(),time:C.time||'20:30',hp:C.hp||3000000,dur:C.dur||15};const D=wbsDraft,nx=wbNextSlot();
-  return `<div class="libox"><div class="lihd"><img src="img/wb/icon.webp" alt=""><div><b>世界王每週排程</b><p>目前：<b style="color:#ffd870">${wbSchedTxt(C)}</b>${nx&&C.on?`　下一場：${wbFmtT(nx)}`:''}</p></div></div>
-  <p class="hint2">勾選每週要開打的日子，所有日子都在同一時間（台灣時間）。時間到會自動開打，不用每次手動設定；玩家登入時也會看到預告。</p>
+  return `<div class="libox"><div class="lihd"><img src="img/wb/icon.webp" alt=""><div><b>世界王每週排程</b><p>勾選每週開打的日子，同一時間（台灣時間）自動開打。<br>目前：<b style="color:#ffd870">${wbSchedTxt(C)}</b>${nx&&C.on?`　下一場：${wbFmtT(nx)}`:''}</p></div></div>
   <div class="wsdays">${[1,2,3,4,5,6,0].map(d=>`<button data-act="wsday" data-v="${d}" class="${D.days.includes(d)?'on':''}">週${WDN[d]}</button>`).join('')}</div>
   <div class="wbadm"><label>開打時間<input id="wsT" type="time" value="${D.time}"></label><label>魔龍血量<input id="wsH" type="number" min="10000" step="100000" value="${D.hp}"></label><label>討伐時間（分鐘）<input id="wsD" type="number" min="3" max="120" value="${D.dur}"></label></div>
   <div class="svrow"><button data-act="wssave" class="pri">儲存排程並公告</button><button data-act="wsoff" ${C.on?'':'disabled'}>停用排程</button></div>${wbsMsg?`<p class="limsg">${wbsMsg}</p>`:''}
-  <h4 class="lih4">單場活動（臨時加開／立即開始）</h4>${rWbAdmin().replace(/^<div class="libox">/,'<div class="libox sub">')}</div>`}
+  <details class="lidt"${wbsOpen?' open':''}><summary>單場活動（臨時加開／立即開始）</summary>${rWbAdmin().replace(/^<div class="libox">/,'<div class="libox sub">')}</details></div>`}
 function wsSave(on){if(!isAdmin())return;const D=wbsDraft;if(on&&(!D.days.length||!/^\d\d:\d\d$/.test(D.time))){wbsMsg='❌ 請至少勾選一天並設定時間';renderMenu();return}
   const C={on:!!on,days:D.days.slice().sort(),time:D.time,hp:Math.max(10000,Math.round(D.hp||0)),dur:Math.min(120,Math.max(3,Math.round(D.dur||15)))};
   NET.kvSet('wbsched',C).then(()=>{WBSCH=C;wbsMsg=on?'✔ 已儲存：'+wbSchedTxt(C):'✔ 已停用每週排程';
@@ -3067,14 +3068,14 @@ function rMail(){const L=mailList(),un=mailUnread();STA.mailGot=STA.mailGot||{};
 MENUS.mail={title:'信箱',tabs:['信件'],r:[rMail]};
 function openMail(){mailMsg='';openMenu('mail');const c=document.querySelector('#mB .mbic');if(c){c.width=32;c.height=52;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(MAILB,0,0,32,52)}}
 function rMailAdmin(){if(!mailDraft)mailDraft={all:1,to:'',title:'',body:'',g:0,s:0,l:0,days:7};const D=mailDraft,sent=Object.values(MAILS||{}).filter(m=>m&&m.id).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,8);
-  return `<div class="libox"><p class="lih2">寄信給玩家，可以附上金幣和祝福卷軸。玩家到噴水池前的信箱領取，每封信每個帳號只能領一次。</p>
+  return `<div class="libox"><p class="lih2 mlhint">寄信給玩家，可以附上金幣和祝福卷軸。玩家到噴水池前的信箱領取，每封信每個帳號只能領一次。</p>
   <div class="wsdays"><button data-act="mlto" data-v="1" class="${D.all?'on':''}">全服玩家</button><button data-act="mlto" data-v="0" class="${D.all?'':'on'}">指定帳號</button></div>
   <div class="mladm">${D.all?'':`<label class="w2">收件帳號（登入用的帳號，多個用逗號分開）<input id="mlTo" value="${escH(D.to)}" placeholder="例如：andy80104s, abc123"></label>`}
-   <label class="w2">標題<input id="mlTi" maxlength="40" value="${escH(D.title)}" placeholder="例如：維修補償"></label>
-   <label class="w2">內容<textarea id="mlBo" maxlength="400" rows="3" placeholder="想對玩家說的話">${escH(D.body)}</textarea></label>
+   <label class="w2t">標題<input id="mlTi" maxlength="40" value="${escH(D.title)}" placeholder="例如：維修補償"></label>
+   <label class="w2">內容<textarea id="mlBo" maxlength="400" rows="2" placeholder="想對玩家說的話">${escH(D.body)}</textarea></label>
    <label>金幣<input id="mlG" type="number" min="0" step="1000" value="${D.g}"></label><label>小祝福卷軸<input id="mlS" type="number" min="0" max="99" value="${D.s}"></label><label>大祝福卷軸<input id="mlL" type="number" min="0" max="99" value="${D.l}"></label><label>有效天數<input id="mlD" type="number" min="1" max="60" value="${D.days}"></label></div>
   <div class="svrow"><button data-act="mlsend" class="pri">寄出信件</button></div>${mailAdmMsg?`<p class="limsg">${mailAdmMsg}</p>`:''}
-  ${sent.length?`<h4 class="lih4">最近寄出的信件</h4><div class="mll">${sent.map(m=>`<div class="mli"><span class="mlic">✉️</span><div class="mlt"><b>${escH(m.title||'')}</b><small>${m.t?wbFmtT(m.t):''}・${m.to&&m.to.length?'給 '+escH((m.toN||[]).join('、')||'指定帳號'):'全服'}</small><div class="mlrw">${mailRw(m).map(x=>`<span>${x}</span>`).join('')}</div></div><button data-act="mldel" data-v="${escH(m.id)}">刪除</button></div>`).join('')}</div>`:''}</div>`}
+  ${sent.length?`<details class="lidt"><summary>最近寄出的信件（${sent.length}）</summary><div class="mll">${sent.map(m=>`<div class="mli"><span class="mlic">✉️</span><div class="mlt"><b>${escH(m.title||'')}</b><small>${m.t?wbFmtT(m.t):''}・${m.to&&m.to.length?'給 '+escH((m.toN||[]).join('、')||'指定帳號'):'全服'}</small><div class="mlrw">${mailRw(m).map(x=>`<span>${x}</span>`).join('')}</div></div><button data-act="mldel" data-v="${escH(m.id)}">刪除</button></div>`).join('')}</div></details>`:''}</div>`}
 function mailSend(){const D=mailDraft;if(!isAdmin())return;if(!D.title.trim()){mailAdmMsg='❌ 請輸入標題';renderMenu();return}
   const names=D.all?[]:D.to.split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean);if(!D.all&&!names.length){mailAdmMsg='❌ 請輸入收件帳號';renderMenu();return}
   const id='m'+Date.now(),m={id,t:Date.now(),title:D.title.trim().slice(0,40),body:D.body.trim().slice(0,400),g:Math.max(0,Math.round(D.g||0)),s:Math.max(0,Math.round(D.s||0)),l:Math.max(0,Math.round(D.l||0)),exp:Date.now()+Math.max(1,Math.min(60,D.days||7))*864e5,by:PNAME};

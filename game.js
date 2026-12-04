@@ -2699,14 +2699,14 @@ function rWbAdmin(){const S=WBS,ph=wbPhase();if(!wbDraft){const t=new Date(Date.
   return `<div class="libox"><div class="lihd"><img src="img/wb/icon.webp" alt=""><div><b>世界王：深淵魔龍・尼德拉斯</b><p>狀態：${st}${S&&S.start&&ph!=='none'?`（${wbFmtT(S.start)} 開始，血量 ${(S.hp||0).toLocaleString()} / ${(S.max||0).toLocaleString()}）`:''}</p></div></div>
   <div class="wbadm"><label>開始時間（台灣時間）<input id="wbT" type="datetime-local" value="${wbDraft.dt}"></label><label>魔龍血量<input id="wbH" type="number" min="10000" step="100000" value="${wbDraft.hp}"></label><label>討伐時間（分鐘）<input id="wbD" type="number" min="3" max="120" value="${wbDraft.dur}"></label></div>
   <p class="hint2">血量參考：每位 Lv70 玩家（含隊友）每分鐘約可造成 10～30 萬傷害。設定後所有玩家會收到公告，時間一到魔龍就會出現在村莊東北的龍之祭壇。</p>
-  <div class="svrow"><button data-act="wbset">設定並發出公告</button><button data-act="wbnow">立即開始</button><button data-act="wbcancel" ${ph==='none'?'disabled':''}>取消活動</button></div>${wbAdmMsg?`<p class="limsg">${wbAdmMsg}</p>`:''}</div>`}
+  <div class="svrow"><button data-act="wbset">設定並發出公告</button><button data-act="wbnow">立即開始</button><button data-act="wbcancel" ${ph==='none'?'disabled':''}>取消活動</button></div>${wbAdmMsg?`<p class="limsg">${wbAdmMsg}</p>`:''}<p class="hint2">這台裝置的管理員代碼：<b style="user-select:all;-webkit-user-select:all">${escH((typeof NET.uid==='function'&&NET.uid())||'（本機測試模式）')}</b><br>每台手機、電腦（甚至不同瀏覽器）的代碼都不一樣；要在這台裝置設定世界王或用大聲公，請把這串代碼加到 Firebase 的 admins。</p></div>`}
 function wbTwToMs(v){const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v||'');if(!m)return NaN;return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])-8*3600e3}
 mB.addEventListener('input',e=>{if(!wbDraft)return;const t=e.target;if(t.id==='wbT')wbDraft.dt=t.value;else if(t.id==='wbH')wbDraft.hp=+t.value;else if(t.id==='wbD')wbDraft.dur=+t.value});
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='li'||!isAdmin())return;const a=b.dataset.act;if(!/^wb/.test(a))return;
   if(a==='wbcancel'){NET.kvUpd('wboss',{st:'cancel'});wbAdmMsg='已取消活動';NET.sendAnnounce('🐉 本次世界王討伐活動已取消').catch(()=>{});renderMenu();return}
   const hp=Math.max(10000,Math.round(wbDraft.hp||0)),dur=Math.min(120,Math.max(3,Math.round(wbDraft.dur||15)))*60e3,start=a==='wbnow'?Date.now()+3000:wbTwToMs(wbDraft.dt);
   if(!(start>Date.now()-60e3)){wbAdmMsg='❌ 開始時間要設定在未來';renderMenu();return}
-  const id='wb'+Date.now();NET.kvSet('wboss',{id,start,dur,hp,max:hp,st:'sched',by:PNAME}).then(()=>{wbAdmMsg=`✔ 已設定：${wbFmtT(start)} 開始`;renderMenu()}).catch(err=>{wbAdmMsg='❌ 設定失敗：'+(err&&err.message||err);renderMenu()});
+  const id='wb'+Date.now();NET.kvSet('wboss',{id,start,dur,hp,max:hp,st:'sched',by:PNAME}).then(()=>{wbAdmMsg=`✔ 已設定：${wbFmtT(start)} 開始`;renderMenu()}).catch(err=>{wbAdmMsg=/permission/i.test(String(err&&(err.code||err.message)))?'❌ 這台裝置還沒有管理員權限：請把下方「管理員代碼」加到 Firebase 的 admins（電腦上設定過的那台不受影響）':'❌ 設定失敗：'+(err&&err.message||err);renderMenu()});
   NET.sendAnnounce(a==='wbnow'?'🐉 世界王「深淵魔龍・尼德拉斯」現在降臨灰燼村東北的龍之祭壇！快回村一起討伐！':`🐉 世界王「深淵魔龍・尼德拉斯」將於 ${wbFmtT(start)} 降臨灰燼村東北的龍之祭壇，準時回村一起討伐！`).catch(()=>{});sfx('level')});
 
 
@@ -2888,6 +2888,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v9.3','2026/12/04',['世界王管理分頁顯示這台裝置的管理員代碼；權限不足時會說明要把代碼加到 Firebase']],
  ['v9.2','2026/12/04',['世界王預告：登入時（或活動剛公布時）會跳出預告視窗，顯示降臨時間與即時倒數；開打前 10 分鐘、1 分鐘再提醒一次；畫面上方的倒數不再限 24 小時內才顯示','手機打字時畫面不再放大或跑掉，聊天輸入列會貼在鍵盤上方，收起鍵盤自動歸位','手機上拖曳移動角色時，整個遊戲畫面不會再跟著上下滑動（視窗內的清單仍可正常捲動）']],
  ['v9.1','2026/12/04',['手機直式：畫面上方不再模糊；裝備視窗的隊員卡改兩欄，裝備圖示不再超出','服飾店價格按鈕文字不再被切掉','修正英雄祭壇低語出現亂碼','自動攻擊按鈕全平台縮小']],
  ['v9.0','2026/12/04',['手機直式版面優化：左上狀態列縮小不再被切到；右上按鈕排成兩列、文字不會超出按鈕（地城中「退出地城」縮成「退出」）；小地圖與隊友狀態縮小；角色視窗的人物縮小','自動攻擊按鈕改成圓形']],

@@ -17,3 +17,13 @@ const HELP={smith:['鐵匠鋪怎麼用？',['左邊選一件裝備（標「裝�
 function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.help[k]=1;const[t,L]=HELP[k],el=document.getElementById('helpTip');el.innerHTML=`<div class="htb"><b>💡 ${t}</b><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" id="helpOk">知道了</button></div>`;el.hidden=false;document.getElementById('helpOk').onclick=()=>{el.hidden=true;cloudSave()}}
 
 
+/* --- 手機鍵盤：畫面不縮放、不位移；聊天列跟著鍵盤上移，收起後歸位 --- */
+{const VV=window.visualViewport,chatEl=document.getElementById('chat');
+ const kbFix=()=>{if(window.scrollX||window.scrollY)window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
+   if(!VV)return;const kb=Math.max(0,Math.round(window.innerHeight-VV.height-VV.offsetTop));
+   chatEl.style.marginBottom=(chatEl.classList.contains('typing')&&kb>40)?kb+'px':''};
+ if(VV){VV.addEventListener('resize',kbFix);VV.addEventListener('scroll',kbFix)}
+ window.addEventListener('scroll',kbFix,{passive:true});
+ document.addEventListener('focusout',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))setTimeout(()=>{chatEl.style.marginBottom='';kbFix()},60)});
+ const canScroll=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el);if(/(auto|scroll)/.test(o.overflowY+o.overflowX)&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1))return true}return false};
+ document.addEventListener('touchmove',e=>{if(!canScroll(e.target))e.preventDefault()},{passive:false});}

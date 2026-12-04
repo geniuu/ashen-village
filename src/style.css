@@ -598,3 +598,10 @@ footer{color:var(--mute);font-size:13px}
  .aeAi b{font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .aeAe{flex-wrap:wrap;gap:2px!important}.aeAe .iic{zoom:.5!important}
 }
+
+/* v9.2 手機：整頁固定不捲動（拖曳搖桿不會帶動畫面）；輸入框字級 16px 避免 iOS 自動放大；鍵盤開啟時聊天列貼在鍵盤上方 */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%}
+#wrap{position:fixed!important;inset:0;height:auto!important}
+#chatI,#gAcc,#gName,#menu input,#trG,#wbH{font-size:16px!important}
+#chat.typing{transition:none}

@@ -2729,6 +2729,16 @@ const HELP={smith:['鐵匠鋪怎麼用？',['左邊選一件裝備（標「裝�
 function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.help[k]=1;const[t,L]=HELP[k],el=document.getElementById('helpTip');el.innerHTML=`<div class="htb"><b>💡 ${t}</b><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" id="helpOk">知道了</button></div>`;el.hidden=false;document.getElementById('helpOk').onclick=()=>{el.hidden=true;cloudSave()}}
 
 
+/* --- 手機鍵盤：畫面不縮放、不位移；聊天列跟著鍵盤上移，收起後歸位 --- */
+{const VV=window.visualViewport,chatEl=document.getElementById('chat');
+ const kbFix=()=>{if(window.scrollX||window.scrollY)window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
+   if(!VV)return;const kb=Math.max(0,Math.round(window.innerHeight-VV.height-VV.offsetTop));
+   chatEl.style.marginBottom=(chatEl.classList.contains('typing')&&kb>40)?kb+'px':''};
+ if(VV){VV.addEventListener('resize',kbFix);VV.addEventListener('scroll',kbFix)}
+ window.addEventListener('scroll',kbFix,{passive:true});
+ document.addEventListener('focusout',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))setTimeout(()=>{chatEl.style.marginBottom='';kbFix()},60)});
+ const canScroll=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el);if(/(auto|scroll)/.test(o.overflowY+o.overflowX)&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1))return true}return false};
+ document.addEventListener('touchmove',e=>{if(!canScroll(e.target))e.preventDefault()},{passive:false});}
 /* ===== 破關後內容：困難模式、今日挑戰、無盡裂隙 =====
    MOD 是這一趟地下城的難度／獎勵倍率；floorTune() 套用血量與傷害，dropGold／gainExp 套用金幣與經驗。 */
 let MOD=null,hardOn=false;
@@ -2860,6 +2870,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v9.2','2026/12/04',['手機打字時畫面不再放大或跑掉，聊天輸入列會貼在鍵盤上方，收起鍵盤自動歸位','手機上拖曳移動角色時，整個遊戲畫面不會再跟著上下滑動（視窗內的清單仍可正常捲動）']],
  ['v9.1','2026/12/04',['手機直式：畫面上方不再模糊；裝備視窗的隊員卡改兩欄，裝備圖示不再超出','服飾店價格按鈕文字不再被切掉','修正英雄祭壇低語出現亂碼','自動攻擊按鈕全平台縮小']],
  ['v9.0','2026/12/04',['手機直式版面優化：左上狀態列縮小不再被切到；右上按鈕排成兩列、文字不會超出按鈕（地城中「退出地城」縮成「退出」）；小地圖與隊友狀態縮小；角色視窗的人物縮小','自動攻擊按鈕改成圓形']],
  ['v8.9','2026/12/04',['所有地城魔王（四個章節、1～10 層，含困難模式與挑戰）血量與攻擊力都調降為原本的 90%，推進更輕鬆']],

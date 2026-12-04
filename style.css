@@ -625,3 +625,6 @@ body{position:fixed;inset:0;width:100%}
 }
 @media (orientation:portrait) and (max-width:600px){#wbHud .wbsep{display:none}}
 @media (orientation:portrait) and (max-width:600px){#wbHud{width:min(146px,37vw)!important}#wbHud .wbn{font-size:10.5px}#wbHud .wbt b{white-space:nowrap}#wbHud .wbt span{display:none!important}}
+
+/* 等級排行：上線狀態 */
+.rr .v small.rkon{color:#6ee28a;opacity:1}.rr .v small.rkoff{opacity:.75}.rr .v small.rkoff.old{color:#b09a88;opacity:.6}

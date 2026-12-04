@@ -552,6 +552,12 @@ footer{color:var(--mute);font-size:13px}
 @media (max-height:500px){#wbHud{top:calc(env(safe-area-inset-top) + 50px);width:min(520px,60vw)}}
 @media (max-width:700px){#wbHud{width:72vw}.wbi{width:40px;height:40px}.wbr span:nth-child(2),.wbr span:nth-child(3){display:none}.wbadm{grid-template-columns:1fr}}
 
+/* --- 提醒紅點、第一次使用說明 --- */
+.top .btns button{position:relative}.top .btns button.dot::after{content:'';position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff3a3a;border:2px solid #1a0e10;box-shadow:0 0 6px rgba(255,60,60,.8);animation:dotP 1.4s ease-in-out infinite}@keyframes dotP{50%{transform:scale(1.25)}}
+#helpTip{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);transform:translateX(-50%);z-index:41;width:min(460px,92vw)}#helpTip[hidden]{display:none}
+.htb{padding:12px 16px;border-radius:14px;background:linear-gradient(160deg,rgba(40,56,90,.97),rgba(22,26,44,.97));border:1px solid #9ac0ff;box-shadow:0 10px 30px rgba(0,0,0,.6);color:#eef}.htb b{color:#ffe08a;font-size:15px}.htb ul{margin:6px 0 8px;padding-left:20px;font-size:13px;line-height:1.6}.htb button{display:block;margin-left:auto;height:30px;padding:0 18px;border-radius:8px;border:0;background:#ffd070;color:#3a2a10;font-weight:800;cursor:pointer}
+@media (max-height:500px){#helpTip{bottom:auto;top:8px}.htb ul{font-size:11.5px;line-height:1.45}}
+
 </style>
 </head>
 <body>
@@ -568,7 +574,7 @@ footer{color:var(--mute);font-size:13px}
   <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
   <div id="labels"></div>
   <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bEq" title="E">裝備</button><button id="bSk" title="H">技能</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bExit" hidden>退出地城</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
-  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div><div id="dmeter" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="tut" hidden></div><div id="death" hidden></div><div id="trInv" hidden></div><div id="exitDlg" hidden></div><div id="wbHud" hidden></div><div id="wbRes" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatE" type="button" aria-label="表情符號">😊</button><button id="chatS" type="button">送出</button></div><div id="chatEm" hidden></div></div>
+  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div><div id="dmeter" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="tut" hidden></div><div id="death" hidden></div><div id="trInv" hidden></div><div id="exitDlg" hidden></div><div id="wbHud" hidden></div><div id="helpTip" hidden></div><div id="wbRes" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatE" type="button" aria-label="表情符號">😊</button><button id="chatS" type="button">送出</button></div><div id="chatEm" hidden></div></div>
   <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
   <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
   <div id="msg">生成地圖中…</div>
@@ -581,7 +587,7 @@ footer{color:var(--mute);font-size:13px}
 
 
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v8.2"></script>
+<script src="net.js?v=v8.3"></script>
 <script>
 {
 /* ==========================================================================
@@ -1467,8 +1473,8 @@ function rSellEq(){const eqd=new Set(Object.values(pl.eq).filter(Boolean)),L=pl.
   return shopHead()+`<p class="lead">裝備中的物品不能賣，要先到「角色 → 裝備」卸下。賣掉的裝備之後還能從魔王寶箱再打到。</p><div class="sell">`+(L.length?L.map(id=>{const it=ITEMS[id];return `<div class="sr"><div class="i"><b>${itemTag(id)}</b><small>${SLOTN[it.slot]}・${itemBonus(it)}</small></div><span class="pr">${itemVal(id).toLocaleString()} G</span><button data-act="selleq" data-v="${id}">賣出</button></div>`}).join(''):'<p class="hint2">沒有可以賣的裝備</p>')+`</div>`}
 function rSellMat(){const L=Object.entries(pl.mats).filter(([,c])=>c>0).sort((a,b)=>matVal(b[0])-matVal(a[0]));const tot=L.reduce((s,[n,c])=>s+matVal(n)*c,0);
   return shopHead()+`<div class="sellall"><span>全部素材共可賣 <b>${tot.toLocaleString()} G</b></span><button data-act="sellmatall" ${L.length?'':'disabled'}>全部賣出</button></div><div class="sell">`+(L.length?L.map(([n,c])=>`<div class="sr"><div class="i"><b class="mt g${matTier(n)}" style="color:${matCol(n)}">${micImg(n)}${n}</b><small>持有 ${c}・單價 ${matVal(n)} G</small></div><button data-act="sellmat" data-v="${n}">賣 1 個</button><button data-act="sellmatn" data-v="${n}">全賣 ${(matVal(n)*c).toLocaleString()} G</button></div>`).join(''):'<p class="hint2">沒有素材可以賣</p>')+`</div>`}
-function openMenu(k,t){if(talk)return;menuOpen=k;menuTab=t||0;tmp={str:0,vit:0,int:0,agi:0};pad.x=pad.y=0;for(const d in K2)K2[d]=false;if(k==='party'){try{pSel=null;pMsg=''}catch(_){}}menuEl.hidden=false;menuEl.dataset.k=k;sfx('ui');renderMenu()}
-function closeMenu(){menuOpen=null;menuEl.hidden=true;sfx('ui')}
+function openMenu(k,t){if(talk)return;menuOpen=k;menuTab=t||0;tmp={str:0,vit:0,int:0,agi:0};pad.x=pad.y=0;for(const d in K2)K2[d]=false;if(k==='party'){try{pSel=null;pMsg=''}catch(_){}}menuEl.hidden=false;menuEl.dataset.k=k;sfx('ui');renderMenu();if(HELP[k])setTimeout(()=>{if(menuOpen===k)showHelp(k)},200)}
+function closeMenu(){menuOpen=null;menuEl.hidden=true;sfx('ui');const h=document.getElementById('helpTip');if(h)h.hidden=true}
 function renderMenu(){const M=MENUS[menuOpen];if(!M)return;if(menuOpen==='shop')shopTab=menuTab;mT.textContent=M.title;mTabs.innerHTML=M.tabs.map((t,i)=>`<button role="tab" aria-selected="${i===menuTab}" data-act="tab" data-v="${i}">${t}</button>`).join('');mTabs.hidden=M.tabs.length<2;mB.innerHTML=M.r[menuTab]();mB.scrollTop=0}
 const sgn=v=>v>0?'+'+v:String(v);
 function itemBonus(it){return['atk','def','str','vit','int','agi','mp'].filter(k=>it[k]).map(k=>({atk:'攻擊',def:'防禦',mp:'MP 上限'}[k]||STATN[k])+' '+sgn(it[k])).join('、')}
@@ -2797,7 +2803,7 @@ function updCN(dt){if(scene!=='village')return;for(const n of CNPCS){if(n.wx==nu
   n.t-=dt;if(n.t<=0){if(n.tx==null){const a=Math.random()*7,r=8+Math.random()*22;n.tx=n.hx+Math.cos(a)*r;n.ty=n.hy+Math.sin(a)*r*.6}else{n.tx=null;n.dir='down'}n.t=n.tx==null?3+Math.random()*4:2}
   if(n.tx!=null){const dx=n.tx-n.wx,dy=n.ty-n.wy,d=Math.hypot(dx,dy);if(d<1.5){n.tx=null;n.moving=false;n.dir='down';n.t=3+Math.random()*3}else{const v=Math.min(d,28*dt);n.wx+=dx/d*v;n.wy+=dy/d*v;n.moving=true;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}}else n.moving=false;
   n.walk=n.moving?n.walk+dt:0}}
-function drawCN(n){const C=CN_C[n.id];if(!C)return;const X=Math.round(n.wx)-camX,Y=Math.round(n.wy)-camY;ctx.drawImage(SH.p,X-11,Y-4);drawCustom(C,X,Y,n.dir,n.moving,n.walk,0)}
+function drawCN(n){const C=CN_C[n.id];if(!C)return;const X=Math.round(n.wx)-camX,Y=Math.round(n.wy)-camY;ctx.drawImage(SH.p,X-11,Y-4);drawCustom(C,X,Y,n.dir,n.moving,n.walk,0);drawExcl(n)}
 function nearCN(){if(scene!=='village')return null;let best=null,bd=40;for(const n of CNPCS){if(n.wx==null)continue;const d=Math.hypot(pl.x-n.wx,pl.y-n.wy);if(d<bd){bd=d;best=n}}return best}
 
 function openCN(n){if(n.id==='li'){openLi();return}if(n.id==='smith'){openSmith();return}if(n.id==='tailor'){openTailor();return}}
@@ -2891,8 +2897,8 @@ const wHx=h=>parseInt(h.slice(1),16),wRgb=h=>[wHx(h)>>16&255,wHx(h)>>8&255,wHx(h
 function wLerp(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
 function wRecolor(g,w,h,oy,dir,top,pan){if(!top&&!pan)return;const D=g.getImageData(0,oy,w,h),d=D.data,cx=w/2;
   const mk=it=>it&&{d:wRgb(it.P[1]),m:wRgb(it.P[2]),l:wRgb(it.P[3]),a:wRgb(it.a),f:WPAT[it.k][1]};const T=mk(top),Pn=mk(pan);
-  for(let y=17;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,r=d[i],gg=d[i+1],b=d[i+2];if(d[i+3]<100)continue;const L=r*.3+gg*.59+b*.11;if(!(b>=r-3&&L>26&&L<160))continue;
-    const S=y<35?T:Pn;if(!S)continue;let t=Math.max(0,Math.min(1,(L-34)/80)),c=t<.5?wLerp(S.d,S.m,t*2):wLerp(S.m,S.l,(t-.5)*2);const pv=S.f(x,y,cx);
+  for(let y=17;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,r=d[i],gg=d[i+1],b=d[i+2];if(d[i+3]<100)continue;const L=r*.3+gg*.59+b*.11;let shirt=false;if(!(b>=r-3&&L>26&&L<160)){const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(dir==='down'&&T&&y>=20&&y<=31&&x>=8&&x<=20&&(mx-mn)/(mx+1)<.42&&L>60)shirt=true;else continue}
+    const S=shirt?T:y<35?T:Pn;if(!S)continue;let t=shirt?Math.max(0,Math.min(1,(L-40)/150)):Math.max(0,Math.min(1,(L-34)/80)),c=t<.5?wLerp(S.d,S.m,t*2):wLerp(S.m,S.l,(t-.5)*2);const pv=S.f(x,y,cx);
     if(pv===-1)c=wLerp(c,wLerp(S.a,c,.4),Math.max(0,Math.min(1,(y-17)/(y<35?18:10)))*.75);else if(pv)c=wLerp(c,S.a,t<.25?.45:.8);d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}
   g.putImageData(D,0,oy)}
 function hatRects(k,c,T,f,dir){const R=[],r=(x,y,w,h,col)=>R.push([x,y,w,h,col]),tri=(x,y,hh,flip,col)=>{for(let j=0;j<hh;j++)r(flip?x-j:x,y+j,j+1,1,col)};let noOut=0;
@@ -3287,8 +3293,28 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   const id='wb'+Date.now();NET.kvSet('wboss',{id,start,dur,hp,max:hp,st:'sched',by:PNAME}).then(()=>{wbAdmMsg=`✔ 已設定：${wbFmtT(start)} 開始`;renderMenu()}).catch(err=>{wbAdmMsg='❌ 設定失敗：'+(err&&err.message||err);renderMenu()});
   NET.sendAnnounce(a==='wbnow'?'🐉 世界王「深淵魔龍・尼德拉斯」現在降臨灰燼村東北的龍之祭壇！快回村一起討伐！':`🐉 世界王「深淵魔龍・尼德拉斯」將於 ${wbFmtT(start)} 降臨灰燼村東北的龍之祭壇，準時回村一起討伐！`).catch(()=>{});sfx('level')});
 
+
+/* ===== 提醒紅點與新系統第一次使用說明 ===== */
+/* 紅點：角色（有點數）、裝備（背包有新裝備）、技能（學會新技能）、隊伍（新隊友）；阿瓈頭上「!」＝有獎勵可領 */
+function skUnlocked(){const r=[];for(const[id,S]of Object.entries(SKILLS))if(!S.locked&&pl.lv>=S.lv)r.push('me:'+id);if(pl.lv>=60)r.push('me:ult');for(const id of pl.party){if(!id)continue;const lv=ALLY_LV[id].lv;if(lv>=30)r.push(id+':2');if(lv>=60)r.push(id+':3')}return r}
+function dotState(){STA.seen=STA.seen||{};const S=STA.seen;return{char:pl.pts>0,gear:pl.bag.some(id=>ITEMS[id]&&!(S.it||[]).includes(id)),skill:skUnlocked().some(k=>!(S.sk||[]).includes(k)),party:pl.owned.some(id=>!(S.al||[]).includes(id))}}
+function markSeen(k){STA.seen=STA.seen||{};const S=STA.seen;if(k==='gear')S.it=pl.bag.filter(id=>ITEMS[id]);else if(k==='skill')S.sk=skUnlocked();else if(k==='party')S.al=pl.owned.slice()}
+function liHasReward(){if(!cleared[10])return false;const D=dailyInit();return D.last!==twDay()||D.t.some(t=>!t.done&&taskProg(t)>=t.n)||(!D.all&&D.t.every(t=>t.done))}
+{const B={char:'bChar',gear:'bEq',skill:'bSk',party:'bParty'};setInterval(()=>{if(!ONLINE||!NET.me)return;let st;try{st=dotState()}catch(e){return}if(menuOpen&&B[menuOpen]){markSeen(menuOpen);st[menuOpen]=menuOpen==='char'&&pl.pts>0}
+  for(const k in B){const b=document.getElementById(B[k]);if(b)b.classList.toggle('dot',!!st[k])}try{const li=CNPCS.find(n=>n.id==='li');if(li)li.excl=liHasReward()}catch(e){}},600)}
+function drawExcl(n){if(!n.excl)return;const X=Math.round(n.wx)-camX,Y=Math.round(n.wy)-camY-62+Math.sin(time*5)*2;ctx.save();ctx.fillStyle='#ffd040';ctx.strokeStyle='#3a2208';ctx.lineWidth=3;ctx.font='900 18px sans-serif';ctx.textAlign='center';ctx.strokeText('!',X,Y);ctx.fillText('!',X,Y);ctx.restore()}
+/* 第一次打開新系統時的簡短說明 */
+const HELP={smith:['鐵匠鋪怎麼用？',['左邊選一件裝備（標「裝備中」的是正在穿的）','強化：用各章魔王素材＋金幣，最多 +5，每級能力 +15%','詞條：花錢隨機打造一種特殊效果，一件裝備只能有一個，只有阿祥穿著時生效']],
+  tailor:['服飾店怎麼用？',['上方切換帽子、上衣、褲子','點衣服的圖可以先免費試穿，右邊會看到四個方向的樣子','買下後隨時可以回來換穿或脫下，其他玩家也看得到你的打扮']],
+  trade:['玩家交易怎麼用？',['下方選擇要給出的裝備、素材或金幣','雙方都按「確認交易」才會交換；任何一方修改內容都要重新確認','穿在身上或隊友身上的裝備不能交易，交易得到的金幣不計入排行榜']],
+  gear:['裝備怎麼換？',['左邊點選阿祥或隊友','右邊切換武器／防具／飾品，清單會顯示換上後的數值變化','別人正在用的裝備換過來時，會自動從對方身上脫下']],
+  skill:['技能視窗',['四個人的技能都在這裡，游標停在技能上看完整說明','阿祥的技能可以用 K／L 小按鈕指定按鍵','隊友的必殺可以設定自動或手動（手動時按 I／O／P 施放）']],
+  party:['隊伍站位',['先點左邊的位置，再點右邊的待機隊友就能替換','▲▼ 調整站位順序，裝備會跟著人走','只能在灰燼村調整隊伍']]};
+function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.help[k]=1;const[t,L]=HELP[k],el=document.getElementById('helpTip');el.innerHTML=`<div class="htb"><b>💡 ${t}</b><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" id="helpOk">知道了</button></div>`;el.hidden=false;document.getElementById('helpOk').onclick=()=>{el.hidden=true;cloudSave()}}
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v8.3','2026/12/04',['提醒紅點：有點數可分配（角色）、背包有新裝備（裝備）、學會新技能（技能）、有新隊友（隊伍）時按鈕會出現紅點','阿瓈有每日任務或登入獎勵可以領時，頭上會出現「!」','第一次使用鐵匠鋪、服飾店、交易、裝備、技能、隊伍時，會跳出簡短說明','上衣在正面也看得出顏色與花紋了（連襯衫一起換色）']],
  ['v8.2','2026/12/04',['新增世界王「深淵魔龍・尼德拉斯」！活動時間由管理員在服務員阿瓈設定並公告，時間一到魔龍會降臨村莊東北的「龍之祭壇」','所有在線玩家一起討伐，共用一條血量，畫面上方顯示血條、剩餘時間與傷害排名','魔龍有六種招式：暗晶爪擊、暗炎吐息、召喚隕石、深淵咆哮、深淵漩渦、晶刺爆裂（傷害依各自最大生命計算，任何等級都能參加）','討伐成功依傷害排名發獎：參加獎 3 萬 G＋大祝福卷軸；前 10 名再加 5 萬 G；前 3 名加大祝福卷軸 ×2 與四大魔王素材；第 1 名再加 10 萬 G']],
  ['v8.1','2026/12/03',['程式整理：移除已被新介面取代的舊程式與未使用的樣式，並為各區段加上說明註解（遊戲內容沒有改變）']],
  ['v8.0','2026/12/03',['自動攻擊速度調整為每秒 3 下']],

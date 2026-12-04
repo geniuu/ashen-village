@@ -61,7 +61,7 @@ function wbHud(ph){const el=document.getElementById('wbHud');if(!el)return;let h
 function wbAnnounceLive(){logLoot('🐉 世界王「深淵魔龍・尼德拉斯」降臨了！到村莊東北的龍之祭壇一起討伐！');sfx('judge');if(scene==='village')SIGBAN={t:0,txt:'世界王降臨',col:'#c070ff'}}
 /* 結算獎勵（每個活動只領一次；依傷害排名） */
 function wbClaim(ph){const S=WBS,R=wbRanks(),me=R.findIndex(e=>e.k===NET.me);STA.wbClaim=STA.wbClaim||{};if(!S||STA.wbClaim[S.id]||me<0)return;STA.wbClaim[S.id]=1;const rk=me+1,got=[];let g=0;STA.scr=STA.scr||{s:0,l:0};
-  if(ph==='dead'){g=50000;STA.scr.l=(STA.scr.l||0)+1;got.push('祝福卷軸（大）×1');if(rk<=10)g+=50000;if(rk<=3){STA.scr.l+=2;got.push('祝福卷軸（大）×2');const M=[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]][Math.random()*4|0];pl.mats[M]=(pl.mats[M]||0)+1;got.push(M+' ×1')}if(rk===1){g+=100000;STA.wbMvp=(STA.wbMvp||0)+1}STA.wbKill=(STA.wbKill||0)+1}
+  if(ph==='dead'){g=50000;STA.scr.l=(STA.scr.l||0)+1;got.push('祝福卷軸（大）×1');if(rk<=10)g+=50000;if(rk<=3){STA.scr.l+=2;got.push('祝福卷軸（大）×2');const M=[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]][Math.random()*4|0];pl.mats[M]=(pl.mats[M]||0)+1;got.push(matN(M)+' ×1')}if(rk===1){g+=100000;STA.wbMvp=(STA.wbMvp||0)+1}STA.wbKill=(STA.wbKill||0)+1}
   else{g=5000;STA.scr.s=(STA.scr.s||0)+1;got.push('祝福卷軸（小）×1')}
   STA.wbJoin=(STA.wbJoin||0)+1;pl.gold+=g;STA.goldTotal=(STA.goldTotal||0)+g;got.unshift(g.toLocaleString()+' G');cloudSave();wbShowResult(ph,R,rk,got)}
 function wbShowResult(ph,R,rk,got){const el=document.getElementById('wbRes');el.innerHTML=`<div class="dbox wbbox"><img class="wbban" src="img/wb/banner.webp" alt=""><h3>${ph==='dead'?'討伐成功！':'魔龍飛走了……'}</h3><p>${ph==='dead'?`深淵魔龍・尼德拉斯 被擊倒了${WBS.killer?`（最後一擊：${escH(WBS.killer)}）`:''}`:'時間內沒能擊倒魔龍，下次再一起挑戰！'}</p>

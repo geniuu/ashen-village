@@ -561,5 +561,5 @@ footer{color:var(--mute);font-size:13px}
 @media (min-width:900px){.flist2{grid-template-columns:repeat(3,1fr)!important}}
 
 /* 背包：魔王素材金色字＋「王」標籤 */
-.eqi.bm .nm b{color:#ffd34a;text-shadow:0 0 6px rgba(255,190,40,.55)}.eqi.bm .nm u{color:#ffe28a}
+.eqi.bm .nm b,.bmn{color:#ffd34a!important;text-shadow:0 0 6px rgba(255,190,40,.55)}.eqi.bm .nm u{color:#ffe28a}
 .bmt{display:inline-block;font-style:normal;font-size:10.5px;font-weight:800;line-height:1;padding:2px 4px;margin-right:4px;border-radius:4px;background:linear-gradient(#ffe070,#e0a020);color:#3a2200;vertical-align:1px}

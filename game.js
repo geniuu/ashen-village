@@ -859,7 +859,7 @@ const MENUS={achv:{title:'旅人凱爾的冒險手札',tabs:['成就','統計'],
 /* ===== 英雄祭壇 ===== */
 let altarMsg='',altarLast=null;const ROLEN={atk:'近戰',heal:'治療',range:'遠程',mana:'補魔',magic:'魔法'};
 function rAltar(){const left=ROSTER.filter(r=>!pl.owned.includes(r));
-  return `<div class="cur"><small>持有金幣</small><b>${pl.gold.toLocaleString()} G</b><span>${altarMsg||'祭壇低語：「獻上 ${gachaCost().toLocaleString()} 金幣，召喚一位英雄。」'}</span></div>`+
+  return `<div class="cur"><small>持有金幣</small><b>${pl.gold.toLocaleString()} G</b><span>${altarMsg||'祭壇低語：「獻上 '+gachaCost().toLocaleString()+' 金幣，召喚一位英雄。」'}</span></div>`+
   (altarLast?`<div class="gres"><img src="${ALLY_SRC[altarLast][2]}" alt=""><div><small>召喚成功</small><b>${ALLY_DEF[altarLast].name}</b><span>${ALLY_DEF[altarLast].tank?'坦克':ROLEN[ALLY_DEF[altarLast].role]}・技能「${ALLY_DEF[altarLast].skill}」</span></div></div>`:'')+
   `<div class="gbtn"><button data-act="gacha" ${left.length&&pl.gold>=gachaCost()?'':'disabled'}>${left.length?'召喚英雄（'+gachaCost().toLocaleString()+' G）':'所有英雄都已召喚'}</button><small>${left.length?'還有 '+left.length+' 位英雄沒召喚，不會抽到重複的':'已集齊全部英雄'}${left.length?'・下一次 '+gachaCost().toLocaleString()+' G，之後每次漲價':''}${left.length&&pl.gold<gachaCost()?'・金幣不足':''}</small></div>`+
   `<div class="gall">`+ROSTER.map(id=>pl.owned.includes(id)?`<div class="gc on"><img src="${ALLY_SRC[id][2]}" alt=""><b>${ALLY_DEF[id].name}</b><small>${pl.party.includes(id)?'出戰中':'休憩所'}</small></div>`:`<div class="gc"><i>？</i><b>？？？</b><small>未召喚</small></div>`).join('')+`</div>`}
@@ -2860,6 +2860,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v9.1','2026/12/04',['手機直式：畫面上方不再模糊；裝備視窗的隊員卡改兩欄，裝備圖示不再超出','服飾店價格按鈕文字不再被切掉','修正英雄祭壇低語出現亂碼','自動攻擊按鈕全平台縮小']],
  ['v9.0','2026/12/04',['手機直式版面優化：左上狀態列縮小不再被切到；右上按鈕排成兩列、文字不會超出按鈕（地城中「退出地城」縮成「退出」）；小地圖與隊友狀態縮小；角色視窗的人物縮小','自動攻擊按鈕改成圓形']],
  ['v8.9','2026/12/04',['所有地城魔王（四個章節、1～10 層，含困難模式與挑戰）血量與攻擊力都調降為原本的 90%，推進更輕鬆']],
  ['v8.8','2026/12/04',['魔王素材統一用金色字＋「王」標籤標示：背包、掉落紀錄、商人收購、英雄祝福、鐵匠鋪強化、交易、世界王與挑戰獎勵都一樣']],

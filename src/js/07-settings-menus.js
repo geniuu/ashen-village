@@ -32,7 +32,7 @@ const MENUS={achv:{title:'旅人凱爾的冒險手札',tabs:['成就','統計'],
 /* ===== 英雄祭壇 ===== */
 let altarMsg='',altarLast=null;const ROLEN={atk:'近戰',heal:'治療',range:'遠程',mana:'補魔',magic:'魔法'};
 function rAltar(){const left=ROSTER.filter(r=>!pl.owned.includes(r));
-  return `<div class="cur"><small>持有金幣</small><b>${pl.gold.toLocaleString()} G</b><span>${altarMsg||'祭壇低語：「獻上 ${gachaCost().toLocaleString()} 金幣，召喚一位英雄。」'}</span></div>`+
+  return `<div class="cur"><small>持有金幣</small><b>${pl.gold.toLocaleString()} G</b><span>${altarMsg||'祭壇低語：「獻上 '+gachaCost().toLocaleString()+' 金幣，召喚一位英雄。」'}</span></div>`+
   (altarLast?`<div class="gres"><img src="${ALLY_SRC[altarLast][2]}" alt=""><div><small>召喚成功</small><b>${ALLY_DEF[altarLast].name}</b><span>${ALLY_DEF[altarLast].tank?'坦克':ROLEN[ALLY_DEF[altarLast].role]}・技能「${ALLY_DEF[altarLast].skill}」</span></div></div>`:'')+
   `<div class="gbtn"><button data-act="gacha" ${left.length&&pl.gold>=gachaCost()?'':'disabled'}>${left.length?'召喚英雄（'+gachaCost().toLocaleString()+' G）':'所有英雄都已召喚'}</button><small>${left.length?'還有 '+left.length+' 位英雄沒召喚，不會抽到重複的':'已集齊全部英雄'}${left.length?'・下一次 '+gachaCost().toLocaleString()+' G，之後每次漲價':''}${left.length&&pl.gold<gachaCost()?'・金幣不足':''}</small></div>`+
   `<div class="gall">`+ROSTER.map(id=>pl.owned.includes(id)?`<div class="gc on"><img src="${ALLY_SRC[id][2]}" alt=""><b>${ALLY_DEF[id].name}</b><small>${pl.party.includes(id)?'出戰中':'休憩所'}</small></div>`:`<div class="gc"><i>？</i><b>？？？</b><small>未召喚</small></div>`).join('')+`</div>`}

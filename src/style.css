@@ -583,7 +583,18 @@ footer{color:var(--mute);font-size:13px}
  .ahud b{font-size:10px!important}.ahud b em{font-size:8px!important}.ahud span{font-size:8.5px!important}
 }
 /* 自動攻擊：圓形按鈕 */
-#autoA{width:56px!important;height:56px!important;border-radius:50%!important;font-size:11px!important;line-height:1.15!important}
-@media (max-height:500px){#autoA{width:48px!important;height:48px!important;font-size:10px!important}}
+#autoA{width:46px!important;height:46px!important;border-radius:50%!important;font-size:10px!important;line-height:1.1!important}
+@media (max-height:500px){#autoA{width:40px!important;height:40px!important;font-size:9px!important}}
 #bExit .smx{display:none}@media (orientation:portrait) and (max-width:600px){#bExit .lgx{display:none}#bExit .smx{display:inline}}
 @media (orientation:portrait) and (max-width:600px){.chv{grid-template-columns:auto 1fr;align-items:center}.chv canvas{height:110px!important;width:auto!important}}
+
+/* v9.1：服飾店價格按鈕不換行；直式：景深模糊不蓋頂部、隊伍裝備卡改兩欄 */
+.wdi button:not(.wdth){display:flex;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:0;overflow:hidden}
+@media (max-width:600px){.wdi button:not(.wdth){font-size:9.5px}.wdgrid{grid-template-columns:repeat(5,1fr)!important}}
+@media (orientation:portrait) and (max-width:600px){
+ #fxBlur{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 75%,rgba(0,0,0,.7) 90%,#000 100%)!important;mask-image:linear-gradient(to bottom,transparent 0%,transparent 75%,rgba(0,0,0,.7) 90%,#000 100%)!important}
+ .aeL{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .aeA{padding:6px!important;gap:6px!important}.aeA img{width:36px!important;height:36px!important}
+ .aeAi b{font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .aeAe{flex-wrap:wrap;gap:2px!important}.aeAe .iic{zoom:.5!important}
+}

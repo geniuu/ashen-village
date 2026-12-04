@@ -1,0 +1,15 @@
+{
+  "name": "灰燼村 Ashen Village",
+  "short_name": "灰燼村",
+  "description": "像素風線上動作 RPG：組隊冒險、打倒魔王、和大家一起討伐世界王",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d0b12",
+  "theme_color": "#0d0b12",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

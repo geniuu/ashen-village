@@ -455,7 +455,7 @@ function update(dtm){
   if(SET.autoAtk&&(scene==='dungeon'||WBE)&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&time>=(pl.autoT||0)&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false;pl.autoT=time+.333}
   if(actQ&&pl.atk<=0&&!charge){if(near){openTalk(near);actQ=false;return}if(doInteract()){actQ=false;return}pl.atk=ATK;pl.shot=0;const viaM=actMouse;actMouse=false;const T0=viaM?pickTargetR(ATK_RANGE):nearestFoe(ATK_RANGE);if(!T0&&viaM&&mouseAim&&time-mouseAim.t<4){const dx=mouseAim.x-pl.x,dy=mouseAim.y-pl.y;pl.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}if(T0)pl.dir=Math.abs(T0.x-pl.x)>Math.abs(T0.y-pl.y)?(T0.x>pl.x?'right':'left'):(T0.y>pl.y?'down':'up');pl.shotT=T0;engage(null)}actQ=false;
   if(pl.atk>0){pl.atk-=dtm;const p=1-Math.max(0,pl.atk)/ATK;if(p>.3&&!pl.shot){pl.shot=1;fireShot(pl.shotT)}}
-  updateShots(dtm);
+  updateShots(dtm);mobGuard(dtm);
   for(const s of slimes){if(s.hp<=0)continue;if(s.kind!=='boss'){if(s.wet>0&&s._ox!==undefined){s.x=s._ox+(s.x-s._ox)*.45;s.y=s._oy+(s.y-s._oy)*.45}s._ox=s.x;s._oy=s.y}if(s.burn>0){s.burn-=dtm;s.bacc+=dtm;if(Math.random()<dtm*10)parts.push({x:s.x+(Math.random()-.5)*14,y:s.y-10-Math.random()*10,vx:0,vy:-40,life:.4,col:Math.random()<.5?'#ff6a20':'#ffd040'});if(s.bacc>=1){s.bacc=0;const bd=Math.max(2,Math.round((s.burnA?s.burnA.atk:8)*.45));s.hp-=bd;s.hurt=.1;pop(s.x,s.y-26,bd,'#ff9a40');if(s.hp<=0){killSlime(s);continue}}}if(s.wet>0){s.wet-=dtm;if(Math.random()<dtm*8)parts.push({x:s.x+(Math.random()-.5)*14,y:s.y-14,vx:0,vy:30,life:.4,col:'#7ad0ff'})}if(s.dumb>0){s.dumb-=dtm;if(s.kind!=='boss'){dumbWander(s,dtm);continue}}if(s.kind&&s.kind!=='slime'&&s.kind!=='gslime'){updateMob(s,dtm);continue}s.hurt=Math.max(0,s.hurt-dtm);s.timer-=dtm;let mx=s.kx,my=s.ky;
     if(s.stun>0){s.stun-=dtm;s.z=0;s.hop=0}else if(s.hop>0){s.hop-=dtm;s.z=Math.sin(PI*(1-s.hop/.45))*9;mx+=s.vx;my+=s.vy}
     else{s.z=0;if(s.timer<=0){const dx=pl.x-s.x,dy=pl.y-s.y,d=Math.hypot(dx,dy),a=d<150?Math.atan2(dy,dx)+(Math.random()-.5)*.6:Math.random()*PI*2;s.vx=Math.cos(a)*46;s.vy=Math.sin(a)*46;s.hop=.45;s.timer=.95+Math.random()*.9}}
@@ -2204,6 +2204,17 @@ function resumeDungeon(d){if(!d||!d.f)return;enterDungeon(d.f,d.ch);let tries=0;
   pl.x=d.x||px;pl.y=d.y||py;placeParty();say('已回到上次離開的地下城位置（'+curCh+'-'+curFloor+'）')},100)}
 
 
+
+/* --- 魔王防卡牆（v9.5）：魔王不會被擊退；魔王或召喚物被逼到牆邊超過一下子，就瞬間回到魔王房中心 --- */
+function mobGuard(dt){if(scene!=='dungeon')return;const B=boss&&boss.hp>0?boss:null;
+  for(const s of slimes){if(s.hp<=0)continue;const isB=s.kind==='boss';if(!isB&&!s.summon)continue;
+    if(isB){s.kx=s.ky=0;if(s.homeX===undefined){s.homeX=s.x;s.homeY=s.y}}
+    const hx=isB?s.homeX:(B&&B.homeX!==undefined?B.homeX:null),hy=isB?s.homeY:(B?B.homeY:null);if(hx==null)continue;
+    const r=isB?22:12,inWall=blocked(s.x,s.y,6,3),near=inWall||blocked(s.x+r,s.y,6,3)||blocked(s.x-r,s.y,6,3)||blocked(s.x,s.y+r*.7,6,3)||blocked(s.x,s.y-r*.7,6,3);
+    s.wallT=near?(s.wallT||0)+dt:0;
+    if(inWall||s.wallT>(isB?.9:.6)){s.wallT=0;burst(s.x,s.y-10,['#d8c8ff','#ffffff'],12,80);
+      let x=hx,y=hy;if(!isB){const a=Math.random()*Math.PI*2;x+=Math.cos(a)*40;y+=Math.sin(a)*26;if(blocked(x,y,6,3)){x=hx;y=hy}}
+      s.x=x;s.y=y;s.kx=s.ky=0;s.vx=s.vy=0;s.hop=0;s._ox=x;s._oy=y;burst(x,y-10,['#d8c8ff','#ffffff'],14,90)}}}
 /* --- 村莊新建築與 NPC（使用玩家提供的角色圖） --- */
 const SMITHY={x:84,y:176},TAILOR={x:396,y:170},LIPOS={x:446,y:244};
 const CN_SRC={li:ASSET.i5a191e842f,tailor:ASSET.i6c303d157c,smith:ASSET.if52881d8ed},CN_FACE={li:ASSET.i4c5408186b,tailor:ASSET.i948895160f,smith:ASSET.i40c5f13499};
@@ -2888,6 +2899,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v9.5','2026/12/04',['魔王不會再被擊退；魔王或召喚物被逼到牆邊時，會瞬間回到魔王房中心，不再卡牆']],
  ['v9.4','2026/12/04',['手機直式：世界王倒數改放到小地圖左邊，不再擋住左上狀態列與按鈕；討伐中的血條放在按鈕下方，隊友狀態自動往下讓位']],
  ['v9.3','2026/12/04',['世界王管理分頁顯示這台裝置的管理員代碼；權限不足時會說明要把代碼加到 Firebase']],
  ['v9.2','2026/12/04',['世界王預告：登入時（或活動剛公布時）會跳出預告視窗，顯示降臨時間與即時倒數；開打前 10 分鐘、1 分鐘再提醒一次；畫面上方的倒數不再限 24 小時內才顯示','手機打字時畫面不再放大或跑掉，聊天輸入列會貼在鍵盤上方，收起鍵盤自動歸位','手機上拖曳移動角色時，整個遊戲畫面不會再跟著上下滑動（視窗內的清單仍可正常捲動）']],

@@ -82,3 +82,14 @@ function resumeDungeon(d){if(!d||!d.f)return;enterDungeon(d.f,d.ch);let tries=0;
   pl.x=d.x||px;pl.y=d.y||py;placeParty();say('已回到上次離開的地下城位置（'+curCh+'-'+curFloor+'）')},100)}
 
 
+
+/* --- 魔王防卡牆（v9.5）：魔王不會被擊退；魔王或召喚物被逼到牆邊超過一下子，就瞬間回到魔王房中心 --- */
+function mobGuard(dt){if(scene!=='dungeon')return;const B=boss&&boss.hp>0?boss:null;
+  for(const s of slimes){if(s.hp<=0)continue;const isB=s.kind==='boss';if(!isB&&!s.summon)continue;
+    if(isB){s.kx=s.ky=0;if(s.homeX===undefined){s.homeX=s.x;s.homeY=s.y}}
+    const hx=isB?s.homeX:(B&&B.homeX!==undefined?B.homeX:null),hy=isB?s.homeY:(B?B.homeY:null);if(hx==null)continue;
+    const r=isB?22:12,inWall=blocked(s.x,s.y,6,3),near=inWall||blocked(s.x+r,s.y,6,3)||blocked(s.x-r,s.y,6,3)||blocked(s.x,s.y+r*.7,6,3)||blocked(s.x,s.y-r*.7,6,3);
+    s.wallT=near?(s.wallT||0)+dt:0;
+    if(inWall||s.wallT>(isB?.9:.6)){s.wallT=0;burst(s.x,s.y-10,['#d8c8ff','#ffffff'],12,80);
+      let x=hx,y=hy;if(!isB){const a=Math.random()*Math.PI*2;x+=Math.cos(a)*40;y+=Math.sin(a)*26;if(blocked(x,y,6,3)){x=hx;y=hy}}
+      s.x=x;s.y=y;s.kx=s.ky=0;s.vx=s.vy=0;s.hop=0;s._ox=x;s._oy=y;burst(x,y-10,['#d8c8ff','#ffffff'],14,90)}}}

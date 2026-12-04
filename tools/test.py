@@ -40,6 +40,10 @@ async def menus(b,vw,vh):
     for ch,f in [(1,2),(2,5),(4,10)]:
         await pg.evaluate(f"__t.pl.max=__t.pl.hp=1e7;__t.enterDungeon({f},{ch})");await pg.wait_for_timeout(1500)
         await pg.evaluate("(()=>{const B=__t.boss;if(B){__t.pl.x=B.x;__t.pl.y=B.y+90}})()");await pg.keyboard.press('r');await pg.wait_for_timeout(2500);await pg.keyboard.press('k');await pg.keyboard.press('u');await pg.wait_for_timeout(1200);await pg.keyboard.press('r')
+    r=await pg.evaluate("""(async()=>{const t=__t,B=t.boss;if(!B)return 'noboss';B.kx=400;B.ky=0;const x0=B.x;await new Promise(r=>setTimeout(r,120));const kb=Math.abs(B.x-x0)<30;
+      const hx=B.homeX,hy=B.homeY;let wx=B.x;for(let i=0;i<400&&!t.DG.solidAt(wx+12,B.y);i++)wx+=4;B.x=wx;B.stun=5;await new Promise(r=>setTimeout(r,1500));
+      return [kb,Math.hypot(B.x-hx,B.y-hy)<40,B.hp>0,Math.round(B.x-hx),Math.round(B.y-hy),B.wallT,t.boss===B]})()""")
+    check(r[:2]==[True,True],f'魔王不被擊退、卡牆會回到中心（{r}）')
     await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2000)
     check(await pg.evaluate("__t.scene")=='village','退出地下城回到村莊')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()

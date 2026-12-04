@@ -6,7 +6,9 @@ const chDone=c=>!!({1:cleared,2:cleared2,3:cleared3,4:cleared4}[c]||{})[10];
 const fourMat=()=>[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]][Math.random()*4|0];
 function modApply(){if(!MOD)return;for(const m of slimes){if(m.hp<=0||m.kind==='wboss')continue;m.hp=m.max=m.ghost=Math.max(1,Math.round(m.hp*MOD.hp));if(m.dmg)m.dmg=Math.round(m.dmg*MOD.dmg);if(m.kind==='boss')m.dmgMul=(m.dmgMul||1)*MOD.dmg}}
 /* 今日挑戰：每天固定一隻魔王（依台灣日期），血量 ×1.6、傷害 ×1.4，每天第一次打倒有大獎 */
-function dailyPick(){const day=twDay();let h=7;for(const c of day)h=(h*131+c.charCodeAt(0))%100003;return{ch:1+h%4,f:1+Math.floor(h/4)%9,day}}
+/* 今日挑戰：從玩家已經打過的樓層中挑一層（每天固定，當天之內不會變） */
+function dailyPick(){const day=twDay();const K=STA.dailyPk;if(K&&K.day===day)return K;let h=7;for(const c of day+(NET.me||''))h=(h*131+c.charCodeAt(0))%100003;
+  const L=[];for(const ch of[1,2,3,4]){const CL={1:cleared,2:cleared2,3:cleared3,4:cleared4}[ch];for(let f=1;f<=10;f++)if(CL[f])L.push([ch,f])}const p=L.length?L[h%L.length]:[1,1];STA.dailyPk={ch:p[0],f:p[1],day};return STA.dailyPk}
 function floorUnlocked(ch,f){const CL={1:cleared,2:cleared2,3:cleared3,4:cleared4}[ch];return chOpen(ch)&&(f===1||CL[f-1]||CL[f])}
 /* 無盡裂隙：全破後開放，一層比一層強（第四章地圖隨機），每週排名 */
 function riftEnter(n){const f=1+Math.random()*9|0;MOD={kind:'rift',n,hp:1.15+.16*(n-1),dmg:1.05+.07*(n-1),gold:1+.12*n,exp:1+.1*n};closeMenu();enterDungeon(f,4);setTimeout(()=>say(`🌀 無盡裂隙 第 ${n} 層：打倒這層的魔王就能繼續深入（敵人血量 ×${MOD.hp.toFixed(2)}、傷害 ×${MOD.dmg.toFixed(2)}）`),1400)}

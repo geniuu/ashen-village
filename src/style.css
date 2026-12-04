@@ -694,3 +694,6 @@ body{position:fixed;inset:0;width:100%}
 .rr .nm .rkpet{width:30px;height:30px;image-rendering:pixelated;vertical-align:middle;margin:0 4px 0 -6px}
 @media (max-width:620px){.petw{grid-template-columns:1fr}.pdex{grid-template-columns:repeat(5,1fr)}.pcur img{width:60px;height:60px}}
 @media (max-height:500px){.petw{gap:8px}.pdex{grid-template-columns:repeat(7,1fr)}.pdx img{width:30px;height:30px}.pcur img{width:56px;height:56px}.petw h4{margin:4px 0 3px}}
+
+/* v10.1 直式：右上按鈕改 5 欄（多了寵物） */
+@media (orientation:portrait) and (max-width:600px){.top .btns{grid-template-columns:repeat(5,minmax(0,1fr))!important;width:min(228px,60vw)}#wbHud{width:min(140px,35vw)!important}}

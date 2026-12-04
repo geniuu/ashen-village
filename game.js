@@ -740,7 +740,7 @@ function updateAllies(dt){updateArrows(dt);const last=trail[trail.length-1];if(!
       if(d<=Math.max(170,ALLY_COST[a.id][2])){if(D.role==='range'&&canCast(a)&&d<=ALLY_COST[a.id][2]){cast(a);pop(a.x,a.y-58,D.skill+'！','#cfe0ff');arrows.push({a,T,x:a.x,y:a.y-22,m:1.2,delay:0},{a,T,x:a.x,y:a.y-22,m:1.2,delay:.16});a.atkT=1.1;a.punch=.2;sfx('throw')}else if(a.atkT<=0&&a.punch<=.15){arrows.push({a,T,x:a.x,y:a.y-22,m:1,delay:0,orb:D.role==='range'?0:D.role==='magic'?(D.el==='fire'?'#ff8a30':'#4ab8ff'):D.role==='mana'?'#8ab8ff':D.pri?'#ff8ac0':'#9cf0a0'});a.atkT=D.role==='range'?1.1:1.4;a.punch=.12;sfx('throw')}}}
     else if(T){const d=Math.hypot(T.x-a.x,T.y-a.y);if(d>22)moveAlly(a,T.x-(T.x>a.x?16:-16),T.y,108,dt);else{a.moving=false;a.dir=Math.abs(T.x-a.x)>Math.abs(T.y-a.y)?(T.x>a.x?'right':'left'):(T.y>a.y?'down':'up');
         if(canCast(a)){cast(a);allyHit(a,T,ALLY_DEF[a.id].dumb?1.6:1.8,true);a.atkT=.8;a.punch=.25}else if(a.atkT<=0){allyHit(a,T,1,false);a.atkT=.8;a.punch=.16}}}
-    else{const idx=Math.max(0,trail.length-1-(i+1)*9),p=trail[idx]||[pl.x,pl.y];const d=Math.hypot(p[0]-a.x,p[1]-a.y);if(d>8&&Math.hypot(pl.x-a.x,pl.y-a.y)>30)moveAlly(a,p[0],p[1],Math.max(pl.spd*1.08,d>80?150:0),dt);else{a.moving=false;a.walk=0}}
+    else{const idx=Math.max(0,trail.length-1-(i+1)*9-(petPos?6:0)),p=trail[idx]||[pl.x,pl.y];const d=Math.hypot(p[0]-a.x,p[1]-a.y);if(d>8&&Math.hypot(pl.x-a.x,pl.y-a.y)>30)moveAlly(a,p[0],p[1],Math.max(pl.spd*1.08,d>80?150:0),dt);else{a.moving=false;a.walk=0}}
     for(const s of slimes){if(s.hp<=0||a.inv>0||s.z>=3||s.stun>0||(s.kind&&s.kind!=='slime'&&s.kind!=='gslime'))continue;if(Math.hypot(s.x-a.x,s.y-a.y)<16){const dm=Math.max(2,(s.dmg||18)-a.def);a.hp=Math.max(0,a.hp-dm);a.inv=1;pop(a.x,a.y-50,dm,'#ff9a8a');sfx('hurt');engage(s);
         if(a.hp<=0){a.ko=12;a.combat=0;a.target=null;say(a.name+'倒下了……12 秒後會重新站起來')}break}}});updateAllyHud()}
 function drawAlly(a){const X=Math.round(a.x)-camX,Y=Math.round(a.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);if(!a.custom)return;
@@ -891,8 +891,10 @@ function rSellEq(){const eqd=new Set(Object.values(pl.eq).filter(Boolean)),L=pl.
 function rSellMat(){const L=Object.entries(pl.mats).filter(([,c])=>c>0).sort((a,b)=>matVal(b[0])-matVal(a[0]));const tot=L.reduce((s,[n,c])=>s+matVal(n)*c,0);
   return shopHead()+`<div class="sellall"><span>全部素材共可賣 <b>${tot.toLocaleString()} G</b></span><button data-act="sellmatall" ${L.length?'':'disabled'}>全部賣出</button></div><div class="sell">`+(L.length?L.map(([n,c])=>`<div class="sr"><div class="i"><b class="mt g${matTier(n)}" style="color:${matCol(n)}">${micImg(n)}${matN(n)}</b><small>持有 ${c}・單價 ${matVal(n)} G</small></div><button data-act="sellmat" data-v="${n}">賣 1 個</button><button data-act="sellmatn" data-v="${n}">全賣 ${(matVal(n)*c).toLocaleString()} G</button></div>`).join(''):'<p class="hint2">沒有素材可以賣</p>')+`</div>`}
 function openMenu(k,t){if(talk)return;menuOpen=k;menuTab=t||0;tmp={str:0,vit:0,int:0,agi:0};pad.x=pad.y=0;for(const d in K2)K2[d]=false;if(k==='party'){try{pSel=null;pMsg=''}catch(_){}}menuEl.hidden=false;menuEl.dataset.k=k;sfx('ui');renderMenu();if(HELP[k])setTimeout(()=>{if(menuOpen===k)showHelp(k)},200)}
-function closeMenu(){menuOpen=null;menuEl.hidden=true;sfx('ui');const h=document.getElementById('helpTip');if(h)h.hidden=true}
-function renderMenu(){const M=MENUS[menuOpen];if(!M)return;if(menuOpen==='shop')shopTab=menuTab;mT.textContent=M.title;mTabs.innerHTML=M.tabs.map((t,i)=>`<button role="tab" aria-selected="${i===menuTab}" data-act="tab" data-v="${i}">${t}</button>`).join('');mTabs.hidden=M.tabs.length<2;mB.innerHTML=M.r[menuTab]();mB.scrollTop=0}
+function closeMenu(){menuOpen=null;renderMenu.k=null;menuEl.hidden=true;sfx('ui');const h=document.getElementById('helpTip');if(h)h.hidden=true}
+function renderMenu(){const M=MENUS[menuOpen];if(!M)return;if(menuOpen==='shop')shopTab=menuTab;mT.textContent=M.title;mTabs.innerHTML=M.tabs.map((t,i)=>`<button role="tab" aria-selected="${i===menuTab}" data-act="tab" data-v="${i}">${t}</button>`).join('');mTabs.hidden=M.tabs.length<2;const rk=menuOpen+'|'+menuTab,same=rk===renderMenu.k,keep=same?[mB.scrollTop,[...mB.querySelectorAll('*')].filter(el=>el.scrollTop>0).map(el=>[el.className,el.scrollTop])]:null;renderMenu.k=rk;mB.innerHTML=M.r[menuTab]();
+  /* 同一個視窗、同一分頁重新整理（例如強化、購買後）時保留捲動位置，不跳回頂端 */
+  if(keep){mB.scrollTop=keep[0];for(const[c,t]of keep[1]){const el=c&&mB.querySelector('.'+String(c).trim().split(/\s+/).join('.'));if(el)el.scrollTop=t}}else mB.scrollTop=0}
 const sgn=v=>v>0?'+'+v:String(v);
 function itemBonus(it){return['atk','def','str','vit','int','agi','mp'].filter(k=>it[k]).map(k=>({atk:'攻擊',def:'防禦',mp:'MP 上限'}[k]||STATN[k])+' '+sgn(it[k])).join('、')}
 function rStats(){const t=totals(),eqB=k=>t[k]-pl.base[k],left=pl.pts-Object.values(tmp).reduce((a,b)=>a+b,0);
@@ -921,7 +923,7 @@ const tg=(k,l,d)=>`<label class="tg"><span><b>${l}</b>${d?`<small>${d}</small>`:
 const sl=(k,l,mn,mx,d,dis)=>`<label class="sl"><span><b>${l}</b><output>${SET[k]}</output>${d?`<small>${d}</small>`:''}</span><input type="range" min="${mn}" max="${mx}" value="${SET[k]}" data-set="${k}" ${dis?'disabled':''}></label>`;
 const seg=(k,l,opts)=>`<div class="seg"><b>${l}</b><div>${opts.map(([v,t])=>`<button data-act="set" data-v="${k}:${v}" aria-pressed="${SET[k]===v}">${t}</button>`).join('')}</div></div>`;
 function rCtl(){return seg('joy','搖桿位置',[['any','畫面任意處'],['left','只在左半邊']])+seg('atkSide','攻擊鍵位置',[['right','右下'],['left','左下']])+
-  `<h4>鍵盤</h4><table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵</td></tr><tr><td>攻擊／交談</td><td><kbd>J</kbd> 或 <kbd>空白</kbd></td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友欄切成「手動」時）</td></tr><tr><td>角色／背包／裝備／技能／隊伍</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>E</kbd>／<kbd>H</kbd>／<kbd>G</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定／關閉選單</td><td><kbd>Esc</kbd></td></tr></table>`}
+  `<h4>鍵盤</h4><table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵</td></tr><tr><td>攻擊／交談</td><td><kbd>J</kbd> 或 <kbd>空白</kbd></td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友欄切成「手動」時）</td></tr><tr><td>角色／背包／裝備／技能／隊伍／寵物</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>E</kbd>／<kbd>H</kbd>／<kbd>G</kbd>／<kbd>Y</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定／關閉選單</td><td><kbd>Esc</kbd></td></tr></table>`}
 function rVid(){return tg('dof','景深模糊','畫面上下兩端的移軸模糊')+tg('bloom','泛光','燈火與亮處的柔光')+tg('fx','光束與暗角','斜向光束、色調與四角暗角')+sl('bright','畫面亮度',70,140,'100 為預設')+tg('names','顯示名牌','角色頭上與腳下的名字')+tg('shake','畫面震動','受傷與命中時')}
 function rAud(){return sl('master','主音量',0,100)+sl('sfx','音效',0,100,'揮劍、命中、技能、升級')+sl('music','音樂',0,100,'村莊與地下城的背景音樂')+`<div class="acts"><button data-act="test">試聽音效</button></div>`}
 function rEtc(){return `<div class="list"><button data-act="tutorial"><b>遊戲說明</b><small>操作方式與遊玩方向</small></button>${document.getElementById('fs').hidden?'':`<button data-act="fs"><b>全螢幕</b><small>切換全螢幕顯示</small></button>`}</div>`}
@@ -2139,7 +2141,7 @@ setInterval(decorAhud,150);
 function showTutorial(){{const n=document.getElementById('wbNote');if(n&&!n.hidden){n.hidden=true;try{wbNoticeId=null}catch(_){}}}const mob=matchMedia('(pointer:coarse)').matches;const el=document.getElementById('tut');
   el.innerHTML=`<div class="tbox"><h3>歡迎來到灰燼村，${escH(PNAME)}！</h3>
   <div class="tcols"><section><h4>🎮 操作方式</h4>${mob?`<ul><li><b>移動</b>：在畫面上拖曳出搖桿</li><li><b>攻擊／交談</b>：右下「攻」</li><li><b>技能</b>：按住技能鍵蓄力，放開施放</li><li><b>必殺</b>：Lv60 後出現綠色「必殺」鍵</li><li><b>隊友必殺</b>：在「技能」視窗切換自動／手動，手動時點左側隊友欄的必殺鈕施放</li><li><b>聊天</b>：聊天框右上「💬 聊天」</li></ul>`:
-  `<table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr><tr><td>一般攻擊／交談</td><td><kbd>J</kbd>（自動鎖定最近的敵人）</td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友設為手動時）</td></tr><tr><td>角色／背包／裝備／技能／隊伍</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>E</kbd>／<kbd>H</kbd>／<kbd>G</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定</td><td><kbd>Esc</kbd></td></tr></table>`}</section>
+  `<table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td></tr><tr><td>一般攻擊／交談</td><td><kbd>J</kbd>（自動鎖定最近的敵人）</td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友設為手動時）</td></tr><tr><td>角色／背包／裝備／技能／隊伍／寵物</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>E</kbd>／<kbd>H</kbd>／<kbd>G</kbd>／<kbd>Y</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定</td><td><kbd>Esc</kbd></td></tr></table>`}</section>
   <section><h4>🧭 遊玩方向</h4><ol><li>到村莊<b>最西邊的英雄祭壇</b>，花 500 G 召喚第一位隊友（最多可帶 3 位）。</li><li>往<b>東邊的石門</b>進入地下城，一層一層往下打，擊倒魔王就能解鎖下一層。</li><li>共四章、40 層，每章第 10 層是大魔王。Lv5、30、60 會學會新技能。</li><li>打到的素材可以賣給<b>商人</b>換金幣，或拿到<b>英雄祝福</b>換永久能力。</li><li>廣場右側的<b>排行榜</b>可以和其他玩家比進度。主角倒下時可以選擇在魔王房門口重生繼續挑戰，或退出地下城。</li></ol></section></div>
   <div class="tact"><button type="button" id="tutOk">開始冒險！</button></div><p class="tnote">之後可以在「設定 → 其他 → 遊戲說明」再看一次</p></div>`;
   el.hidden=false;menuOpen='tut';document.getElementById('tutOk').onclick=()=>{el.hidden=true;menuOpen=false;STA.tutDone=1;cloudSave();try{wrap.focus({preventScroll:true})}catch(_){}}}
@@ -2794,7 +2796,9 @@ const chDone=c=>!!({1:cleared,2:cleared2,3:cleared3,4:cleared4}[c]||{})[10];
 const fourMat=()=>[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]][Math.random()*4|0];
 function modApply(){if(!MOD)return;for(const m of slimes){if(m.hp<=0||m.kind==='wboss')continue;m.hp=m.max=m.ghost=Math.max(1,Math.round(m.hp*MOD.hp));if(m.dmg)m.dmg=Math.round(m.dmg*MOD.dmg);if(m.kind==='boss')m.dmgMul=(m.dmgMul||1)*MOD.dmg}}
 /* 今日挑戰：每天固定一隻魔王（依台灣日期），血量 ×1.6、傷害 ×1.4，每天第一次打倒有大獎 */
-function dailyPick(){const day=twDay();let h=7;for(const c of day)h=(h*131+c.charCodeAt(0))%100003;return{ch:1+h%4,f:1+Math.floor(h/4)%9,day}}
+/* 今日挑戰：從玩家已經打過的樓層中挑一層（每天固定，當天之內不會變） */
+function dailyPick(){const day=twDay();const K=STA.dailyPk;if(K&&K.day===day)return K;let h=7;for(const c of day+(NET.me||''))h=(h*131+c.charCodeAt(0))%100003;
+  const L=[];for(const ch of[1,2,3,4]){const CL={1:cleared,2:cleared2,3:cleared3,4:cleared4}[ch];for(let f=1;f<=10;f++)if(CL[f])L.push([ch,f])}const p=L.length?L[h%L.length]:[1,1];STA.dailyPk={ch:p[0],f:p[1],day};return STA.dailyPk}
 function floorUnlocked(ch,f){const CL={1:cleared,2:cleared2,3:cleared3,4:cleared4}[ch];return chOpen(ch)&&(f===1||CL[f-1]||CL[f])}
 /* 無盡裂隙：全破後開放，一層比一層強（第四章地圖隨機），每週排名 */
 function riftEnter(n){const f=1+Math.random()*9|0;MOD={kind:'rift',n,hp:1.15+.16*(n-1),dmg:1.05+.07*(n-1),gold:1+.12*n,exp:1+.1*n};closeMenu();enterDungeon(f,4);setTimeout(()=>say(`🌀 無盡裂隙 第 ${n} 層：打倒這層的魔王就能繼續深入（敵人血量 ×${MOD.hp.toFixed(2)}、傷害 ×${MOD.dmg.toFixed(2)}）`),1400)}
@@ -2917,6 +2921,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v10.1','2026/12/05',['寵物改成跟在玩家和第一位隊友之間','寵物有自己的按鈕（右上「寵物」，快捷鍵 Y）','強化、打造詞條、購買等操作後，清單會停在原本的位置，不再跳回最上面','孵化中的蛋不再顯示在畫面上','今日挑戰改成從你已經打過的樓層中挑一層']],
  ['v10.0','2026/12/05',['新增寵物系統：魔王會掉寵物蛋（困難模式、無盡裂隙機率加倍），帶著蛋打怪就會孵化；14 種寵物（含 2 種稀有），每隻隨機一種被動，可升到 Lv 10、升到 5 星，星數越高外觀越華麗；在「隊伍 → 寵物」管理，其他玩家與等級排行榜也看得到你的寵物','1～9 層魔王出招間隔變長一點、傷害再 ×0.9','魔王房裡隊友會自由走位攻擊，不再被強制拉回玩家身邊','四大魔王新增招式（十字光柱、包圍圈、旋轉彈幕、追蹤落雷等）；阿智的兩個小孩變強，打中會把玩家擊退','英雄祝福新增「繳交全部非王素材」按鈕']],
  ['v9.9','2026/12/04',['阿瓈各分頁重新排版，電腦與手機都盡量不用上下滑動（每日任務改成卡片、每週日程改成七欄）','畫面上方的世界王倒數改成開打前 10 分鐘才顯示']],
  ['v9.8','2026/12/04',['每日活動：週一、四經驗 ×1.5，週二、五金幣 ×1.5，週三、六素材掉落率 ×1.5，週日三種全部 ×1.5；登入時會跳出今日活動公告，畫面右上也會顯示','噴水池前方新增信箱：可以收到信件與獎勵（金幣、祝福卷軸），有新信時信箱上會出現「!」','阿瓈改版：每週日程（活動加倍日與世界王時段）、登入獎勵、每日任務（增加到 10 項）','世界王改為每週固定時段自動開打']],
@@ -3165,7 +3170,7 @@ const STAR_NEED=[1,2,4,8,16],PET_LVNEED=lv=>lv*15;
 function PST(){const P=STA.pet=STA.pet||{};P.eggs=P.eggs||{};P.ek=P.ek||{};P.own=P.own||{};return P}
 const petVal=o=>o?(o.lv||1)+(o.st||0):0;
 function petP(k){const P=STA.pet;if(!P||!P.carry||P.carry[0]==='e')return 0;const o=P.own&&P.own[P.carry];return o&&o.pas===k?petVal(o)/100:0}
-function petTag(){const P=STA.pet;if(!P||!P.carry)return '';if(P.carry[0]==='e')return P.carry;const o=P.own[P.carry];return o?P.carry+'.'+(o.st||0):''}
+function petTag(){const P=STA.pet;if(!P||!P.carry)return '';if(P.carry[0]==='e')return '';const o=P.own[P.carry];return o?P.carry+'.'+(o.st||0):''}
 const pasTxt=o=>o.pas==='regen'?`每 30 秒回復 ${petVal(o)}% HP／MP`:`${PAS[o.pas]} +${petVal(o)}%`;
 
 /* --- 像素圖：16×16，朝右；自動加深色外框；依星數加裝飾 --- */
@@ -3219,7 +3224,8 @@ function petStarUp(id){const P=PST(),o=P.own[id],D=PET_DEF[id],need=petStarCost(
 
 /* --- 跟在腳邊 --- */
 let petPos=null,petRegenT=0;
-function petTick(dt){const P=STA.pet;if(!P||!P.carry){petPos=null;return}const tr=trail[Math.max(0,trail.length-1-(allies.length+1)*9-4)]||[pl.x,pl.y],tx=tr[0]+(pl.dir==='left'?14:pl.dir==='right'?-14:12),ty=tr[1]+4;
+function petTick(dt){const P=STA.pet;if(!P||!P.carry||P.carry[0]==='e'){petPos=null;return}/* 孵化中的蛋不顯示在畫面上 */const tr=trail[Math.max(0,trail.length-1-6)]||[pl.x,pl.y];let tx=tr[0],ty=tr[1]+2;/* 玩家和第一位隊友之間 */
+  if(Math.hypot(tx-pl.x,ty-pl.y)<20){tx=pl.x+(pl.dir==='right'?-24:24);ty=pl.y+4}/* 站著不動時待在主角身旁，不疊在身上 */
   if(!petPos||Math.hypot(petPos.x-pl.x,petPos.y-pl.y)>260)petPos={x:pl.x-18,y:pl.y+6,face:1,mv:0,t:0};const dx=tx-petPos.x,dy=ty-petPos.y,d=Math.hypot(dx,dy);
   if(d>6){const sp=Math.max(pl.spd*1.15,d>60?200:90)*dt,k=Math.min(1,sp/d);petPos.x+=dx*k;petPos.y+=dy*k;petPos.mv=1;if(Math.abs(dx)>1)petPos.face=dx>0?1:-1}else{petPos.mv=0;petPos.face=pl.x>petPos.x?1:-1}petPos.t+=dt;
   if(P.carry[0]!=='e'){const o=P.own[P.carry];if(o&&o.pas==='regen'){petRegenT+=dt;if(petRegenT>=30){petRegenT=0;const v=petVal(o)/100;if(pl.hp>0&&(pl.hp<pl.max||pl.mp<pl.maxMp)){pl.hp=Math.min(pl.max,pl.hp+Math.round(pl.max*v));pl.mp=Math.min(pl.maxMp,pl.mp+Math.round(pl.maxMp*v));pop(petPos.x,petPos.y-40,'💚 回復','#9cf0a0')}}}}}
@@ -3232,7 +3238,7 @@ function petDrawAt(tag,x,y,face,t,mv){const X=Math.round(x)-camX,Y=Math.round(y)
   if(st>=2&&Math.random()<.06)parts.push({x:x+(Math.random()-.5)*20,y:y-14-hov-Math.random()*16,vx:0,vy:-18,life:.6,col:st>=5?'#ffe070':D.p[2]});
   if(st>=5)goldAura(X,Y-hov+12,1)}
 function petDrawItems(list){petTick(RDT||.016);const P=STA.pet;if(petPos&&P&&P.carry){const tag=petTag();if(tag)list.push({y:petPos.y,f:()=>petDrawAt(tag,petPos.x,petPos.y,petPos.face,petPos.t,petPos.mv)})}
-  if(scene==='village'&&typeof OPS!=='undefined')for(const o of OPS.values()){if(!o.pt)continue;if(!o._pp)o._pp={x:o.x-18,y:o.y+6,t:0,face:1};const q=o._pp,tx=o.x+(o.dir==='left'?16:-16),ty=o.y+6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy);
+  if(scene==='village'&&typeof OPS!=='undefined')for(const o of OPS.values()){if(!o.pt||o.pt[0]==='e')continue;if(!o._pp)o._pp={x:o.x-18,y:o.y+6,t:0,face:1};const q=o._pp,tx=o.x+(o.dir==='left'?16:-16),ty=o.y+6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy);
     if(d>200){q.x=tx;q.y=ty}else if(d>5){const k=Math.min(1,(RDT||.016)*6);q.x+=dx*k;q.y+=dy*k;q.mv=1;if(Math.abs(dx)>1)q.face=dx>0?1:-1}else q.mv=0;q.t+=RDT||.016;list.push({y:q.y,f:()=>petDrawAt(o.pt,q.x,q.y,q.face,q.t,q.mv)})}}
 
 /* --- 隊伍 → 寵物 分頁 --- */
@@ -3247,8 +3253,10 @@ function rPet(){const P=PST(),C=P.carry,own=PET_IDS.filter(id=>P.own[id]),sel=pe
   let det='';if(sel){const o=P.own[sel],D=PET_DEF[sel],need=petStarCost(sel),have=petStarEggs(sel),en=D.rare?'任意寵物蛋':EGG_DEF[D.ch].n;
     det=`<div class="pdet"><b>${D.n}</b><span class="pst">${'★'.repeat(o.st)}${'☆'.repeat(5-o.st)}</span><small>✨ ${pasTxt(o)}</small><div class="acts"><button data-act="pcarry" data-v="${sel}" ${C===sel?'disabled':''}>${C===sel?'同行中':'帶著牠'}</button>${o.st<5?`<button data-act="pstar" data-v="${sel}" ${have>=need?'':'disabled'}>升星（${en} ×${need}，持有 ${have}）</button>`:'<button disabled>已滿 5 星</button>'}${C?`<button data-act="poff">讓寵物休息</button>`:''}</div></div>`}
   return `<div class="petw"><div class="petL">${cur}<h4>寵物蛋</h4><div class="peggs">${eggs}</div></div><div class="petR"><h4>寵物圖鑑 <span>${own.length} / ${PET_IDS.length}</span></h4><div class="pdex">${dex}</div>${det}${petMsg?`<p class="limsg">${petMsg}</p>`:''}</div></div>`}
-MENUS.party.tabs=['隊伍站位','寵物'];MENUS.party.r=[rParty4,rPet];
-mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='party')return;const a=b.dataset.act,v=b.dataset.v,P=PST();
+MENUS.pet={title:'寵物',tabs:['寵物與圖鑑'],r:[rPet]};
+document.getElementById('bPet').addEventListener('click',()=>menuOpen==='pet'?closeMenu():openMenu('pet'));
+addEventListener('keydown',e=>{if(e.code!=='KeyY'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(talk||(menuOpen&&menuOpen!=='pet'))return;menuOpen==='pet'?closeMenu():openMenu('pet')});
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='pet')return;const a=b.dataset.act,v=b.dataset.v,P=PST();
   if(a==='pegg'){P.carry='e'+v;petPos=null;petMsg=`帶著${EGG_DEF[v].n}，打倒魔物就會慢慢孵化～`}
   else if(a==='psel'){petSel=v;petMsg=''}
   else if(a==='pcarry'){P.carry=v;petPos=null;petMsg=`${PET_DEF[v].n} 跟在你身邊了！`;sfx('ui')}

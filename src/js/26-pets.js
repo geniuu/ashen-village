@@ -20,7 +20,7 @@ const STAR_NEED=[1,2,4,8,16],PET_LVNEED=lv=>lv*15;
 function PST(){const P=STA.pet=STA.pet||{};P.eggs=P.eggs||{};P.ek=P.ek||{};P.own=P.own||{};return P}
 const petVal=o=>o?(o.lv||1)+(o.st||0):0;
 function petP(k){const P=STA.pet;if(!P||!P.carry||P.carry[0]==='e')return 0;const o=P.own&&P.own[P.carry];return o&&o.pas===k?petVal(o)/100:0}
-function petTag(){const P=STA.pet;if(!P||!P.carry)return '';if(P.carry[0]==='e')return P.carry;const o=P.own[P.carry];return o?P.carry+'.'+(o.st||0):''}
+function petTag(){const P=STA.pet;if(!P||!P.carry)return '';if(P.carry[0]==='e')return '';const o=P.own[P.carry];return o?P.carry+'.'+(o.st||0):''}
 const pasTxt=o=>o.pas==='regen'?`每 30 秒回復 ${petVal(o)}% HP／MP`:`${PAS[o.pas]} +${petVal(o)}%`;
 
 /* --- 像素圖：16×16，朝右；自動加深色外框；依星數加裝飾 --- */
@@ -74,7 +74,8 @@ function petStarUp(id){const P=PST(),o=P.own[id],D=PET_DEF[id],need=petStarCost(
 
 /* --- 跟在腳邊 --- */
 let petPos=null,petRegenT=0;
-function petTick(dt){const P=STA.pet;if(!P||!P.carry){petPos=null;return}const tr=trail[Math.max(0,trail.length-1-(allies.length+1)*9-4)]||[pl.x,pl.y],tx=tr[0]+(pl.dir==='left'?14:pl.dir==='right'?-14:12),ty=tr[1]+4;
+function petTick(dt){const P=STA.pet;if(!P||!P.carry||P.carry[0]==='e'){petPos=null;return}/* 孵化中的蛋不顯示在畫面上 */const tr=trail[Math.max(0,trail.length-1-6)]||[pl.x,pl.y];let tx=tr[0],ty=tr[1]+2;/* 玩家和第一位隊友之間 */
+  if(Math.hypot(tx-pl.x,ty-pl.y)<20){tx=pl.x+(pl.dir==='right'?-24:24);ty=pl.y+4}/* 站著不動時待在主角身旁，不疊在身上 */
   if(!petPos||Math.hypot(petPos.x-pl.x,petPos.y-pl.y)>260)petPos={x:pl.x-18,y:pl.y+6,face:1,mv:0,t:0};const dx=tx-petPos.x,dy=ty-petPos.y,d=Math.hypot(dx,dy);
   if(d>6){const sp=Math.max(pl.spd*1.15,d>60?200:90)*dt,k=Math.min(1,sp/d);petPos.x+=dx*k;petPos.y+=dy*k;petPos.mv=1;if(Math.abs(dx)>1)petPos.face=dx>0?1:-1}else{petPos.mv=0;petPos.face=pl.x>petPos.x?1:-1}petPos.t+=dt;
   if(P.carry[0]!=='e'){const o=P.own[P.carry];if(o&&o.pas==='regen'){petRegenT+=dt;if(petRegenT>=30){petRegenT=0;const v=petVal(o)/100;if(pl.hp>0&&(pl.hp<pl.max||pl.mp<pl.maxMp)){pl.hp=Math.min(pl.max,pl.hp+Math.round(pl.max*v));pl.mp=Math.min(pl.maxMp,pl.mp+Math.round(pl.maxMp*v));pop(petPos.x,petPos.y-40,'💚 回復','#9cf0a0')}}}}}
@@ -87,7 +88,7 @@ function petDrawAt(tag,x,y,face,t,mv){const X=Math.round(x)-camX,Y=Math.round(y)
   if(st>=2&&Math.random()<.06)parts.push({x:x+(Math.random()-.5)*20,y:y-14-hov-Math.random()*16,vx:0,vy:-18,life:.6,col:st>=5?'#ffe070':D.p[2]});
   if(st>=5)goldAura(X,Y-hov+12,1)}
 function petDrawItems(list){petTick(RDT||.016);const P=STA.pet;if(petPos&&P&&P.carry){const tag=petTag();if(tag)list.push({y:petPos.y,f:()=>petDrawAt(tag,petPos.x,petPos.y,petPos.face,petPos.t,petPos.mv)})}
-  if(scene==='village'&&typeof OPS!=='undefined')for(const o of OPS.values()){if(!o.pt)continue;if(!o._pp)o._pp={x:o.x-18,y:o.y+6,t:0,face:1};const q=o._pp,tx=o.x+(o.dir==='left'?16:-16),ty=o.y+6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy);
+  if(scene==='village'&&typeof OPS!=='undefined')for(const o of OPS.values()){if(!o.pt||o.pt[0]==='e')continue;if(!o._pp)o._pp={x:o.x-18,y:o.y+6,t:0,face:1};const q=o._pp,tx=o.x+(o.dir==='left'?16:-16),ty=o.y+6,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy);
     if(d>200){q.x=tx;q.y=ty}else if(d>5){const k=Math.min(1,(RDT||.016)*6);q.x+=dx*k;q.y+=dy*k;q.mv=1;if(Math.abs(dx)>1)q.face=dx>0?1:-1}else q.mv=0;q.t+=RDT||.016;list.push({y:q.y,f:()=>petDrawAt(o.pt,q.x,q.y,q.face,q.t,q.mv)})}}
 
 /* --- 隊伍 → 寵物 分頁 --- */
@@ -102,8 +103,10 @@ function rPet(){const P=PST(),C=P.carry,own=PET_IDS.filter(id=>P.own[id]),sel=pe
   let det='';if(sel){const o=P.own[sel],D=PET_DEF[sel],need=petStarCost(sel),have=petStarEggs(sel),en=D.rare?'任意寵物蛋':EGG_DEF[D.ch].n;
     det=`<div class="pdet"><b>${D.n}</b><span class="pst">${'★'.repeat(o.st)}${'☆'.repeat(5-o.st)}</span><small>✨ ${pasTxt(o)}</small><div class="acts"><button data-act="pcarry" data-v="${sel}" ${C===sel?'disabled':''}>${C===sel?'同行中':'帶著牠'}</button>${o.st<5?`<button data-act="pstar" data-v="${sel}" ${have>=need?'':'disabled'}>升星（${en} ×${need}，持有 ${have}）</button>`:'<button disabled>已滿 5 星</button>'}${C?`<button data-act="poff">讓寵物休息</button>`:''}</div></div>`}
   return `<div class="petw"><div class="petL">${cur}<h4>寵物蛋</h4><div class="peggs">${eggs}</div></div><div class="petR"><h4>寵物圖鑑 <span>${own.length} / ${PET_IDS.length}</span></h4><div class="pdex">${dex}</div>${det}${petMsg?`<p class="limsg">${petMsg}</p>`:''}</div></div>`}
-MENUS.party.tabs=['隊伍站位','寵物'];MENUS.party.r=[rParty4,rPet];
-mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='party')return;const a=b.dataset.act,v=b.dataset.v,P=PST();
+MENUS.pet={title:'寵物',tabs:['寵物與圖鑑'],r:[rPet]};
+document.getElementById('bPet').addEventListener('click',()=>menuOpen==='pet'?closeMenu():openMenu('pet'));
+addEventListener('keydown',e=>{if(e.code!=='KeyY'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(talk||(menuOpen&&menuOpen!=='pet'))return;menuOpen==='pet'?closeMenu():openMenu('pet')});
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='pet')return;const a=b.dataset.act,v=b.dataset.v,P=PST();
   if(a==='pegg'){P.carry='e'+v;petPos=null;petMsg=`帶著${EGG_DEF[v].n}，打倒魔物就會慢慢孵化～`}
   else if(a==='psel'){petSel=v;petMsg=''}
   else if(a==='pcarry'){P.carry=v;petPos=null;petMsg=`${PET_DEF[v].n} 跟在你身邊了！`;sfx('ui')}

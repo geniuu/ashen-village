@@ -29,7 +29,7 @@ async def dismiss(pg):
 async def menus(b,vw,vh):
     print(f'[視窗與操作 {vw}×{vh}]');pg,errs,ctx=await newpage(b,'t'+str(vw),'測',vw,vh)
     await pg.evaluate("(()=>{const t=__t;t.pl.lv=70;t.pl.pts=6;t.pl.gold=5e6;t.pl.owned=['ayu','tian','shui','song','yang','yun','aya','hui'];t.pl.party=['ayu','tian','shui'];t.syncParty();for(const id of Object.keys(t.ITEMS).slice(0,18))if(!t.pl.bag.includes(id))t.pl.bag.push(id);for(const m of Object.values(t.BOSSMAT))t.pl.mats[m]=3;t.cleared[10]=1})()")
-    for k in ['char','bag','gear','skill','party','save','set','achv','floor','altar','shop','bless','li','smith','tailor','chief','rest']:
+    for k in ['char','bag','gear','skill','party','pet','save','set','achv','floor','altar','shop','bless','li','smith','tailor','chief','rest']:
         r=await pg.evaluate(f"(()=>{{try{{__t.openMenu('{k}',0);const M=__t.MENUS['{k}'];for(let i=0;i<M.tabs.length;i++)document.querySelector('#mTabs button[data-v=\"'+i+'\"]').click();return 'ok'}}catch(e){{return e.message}}}})()")
         if r!='ok':check(False,f'視窗 {k}：{r}')
         await pg.wait_for_timeout(250);await dismiss(pg);await pg.keyboard.press('Escape');await pg.wait_for_timeout(100)
@@ -99,7 +99,7 @@ async def bigboss(b):
     check(not errs,'四大魔王各打 9 秒沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])))
     await pg.evaluate("(()=>{const P=__t.PST();P.eggs={1:1};P.carry='e1';P.ek={1:59}})()");await pg.evaluate("__t.petOnKill({kind:'slime'})")
     h=await pg.evaluate("(()=>{const P=__t.PST();return [Object.keys(P.own).length,P.carry]})()");check(h[0]==1 and h[1]==list(await pg.evaluate("Object.keys(__t.PST().own)"))[0],f'帶著蛋打怪會孵化並自動帶著寵物（{h}）')
-    await pg.evaluate("__t.openMenu('party',1)");await pg.wait_for_timeout(300);check(await pg.evaluate("!!document.querySelector('#mB .petw')"),'隊伍視窗的寵物分頁');await pg.keyboard.press('Escape')
+    await pg.click('#bPet');await pg.wait_for_timeout(300);check(await pg.evaluate("!!document.querySelector('#mB .petw')"),'寵物按鈕打開寵物視窗');await pg.keyboard.press('Escape')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
 async def endgame(b):
     print('[破關後挑戰]');pg,errs,ctx=await newpage(b,'endg','終')

@@ -309,6 +309,7 @@ function placeAll(){
   for(let x=28;x<210;x+=16)putObj(FENCE,x,494,0,-11,[0,-3,16,3],null,0,6);putObj(POST,204,494,0,-11,[0,-3,4,3]);
   for(let x=256;x<430;x+=16)putObj(FENCE,x,494,0,-11,[0,-3,16,3],null,0,6);putObj(POST,432,494,0,-11,[0,-3,4,3]);
   for(const[img,x,y]of[[BARREL,208,184],[CRATE,222,186],[CRATE,216,177],[BARREL,352,182],[BARREL,104,322],[CRATE,190,462],[BARREL,286,462]])putObj(img,x,y,-(img.width>>1),-img.height+1,[-(img.width>>1),-4,img.width,4]);
+  {const o=putObj(MAILB,MBX,MBY,-8,-25,[-7,-4,14,4],null,0,8);o.mailbox=1}
   putObj(RANKB,378,292,-14,-29,[-13,-4,26,4],null,0,14);lights.push({x:378,y:270,r:30,col:'#ffd070',f:1});
   {const H=makeHouse(70,ROOFS[1],7);const o=putObj(H.img,240,118,-(H.w>>1),-H.h+1,[-(H.w>>1)+1,-30,H.w-2,30],null,0,H.w/2);for(const[wx,wy]of H.wins)lights.push({x:240-(H.w>>1)+wx,y:118-H.h+1+wy,r:20,col:'#ffb050',f:4});putObj(BANNER,208,122,-1,-47,[0,-2,3,2],null,0,3);putObj(BANNER,270,122,-1,-47,[0,-2,3,2],null,0,3)}
   {const AL=spr(ALTAR_ROWS,ALTAR_PAL);putObj(AL,42,252,-13,-21,[-12,-6,24,6],null,0,14);lights.push({x:42,y:236,r:40,col:'#b060ff',f:1,purple:true})}
@@ -408,7 +409,7 @@ function updateNPCs(dtm){for(const n of NPCS){n.blinkT-=dtm;if(n.blinkT<0)n.blin
   if(blocked(n.x+mx,n.y+my,8,3,n.obj)){n.ti=(n.ti+1)%n.route.length;n.wait=.6;continue}
   n.x+=mx;n.y+=my;n.obj.x=n.x;n.obj.y=n.y;n.moving=true;n.walk+=dtm;n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}}
 const need=lv=>Math.round(40+lv*25+lv*lv*6);
-function gainExp(v){if(MOD&&MOD.exp)v=Math.round(v*MOD.exp);if(AF('exp'))v=Math.round(v*(1+.3*AF('exp')));for(const a of allies)allyGain(a,v);pl.exp+=v;pop(pl.x,pl.y-62,'EXP +'+v,'#f4d878');while(pl.exp>=need(pl.lv)){pl.exp-=need(pl.lv);pl.lv++;pl.pts+=3;recalc(true);sfx('level');if(pl.lv===5){updateSkillBtns();setTimeout(()=>say('學會了技能「彈鼻屎」！'+(matchMedia('(pointer:coarse)').matches?'按右下技能鈕蓄力':'按住右鍵或 K 蓄力')),2600)}say('升級！Lv '+pl.lv+'　獲得 3 點屬性點，到「角色」分配');burst(pl.x,pl.y-30,['#ffd27a','#ffffff','#f0a030'],26,100)}}
+function gainExp(v){v=Math.round(v*EVM('exp'));STA.expGain=(STA.expGain||0)+v;if(MOD&&MOD.exp)v=Math.round(v*MOD.exp);if(AF('exp'))v=Math.round(v*(1+.3*AF('exp')));for(const a of allies)allyGain(a,v);pl.exp+=v;pop(pl.x,pl.y-62,'EXP +'+v,'#f4d878');while(pl.exp>=need(pl.lv)){pl.exp-=need(pl.lv);pl.lv++;pl.pts+=3;recalc(true);sfx('level');if(pl.lv===5){updateSkillBtns();setTimeout(()=>say('學會了技能「彈鼻屎」！'+(matchMedia('(pointer:coarse)').matches?'按右下技能鈕蓄力':'按住右鍵或 K 蓄力')),2600)}say('升級！Lv '+pl.lv+'　獲得 3 點屬性點，到「角色」分配');burst(pl.x,pl.y-30,['#ffd27a','#ffffff','#f0a030'],26,100)}}
 const HB={};for(const c of['hp','mp','xp']){const el=document.getElementById('s'+c);HB[c]={el,v:el.querySelector('strong'),m:el.querySelector('small'),pc:el.querySelector('.pc'),fl:el.querySelector('.fl'),gh:el.querySelector('.gh'),last:''}}
 const lvEl=document.getElementById('lv');let lastLv=0;
 function setBar(k,v,m,g){const b=HB[k],f=Math.max(0,Math.min(1,v/m)),gv=g===undefined?v:g,key=Math.round(v)+'/'+m+'/'+Math.round(gv*2);if(key===b.last)return;b.last=key;
@@ -550,6 +551,7 @@ function render(){
     :o.sheep?()=>{const sh=o.sheep,X=Math.round(sh.x)-camX,Y=Math.round(sh.y)-camY-(sh.walk&&Math.sin(time*12)>0?1:0);ctx.drawImage(SH.sl,X-5,Y-2);if(sh.dir<0){ctx.save();ctx.translate(X+7,Y-9);ctx.scale(-1,1);ctx.drawImage(SHEEP,0,0);ctx.restore()}else ctx.drawImage(SHEEP,X-7,Y-9)}
     :o.chest?()=>drawChest(o):o.stairs?()=>drawStairsObj(o)
     :o.torch?()=>{const X=o.x-camX,Y=o.y-camY-52;ctx.drawImage(up2c(BRACKET),X-5,Y+10);ctx.drawImage(up2c(FLAME[Math.floor(time*10+o.x)%3]),X-5,Y-2)}
+    :o.mailbox?()=>{ctx.drawImage(o.img,o.x-camX+o.ox,o.y-camY+o.oy);ctx.save();ctx.font='700 13px "Noto Serif TC",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.fillStyle='#f4e8d0';ctx.strokeText('信箱',o.x-camX,o.y-camY+18);ctx.fillText('信箱',o.x-camX,o.y-camY+18);ctx.restore();if(mailUnread())drawExcl({excl:1,wx:o.x,wy:o.y+16})}
     :()=>ctx.drawImage(o.img,o.x-camX+o.ox,o.y-camY+o.oy)}));
   for(const s of slimes)list.push({y:s.y,f:s.kind&&s.kind!=='slime'&&s.kind!=='gslime'?()=>drawMob(s):()=>{const bob=s.hop<=0&&Math.sin(time*7+s.x)>.3?1:0;ctx.drawImage(s.hurt>0?up2c(SLIME_W):s.poison?SLIME_P:s.kind==='gslime'?MOBIMG.gslime:up2c(SLIME),Math.round(s.x)-camX-12,Math.round(s.y-s.z)-camY-19+bob)}});
   list.push({y:pl.y,f:drawPlayer});for(const a of allies)list.push({y:a.y,f:()=>drawAlly(a)});if(scene==='village')for(const r of RESTERS)list.push({y:r.y,f:()=>{const X=Math.round(r.x)-camX,Y=Math.round(r.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);drawCustom(r.custom,X,Y,r.dir,r.moving,r.walk,0,r)}});if(zkids.length&&(!boss||boss.hp<=0||scene!=='dungeon'))zkids.length=0;for(const k of zkids)list.push({y:k.y,f:()=>drawKid(k)});
@@ -615,7 +617,7 @@ const ALLY_LV={};for(const id of Object.keys(ALLY_DEF))ALLY_LV[id]={lv:1,exp:0};
 function allyGain(a,v){const L=ALLY_LV[a.id];L.exp+=v;let up=false;while(L.exp>=need(L.lv)){L.exp-=need(L.lv);L.lv++;up=true}if(up){allyStats(a,true);pop(a.x,a.y-64,'Lv '+L.lv+'！','#ffd27a');burst(a.x,a.y-30,['#ffd27a','#ffffff'],14,70);say(a.name+' 升到 Lv '+L.lv+'！');ahudC._k=''}}
 /* ===== 金幣 ===== */
 const coins=[];pl.gold=0;
-function dropGold(s){const base=s.kind==='boss'?(s.bk===3?600:s.bk===2?320:150):Math.max(2,Math.round((s.exp||12)*.6));let total=Math.round(base*(.8+Math.random()*.5)*(1+.5*AF('gold'))*(MOD&&MOD.gold||1)),n=s.kind==='boss'?14:Math.min(4,1+Math.floor(total/12));
+function dropGold(s){const base=s.kind==='boss'?(s.bk===3?600:s.bk===2?320:150):Math.max(2,Math.round((s.exp||12)*.6));let total=Math.round(base*(.8+Math.random()*.5)*(1+.5*AF('gold'))*(MOD&&MOD.gold||1)*EVM('gold')),n=s.kind==='boss'?14:Math.min(4,1+Math.floor(total/12));
   for(let i=0;i<n;i++){const v=i===n-1?total:Math.max(1,Math.floor(total/n));total-=v;const a=Math.random()*PI*2,sp=30+Math.random()*50;coins.push({x:s.x,y:s.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,z:4,vz:70+Math.random()*50,v,t:0})}}
 function updateCoins(dt){updHearts(dt);for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt;c.vz-=260*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=-c.vz*.4;if(Math.abs(c.vz)<20)c.vz=0}c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=Math.pow(.05,dt);c.vy*=Math.pow(.05,dt);
     const d=Math.hypot(pl.x-c.x,pl.y-c.y);
@@ -661,7 +663,7 @@ function matCol(n){if(isBossMat(n))return '#ffd040';for(const v of[...Object.val
 function migMats(m){const o={};for(const[k,v]of Object.entries(m||{})){let n=k;const t=k.match(/\(T(\d+)\)$/);if(t){n=k.replace(/\(T\d+\)$/,'');if(t[1]!=='1'){const kd=Object.keys(MATDEF).find(q=>MATDEF[q][0]===n);if(kd&&MATDEF2[kd])n=MATDEF2[kd][0]}}o[n]=(o[n]||0)+v}return o}
 pl.mats={};const matDrops=[];
 const STA={kills:0,boss:0,goldTotal:0,mats:0,deaths:0,chests:0,slimes:0,bossSet:{},claimed:{}};
-function dropMat(s){let nm,col='#ffe080',n=0;if(s.kind==='boss'){nm=(scene==='dungeon'&&curCh===4?BOSSMAT4[curFloor]:scene==='dungeon'&&curCh===3?BOSSMAT3[curFloor]:scene==='dungeon'&&curCh>1?BOSSMAT2[curFloor]:BOSSMAT[s.bk])||'王的遺物';col='#ffd040';if(Math.random()>=.5*(1+.3*AF('mat')))return;n=1}else{const MD=scene==='dungeon'&&curCh===4?MATDEF4:scene==='dungeon'&&curCh===3?MATDEF3:scene==='dungeon'&&curCh>1?MATDEF2:MATDEF;if(MD[s.kind||'slime']&&Math.random()<.55*(1+.3*AF('mat'))){[nm,col]=MD[s.kind||'slime'];n=Math.random()<.15?2:1}else return}const tier=matTier(nm);
+function dropMat(s){let nm,col='#ffe080',n=0;if(s.kind==='boss'){nm=(scene==='dungeon'&&curCh===4?BOSSMAT4[curFloor]:scene==='dungeon'&&curCh===3?BOSSMAT3[curFloor]:scene==='dungeon'&&curCh>1?BOSSMAT2[curFloor]:BOSSMAT[s.bk])||'王的遺物';col='#ffd040';if(Math.random()>=.5*(1+.3*AF('mat'))*EVM('mat'))return;n=1}else{const MD=scene==='dungeon'&&curCh===4?MATDEF4:scene==='dungeon'&&curCh===3?MATDEF3:scene==='dungeon'&&curCh>1?MATDEF2:MATDEF;if(MD[s.kind||'slime']&&Math.random()<.55*(1+.3*AF('mat'))*EVM('mat')){[nm,col]=MD[s.kind||'slime'];n=Math.random()<.15?2:1}else return}const tier=matTier(nm);
   for(let i=0;i<n;i++){const a=Math.random()*PI*2,sp=30+Math.random()*40;matDrops.push({x:s.x,y:s.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,z:4,vz:90,nm,col,tier,t:0,boss:s.kind==='boss'})}}
 function updateMats(dt){for(let i=matDrops.length-1;i>=0;i--){const c=matDrops[i];c.t+=dt;c.vz-=260*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=-c.vz*.35;if(Math.abs(c.vz)<20)c.vz=0}c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=Math.pow(.05,dt);c.vy*=Math.pow(.05,dt);
     const d=Math.hypot(pl.x-c.x,pl.y-c.y);
@@ -702,8 +704,8 @@ function claimAch(key){const r=achRows().find(q=>q.key===key);if(!r||!r.done||ST
 function checkAch(){if(typeof ONLINE==='undefined'||!ONLINE)return;const done=achRows().filter(r=>r.done);if(!Array.isArray(STA.achSeen)){STA.achSeen=done.map(r=>r.nm);return}for(const r of done)if(!STA.achSeen.includes(r.nm)){STA.achSeen.push(r.nm);logLoot(`達成成就 <b class="ac">★ ${r.nm}</b>`)}}
 
 const infoEl=document.getElementById('info');let infoK='';
-function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=nightF()>.6,W=WEATHERS[weather],ic=night&&weather==='sun'?'☾':W.i;const k=gDay+'|'+h+'|'+m+'|'+weather+'|'+pl.gold+'|'+scene+curFloor+curCh;if(k===infoK)return;infoK=k;
-  infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?CHN[curCh]+'・地下 '+curFloor+' 層':String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>`;
+function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=nightF()>.6,W=WEATHERS[weather],ic=night&&weather==='sun'?'☾':W.i;const k=gDay+'|'+h+'|'+m+'|'+weather+'|'+pl.gold+'|'+scene+curFloor+curCh+'|'+twDow();if(k===infoK)return;infoK=k;
+  infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?CHN[curCh]+'・地下 '+curFloor+' 層':String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>${evChip()}`;
   const sh=document.getElementById('shafts');if(scene==='village')sh.style.opacity=String(Math.max(0,(1-nightF())*(1-cloudP*.8-fogP*.5)).toFixed(2))}
 
 function syncParty(){setTimeout(()=>allies.sort((a,b)=>pl.party.indexOf(a.id)-pl.party.indexOf(b.id)),0);for(const id of pl.party)if(id&&!allies.find(a=>a.id===id)&&ALLY_C[id])allies.push(makeAlly(id));for(let i=allies.length-1;i>=0;i--)if(!pl.party.includes(allies[i].id))allies.splice(i,1);try{const A=aeqArr();for(let i=0;i<3;i++)if(!pl.party[i]&&Object.values(A[i]).some(Boolean)){A[i]={};say('隊友離隊，裝備已卸下放回背包')}for(const a of allies)if(a.max)allyStats(a,false)}catch(_){}updateAllyHud()}
@@ -1543,7 +1545,7 @@ function fade(cb){if(fading)return;fading=true;fadeEl.style.opacity=1;setTimeout
 function freeSpot(x,y,avoidBoss){const ok=(X,Y)=>!blocked(X,Y,10,6)&&!(scene==='dungeon'&&DG&&DG.solidAt&&(DG.solidAt(X,Y-10)||DG.solidAt(X,Y+6)))&&!(avoidBoss&&scene==='dungeon'&&typeof inBossRoom==='function'&&inBossRoom(X,Y));if(ok(x,y))return[x,y];for(let r=4;r<=140;r+=4){const n=Math.max(8,Math.round(r/3));for(let k=0;k<n;k++){const a=k/n*PI*2,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(ok(X,Y))return[X,Y]}}return[x,y]}
 function placeParty(){trail.length=0;const b=BASE[pl.dir];allies.forEach((a,i)=>{const[X,Y]=freeSpot(pl.x-Math.cos(b)*(26+i*16),pl.y-Math.sin(b)*(26+i*16));a.x=X;a.y=Y;a.combat=0;a.target=null})}
 function bark(id,t){const a=allies.find(q=>q.id===id);if(a)pops.push({x:a.x,y:a.y-62,t,c:'#fff4d0',life:2.2})}
-function enterDungeon(f,ch){f=f||1;ch=ch||1;fade(()=>{curCh=ch;if(scene==='village')VSTATE={ground,objs:objs.slice(),lights:lights.slice(),MW,MH,slimes:slimes.slice()};curFloor=f;const dk=ch+'-'+f;if(!DGS[dk])DGS[dk]=buildDungeon(f,ch);DG=DGS[dk];scene='dungeon';DG.door=false;hazards.length=0;waves.length=0;bossBar(false);document.getElementById('shafts').style.opacity=0;
+function enterDungeon(f,ch){STA.dgIn=(STA.dgIn||0)+1;f=f||1;ch=ch||1;fade(()=>{curCh=ch;if(scene==='village')VSTATE={ground,objs:objs.slice(),lights:lights.slice(),MW,MH,slimes:slimes.slice()};curFloor=f;const dk=ch+'-'+f;if(!DGS[dk])DGS[dk]=buildDungeon(f,ch);DG=DGS[dk];scene='dungeon';DG.door=false;hazards.length=0;waves.length=0;bossBar(false);document.getElementById('shafts').style.opacity=0;
   ground=DG.ground;objs.length=0;objs.push(...DG.objs);lights.length=0;lights.push(...DG.lights);if(clr()[f]){if(DG.exitB.obj){objs.push(DG.exitB.obj);lights.push({x:DG.exitB.x,y:DG.exitB.y-20,r:100,col:'#8ab8ff',f:0})}}MW=DG.W;MH=DG.H;spawnDungeonMobs();pl.x=DG.start.x;pl.y=DG.start.y;pl.dir='right';pl.slow=0;pl.burnP=0;placeParty();
   say(CHN[ch]+'・地下 '+f+' 層・'+flName(f,ch)+(clr()[f]?'（已通關）':''));const B=[['ayu','好暗……大家跟緊！'],['hui','受傷了要跟我說喔。'],['aya','我先瞄準一下。'],['yun','老公～小心腳下喔。'],['yang','喂～立偉，你走前面啦。'],['song','我先開個 YT，邊上班邊打。'],['shui','水啦！準備好了！'],['tian','等我抽完這根……']];let k=0;for(const[id,t]of B)if(pl.party.includes(id))setTimeout(()=>bark(id,t),900+(k++)*1300)})}
 function exitDungeon(dead){MOD=null;fade(()=>{scene='village';document.getElementById('shafts').style.opacity='';ground=VSTATE.ground;objs.length=0;objs.push(...VSTATE.objs);lights.length=0;lights.push(...VSTATE.lights);MW=VSTATE.MW;MH=VSTATE.MH;slimes.length=0;slimes.push(...VSTATE.slimes.filter(s=>s.hp>0));while(slimes.length<7)spawnSlime();
@@ -1607,11 +1609,11 @@ function openChest(ch){if(ch.open)return;ch.open=true;STA.chests++;sfx('level');
 function drawChest(o){const ch=o.chest,c2=up2c(ch.open?CHEST_O:CHEST);ctx.drawImage(SH.rock,o.x-camX-16,o.y-camY-8);ctx.drawImage(c2,o.x-camX-(c2.width>>1),o.y-camY-c2.height+2);if(!ch.open&&Math.sin(time*4)>.5){ctx.fillStyle='#fff4c0';ctx.fillRect(o.x-camX+8,o.y-camY-22,1,3);ctx.fillRect(o.x-camX+7,o.y-camY-21,3,1)}}
 function drawStairsObj(o){const X=o.x-camX,Y=o.y-camY;for(let k=0;k<4;k++){ctx.fillStyle=k%2?'#5a5464':'#7a7488';ctx.fillRect(X-26+k*3,Y-34+k*9,52-k*6,8)}ctx.globalAlpha=.4+Math.sin(time*3)*.2;ctx.fillStyle='#8ab8ff';ctx.fillRect(X-22,Y-36,44,3);ctx.globalAlpha=1}
 let nearAct=null;
-function sceneInteract(){nearAct=null;if(scene==='village'){if(ONLINE&&typeof OPS!=='undefined'){let bo=null,bd=30;for(const o of OPS.values()){const d=Math.hypot(o.x-pl.x,o.y-pl.y);if(d<bd){bd=d;bo=o}}if(bo)nearAct={k:'trade',l:'易',t:'按 J 邀請 '+bo.n+' 交易',o:bo}}if(Math.hypot(pl.x-RX(42)*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-RX(378)*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-RX(BLESS.x)*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};{const rr=nearRester();if(rr)nearAct={k:'rest',l:'談',t:'按 J 和'+rr.name+'聊天',r:rr}}{const cn=nearCN();if(cn)nearAct={k:'cn',l:'談',t:'按 J 和'+cn.name+'說話',n:cn}}if(Math.hypot(pl.x-RX(GX)*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
+function sceneInteract(){nearAct=null;if(scene==='village'){if(ONLINE&&typeof OPS!=='undefined'){let bo=null,bd=30;for(const o of OPS.values()){const d=Math.hypot(o.x-pl.x,o.y-pl.y);if(d<bd){bd=d;bo=o}}if(bo)nearAct={k:'trade',l:'易',t:'按 J 邀請 '+bo.n+' 交易',o:bo}}if(Math.hypot(pl.x-RX(42)*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-RX(378)*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-RX(BLESS.x)*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};{const rr=nearRester();if(rr)nearAct={k:'rest',l:'談',t:'按 J 和'+rr.name+'聊天',r:rr}}{const cn=nearCN();if(cn)nearAct={k:'cn',l:'談',t:'按 J 和'+cn.name+'說話',n:cn}}if(Math.hypot(pl.x-RX(MBX)*F,pl.y-(MBY+6)*F)<46)nearAct={k:'mail',l:'信',t:'按 J 打開信箱'+(mailUnread()?'（有 '+mailUnread()+' 封新信件）':'')};if(Math.hypot(pl.x-RX(GX)*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
   else{if(Math.hypot(pl.x-DG.exitA.x,pl.y-DG.exitA.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};if(!DG.exitB.hidden&&Math.hypot(pl.x-DG.exitB.x,pl.y-DG.exitB.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};
     for(const ch of DG.chests)if(!ch.hidden&&!ch.open&&Math.hypot(pl.x-ch.x,pl.y-ch.y)<44)nearAct={k:'chest',l:'開',t:'按 J 打開寶箱',ch}}
   if(nearAct&&time-archMsg>3.5){archMsg=time;say(nearAct.t)}}
-function doInteract(){if(!nearAct)return false;if(nearAct.k==='enter')openMenu('floor');else if(nearAct.k==='altar')openMenu('altar');else if(nearAct.k==='rank')openRank();else if(nearAct.k==='bless'){blessMsg='';liMsg='';openMenu('bless')}else if(nearAct.k==='cn'){openCN(nearAct.n)}else if(nearAct.k==='trade'){tradeInvite(nearAct.o)}else if(nearAct.k==='rest'){restSel=nearAct.r.id;restLine=Math.random()*9|0;MENUS.rest.title=ALLY_DEF[restSel].name+'（休息中）';openMenu('rest')}else if(nearAct.k==='exit')exitDungeon(false);else if(nearAct.k==='chest')openChest(nearAct.ch);return true}
+function doInteract(){if(!nearAct)return false;if(nearAct.k==='enter')openMenu('floor');else if(nearAct.k==='altar')openMenu('altar');else if(nearAct.k==='rank')openRank();else if(nearAct.k==='bless'){blessMsg='';liMsg='';openMenu('bless')}else if(nearAct.k==='cn'){openCN(nearAct.n)}else if(nearAct.k==='trade'){tradeInvite(nearAct.o)}else if(nearAct.k==='rest'){restSel=nearAct.r.id;restLine=Math.random()*9|0;MENUS.rest.title=ALLY_DEF[restSel].name+'（休息中）';openMenu('rest')}else if(nearAct.k==='mail')openMail();else if(nearAct.k==='exit')exitDungeon(false);else if(nearAct.k==='chest')openChest(nearAct.ch);return true}
 
 const EXTRA_LINES={
  elder:{more:[['[思考]那扇石門是三百年前封住的。','[擔心]傳說底下住著一隻會吞掉燈火的大史萊姆……','[通常]阿祥，進去之前記得先跟隊友準備好。'],['[開心]阿瑜、阿惠、阿雅都是村裡最可靠的孩子。','[通常]有她們跟著你，我就放心多了。']],after:['[驚訝]你們……真的打倒了黏液之王？','[開心]哈哈哈！灰燼村有救了！','[思考]不過第二層的封印還在，休息夠了再出發吧。']},
@@ -2245,18 +2247,20 @@ STA.scr=STA.scr||{s:0,l:0};
 const SCR={s:{n:'祝福卷軸（小）',exp:800},l:{n:'祝福卷軸（大）',exp:3000}};
 function twDay(off=0){const d=new Date(Date.now()+8*3600e3+off*864e5);return d.toISOString().slice(0,10).replace(/-/g,'')}
 const DTASK={kills:['擊殺魔物',l=>40+l*2,()=>STA.kills||0],boss:['擊倒魔王',l=>l<40?1:2,()=>STA.boss||0],hearts:['撿起愛心',()=>2,()=>STA.hearts||0],ults:['施放必殺技',()=>3,()=>STA.ults||0],
-  bless:['繳交素材給英雄祝福',()=>5,()=>STA.blessN||0],chests:['打開寶箱',()=>2,()=>STA.chests||0],chat:['在聊天室和大家打招呼',()=>1,()=>STA.chat||0],gold:['賺取金幣',l=>3000+l*250,()=>STA.goldTotal||0]};
-function dailyInit(){const day=twDay();let D=STA.dly;if(D&&D.d===day)return D;let h=0;for(const ch of day)h=(h*31+ch.charCodeAt(0))%9973;
-  const pool=Object.keys(DTASK).filter(k=>k!=='ults'||pl.lv>=60);const pick=[];while(pick.length<3){h=(h*1103+12345)%9973;const k=pool[h%pool.length];if(!pick.includes(k))pick.push(k)}
-  const old=STA.dly||{};STA.dly={d:day,t:pick.map((k,i)=>({k,n:DTASK[k][1](pl.lv),b:DTASK[k][2](),done:0,rw:i===1?'s':'g'})),all:0,streak:old.streak||0,last:old.last||'',got:old.last===day};return STA.dly}
+  bless:['繳交素材給英雄祝福',()=>5,()=>STA.blessN||0],chests:['打開寶箱',()=>2,()=>STA.chests||0],chat:['在聊天室和大家打招呼',()=>1,()=>STA.chat||0],gold:['賺取金幣',l=>3000+l*250,()=>STA.goldTotal||0],
+  exp:['獲得經驗值',l=>Math.round(need(l)*.5),()=>STA.expGain||0],dg:['進入地城',()=>3,()=>STA.dgIn||0],mats:['撿起素材',()=>15,()=>STA.mats||0]};
+const DT_N=10,DT_SCR=[2,5,8];/* 每天 10 項；第 3、6、9 項送小祝福卷軸，其餘送金幣（單項 = goldRw 的一半） */
+function dailyInit(){const day=twDay();let D=STA.dly;if(D&&D.d===day){if(D.t.length<DT_N){const have=D.t.map(t=>t.k),pool=Object.keys(DTASK).filter(k=>!have.includes(k)&&(k!=='ults'||pl.lv>=60));while(D.t.length<DT_N&&pool.length){const k=pool.shift(),i=D.t.length;D.t.push({k,n:DTASK[k][1](pl.lv),b:DTASK[k][2](),done:0,rw:DT_SCR.includes(i)?'s':'g'})}}return D}let h=0;for(const ch of day)h=(h*31+ch.charCodeAt(0))%9973;
+  const pool=Object.keys(DTASK).filter(k=>k!=='ults'||pl.lv>=60);const pick=[];while(pick.length<Math.min(DT_N,pool.length)){h=(h*1103+12345)%9973;const k=pool[h%pool.length];if(!pick.includes(k))pick.push(k)}
+  const old=STA.dly||{};STA.dly={d:day,t:pick.map((k,i)=>({k,n:DTASK[k][1](pl.lv),b:DTASK[k][2](),done:0,rw:DT_SCR.includes(i)?'s':'g'})),all:0,streak:old.streak||0,last:old.last||'',got:old.last===day};return STA.dly}
 function taskProg(t){return Math.min(t.n,DTASK[t.k][2]()-t.b)}
-const goldRw=()=>Math.round((1000+pl.lv*150)/100)*100;
+const goldRw=()=>Math.round((1000+pl.lv*150)/100)*100,taskGold=()=>Math.round(goldRw()/200)*100;
 const LOGIN7=[['g',1000],['s',1],['g',3000],['s',2],['g',5000],['l',1],['g',10000,'l',1]];
 function giveRw(type,n){STA.scr=STA.scr||{s:0,l:0};if(type==='g'){const g=n;pl.gold+=g;return `${g.toLocaleString()} G`}STA.scr[type]=(STA.scr[type]||0)+n;return `${SCR[type].n} ×${n}`}
 let liMsg='';
 function rLiDaily(){const D=dailyInit();const all=D.t.every(t=>t.done);
-  return `<div class="libox"><div class="lihd"><img src="${CN_FACE.li}" alt=""><div><b>阿瓈</b><p>「今天的任務在這裡！完成三項還有額外驚喜喔～」</p></div></div>`+
-  D.t.map((t,i)=>{const p=taskProg(t),ok=p>=t.n,rw=t.rw==='s'?'祝福卷軸（小）':goldRw().toLocaleString()+' G';return `<div class="litk${t.done?' got':ok?' ok':''}"><span class="lin">${['🌸','🍀','⭐'][i]}</span><div class="lit"><b>${DTASK[t.k][0]} ${t.n.toLocaleString()}</b><i><em style="width:${(p/t.n*100).toFixed(0)}%"></em></i><small>${p.toLocaleString()} / ${t.n.toLocaleString()}　獎勵：${rw}</small></div><button data-act="litask" data-v="${i}" ${ok&&!t.done?'':'disabled'}>${t.done?'已領取':ok?'領取':'進行中'}</button></div>`}).join('')+
+  return `<div class="libox"><div class="lihd"><img src="${CN_FACE.li}" alt=""><div><b>阿瓈</b><p>「今天的 ${D.t.length} 項任務在這裡！全部完成還有額外驚喜喔～」</p></div></div>`+
+  D.t.map((t,i)=>{const p=taskProg(t),ok=p>=t.n,rw=t.rw==='s'?'祝福卷軸（小）':taskGold().toLocaleString()+' G';return `<div class="litk${t.done?' got':ok?' ok':''}"><span class="lin">${['🌸','🍀','⭐','🍄','🔥','💎','🌙','🎯','🪙','🌈','🧭'][i]||'✨'}</span><div class="lit"><b>${DTASK[t.k][0]} ${t.n.toLocaleString()}</b><i><em style="width:${(p/t.n*100).toFixed(0)}%"></em></i><small>${p.toLocaleString()} / ${t.n.toLocaleString()}　獎勵：${rw}</small></div><button data-act="litask" data-v="${i}" ${ok&&!t.done?'':'disabled'}>${t.done?'已領取':ok?'領取':'進行中'}</button></div>`}).join('')+
   `<div class="litk bonus${D.all?' got':all?' ok':''}"><span class="lin">🎁</span><div class="lit"><b>全部完成獎勵</b><small>祝福卷軸（大）×1</small></div><button data-act="liall" ${all&&!D.all?'':'disabled'}>${D.all?'已領取':all?'領取':'未完成'}</button></div>${liMsg?`<p class="limsg">${liMsg}</p>`:''}</div>`}
 function rLiLogin(){const D=dailyInit(),today=twDay(),canGet=D.last!==today,next=canGet?(D.last===twDay(-1)?D.streak%7+1:1):(D.streak-1)%7+1;
   return `<div class="libox"><p class="lih2">連續登入第 <b>${canGet?next:D.streak}</b> 天${canGet?'，今天的獎勵還沒領喔！':'，明天再來領下一份～'}</p><div class="lidays">`+
@@ -2270,7 +2274,7 @@ function useScroll(k,n){STA.scr=STA.scr||{s:0,l:0};n=Math.min(n,STA.scr[k]||0);i
 function openLi(){if(!cleared[10]&&!isAdmin()){say('阿瓈：「等你打倒第一章的大魔王，我再來幫你安排每日任務和登入獎勵喔！」');return}liMsg='';const M=MENUS.li;M.tabs=isAdmin()?['每日任務','登入獎勵','大聲公','世界王']:['每日任務','登入獎勵'];M.r=isAdmin()?[rLiDaily,rLiLogin,rMega,rWbAdmin]:[rLiDaily,rLiLogin];const D=dailyInit();openMenu('li',D.last!==twDay()?1:0)}
 MENUS.li={title:'服務員 阿瓈',tabs:['每日任務'],r:[rLiDaily]};
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||(menuOpen!=='li'&&!(menuOpen==='bless'&&/^liuse/.test(b.dataset.act))))return;const a=b.dataset.act,v=b.dataset.v,D=dailyInit();
-  if(a==='litask'){const t=D.t[+v];if(t&&!t.done&&taskProg(t)>=t.n){t.done=1;liMsg='獲得 '+(t.rw==='s'?giveRw('s',1):giveRw('g',goldRw()));sfx('level')}}
+  if(a==='litask'){const t=D.t[+v];if(t&&!t.done&&taskProg(t)>=t.n){t.done=1;liMsg='獲得 '+(t.rw==='s'?giveRw('s',1):giveRw('g',taskGold()));sfx('level')}}
   else if(a==='liall'){if(!D.all&&D.t.every(t=>t.done)){D.all=1;liMsg='獲得 '+giveRw('l',1);sfx('level')}}
   else if(a==='lilogin'){const today=twDay();if(D.last!==today){D.streak=D.last===twDay(-1)?D.streak+1:1;D.last=today;const r=LOGIN7[(D.streak-1)%7];let t=[giveRw(r[0],r[0]==='g'?Math.round(r[1]*(1+pl.lv/25)):r[1])];if(r.length>2)t.push(giveRw(r[2],r[3]));liMsg='第 '+D.streak+' 天登入獎勵：'+t.join('、');sfx('level');burst(pl.x,pl.y-20,['#ffd040','#ff8ab0','#7ad0ff'],24,90)}}
   else if(a==='liuse')useScroll(v,1);else if(a==='liuseall')useScroll(v,STA.scr[v]||0);else return;cloudSave();renderMenu()});
@@ -2730,7 +2734,7 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 const wbCountdown=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0,ss=s%60,p=n=>String(n).padStart(2,'0');return d?`${d} 天 ${h} 小時 ${p(m)} 分`:h?`${h}:${p(m)}:${p(ss)}`:`${p(m)}:${p(ss)}`};
 let wbNoticeId=null,wbRemind={},wbDlgT=null;
 function wbNotice(ph){const S=WBS;if(!S||(ph!=='sched'&&ph!=='live'))return;const left=S.start-Date.now();
-  const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(wbNoticeId!==S.id+ph&&!menuOpen&&!talk&&!vis('gate')&&!vis('tut')&&!vis('death')&&!vis('exitDlg')&&!vis('wbRes')){wbNoticeId=S.id+ph;wbShowNotice()}
+  const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(wbNoticeId!==S.id+ph&&!menuOpen&&!talk&&!vis('gate')&&!vis('tut')&&!vis('evNote')&&evShown&&!vis('death')&&!vis('exitDlg')&&!vis('wbRes')){wbNoticeId=S.id+ph;wbShowNotice()}
   if(ph==='sched')for(const[k,t,msg]of[['10',6e5,'10 分鐘'],['1',6e4,'1 分鐘']])if(left<=t&&left>t-5e3&&!wbRemind[S.id+k]){wbRemind[S.id+k]=1;showAnn('世界王即將降臨',`深淵魔龍・尼德拉斯 再 ${msg}就要出現在龍之祭壇！快到村莊東北集合`);logLoot(`🐉 世界王再 ${msg}降臨！`);sfx('judge')}}
 function wbShowNotice(){const S=WBS,el=document.getElementById('wbNote')||Object.assign(document.createElement('div'),{id:'wbNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
   const draw=()=>{const ph=wbPhase();if(ph!=='sched'&&ph!=='live'){close();return}const live=ph==='live';
@@ -2903,6 +2907,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v9.8','2026/12/04',['每日活動：週一、四經驗 ×1.5，週二、五金幣 ×1.5，週三、六素材掉落率 ×1.5，週日三種全部 ×1.5；登入時會跳出今日活動公告，畫面右上也會顯示','噴水池前方新增信箱：可以收到信件與獎勵（金幣、祝福卷軸），有新信時信箱上會出現「!」','阿瓈改版：每週日程（活動加倍日與世界王時段）、登入獎勵、每日任務（增加到 10 項）','世界王改為每週固定時段自動開打']],
  ['v9.7','2026/12/04',['等級排行榜顯示每位玩家多久沒上線（在線中、幾分鐘／小時／天前上線）','地城魔王血量與攻擊力再調降為 90%（四個章節 1～10 層，含困難模式與挑戰）']],
  ['v9.6','2026/12/04',['魔王與召喚物恢復可以被擊退，但擊退不會把牠們推到牆邊；萬一還是被逼到牆邊，會瞬間回到魔王房中心，不再卡牆']],
  ['v9.4','2026/12/04',['手機直式：世界王倒數改放到小地圖左邊，不再擋住左上狀態列與按鈕；討伐中的血條放在按鈕下方，隊友狀態自動往下讓位']],
@@ -3005,9 +3010,122 @@ const CHANGELOG=[
   acc.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)go(false)});hero.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)name()});
   NET.init().then(()=>{$('gMode').textContent=NET.mode==='firebase'?'已連結':'本機測試模式（尚未設定 Firebase）'}).catch(x=>err('連線失敗：'+x.message))})();
 
+/* ===== 每日活動加倍、世界王每週排程、信箱、阿瓈改版、登入活動公告（v9.8） =====
+   每日活動（台灣時間）：週一、四 經驗 ×1.5｜週二、五 金幣 ×1.5｜週三、六 素材掉落率 ×1.5｜週日 三種全部 ×1.5
+   世界王排程：管理員在阿瓈設定「每週哪幾天＋同一時間」，存在 wbsched；任何在線玩家的遊戲都會自動建立下一場（資料庫規則會檢查跟排程一致）。
+   信箱：噴水池前方；管理員在阿瓈發信（全服或指定帳號），可附金幣與祝福卷軸，領取紀錄存在 STA.mailGot。 */
+const EV_DEF={exp:{n:'經驗值',ic:'📘',col:'#7ad0ff'},gold:{n:'金幣',ic:'💰',col:'#ffd860'},mat:{n:'素材掉落率',ic:'💎',col:'#d0a0ff'}};
+const EV_WEEK=[['exp','gold','mat'],['exp'],['gold'],['mat'],['exp'],['gold'],['mat']];/* 索引＝星期（0＝週日） */
+const WDN=['日','一','二','三','四','五','六'];
+function twDow(off=0){return new Date(Date.now()+8*3600e3+off*864e5).getUTCDay()}
+function twMD(off=0){const d=new Date(Date.now()+8*3600e3+off*864e5);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()}
+const evToday=()=>EV_WEEK[twDow()];
+function EVM(k){return evToday().includes(k)?1.5:1}
+function evLabel(list){return list.length===3?'經驗・金幣・素材 全部 ×1.5':list.map(k=>EV_DEF[k].n+' ×1.5').join('、')}
+function evChip(){const L=evToday();return `<span class="evc" title="今日活動">${L.length===3?'🎉 全部 ×1.5':EV_DEF[L[0]].ic+' '+EV_DEF[L[0]].n.replace('素材掉落率','素材')+' ×1.5'}</span>`}
+
+/* --- 世界王每週排程 --- */
+let WBSCH=null,wbsUn=null,wbsDraft=null,wbsMsg='',wbAutoT=0;
+function wbSlotList(n=15){const C=WBSCH;if(!C||!C.on||!(C.days||[]).length||!/^\d\d:\d\d$/.test(C.time||''))return[];const[hh,mm]=C.time.split(':').map(Number),b=new Date(Date.now()+8*3600e3),out=[];
+  for(let i=-1;i<n;i++){const t=Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate()+i,hh,mm)-8*3600e3;if(C.days.includes(new Date(t+8*3600e3).getUTCDay()))out.push(t)}return out}
+function wbNextSlot(){const dur=(WBSCH&&WBSCH.dur||15)*60e3;return wbSlotList().find(t=>t+dur>Date.now())}
+const wbSchedTxt=C=>C&&C.on&&(C.days||[]).length?'每週'+[1,2,3,4,5,6,0].filter(d=>C.days.includes(d)).map(d=>WDN[d]).join('、')+' '+C.time:'未設定';
+function wbAutoMake(st){const C=WBSCH,hp=Math.max(10000,Math.round(C.hp||3e6)),dur=Math.round(C.dur||15)*60e3;return{id:'S'+st,start:st,dur,hp,max:hp,st:'sched',by:'auto',auto:true}}
+function wbAuto(){if(!ONLINE||!NET.me||Date.now()<wbAutoT)return;wbAutoT=Date.now()+5000;const C=WBSCH;if(!C||!C.on)return;const st=wbNextSlot();if(!st)return;const id='S'+st,S=WBS,busy=c=>c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now();
+  if(S&&S.id===id||busy(S))return;
+  NET.kvTx('wboss',cur=>{if(cur&&(cur.id===id||busy(cur)))return;return wbAutoMake(st)}).catch(()=>{})}
+function rWbSched(){const C=WBSCH||{};if(!wbsDraft)wbsDraft={on:C.on!==false&&!!(C.days||[]).length,days:(C.days||[6]).slice(),time:C.time||'20:30',hp:C.hp||3000000,dur:C.dur||15};const D=wbsDraft,nx=wbNextSlot();
+  return `<div class="libox"><div class="lihd"><img src="img/wb/icon.webp" alt=""><div><b>世界王每週排程</b><p>目前：<b style="color:#ffd870">${wbSchedTxt(C)}</b>${nx&&C.on?`　下一場：${wbFmtT(nx)}`:''}</p></div></div>
+  <p class="hint2">勾選每週要開打的日子，所有日子都在同一時間（台灣時間）。時間到會自動開打，不用每次手動設定；玩家登入時也會看到預告。</p>
+  <div class="wsdays">${[1,2,3,4,5,6,0].map(d=>`<button data-act="wsday" data-v="${d}" class="${D.days.includes(d)?'on':''}">週${WDN[d]}</button>`).join('')}</div>
+  <div class="wbadm"><label>開打時間<input id="wsT" type="time" value="${D.time}"></label><label>魔龍血量<input id="wsH" type="number" min="10000" step="100000" value="${D.hp}"></label><label>討伐時間（分鐘）<input id="wsD" type="number" min="3" max="120" value="${D.dur}"></label></div>
+  <div class="svrow"><button data-act="wssave" class="pri">儲存排程並公告</button><button data-act="wsoff" ${C.on?'':'disabled'}>停用排程</button></div>${wbsMsg?`<p class="limsg">${wbsMsg}</p>`:''}
+  <h4 class="lih4">單場活動（臨時加開／立即開始）</h4>${rWbAdmin().replace(/^<div class="libox">/,'<div class="libox sub">')}</div>`}
+function wsSave(on){if(!isAdmin())return;const D=wbsDraft;if(on&&(!D.days.length||!/^\d\d:\d\d$/.test(D.time))){wbsMsg='❌ 請至少勾選一天並設定時間';renderMenu();return}
+  const C={on:!!on,days:D.days.slice().sort(),time:D.time,hp:Math.max(10000,Math.round(D.hp||0)),dur:Math.min(120,Math.max(3,Math.round(D.dur||15)))};
+  NET.kvSet('wbsched',C).then(()=>{WBSCH=C;wbsMsg=on?'✔ 已儲存：'+wbSchedTxt(C):'✔ 已停用每週排程';
+    if(WBS&&WBS.auto&&wbPhase()==='sched'){const st=on&&wbNextSlot();NET.kvSet('wboss',st?wbAutoMake(st):Object.assign({},WBS,{st:'cancel'})).catch(()=>{})}wbAutoT=0;renderMenu()})
+  .catch(err=>{wbsMsg=admErr(err);renderMenu()});
+  if(on)NET.sendAnnounce(`🐉 世界王固定討伐時段：${wbSchedTxt(C)}（台灣時間），準時到村莊東北的龍之祭壇集合！`).catch(()=>{})}
+const admErr=err=>/permission/i.test(String(err&&(err.code||err.message)))?'❌ 這台裝置還沒有管理員權限：請把世界王排程頁最下方的「管理員代碼」加到 Firebase 的 admins':'❌ 失敗：'+(err&&err.message||err);
+
+/* --- 信箱 --- */
+let MAILS={},mailUn=null,mailMsg='',mailDraft=null,mailAdmMsg='';
+const MBX=276,MBY=318;
+const MAILB=(()=>{const c=cv(16,26),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  R('#3a2412',7,14,3,12);R('#6a4424',7,14,2,12);R('#2a1a0c',5,24,7,2);
+  R('#5a0e12',2,5,12,10);R('#c8282e',3,4,10,10);R('#e04048',4,3,8,2);R('#e86a70',4,5,2,7);R('#8a161c',11,6,2,8);R('#5a0e12',3,14,10,1);
+  R('#1a0a0a',5,8,6,1);R('#fff4d8',6,6,4,2);R('#d8c8a0',6,7,4,1);R('#3a2412',13,2,1,8);R('#ffd040',14,2,2,3);R('#c89a20',14,4,2,1);return c})();
+function mailList(){const me=NET.me,now=Date.now();return Object.values(MAILS||{}).filter(m=>m&&m.id&&(!m.to||!m.to.length||m.to.includes(me))&&(!m.exp||m.exp>now)&&(!m.t||m.t<=now+6e4)).sort((a,b)=>(b.t||0)-(a.t||0))}
+function mailUnread(){STA.mailGot=STA.mailGot||{};return mailList().filter(m=>!STA.mailGot[m.id]).length}
+const mailRw=m=>[m.g?`💰 ${(+m.g).toLocaleString()} G`:'',m.s?`📜 小祝福卷軸 ×${m.s}`:'',m.l?`📜 大祝福卷軸 ×${m.l}`:''].filter(Boolean);
+function mailClaim(m){STA.mailGot=STA.mailGot||{};if(!m||STA.mailGot[m.id])return[];STA.mailGot[m.id]=1;const got=[];if(m.g>0)got.push(giveRw('g',Math.round(m.g)));if(m.s>0)got.push(giveRw('s',+m.s));if(m.l>0)got.push(giveRw('l',+m.l));return got}
+function rMail(){const L=mailList(),un=mailUnread();STA.mailGot=STA.mailGot||{};
+  return `<div class="libox"><div class="lihd mbhd"><canvas class="mbic"></canvas><div><b>灰燼村信箱</b><p>${L.length?`共 ${L.length} 封信件，${un?`<b style="color:#ffd870">${un} 封還沒領取</b>`:'全部都領過了'}`:'目前沒有信件'}</p></div></div>
+  ${un>1?`<div class="acts" style="margin:0"><button class="pri" data-act="mlall">全部領取（${un} 封）</button></div>`:''}
+  <div class="mll">${L.map(m=>{const got=!!STA.mailGot[m.id],rw=mailRw(m);return `<div class="mli${got?' got':''}"><span class="mlic">${got?'📭':'💌'}</span><div class="mlt"><b>${escH(m.title||'（無標題）')}</b><small>${m.by?escH(m.by)+'・':''}${m.t?wbFmtT(m.t):''}${m.exp?'・'+wbFmtT(m.exp)+' 前有效':''}</small><p>${escH(m.body||'').replace(/\n/g,'<br>')}</p>${rw.length?`<div class="mlrw">${rw.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div><button data-act="mlget" data-v="${escH(m.id)}" ${got?'disabled':''}>${got?(rw.length?'已領取':'已讀'):(rw.length?'領取':'已讀')}</button></div>`}).join('')||'<p class="hint2">信箱空空的～有活動或補償時，信件會寄到這裡。</p>'}</div>${mailMsg?`<p class="limsg">${mailMsg}</p>`:''}</div>`}
+MENUS.mail={title:'信箱',tabs:['信件'],r:[rMail]};
+function openMail(){mailMsg='';openMenu('mail');const c=document.querySelector('#mB .mbic');if(c){c.width=32;c.height=52;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(MAILB,0,0,32,52)}}
+function rMailAdmin(){if(!mailDraft)mailDraft={all:1,to:'',title:'',body:'',g:0,s:0,l:0,days:7};const D=mailDraft,sent=Object.values(MAILS||{}).filter(m=>m&&m.id).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,8);
+  return `<div class="libox"><p class="lih2">寄信給玩家，可以附上金幣和祝福卷軸。玩家到噴水池前的信箱領取，每封信每個帳號只能領一次。</p>
+  <div class="wsdays"><button data-act="mlto" data-v="1" class="${D.all?'on':''}">全服玩家</button><button data-act="mlto" data-v="0" class="${D.all?'':'on'}">指定帳號</button></div>
+  <div class="mladm">${D.all?'':`<label class="w2">收件帳號（登入用的帳號，多個用逗號分開）<input id="mlTo" value="${escH(D.to)}" placeholder="例如：andy80104s, abc123"></label>`}
+   <label class="w2">標題<input id="mlTi" maxlength="40" value="${escH(D.title)}" placeholder="例如：維修補償"></label>
+   <label class="w2">內容<textarea id="mlBo" maxlength="400" rows="3" placeholder="想對玩家說的話">${escH(D.body)}</textarea></label>
+   <label>金幣<input id="mlG" type="number" min="0" step="1000" value="${D.g}"></label><label>小祝福卷軸<input id="mlS" type="number" min="0" max="99" value="${D.s}"></label><label>大祝福卷軸<input id="mlL" type="number" min="0" max="99" value="${D.l}"></label><label>有效天數<input id="mlD" type="number" min="1" max="60" value="${D.days}"></label></div>
+  <div class="svrow"><button data-act="mlsend" class="pri">寄出信件</button></div>${mailAdmMsg?`<p class="limsg">${mailAdmMsg}</p>`:''}
+  ${sent.length?`<h4 class="lih4">最近寄出的信件</h4><div class="mll">${sent.map(m=>`<div class="mli"><span class="mlic">✉️</span><div class="mlt"><b>${escH(m.title||'')}</b><small>${m.t?wbFmtT(m.t):''}・${m.to&&m.to.length?'給 '+escH((m.toN||[]).join('、')||'指定帳號'):'全服'}</small><div class="mlrw">${mailRw(m).map(x=>`<span>${x}</span>`).join('')}</div></div><button data-act="mldel" data-v="${escH(m.id)}">刪除</button></div>`).join('')}</div>`:''}</div>`}
+function mailSend(){const D=mailDraft;if(!isAdmin())return;if(!D.title.trim()){mailAdmMsg='❌ 請輸入標題';renderMenu();return}
+  const names=D.all?[]:D.to.split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean);if(!D.all&&!names.length){mailAdmMsg='❌ 請輸入收件帳號';renderMenu();return}
+  const id='m'+Date.now(),m={id,t:Date.now(),title:D.title.trim().slice(0,40),body:D.body.trim().slice(0,400),g:Math.max(0,Math.round(D.g||0)),s:Math.max(0,Math.round(D.s||0)),l:Math.max(0,Math.round(D.l||0)),exp:Date.now()+Math.max(1,Math.min(60,D.days||7))*864e5,by:PNAME};
+  if(names.length){m.to=names.map(n=>NET.keyOf(n));m.toN=names}
+  NET.kvSet('mail/'+id,m).then(()=>{MAILS[id]=m;mailAdmMsg=`✔ 已寄出「${m.title}」給${names.length?names.join('、'):'全服玩家'}`;mailDraft=null;renderMenu()}).catch(err=>{mailAdmMsg=admErr(err);renderMenu()});
+  if(!names.length)NET.sendAnnounce(`📬 灰燼村寄來新信件「${m.title}」，請到噴水池前的信箱領取！`).catch(()=>{})}
+
+/* --- 阿瓈改版：每週日程｜登入獎勵｜每日任務｜（管理員）世界王排程｜發信獎勵｜廣播系統 --- */
+function rLiWeek(){const td=twDow(),mon=-((td+6)%7),slots=wbSlotList(16),dayOf=t=>{const d=new Date(t+8*3600e3);return d.getUTCFullYear()*1e4+(d.getUTCMonth()+1)*100+d.getUTCDate()},S=WBS,ph=wbPhase();
+  const rows=[0,1,2,3,4,5,6].map(i=>{const off=mon+i,dw=twDow(off),dk=+twDay(off),L=EV_WEEK[dw],wb=WBSCH&&WBSCH.on&&(WBSCH.days||[]).includes(dw)?[WBSCH.time]:[];
+    if(S&&(ph==='sched'||ph==='live')&&!S.auto&&dayOf(S.start)===dk)wb.push(wbFmtT(S.start).split(' ').pop()+'（加開）');
+    return `<div class="wkr${off===0?' today':''}${off<0?' past':''}"><div class="wkd"><b>週${WDN[dw]}</b><small>${twMD(off)}${off===0?'・今天':''}</small></div><div class="wke">${L.map(k=>`<span class="evb ${k}">${EV_DEF[k].ic} ${EV_DEF[k].n} ×1.5</span>`).join('')}${wb.map(t=>`<span class="evb wb">🐉 世界王 ${t}</span>`).join('')}</div></div>`});
+  return `<div class="libox"><div class="lihd"><img src="${CN_FACE.li}" alt=""><div><b>阿瓈</b><p>「今天是週${WDN[td]}，<b style="color:#ffd870">${evLabel(evToday())}</b>！這週的活動都排在下面囉～」</p></div></div><div class="wkl">${rows.join('')}</div>
+  <p class="hint2">活動依台灣時間每天 0:00 切換。世界王固定時段：${wbSchedTxt(WBSCH)}。</p></div>`}
+openLi=function(){if(!cleared[10]&&!isAdmin()){say('阿瓈：「等你打倒第一章的大魔王，我再來幫你安排每日任務和登入獎勵喔！」');return}liMsg='';wbsDraft=null;const M=MENUS.li,A=isAdmin();
+  M.tabs=['每週日程','登入獎勵','每日任務'].concat(A?['世界王排程','發信獎勵','廣播系統']:[]);M.r=[rLiWeek,rLiLogin,rLiDaily].concat(A?[rWbSched,rMailAdmin,rMega]:[]);
+  const D=dailyInit();openMenu('li',D.last!==twDay()?1:0)};
+mB.addEventListener('input',e=>{const t=e.target,v=t.value;if(wbsDraft){if(t.id==='wsT')wbsDraft.time=v;else if(t.id==='wsH')wbsDraft.hp=+v;else if(t.id==='wsD')wbsDraft.dur=+v}
+  if(mailDraft){const k={mlTo:'to',mlTi:'title',mlBo:'body',mlG:'g',mlS:'s',mlL:'l',mlD:'days'}[t.id];if(k)mailDraft[k]=/^(g|s|l|days)$/.test(k)?+v:v}});
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
+  if(menuOpen==='mail'){if(a==='mlget'){const m=mailList().find(x=>x.id===v),got=mailClaim(m);mailMsg=got.length?'獲得 '+got.join('、'):'已讀';if(got.length){sfx('level');burst(pl.x,pl.y-20,['#ffd040','#ff8ab0'],18,80)}else sfx('ui')}
+    else if(a==='mlall'){const got=[];for(const m of mailList())got.push(...mailClaim(m));mailMsg=got.length?'獲得 '+got.join('、'):'全部已讀';sfx('level')}else return;cloudSave();renderMenu();openMailIcon();return}
+  if(menuOpen!=='li'||!isAdmin())return;
+  if(a==='wsday'){const d=+v,L=wbsDraft.days;L.includes(d)?L.splice(L.indexOf(d),1):L.push(d);renderMenu()}else if(a==='wssave')wsSave(true);else if(a==='wsoff')wsSave(false);
+  else if(a==='mlto'){mailDraft.all=v==='1';renderMenu()}else if(a==='mlsend')mailSend();
+  else if(a==='mldel'){NET.kvSet('mail/'+v,null).then(()=>{delete MAILS[v];mailAdmMsg='已刪除信件';renderMenu()}).catch(err=>{mailAdmMsg=admErr(err);renderMenu()})}});
+function openMailIcon(){const c=document.querySelector('#mB .mbic');if(c){c.width=32;c.height=52;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(MAILB,0,0,32,52)}}
+
+/* --- 登入時的今日活動公告（圖文） --- */
+let evShown=false,mailToast=false,evReadyAt=0;
+function evShowNotice(){evShown=true;const td=twDow(),L=evToday(),mon=-((td+6)%7),nx=wbNextSlot(),S=WBS,ph=wbPhase(),un=mailUnread();
+  const wbT=(S&&(ph==='sched'||ph==='live'))?S.start:nx;const el=document.getElementById('evNote')||Object.assign(document.createElement('div'),{id:'evNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
+  const talkTxt=L.length===3?'今天是週日超級加倍日！經驗、金幣、素材掉落全部 1.5 倍，衝呀～':`今天是「${EV_DEF[L[0]].n}加倍日」！${L[0]==='exp'?'打魔物和魔王拿到的經驗':L[0]==='gold'?'魔物和魔王掉的金幣':'魔物和魔王掉素材的機率'}都變成 1.5 倍喔～`;
+  el.innerHTML=`<div class="evb0"><div class="evrib">今日活動・${twMD()}（週${WDN[td]}）</div>
+   <div class="evtalk"><img src="${CN_FACE.li}" alt=""><p><b>阿瓈</b>${talkTxt}</p></div>
+   <div class="evcards">${['exp','gold','mat'].map(k=>{const on=L.includes(k),D=EV_DEF[k];return `<div class="evcd ${k}${on?' on':''}"><span>${D.ic}</span><b>${D.n}</b><em>${on?'×1.5':'週'+[1,2,3,4,5,6,0].filter(d=>EV_WEEK[d].includes(k)&&d!==0).map(d=>WDN[d]).join('、')}</em></div>`}).join('')}</div>
+   <div class="evwk">${[0,1,2,3,4,5,6].map(i=>{const dw=twDow(mon+i),LL=EV_WEEK[dw];return `<div class="${mon+i===0?'now':''}"><b>${WDN[dw]}</b><span>${LL.length===3?'🎉':EV_DEF[LL[0]].ic}</span></div>`}).join('')}</div>
+   ${wbT?`<div class="evx"><img src="img/wb/icon.webp" alt=""><p><b>世界王討伐</b>${ph==='live'?'正在龍之祭壇進行中！':wbFmtT(wbT)+' 降臨龍之祭壇'}${WBSCH&&WBSCH.on?`<small>固定時段：${wbSchedTxt(WBSCH)}</small>`:''}</p></div>`:''}
+   ${un?`<div class="evx"><canvas class="evmb" width="32" height="52"></canvas><p><b>你有 ${un} 封新信件</b>到噴水池前的信箱領取${mailList().some(m=>!STA.mailGot[m.id]&&mailRw(m).length)?'，裡面有獎勵喔！':''}</p></div>`:''}
+   <div class="dbt"><button type="button" id="evOk">出發冒險！</button></div></div>`;
+  const mc=el.querySelector('.evmb');if(mc){const g=mc.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(MAILB,0,0,32,52)}
+  el.hidden=false;sfx('ui');el.querySelector('#evOk').onclick=()=>{el.hidden=true;sfx('ui')};el.onclick=e=>{if(e.target===el)el.hidden=true}}
+setInterval(()=>{if(!ONLINE||!NET.me)return;
+  if(!wbsUn&&NET.kvOn)wbsUn=NET.kvOn('wbsched',v=>{WBSCH=v});if(!mailUn&&NET.kvOn)mailUn=NET.kvOn('mail',v=>{MAILS=v||{};if(menuOpen==='mail')renderMenu()});
+  wbAuto();if(!evReadyAt)evReadyAt=Date.now()+2500;
+  const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};
+  if(!evShown&&Date.now()>evReadyAt&&!menuOpen&&!talk&&!vis('gate')&&!vis('tut')&&!vis('death'))evShowNotice();
+  if(evShown&&!mailToast&&!vis('evNote')){mailToast=true;const n=mailUnread();if(n)logLoot(`📬 你有 <b>${n}</b> 封新信件，到噴水池前的信箱領取！`)}},800);
 /* ===== 自動測試用掛鉤：網址加上 ?autotest 才會把內部狀態掛到 window.__t（給 tools/test.py 用，正常遊玩不會啟用） ===== */
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
   get boss(){return boss},get scene(){return scene},get DG(){return DG},get WBE(){return WBE},get WBS(){return WBS},get MOD(){return MOD},
-  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
+  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
 }

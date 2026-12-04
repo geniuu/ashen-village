@@ -628,3 +628,37 @@ body{position:fixed;inset:0;width:100%}
 
 /* 等級排行：上線狀態 */
 .rr .v small.rkon{color:#6ee28a;opacity:1}.rr .v small.rkoff{opacity:.75}.rr .v small.rkoff.old{color:#b09a88;opacity:.6}
+
+/* ===== v9.8 每日活動／信箱／阿瓈每週日程／世界王排程 ===== */
+.evc{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:linear-gradient(90deg,#ff9a40,#ff5a8a);color:#fff;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 0 8px rgba(255,120,80,.5)}
+.wsdays{display:flex;flex-wrap:wrap;gap:6px}.wsdays button{flex:1;min-width:56px;height:36px;border-radius:10px;border:1px solid rgba(255,220,255,.3);background:rgba(255,255,255,.07);color:#f4ecff;font-weight:700;cursor:pointer}
+.wsdays button.on{background:linear-gradient(180deg,#ffb0e0,#c070f0);color:#2a0a30;border-color:#ffe0ff;box-shadow:0 0 10px rgba(240,140,255,.5)}
+.lih4{margin:10px 0 0;font-size:14px;color:#ffd0f0;border-top:1px dashed rgba(255,220,255,.25);padding-top:10px}.libox.sub .lihd{display:none}
+.wkl{display:grid;gap:5px}.wkr{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,220,255,.16)}
+.wkr.today{background:linear-gradient(90deg,rgba(255,180,90,.28),rgba(255,120,200,.12));border-color:#ffc870;box-shadow:0 0 12px rgba(255,180,90,.35)}.wkr.past{opacity:.55}
+.wkd b{display:block;color:#ffd0f0;font-size:15px}.wkd small{font-size:11.5px;color:#d8c8e8}.wke{display:flex;flex-wrap:wrap;gap:5px}
+.evb{padding:3px 9px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}.evb.exp{background:rgba(90,180,255,.22);color:#a8e0ff;border:1px solid rgba(120,200,255,.5)}
+.evb.gold{background:rgba(255,210,80,.2);color:#ffe08a;border:1px solid rgba(255,210,80,.5)}.evb.mat{background:rgba(200,140,255,.22);color:#e4c4ff;border:1px solid rgba(200,140,255,.5)}.evb.wb{background:rgba(160,60,220,.35);color:#f6dcff;border:1px solid #c080ff}
+.mbhd .mbic{width:32px;height:52px;image-rendering:pixelated;margin:0 12px 0 8px}
+.mll{display:grid;gap:6px}.mli{display:grid;grid-template-columns:34px 1fr 76px;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,220,255,.22)}
+.mli.got{opacity:.6}.mlic{font-size:24px;text-align:center}.mlt b{display:block;color:#ffe8f8;font-size:14.5px}.mlt small{display:block;font-size:11.5px;color:#cbb8d8}.mlt p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#f0e6f8}
+.mlrw{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.mlrw span{padding:2px 8px;border-radius:99px;background:rgba(255,210,80,.18);border:1px solid rgba(255,210,80,.45);color:#ffe08a;font-size:12px;font-weight:700}
+.mladm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mladm label{display:grid;gap:3px;font-size:12.5px;color:#e8d8f4}.mladm .w2{grid-column:1/-1}
+.mladm input,.mladm textarea{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,220,255,.3);background:rgba(10,6,20,.6);color:#fff;font:inherit;font-size:16px}
+@media (max-width:620px){.mladm{grid-template-columns:1fr 1fr}.mli{grid-template-columns:28px 1fr 64px}.wkr{grid-template-columns:64px 1fr}}
+#evNote{position:absolute;inset:0;z-index:47;display:flex;align-items:center;justify-content:center;background:rgba(10,6,4,.6)}#evNote[hidden]{display:none}
+#evNote .evb0{width:min(520px,94vw);max-height:92%;overflow:auto;border-radius:18px;border:1px solid #ffc870;background:radial-gradient(circle at 50% 0%,rgba(255,170,80,.35),rgba(30,16,28,.97) 60%);box-shadow:0 0 44px rgba(255,160,80,.4);padding:0 16px 14px;color:#fff3e0;text-align:center}
+#evNote .evrib{margin:0 -16px 10px;padding:10px;background:linear-gradient(90deg,#ff8a3c,#ff5a8a,#c070f0);font:900 20px "Noto Serif TC",serif;letter-spacing:.08em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#evNote .evtalk{display:flex;gap:10px;align-items:center;text-align:left}#evNote .evtalk img{width:62px;height:62px;border-radius:50%;border:2px solid #ffb0e0;flex:none}
+#evNote .evtalk p{margin:0;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-size:14px;line-height:1.55}#evNote .evtalk b{display:block;color:#ffd0f0;font-size:13px}
+#evNote .evcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}
+#evNote .evcd{padding:10px 4px 8px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);opacity:.5;filter:grayscale(.7)}
+#evNote .evcd.on{opacity:1;filter:none;border-color:#ffd070;background:linear-gradient(180deg,rgba(255,200,90,.3),rgba(255,120,80,.08));box-shadow:0 0 18px rgba(255,190,80,.45);animation:evPulse 1.6s ease-in-out infinite}
+#evNote .evcd span{display:block;font-size:34px;line-height:1.1}#evNote .evcd b{display:block;font-size:13px;margin-top:3px}#evNote .evcd em{display:block;font-style:normal;font-weight:900;font-size:13px;color:#ffe08a;margin-top:2px}#evNote .evcd.on em{font-size:20px}
+@keyframes evPulse{50%{transform:translateY(-2px);box-shadow:0 0 26px rgba(255,190,80,.7)}}
+#evNote .evwk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}#evNote .evwk div{padding:4px 0;border-radius:8px;background:rgba(255,255,255,.06);font-size:12px}
+#evNote .evwk div.now{background:#ffc870;color:#3a1a08;font-weight:900}#evNote .evwk b{display:block}#evNote .evwk span{font-size:16px}
+#evNote .evx{display:flex;gap:10px;align-items:center;text-align:left;margin:6px 0;padding:8px 10px;border-radius:12px;background:rgba(160,60,220,.22);border:1px solid rgba(200,130,255,.45)}
+#evNote .evx img{width:44px;height:44px;border-radius:50%;flex:none}#evNote .evx canvas{width:28px;height:44px;image-rendering:pixelated;margin:0 8px;flex:none}#evNote .evx p{margin:0;font-size:13.5px}#evNote .evx b{display:block;color:#f6dcff}#evNote .evx small{display:block;color:#d8c0f0;font-size:12px}
+#evNote .dbt button{margin-top:6px;min-width:180px;height:42px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;color:#3a1a08;background:linear-gradient(180deg,#ffe08a,#ff9a40);border:1px solid #fff0c0}
+@media (max-height:500px){#evNote .evtalk img{width:44px;height:44px}#evNote .evcd span{font-size:24px}#evNote .evrib{font-size:16px;padding:6px}}

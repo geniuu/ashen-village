@@ -47,7 +47,7 @@ const ALLY_LV={};for(const id of Object.keys(ALLY_DEF))ALLY_LV[id]={lv:1,exp:0};
 function allyGain(a,v){const L=ALLY_LV[a.id];L.exp+=v;let up=false;while(L.exp>=need(L.lv)){L.exp-=need(L.lv);L.lv++;up=true}if(up){allyStats(a,true);pop(a.x,a.y-64,'Lv '+L.lv+'！','#ffd27a');burst(a.x,a.y-30,['#ffd27a','#ffffff'],14,70);say(a.name+' 升到 Lv '+L.lv+'！');ahudC._k=''}}
 /* ===== 金幣 ===== */
 const coins=[];pl.gold=0;
-function dropGold(s){const base=s.kind==='boss'?(s.bk===3?600:s.bk===2?320:150):Math.max(2,Math.round((s.exp||12)*.6));let total=Math.round(base*(.8+Math.random()*.5)*(1+.5*AF('gold'))*(MOD&&MOD.gold||1)),n=s.kind==='boss'?14:Math.min(4,1+Math.floor(total/12));
+function dropGold(s){const base=s.kind==='boss'?(s.bk===3?600:s.bk===2?320:150):Math.max(2,Math.round((s.exp||12)*.6));let total=Math.round(base*(.8+Math.random()*.5)*(1+.5*AF('gold'))*(MOD&&MOD.gold||1)*EVM('gold')),n=s.kind==='boss'?14:Math.min(4,1+Math.floor(total/12));
   for(let i=0;i<n;i++){const v=i===n-1?total:Math.max(1,Math.floor(total/n));total-=v;const a=Math.random()*PI*2,sp=30+Math.random()*50;coins.push({x:s.x,y:s.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,z:4,vz:70+Math.random()*50,v,t:0})}}
 function updateCoins(dt){updHearts(dt);for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt;c.vz-=260*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=-c.vz*.4;if(Math.abs(c.vz)<20)c.vz=0}c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=Math.pow(.05,dt);c.vy*=Math.pow(.05,dt);
     const d=Math.hypot(pl.x-c.x,pl.y-c.y);
@@ -93,7 +93,7 @@ function matCol(n){if(isBossMat(n))return '#ffd040';for(const v of[...Object.val
 function migMats(m){const o={};for(const[k,v]of Object.entries(m||{})){let n=k;const t=k.match(/\(T(\d+)\)$/);if(t){n=k.replace(/\(T\d+\)$/,'');if(t[1]!=='1'){const kd=Object.keys(MATDEF).find(q=>MATDEF[q][0]===n);if(kd&&MATDEF2[kd])n=MATDEF2[kd][0]}}o[n]=(o[n]||0)+v}return o}
 pl.mats={};const matDrops=[];
 const STA={kills:0,boss:0,goldTotal:0,mats:0,deaths:0,chests:0,slimes:0,bossSet:{},claimed:{}};
-function dropMat(s){let nm,col='#ffe080',n=0;if(s.kind==='boss'){nm=(scene==='dungeon'&&curCh===4?BOSSMAT4[curFloor]:scene==='dungeon'&&curCh===3?BOSSMAT3[curFloor]:scene==='dungeon'&&curCh>1?BOSSMAT2[curFloor]:BOSSMAT[s.bk])||'王的遺物';col='#ffd040';if(Math.random()>=.5*(1+.3*AF('mat')))return;n=1}else{const MD=scene==='dungeon'&&curCh===4?MATDEF4:scene==='dungeon'&&curCh===3?MATDEF3:scene==='dungeon'&&curCh>1?MATDEF2:MATDEF;if(MD[s.kind||'slime']&&Math.random()<.55*(1+.3*AF('mat'))){[nm,col]=MD[s.kind||'slime'];n=Math.random()<.15?2:1}else return}const tier=matTier(nm);
+function dropMat(s){let nm,col='#ffe080',n=0;if(s.kind==='boss'){nm=(scene==='dungeon'&&curCh===4?BOSSMAT4[curFloor]:scene==='dungeon'&&curCh===3?BOSSMAT3[curFloor]:scene==='dungeon'&&curCh>1?BOSSMAT2[curFloor]:BOSSMAT[s.bk])||'王的遺物';col='#ffd040';if(Math.random()>=.5*(1+.3*AF('mat'))*EVM('mat'))return;n=1}else{const MD=scene==='dungeon'&&curCh===4?MATDEF4:scene==='dungeon'&&curCh===3?MATDEF3:scene==='dungeon'&&curCh>1?MATDEF2:MATDEF;if(MD[s.kind||'slime']&&Math.random()<.55*(1+.3*AF('mat'))*EVM('mat')){[nm,col]=MD[s.kind||'slime'];n=Math.random()<.15?2:1}else return}const tier=matTier(nm);
   for(let i=0;i<n;i++){const a=Math.random()*PI*2,sp=30+Math.random()*40;matDrops.push({x:s.x,y:s.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,z:4,vz:90,nm,col,tier,t:0,boss:s.kind==='boss'})}}
 function updateMats(dt){for(let i=matDrops.length-1;i>=0;i--){const c=matDrops[i];c.t+=dt;c.vz-=260*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=-c.vz*.35;if(Math.abs(c.vz)<20)c.vz=0}c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=Math.pow(.05,dt);c.vy*=Math.pow(.05,dt);
     const d=Math.hypot(pl.x-c.x,pl.y-c.y);
@@ -134,8 +134,8 @@ function claimAch(key){const r=achRows().find(q=>q.key===key);if(!r||!r.done||ST
 function checkAch(){if(typeof ONLINE==='undefined'||!ONLINE)return;const done=achRows().filter(r=>r.done);if(!Array.isArray(STA.achSeen)){STA.achSeen=done.map(r=>r.nm);return}for(const r of done)if(!STA.achSeen.includes(r.nm)){STA.achSeen.push(r.nm);logLoot(`達成成就 <b class="ac">★ ${r.nm}</b>`)}}
 
 const infoEl=document.getElementById('info');let infoK='';
-function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=nightF()>.6,W=WEATHERS[weather],ic=night&&weather==='sun'?'☾':W.i;const k=gDay+'|'+h+'|'+m+'|'+weather+'|'+pl.gold+'|'+scene+curFloor+curCh;if(k===infoK)return;infoK=k;
-  infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?CHN[curCh]+'・地下 '+curFloor+' 層':String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>`;
+function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=nightF()>.6,W=WEATHERS[weather],ic=night&&weather==='sun'?'☾':W.i;const k=gDay+'|'+h+'|'+m+'|'+weather+'|'+pl.gold+'|'+scene+curFloor+curCh+'|'+twDow();if(k===infoK)return;infoK=k;
+  infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?CHN[curCh]+'・地下 '+curFloor+' 層':String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>${evChip()}`;
   const sh=document.getElementById('shafts');if(scene==='village')sh.style.opacity=String(Math.max(0,(1-nightF())*(1-cloudP*.8-fogP*.5)).toFixed(2))}
 
 function syncParty(){setTimeout(()=>allies.sort((a,b)=>pl.party.indexOf(a.id)-pl.party.indexOf(b.id)),0);for(const id of pl.party)if(id&&!allies.find(a=>a.id===id)&&ALLY_C[id])allies.push(makeAlly(id));for(let i=allies.length-1;i>=0;i--)if(!pl.party.includes(allies[i].id))allies.splice(i,1);try{const A=aeqArr();for(let i=0;i<3;i++)if(!pl.party[i]&&Object.values(A[i]).some(Boolean)){A[i]={};say('隊友離隊，裝備已卸下放回背包')}for(const a of allies)if(a.max)allyStats(a,false)}catch(_){}updateAllyHud()}

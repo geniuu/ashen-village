@@ -22,7 +22,7 @@ async def newpage(b,acc,name,vw=1280,vh=720,ctx=None):
     await pg.goto(f'http://127.0.0.1:{PORT}/index.html?autotest');await pg.wait_for_timeout(2500)
     await pg.fill('#gAcc',acc);await pg.click('#gReg');await pg.wait_for_timeout(500);await pg.click('#gHero');await pg.keyboard.type(name);await pg.keyboard.press('Enter');await pg.wait_for_timeout(3500)
     if await pg.evaluate("!document.getElementById('tut').hidden"):await pg.click('#tutOk')
-    await pg.add_style_tag(content='#ann{pointer-events:none!important}')
+    await pg.add_style_tag(content='#ann{pointer-events:none!important}#evNote{display:none!important}')
     return pg,errs,ctx
 async def dismiss(pg):
     if await pg.evaluate("!document.getElementById('helpTip').hidden"):await pg.click('#helpOk')
@@ -68,6 +68,27 @@ async def worldboss(b):
     await pg.evaluate("NET.kvSet('wboss/hp',10)");await pg.wait_for_timeout(5000)
     r=await pg.evaluate("[__t.WBS.st,!document.getElementById('wbRes').hidden]");check(r==['dead',True],f'擊倒後出現結算（{r}）')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
+async def events(b):
+    print('[每日活動／信箱／世界王排程]');ctx=await b.new_context(viewport={'width':1280,'height':720})
+    A,ea,_=await newpage(b,'andy80104s','管',ctx=ctx);await A.wait_for_timeout(3500)
+    check(await A.evaluate("!document.getElementById('evNote').hidden"),'登入時跳出今日活動公告');await A.evaluate("document.getElementById('evNote').hidden=true")
+    await A.evaluate("__t.openLi()");await A.wait_for_timeout(300)
+    check(await A.evaluate("__t.MENUS.li.tabs.join()")=='每週日程,登入獎勵,每日任務,世界王排程,發信獎勵,廣播系統','阿瓈六個分頁（管理員）')
+    await A.click('#mTabs button[data-v="2"]');await A.wait_for_timeout(200);check(await A.evaluate("document.querySelectorAll('#mB .litk:not(.bonus)').length")==10,'每日任務 10 項')
+    await A.click('#mTabs button[data-v="3"]');t=await A.evaluate("(()=>{const d=new Date(Date.now()+8*3600e3+3*60e3);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')})()")
+    for d in range(7):
+        if not await A.evaluate(f"document.querySelector('button[data-act=wsday][data-v=\"{d}\"]').classList.contains('on')"):await A.click(f'button[data-act=wsday][data-v="{d}"]')
+    await A.fill('#wsT',t);await A.fill('#wsH','50000');await A.click('button[data-act=wssave]');await A.wait_for_timeout(6500)
+    w=await A.evaluate("__t.WBS&&[__t.WBS.auto,__t.WBS.hp,__t.WBS.st]");check(w==[True,50000,'sched'],f'排程自動建立下一場世界王（{w}）')
+    await A.evaluate("(()=>{const e=document.getElementById('wbNote');if(e)e.hidden=true})()");await A.click('#mTabs button[data-v="4"]')
+    await A.fill('#mlTi','補償');await A.fill('#mlG','20000');await A.fill('#mlL','2');await A.click('button[data-act=mlsend]');await A.wait_for_timeout(600);await A.keyboard.press('Escape')
+    B,eb,_=await newpage(b,'evb','乙',ctx=ctx);await B.add_style_tag(content='#wbNote{display:none!important}');await B.wait_for_timeout(4000)
+    await B.evaluate("(()=>{for(const id of ['evNote','wbNote']){const e=document.getElementById(id);if(e)e.hidden=true}})()")
+    check(await B.evaluate("__t.mailUnread()")==1,'其他玩家收到信件')
+    await B.evaluate("(()=>{__t.pl.x=__t.RX(276)*__t.F;__t.pl.y=330*__t.F})()");await B.wait_for_timeout(600);g0=await B.evaluate("__t.pl.gold");await B.keyboard.press('j');await B.wait_for_timeout(400)
+    await B.click('button[data-act=mlget]');await B.wait_for_timeout(300);g1=await B.evaluate("[__t.pl.gold,__t.STA.scr&&__t.STA.scr.l,__t.mailUnread()]")
+    check(g1[0]-g0==20000 and g1[1]==2 and g1[2]==0,f'在信箱領取獎勵（{g1}）')
+    check(not ea and not eb,'沒有程式錯誤'+('' if not ea+eb else '：'+'；'.join((ea+eb)[:3])));await ctx.close()
 async def endgame(b):
     print('[破關後挑戰]');pg,errs,ctx=await newpage(b,'endg','終')
     await pg.evaluate("(()=>{const t=__t;for(const C of [t.cleared,t.cleared2,t.cleared3,t.cleared4])for(let f=1;f<=10;f++)C[f]=true;t.pl.max=t.pl.hp=1e7})()")
@@ -90,7 +111,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CHROME if os.path.exists(CHROME) else None)
         for vw,vh in [(1280,720),(844,390)]:await menus(b,vw,vh)
-        await trade(b);await worldboss(b);await endgame(b);await b.close()
+        await trade(b);await worldboss(b);await events(b);await endgame(b);await b.close()
     httpd.shutdown()
     print('\n全部通過 ✔' if not FAIL else f'\n{len(FAIL)} 項失敗 ✘');sys.exit(1 if FAIL else 0)
 if __name__=="__main__":asyncio.run(main())

@@ -24,18 +24,20 @@ STA.scr=STA.scr||{s:0,l:0};
 const SCR={s:{n:'祝福卷軸（小）',exp:800},l:{n:'祝福卷軸（大）',exp:3000}};
 function twDay(off=0){const d=new Date(Date.now()+8*3600e3+off*864e5);return d.toISOString().slice(0,10).replace(/-/g,'')}
 const DTASK={kills:['擊殺魔物',l=>40+l*2,()=>STA.kills||0],boss:['擊倒魔王',l=>l<40?1:2,()=>STA.boss||0],hearts:['撿起愛心',()=>2,()=>STA.hearts||0],ults:['施放必殺技',()=>3,()=>STA.ults||0],
-  bless:['繳交素材給英雄祝福',()=>5,()=>STA.blessN||0],chests:['打開寶箱',()=>2,()=>STA.chests||0],chat:['在聊天室和大家打招呼',()=>1,()=>STA.chat||0],gold:['賺取金幣',l=>3000+l*250,()=>STA.goldTotal||0]};
-function dailyInit(){const day=twDay();let D=STA.dly;if(D&&D.d===day)return D;let h=0;for(const ch of day)h=(h*31+ch.charCodeAt(0))%9973;
-  const pool=Object.keys(DTASK).filter(k=>k!=='ults'||pl.lv>=60);const pick=[];while(pick.length<3){h=(h*1103+12345)%9973;const k=pool[h%pool.length];if(!pick.includes(k))pick.push(k)}
-  const old=STA.dly||{};STA.dly={d:day,t:pick.map((k,i)=>({k,n:DTASK[k][1](pl.lv),b:DTASK[k][2](),done:0,rw:i===1?'s':'g'})),all:0,streak:old.streak||0,last:old.last||'',got:old.last===day};return STA.dly}
+  bless:['繳交素材給英雄祝福',()=>5,()=>STA.blessN||0],chests:['打開寶箱',()=>2,()=>STA.chests||0],chat:['在聊天室和大家打招呼',()=>1,()=>STA.chat||0],gold:['賺取金幣',l=>3000+l*250,()=>STA.goldTotal||0],
+  exp:['獲得經驗值',l=>Math.round(need(l)*.5),()=>STA.expGain||0],dg:['進入地城',()=>3,()=>STA.dgIn||0],mats:['撿起素材',()=>15,()=>STA.mats||0]};
+const DT_N=10,DT_SCR=[2,5,8];/* 每天 10 項；第 3、6、9 項送小祝福卷軸，其餘送金幣（單項 = goldRw 的一半） */
+function dailyInit(){const day=twDay();let D=STA.dly;if(D&&D.d===day){if(D.t.length<DT_N){const have=D.t.map(t=>t.k),pool=Object.keys(DTASK).filter(k=>!have.includes(k)&&(k!=='ults'||pl.lv>=60));while(D.t.length<DT_N&&pool.length){const k=pool.shift(),i=D.t.length;D.t.push({k,n:DTASK[k][1](pl.lv),b:DTASK[k][2](),done:0,rw:DT_SCR.includes(i)?'s':'g'})}}return D}let h=0;for(const ch of day)h=(h*31+ch.charCodeAt(0))%9973;
+  const pool=Object.keys(DTASK).filter(k=>k!=='ults'||pl.lv>=60);const pick=[];while(pick.length<Math.min(DT_N,pool.length)){h=(h*1103+12345)%9973;const k=pool[h%pool.length];if(!pick.includes(k))pick.push(k)}
+  const old=STA.dly||{};STA.dly={d:day,t:pick.map((k,i)=>({k,n:DTASK[k][1](pl.lv),b:DTASK[k][2](),done:0,rw:DT_SCR.includes(i)?'s':'g'})),all:0,streak:old.streak||0,last:old.last||'',got:old.last===day};return STA.dly}
 function taskProg(t){return Math.min(t.n,DTASK[t.k][2]()-t.b)}
-const goldRw=()=>Math.round((1000+pl.lv*150)/100)*100;
+const goldRw=()=>Math.round((1000+pl.lv*150)/100)*100,taskGold=()=>Math.round(goldRw()/200)*100;
 const LOGIN7=[['g',1000],['s',1],['g',3000],['s',2],['g',5000],['l',1],['g',10000,'l',1]];
 function giveRw(type,n){STA.scr=STA.scr||{s:0,l:0};if(type==='g'){const g=n;pl.gold+=g;return `${g.toLocaleString()} G`}STA.scr[type]=(STA.scr[type]||0)+n;return `${SCR[type].n} ×${n}`}
 let liMsg='';
 function rLiDaily(){const D=dailyInit();const all=D.t.every(t=>t.done);
-  return `<div class="libox"><div class="lihd"><img src="${CN_FACE.li}" alt=""><div><b>阿瓈</b><p>「今天的任務在這裡！完成三項還有額外驚喜喔～」</p></div></div>`+
-  D.t.map((t,i)=>{const p=taskProg(t),ok=p>=t.n,rw=t.rw==='s'?'祝福卷軸（小）':goldRw().toLocaleString()+' G';return `<div class="litk${t.done?' got':ok?' ok':''}"><span class="lin">${['🌸','🍀','⭐'][i]}</span><div class="lit"><b>${DTASK[t.k][0]} ${t.n.toLocaleString()}</b><i><em style="width:${(p/t.n*100).toFixed(0)}%"></em></i><small>${p.toLocaleString()} / ${t.n.toLocaleString()}　獎勵：${rw}</small></div><button data-act="litask" data-v="${i}" ${ok&&!t.done?'':'disabled'}>${t.done?'已領取':ok?'領取':'進行中'}</button></div>`}).join('')+
+  return `<div class="libox"><div class="lihd"><img src="${CN_FACE.li}" alt=""><div><b>阿瓈</b><p>「今天的 ${D.t.length} 項任務在這裡！全部完成還有額外驚喜喔～」</p></div></div>`+
+  D.t.map((t,i)=>{const p=taskProg(t),ok=p>=t.n,rw=t.rw==='s'?'祝福卷軸（小）':taskGold().toLocaleString()+' G';return `<div class="litk${t.done?' got':ok?' ok':''}"><span class="lin">${['🌸','🍀','⭐','🍄','🔥','💎','🌙','🎯','🪙','🌈','🧭'][i]||'✨'}</span><div class="lit"><b>${DTASK[t.k][0]} ${t.n.toLocaleString()}</b><i><em style="width:${(p/t.n*100).toFixed(0)}%"></em></i><small>${p.toLocaleString()} / ${t.n.toLocaleString()}　獎勵：${rw}</small></div><button data-act="litask" data-v="${i}" ${ok&&!t.done?'':'disabled'}>${t.done?'已領取':ok?'領取':'進行中'}</button></div>`}).join('')+
   `<div class="litk bonus${D.all?' got':all?' ok':''}"><span class="lin">🎁</span><div class="lit"><b>全部完成獎勵</b><small>祝福卷軸（大）×1</small></div><button data-act="liall" ${all&&!D.all?'':'disabled'}>${D.all?'已領取':all?'領取':'未完成'}</button></div>${liMsg?`<p class="limsg">${liMsg}</p>`:''}</div>`}
 function rLiLogin(){const D=dailyInit(),today=twDay(),canGet=D.last!==today,next=canGet?(D.last===twDay(-1)?D.streak%7+1:1):(D.streak-1)%7+1;
   return `<div class="libox"><p class="lih2">連續登入第 <b>${canGet?next:D.streak}</b> 天${canGet?'，今天的獎勵還沒領喔！':'，明天再來領下一份～'}</p><div class="lidays">`+
@@ -49,7 +51,7 @@ function useScroll(k,n){STA.scr=STA.scr||{s:0,l:0};n=Math.min(n,STA.scr[k]||0);i
 function openLi(){if(!cleared[10]&&!isAdmin()){say('阿瓈：「等你打倒第一章的大魔王，我再來幫你安排每日任務和登入獎勵喔！」');return}liMsg='';const M=MENUS.li;M.tabs=isAdmin()?['每日任務','登入獎勵','大聲公','世界王']:['每日任務','登入獎勵'];M.r=isAdmin()?[rLiDaily,rLiLogin,rMega,rWbAdmin]:[rLiDaily,rLiLogin];const D=dailyInit();openMenu('li',D.last!==twDay()?1:0)}
 MENUS.li={title:'服務員 阿瓈',tabs:['每日任務'],r:[rLiDaily]};
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||(menuOpen!=='li'&&!(menuOpen==='bless'&&/^liuse/.test(b.dataset.act))))return;const a=b.dataset.act,v=b.dataset.v,D=dailyInit();
-  if(a==='litask'){const t=D.t[+v];if(t&&!t.done&&taskProg(t)>=t.n){t.done=1;liMsg='獲得 '+(t.rw==='s'?giveRw('s',1):giveRw('g',goldRw()));sfx('level')}}
+  if(a==='litask'){const t=D.t[+v];if(t&&!t.done&&taskProg(t)>=t.n){t.done=1;liMsg='獲得 '+(t.rw==='s'?giveRw('s',1):giveRw('g',taskGold()));sfx('level')}}
   else if(a==='liall'){if(!D.all&&D.t.every(t=>t.done)){D.all=1;liMsg='獲得 '+giveRw('l',1);sfx('level')}}
   else if(a==='lilogin'){const today=twDay();if(D.last!==today){D.streak=D.last===twDay(-1)?D.streak+1:1;D.last=today;const r=LOGIN7[(D.streak-1)%7];let t=[giveRw(r[0],r[0]==='g'?Math.round(r[1]*(1+pl.lv/25)):r[1])];if(r.length>2)t.push(giveRw(r[2],r[3]));liMsg='第 '+D.streak+' 天登入獎勵：'+t.join('、');sfx('level');burst(pl.x,pl.y-20,['#ffd040','#ff8ab0','#7ad0ff'],24,90)}}
   else if(a==='liuse')useScroll(v,1);else if(a==='liuseall')useScroll(v,STA.scr[v]||0);else return;cloudSave();renderMenu()});

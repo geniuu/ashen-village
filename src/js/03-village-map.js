@@ -55,6 +55,7 @@ function placeAll(){
   for(let x=28;x<210;x+=16)putObj(FENCE,x,494,0,-11,[0,-3,16,3],null,0,6);putObj(POST,204,494,0,-11,[0,-3,4,3]);
   for(let x=256;x<430;x+=16)putObj(FENCE,x,494,0,-11,[0,-3,16,3],null,0,6);putObj(POST,432,494,0,-11,[0,-3,4,3]);
   for(const[img,x,y]of[[BARREL,208,184],[CRATE,222,186],[CRATE,216,177],[BARREL,352,182],[BARREL,104,322],[CRATE,190,462],[BARREL,286,462]])putObj(img,x,y,-(img.width>>1),-img.height+1,[-(img.width>>1),-4,img.width,4]);
+  {const o=putObj(MAILB,MBX,MBY,-8,-25,[-7,-4,14,4],null,0,8);o.mailbox=1}
   putObj(RANKB,378,292,-14,-29,[-13,-4,26,4],null,0,14);lights.push({x:378,y:270,r:30,col:'#ffd070',f:1});
   {const H=makeHouse(70,ROOFS[1],7);const o=putObj(H.img,240,118,-(H.w>>1),-H.h+1,[-(H.w>>1)+1,-30,H.w-2,30],null,0,H.w/2);for(const[wx,wy]of H.wins)lights.push({x:240-(H.w>>1)+wx,y:118-H.h+1+wy,r:20,col:'#ffb050',f:4});putObj(BANNER,208,122,-1,-47,[0,-2,3,2],null,0,3);putObj(BANNER,270,122,-1,-47,[0,-2,3,2],null,0,3)}
   {const AL=spr(ALTAR_ROWS,ALTAR_PAL);putObj(AL,42,252,-13,-21,[-12,-6,24,6],null,0,14);lights.push({x:42,y:236,r:40,col:'#b060ff',f:1,purple:true})}

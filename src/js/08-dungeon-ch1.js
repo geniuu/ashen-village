@@ -254,6 +254,8 @@ function bossX(s,dt,d){const B=BOSSX[s.bk],rage=s.hp<s.max*.3,a=Math.atan2(pl.y-
       else if(m==='slam'){tele(pl.x,pl.y,72,rage?.7:.95,s.dmg+10,B.eff,B.col);tele(s.x,s.y,64,.9,s.dmg,B.eff,B.col)}
       else if(m==='wave'){waves.push({x:s.x,y:s.y,t:0,max:130,hit:new Set()});if(SET.shake)shake=.3;sfx('splat')}
       else if(m==='summon'){for(let i=0;i<(rage?3:2);i++){const an=i*2.2+Math.random(),q=sumFix(mob(B.summon,0,0));q.x=s.x+Math.cos(an)*60;q.y=s.y+Math.sin(an)*40;q.aggro=true;q.summon=1;if(!DG.solidAt(q.x,q.y)&&sumOK())slimes.push(q)}burst(s.x,s.y-30,[B.col,'#ffffff'],20,90)}
+      else if(m==='cage'){bxCage(s,B.col,Math.round(s.dmg*.6),B.eff);sfx('dig')}else if(m==='spiral'){bxSpiral(s,B.col,Math.round(s.dmg*.45),rage?16:12,rage?4:3)}
+      else if(m==='cross'){bxCross(s,rage&&s.n%2,B.col,Math.round(s.dmg*.6),B.eff);sfx('dig')}else if(m==='chase'){bxChase(s,B.col,Math.round(s.dmg*.7),rage?5:4)}
       else if(m==='spell'){P(rage?7:5,.2,230);sfx('throw')}
       else if(m==='aoe'){const n=rage?8:5;for(let i=0;i<n;i++){const an=Math.random()*PI*2,r=20+Math.random()*110,x=pl.x+Math.cos(an)*r,y=pl.y+Math.sin(an)*r;if(!DG.solidAt(x,y))tele(x,y,38,.9+i*.08,Math.round(s.dmg*.8),null,'#c070ff')}tele(pl.x,pl.y,46,1.1,s.dmg,null,'#c070ff')}
       else if(m==='banana'){const n=rage?5:3;for(let i=0;i<n;i++){const an=Math.random()*PI*2,r=i?30+Math.random()*80:0,x=pl.x+Math.cos(an)*r,y=pl.y+Math.sin(an)*r;if(!DG.solidAt(x,y))throwBanana(s,x,y)}say('阿鴻丟出了香蕉！');sfx('throw')}

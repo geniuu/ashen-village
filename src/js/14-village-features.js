@@ -22,12 +22,12 @@ function rBless(){const B=pl.bless,st=blessStats(),nx=BLESS_ORDER[B.lv%4],L=Obje
     <div style="margin-top:6px;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden"><i style="display:block;height:100%;width:${pc.toFixed(1)}%;background:linear-gradient(90deg,#ffb040,#ffe070)"></i></div><span>經驗 ${B.exp.toLocaleString()} / ${blessNeed(B.lv).toLocaleString()}</span></div>
   <p class="lead">把素材獻給祝福之泉，換取祝福經驗。章節越後面、魔王素材，經驗越多（經驗值與賣價相同）。每升一級，依序提升力量 → 體力 → 智力 → 敏捷 1 點，重置數值也不會消失。</p>
   ${blessMsg?`<p class="lead" style="color:#ffe08a">${blessMsg}</p>`:''}
-  <div class="sellall"><span>全部素材共 <b>${tot.toLocaleString()} 經驗</b></span><button data-act="blessall" ${L.length?'':'disabled'}>全部繳交</button></div><div class="sell">`+
+  <div class="sellall"><span>全部素材共 <b>${tot.toLocaleString()} 經驗</b></span><button data-act="blessnb" ${L.some(([n])=>!isBossMat(n))?'':'disabled'}>繳交全部非王素材</button><button data-act="blessall" ${L.length?'':'disabled'}>全部繳交</button></div><div class="sell">`+
   (L.length?L.map(([n,c])=>`<div class="sr"><div class="i"><b class="mt g${matTier(n)}" style="color:${matCol(n)}">${micImg(n)}${matN(n)}</b><small>持有 ${c}・每個 ${blessExp(n).toLocaleString()} 經驗</small></div><button data-act="bless1" data-v="${n}">繳 1 個</button><button data-act="blessn" data-v="${n}">全繳 ${(blessExp(n)*c).toLocaleString()}</button></div>`).join(''):'<p class="hint2">沒有素材可以繳交</p>')+`</div>`}
 MENUS.bless={title:'英雄祝福',tabs:['繳交素材','祝福卷軸'],r:[rBless,()=>{liMsg=liMsg||'';return rLiScroll().replace('<div class="libox">','<div class="libox blsc">')}]};
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
   if(a==='tutorial'){closeMenu();setTimeout(showTutorial,50);return}
-  if(a==='bless1')blessGive([[v,1]]);else if(a==='blessn')blessGive([[v,pl.mats[v]||0]]);else if(a==='blessall')blessGive(Object.entries(pl.mats));
+  if(a==='bless1')blessGive([[v,1]]);else if(a==='blessn')blessGive([[v,pl.mats[v]||0]]);else if(a==='blessall')blessGive(Object.entries(pl.mats));else if(a==='blessnb')blessGive(Object.entries(pl.mats).filter(([n])=>!isBossMat(n)));
   else if(a==='statreset'){const used=['str','vit','int','agi'].reduce((t,k)=>t+(pl.base[k]-5),0);if(used>0&&pl.gold>=RESET_COST){pl.gold-=RESET_COST;for(const k of['str','vit','int','agi'])pl.base[k]=5;pl.pts+=used;recalc(false);chiefMsg=`已重置，退回 ${used} 點，請到「角色 → 數值」重新分配。`;sfx('level')}}
   else return;renderMenu()});
 const BLESS_IMG=(()=>{const c=cv(44,46),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
@@ -98,7 +98,7 @@ function drawFount(o){const bx=o.x-camX+o.ox,by=o.y-camY+o.oy,S=3,T=time;ctx.dra
 const FLT={"1-1":[1.4,1.0,1.2],"1-2":[1.4,1.0,1.2],"1-3":[1.4,1.0,1.2],"1-4":[1.4,1.0,1.2],"1-5":[1.14,1.0,1.2],"1-6":[1.4,1.0,1.2],"1-7":[1.4,1.0,1.2],"1-8":[1.3,1.0,1.2],"1-9":[1.26,1.0,1.2],"1-10":[1.07,1.0,1.14],"2-1":[1.4,1.0,1.2],"2-2":[1.4,1.0,1.2],"2-3":[1.4,1.0,1.2],"2-4":[1.4,1.0,1.2],"2-5":[1.4,1.0,1.2],"2-6":[1.17,1.0,1.2],"2-7":[1.4,1.0,1.2],"2-8":[1.36,1.0,1.2],"2-9":[1.35,1.0,1.2],"2-10":[1.07,1.0,1.14],"3-1":[1.49,0.734,1.8],"3-2":[1.52,0.792,1.8],"3-3":[1.76,0.793,1.8],"3-4":[1.06,0.638,1.8],"3-5":[1.63,0.935,1.8],"3-6":[1.45,0.787,1.8],"3-7":[1.19,0.626,1.41],"3-8":[1.21,0.716,1.46],"3-9":[1.08,0.778,1.16],"3-10":[1.1,0.82,1.2],"4-1":[1.01,0.718,1.8],"4-2":[1.41,0.726,1.8],"4-3":[1.25,0.735,1.52],"4-4":[1.18,0.776,1.36],"4-5":[1.14,0.758,1.29],"4-6":[1.0,0.693,1.01],"4-7":[1.0,0.729,1.0],"4-8":[1.0,0.551,1.0],"4-9":[1.0,0.737,1.0],"4-10":[1.0,0.631,1.0]};
 /* 魔王強化倍率 [血量, 傷害]：n＝各章 1～9 層魔王，big＝各章第 10 層大魔王 */
 /* 魔王整體倍率 [血量, 傷害]：n＝1～9 層、big＝第 10 層（v8.9 ×0.9、v9.7 再 ×0.9） */
-const BOSS_UP={n:[1.69*.81,3.32*.81],big:[1.875*.81,2.295*.81]};
+const BOSS_UP={n:[1.69*.81,3.32*.81*.9],big:[1.875*.81,2.295*.81]};
 function floorTune(){if(boss){const U=curFloor>=10?BOSS_UP.big:BOSS_UP.n;boss.hp=boss.max=boss.ghost=Math.round(boss.hp*U[0]);boss.dmg=Math.round(boss.dmg*U[1]);boss.dmgMul=U[1]}const T=FLT[curCh+'-'+curFloor];if(!T)return;const[c,h,b]=T,base=slimes.filter(m=>m.kind!=='boss');
   for(const m of base){m.hp=m.max=m.ghost=Math.max(1,Math.round(m.hp*h));m.exp=Math.max(1,Math.round(m.exp/c))}
   const extra=Math.round(base.length*(c-1));for(let i=0;i<extra;i++){const src=base[i%base.length];for(let tr=0;tr<6;tr++){const q=Object.assign({},src,{x:src.x+(Math.random()-.5)*56,y:src.y+(Math.random()-.5)*40,timer:Math.random()*1.5,t:Math.random()*5,aggro:false,hop:0,vx:0,vy:0});if(!DG.solidAt(q.x,q.y)){slimes.push(q);break}}}

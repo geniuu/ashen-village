@@ -35,10 +35,12 @@ function bossJie(s,dt,d){const rage=s.hp<s.max*.3,k=rage?1.45:1,a=Math.atan2(pl.
   const poof=()=>burst(s.x,s.y-24,['#5a4a70','#8a7aa0','#2a2030','#c0a0ff'],20,80);
   if(s.state==='idle'||s.state==='rest'){if(d>34)mv(a,rage?125:100);
     if(d<44&&s.atkT<=0){s.atkT=rage?.4:.6;hit(48,.55,.25)}
-    if(s.st<=0){s.n++;const M=rage?['dash','combo','dash','smoke','knives','combo']:['dash','combo','knives','smoke'];s.mv=M[s.n%M.length];
+    if(s.st<=0){s.n++;const M=rage?['dash','combo','cross','dash','smoke','spiral','knives','combo']:['dash','combo','knives','cross','smoke','spiral'];s.mv=M[s.n%M.length];
       if(s.mv==='dash'){s.state='wind';s.st=.42/k;s.da=a}
       else if(s.mv==='combo'){poof();const[x,y]=behind();s.x=x;s.y=y;poof();sfx('swing');s.state='combo';s.ci=0;s.st=.2}
       else if(s.mv==='knives'){s.state='knives';s.st=.25;s.ki=0}
+      else if(s.mv==='cross'){poof();bxCross(s,s.n%2,'#c070ff',Math.round(s.dmg*.6));say('阿稭：「影子，交錯吧！」');s.state='rest';s.st=rage?.9:1.2}
+      else if(s.mv==='spiral'){bxSpiral(s,'#d8c8ff',Math.round(s.dmg*.4),rage?14:10,rage?4:3);s.state='rest';s.st=rage?1:1.3}
       else{s.state='smoke';s.st=.9;poof();sfx('dig')}}}
   else if(s.state==='wind'){if(s.st>.14)s.da=a;if(s.st<=0){s.state='dash';s.st=.34;sfx('swing')}}
   else if(s.state==='dash'){if(!mv(s.da,470))s.st=0;parts.push({x:s.x+(Math.random()-.5)*10,y:s.y-10-Math.random()*30,vx:0,vy:0,life:.3,col:'#9a6aff'});if(d<36&&!(pl.inv>0))hit(36,.9,.35);if(s.st<=0){s.state='rest';s.st=rage?.7:1.1}}
@@ -65,25 +67,26 @@ function bossZhi(s,dt,d){const rage=s.hp<s.max*.3,a=Math.atan2(pl.y-s.y,pl.x-s.x
   if(s.state==='idle'||s.state==='rest'){s.sd=s.sd||1;if(d<150)mv(a+Math.PI,62);else if(d>240)mv(a,55);else if(!mv(a+Math.PI/2*s.sd,36))s.sd*=-1;
     if(s.st<=0){if(s.kcd<=0&&!zkids.length){s.state='summon';s.st=1.1;s.kcd=999;say('阿智：「孩子們，出來幫爸爸！」');sfx('level')}
       else if(s.hp<s.max*.8&&s.hcd<=0&&Math.random()<.6){s.state='heal';s.st=1.5;s.hp0=s.hp;pop(s.x,s.y-96,'治癒詠唱…','#9cf0a0')}
-      else{s.n=(s.n||0)+1;s.mv=['spell','aoe','spell','ring'][s.n%4];s.state='cast';s.st=.55/k}}}
-  else if(s.state==='cast'){if(s.st<=0){const m=s.mv;if(m==='spell'){P(rage?7:5,.2,230);sfx('throw')}else if(m==='ring'){const n=rage?22:16;for(let i=0;i<n;i++)shoot(s,i/n*PI*2+(s.n%2)*.1,{col:'#fff0a0',dmg:Math.round(s.dmg*.5),sp:150,h:34});sfx('throw')}
+      else{s.n=(s.n||0)+1;s.mv=['spell','aoe','cross','spell','ring','chase','cage'][s.n%7];s.state='cast';s.st=.55/k}}}
+  else if(s.state==='cast'){if(s.st<=0){const m=s.mv;if(m==='spell'){P(rage?7:5,.2,230);sfx('throw')}else if(m==='cross'){bxCross(s,s.n%2,'#ffe070',Math.round(s.dmg*.6))}else if(m==='chase'){bxChase(s,'#ffe070',Math.round(s.dmg*.7),rage?5:4);say('阿智：「審判之光，跟著你！」')}else if(m==='cage'){bxCage(s,'#ffe070',Math.round(s.dmg*.6))}
+      else if(m==='ring'){const n=rage?22:16;for(let i=0;i<n;i++)shoot(s,i/n*PI*2+(s.n%2)*.1,{col:'#fff0a0',dmg:Math.round(s.dmg*.5),sp:150,h:34});sfx('throw')}
       else{const n=rage?8:5;for(let i=0;i<n;i++){const an=Math.random()*PI*2,r=20+Math.random()*110,x=pl.x+Math.cos(an)*r,y=pl.y+Math.sin(an)*r;if(!DG.solidAt(x,y))tele(x,y,36,.9+i*.08,Math.round(s.dmg*.75),null,'#ffe070')}tele(pl.x,pl.y,44,1.1,s.dmg,null,'#ffe070')}
       s.state='rest';s.st=(rage?.8:1.2)}}
   else if(s.state==='heal'){if(Math.random()<dt*20)parts.push({x:s.x+(Math.random()-.5)*50,y:s.y-Math.random()*20,vx:0,vy:-40,life:.6,col:Math.random()<.5?'#9cf0a0':'#e8ffe0'});
     if(s.hp<s.hp0-s.max*.03){s.state='rest';s.st=.8;s.hcd=6;pop(s.x,s.y-96,'詠唱被打斷！','#ffd070');sfx('ui')}
     else if(s.st<=0){const v=Math.round(s.max*(rage?.06:.05));s.hp=Math.min(s.max,s.hp+v);s.ghost=Math.max(s.ghost||0,s.hp);pop(s.x,s.y-96,'+'+v,'#7dff8a');burst(s.x,s.y-40,['#9cf0a0','#ffffff','#e8ffe0'],30,90);sfx('heal');s.hcd=rage?9:12;s.state='rest';s.st=1}}
-  else if(s.state==='summon'){if(s.st<=0){const life=rage?11:9;for(const[id,sg]of[['kb',-1],['kg',1]]){zkids.push({id,x:s.x+sg*34,y:s.y+18,t:0,life,st:'fight',atkT:.6,swing:0,dash:0,dcd:1.5+Math.random(),dir:'down',face:sg,moving:false,walk:0});burst(s.x+sg*34,s.y-10,['#ffe070','#ffffff','#ffb040'],22,90)}
+  else if(s.state==='summon'){if(s.st<=0){const life=rage?13:11;for(const[id,sg]of[['kb',-1],['kg',1]]){zkids.push({id,x:s.x+sg*34,y:s.y+18,t:0,life,st:'fight',atkT:.6,swing:0,dash:0,dcd:1.5+Math.random(),dir:'down',face:sg,moving:false,walk:0});burst(s.x+sg*34,s.y-10,['#ffe070','#ffffff','#ffb040'],22,90)}
       setTimeout(()=>{if(zkids.length)pop(zkids[0].x,zkids[0].y-60,'衝啊！','#ffe070')},300);s.state='rest';s.st=.8}}
   updateKids(s,dt);if(s.state!=='summon'&&d<s.rad)touch(s,s.rad)}
 function updateKids(s,dt){for(let i=zkids.length-1;i>=0;i--){const q=zkids[i];q.t+=dt;q.atkT-=dt;q.dcd-=dt;if(q.swing>0)q.swing-=dt;q.moving=false;
   const tgt=pl.hp>0?pl:s,a=Math.atan2(tgt.y-q.y,tgt.x-q.x),d=Math.hypot(tgt.x-q.x,tgt.y-q.y);
   const go=(an,sp,free)=>{const mx=Math.cos(an)*sp*dt,my=Math.sin(an)*sp*dt;if(free||!DG.solidAt(q.x+mx,q.y))q.x+=mx;if(free||!DG.solidAt(q.x,q.y+my))q.y+=my;q.moving=true;q.walk+=dt;q.dir=Math.abs(Math.cos(an))>.6?(Math.cos(an)>0?'right':'left'):(Math.sin(an)>0?'down':'up')};
-  const hit=(r,mul)=>{if(Math.hypot(pl.x-q.x,pl.y-q.y)<r)hurtPlayer(q,Math.round(s.dmg*mul));for(const al of allies)if(al.ko<=0&&near2(q,al,r))hurtAlly(al,Math.round(s.dmg*mul*.8),q)};
+  const hit=(r,mul,kb)=>{if(Math.hypot(pl.x-q.x,pl.y-q.y)<r){const can=!(pl.inv>0)&&pl.hp>0;hurtPlayer(q,Math.round(s.dmg*mul));if(kb&&can){const an=Math.atan2(pl.y-q.y,pl.x-q.x);pl.kx=Math.cos(an)*kb;pl.ky=Math.sin(an)*kb;pop(pl.x,pl.y-70,'擊退！','#ffe070')}}for(const al of allies)if(al.ko<=0&&near2(q,al,r))hurtAlly(al,Math.round(s.dmg*mul*.8),q)};
   if(q.st==='fight'){if(q.t>=q.life){q.st='back';pop(q.x,q.y-60,'回家囉～','#ffe070');continue}
-    if(q.dash>0){q.dash-=dt;go(q.da,330);hit(30,.45);continue}
-    if(q.dcd<=0&&d>60&&d<190){q.dash=.32;q.da=a;q.dcd=3+Math.random()*1.5;sfx('swing');continue}
-    if(d>28)go(a,108);else q.dir=Math.abs(Math.cos(a))>.6?(Math.cos(a)>0?'right':'left'):(Math.sin(a)>0?'down':'up');
-    if(d<40&&q.atkT<=0){q.atkT=.9;q.swing=.28;sfx('swing');hit(42,.35)}}
+    if(q.dash>0){q.dash-=dt;go(q.da,360);hit(30,.6,320);continue}
+    if(q.dcd<=0&&d>60&&d<210){q.dash=.34;q.da=a;q.dcd=2.2+Math.random()*1.2;sfx('swing');continue}
+    if(d>28)go(a,122);else q.dir=Math.abs(Math.cos(a))>.6?(Math.cos(a)>0?'right':'left'):(Math.sin(a)>0?'down':'up');
+    if(d<40&&q.atkT<=0){q.atkT=.8;q.swing=.28;sfx('swing');hit(44,.5,240)}}
   else{const b=Math.atan2(s.y-q.y,s.x-q.x),db=Math.hypot(s.x-q.x,s.y-q.y);go(b,250,true);if(db<18){burst(s.x,s.y-30,['#ffe070','#ffffff'],18,80);zkids.splice(i,1);if(!zkids.length)s.kcd=s.hp<s.max*.3?12:16}}}}
 function drawZhi(s,X,Y){const Z=ZI.zhi;if(!Z||!Z.d)return;const W=s.hurt>0?'W':'';let key,fi,ang=s.moving?s.mvA:Math.atan2(pl.y-s.y,pl.x-s.x);
   if(s.state==='heal'||s.state==='summon'){key='a';fi=0}else if(s.state==='cast'){key='a';fi=1}else{const side=Math.abs(Math.cos(ang))>.6;key=side?'l':Math.sin(ang)>0?'d':'u';fi=s.moving?Math.floor(s.t*7):(key==='d'?Math.floor(s.t*2)%2:0)}
@@ -118,9 +121,11 @@ function bossWei(s,dt,d){const rage=s.hp<s.max*.3,a=Math.atan2(pl.y-s.y,pl.x-s.x
   s.moving=false;
   if(s.state==='idle'||s.state==='rest'){const spd=s.stance==='refl'?30:(rage?78:62);if(d>52)mv(a,spd);
     if(d<60&&s.atkT<=0){s.atkT=rage?.8:1.1;s.swing=.3;s.sw=0;sfx('swing');setTimeout(()=>{if(s.hp>0)hit(64,.75)},120)}
-    if(s.st<=0){s.n=(s.n||0)+1;s.mv=['bash','smite','holy','bash','smite'][s.n%5];s.state='wind';s.st=(s.mv==='holy'?.8:.5)/k;s.da=a}}
+    if(s.st<=0){s.n=(s.n||0)+1;s.mv=['bash','smite','holy','cross','bash','smite','meteor'][s.n%7];s.state='wind';s.st=(s.mv==='holy'?.8:.5)/k;s.da=a}}
   else if(s.state==='wind'){if(s.st>.15)s.da=a;if(s.st<=0){if(s.mv==='bash'){s.state='bash';s.st=.38;sfx('swing')}
       else if(s.mv==='smite'){const n=rage?8:6;for(let i=1;i<=n;i++){const x=s.x+Math.cos(s.da)*i*34,y=s.y+Math.sin(s.da)*i*34;if(!DG.solidAt(x,y))tele(x,y,30,.5+i*.09,Math.round(s.dmg*.8),null,'#ffd040')}if(rage)for(const off of[-.5,.5])for(let i=2;i<=6;i++){const x=s.x+Math.cos(s.da+off)*i*34,y=s.y+Math.sin(s.da+off)*i*34;if(!DG.solidAt(x,y))tele(x,y,26,.6+i*.09,Math.round(s.dmg*.6),null,'#ffd040')}s.swing=.3;s.sw=2;s.state='rest';s.st=1.1}
+      else if(s.mv==='cross'){bxCross(s,rage,'#ffd040',Math.round(s.dmg*.65));if(rage)setTimeout(()=>{if(s.hp>0&&boss===s)bxCross(s,false,'#fff0a0',Math.round(s.dmg*.6))},1100);say('阿偉：「聖十字，降臨！」');s.state='rest';s.st=1.2}
+      else if(s.mv==='meteor'){bxChase(s,'#ffd040',Math.round(s.dmg*.75),rage?6:4);s.state='rest';s.st=1.3}
       else{const n=rage?20:14;for(let i=0;i<n;i++)shoot(s,i/n*PI*2,{col:'#ffe070',dmg:Math.round(s.dmg*.5),sp:170,h:40});for(let i=0;i<n;i++)setTimeout(()=>{if(s.hp>0)shoot(s,i/n*PI*2+PI/n,{col:'#fff4c0',dmg:Math.round(s.dmg*.5),sp:150,h:40})},350);s.holyT=.8;sfx('throw');s.state='rest';s.st=1.2}}}
   else if(s.state==='bash'){if(!mv(s.da,340))s.st=0;if(d<40)hit(40,.95);if(s.st<=0){s.state='rest';s.st=rage?.8:1.2}}
   if(s.holyT>0)s.holyT-=dt;
@@ -149,7 +154,7 @@ FLOORS[6].pool=['skelarcher','bonehound','bonehound','wraith','skelarcher'];FLOO
 FLOORS[8].pool=['shade','shade','voideye','nightstalker','voideye'];FLOORS[9].pool=['magmaslime','firebat','firebat','salamander','magmaslime'];
 FLOORS[10].pool=['ashknight','cinderwraith','ashlich','cinderwraith','ashknight'];
 {const NM={4:'冰晶巨狼 芬里',5:'菌王 莫爾',6:'骸骨領主 格拉斯',7:'晶核守衛 璀璨',8:'深淵之眼 諾克斯',9:'炎龍 伊格尼',10:'第一章魔王 阿鴻'};for(let f=4;f<=10;f++){FLOORS[f].boss.bk=f;FLOORS[f].boss.name=NM[f]}FLOORS[10].boss.hp=12000;FLOORS[10].boss.dmg=70}
-BOSSX[10]={img:'b10',sc:4,moves:['spell','banana','aoe','spell','blink','banana','aoe'],col:'#c070ff',eff:null,summon:'cinderwraith'};
+BOSSX[10]={img:'b10',sc:4,moves:['spell','banana','cage','aoe','blink','spiral','banana','cross','summon','chase'],col:'#c070ff',eff:null,summon:'cinderwraith'};
 SPN.c21=spr(["........kkkkkkk.....", "......kkMMGMMMMkk...", ".....kMMGGMMMGMMMk..", "....kMGMkkkkkMMGMMk.", "....kMMkGGGGGkMMMMk.", "...kMMkGkkkkGGkMGMk.", "...kMGkGkMMkGkMMMMk.", "...kMMkGkkkMGkGMMk..", "....kMMkGGGGkMMMk...", ".....kkMMMMMMMkk....", "..k...kkkkkkkk......", ".kEk.kSSSSSSSSSkk...", "kSSSkSSSSSSSSSSSSSk.", "kSeSSSSSSSSSSSSSSSSk", ".kSSSSSSSSSSSSSSSkk.", "..kkkkkkkkkkkkkkk..."],{"k": "#0a1a0a", "M": "#4a8a3a", "G": "#9ad070", "S": "#c8b088", "E": "#c8b088", "e": "#202020"});
 SPN.c22=spr([".....kkkk.........", "....kYYYYk........", "...kYkkkkYk.......", "...kYYYYYYk.......", "....kkYYkk........", "...kkHHHHkk.......", "..kHHHHHHHHk......", "..kHSeSSeSHk......", "..kHSSSSSSHk......", "...kSSkkSSk.......", "..kBBBBBBBBk......", ".kBBWBBBBWBBk.....", ".kBBBBBBBBBBk.....", "..kFFFFFFFFk......", "...kFFFFFFk..kk...", "....kFFFFFk.kFFk..", ".....kFFFFkkFFFk..", "......kkFFFFFkk...", "........kkkkk....."],{"k": "#0a1424", "Y": "#e8c050", "H": "#3aa8c8", "S": "#e8d0c0", "e": "#205080", "B": "#4a7ad8", "W": "#c0e8ff", "F": "#2a8aa8"});
 SPN.c23=spr(["......kkkkkkk.......", ".....kRRRRRRRk......", ".....kRkYYYkRk......", ".....kRRRRRRRk......", "...kkkkkkkkkkkkk....", "..kRRkMMMMMMMkRRk...", ".kRRkMMOMMMOMMkRRk..", ".kRRkMMMMMMMMMkRRk..", ".kMMkMMkkkkkMMkMMk..", ".kMMkMMkYYYkMMkMMk..", ".kkkkMMkkkkkMMkkkk..", "..kMk.kMMMMMMk.kMk..", "..kkk.kMMkMMMk.kkk..", "......kMMkkMMk......", ".....kRRMk.kMRRk....", ".....kkkkk.kkkkk...."],{"k": "#140c08", "R": "#9a5a2a", "M": "#7a6a5a", "Y": "#ffb040", "O": "#ff4020"});

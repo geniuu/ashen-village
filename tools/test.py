@@ -89,6 +89,18 @@ async def events(b):
     await B.click('button[data-act=mlget]');await B.wait_for_timeout(300);g1=await B.evaluate("[__t.pl.gold,__t.STA.scr&&__t.STA.scr.l,__t.mailUnread()]")
     check(g1[0]-g0==20000 and g1[1]==2 and g1[2]==0,f'在信箱領取獎勵（{g1}）')
     check(not ea and not eb,'沒有程式錯誤'+('' if not ea+eb else '：'+'；'.join((ea+eb)[:3])));await ctx.close()
+async def bigboss(b):
+    print('[四大魔王與寵物]');pg,errs,ctx=await newpage(b,'bigb','王')
+    await pg.evaluate("(()=>{const t=__t;for(const C of [t.cleared,t.cleared2,t.cleared3,t.cleared4])for(let f=1;f<=10;f++)C[f]=true;t.pl.max=t.pl.hp=1e9;t.pl.owned=['ayu','hui','yun'];t.pl.party=['ayu','hui','yun'];t.syncParty()})()")
+    for ch in [1,2,3,4]:
+        await pg.evaluate(f"__t.enterDungeon(10,{ch})");await pg.wait_for_timeout(2000)
+        await pg.evaluate("(()=>{const B=__t.boss;__t.pl.x=B.x;__t.pl.y=B.y+120})()");await pg.wait_for_timeout(9000)
+        await pg.evaluate("__t.pl.hp=__t.pl.max");await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2200)
+    check(not errs,'四大魔王各打 9 秒沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])))
+    await pg.evaluate("(()=>{const P=__t.PST();P.eggs={1:1};P.carry='e1';P.ek={1:59}})()");await pg.evaluate("__t.petOnKill({kind:'slime'})")
+    h=await pg.evaluate("(()=>{const P=__t.PST();return [Object.keys(P.own).length,P.carry]})()");check(h[0]==1 and h[1]==list(await pg.evaluate("Object.keys(__t.PST().own)"))[0],f'帶著蛋打怪會孵化並自動帶著寵物（{h}）')
+    await pg.evaluate("__t.openMenu('party',1)");await pg.wait_for_timeout(300);check(await pg.evaluate("!!document.querySelector('#mB .petw')"),'隊伍視窗的寵物分頁');await pg.keyboard.press('Escape')
+    check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
 async def endgame(b):
     print('[破關後挑戰]');pg,errs,ctx=await newpage(b,'endg','終')
     await pg.evaluate("(()=>{const t=__t;for(const C of [t.cleared,t.cleared2,t.cleared3,t.cleared4])for(let f=1;f<=10;f++)C[f]=true;t.pl.max=t.pl.hp=1e7})()")
@@ -111,7 +123,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CHROME if os.path.exists(CHROME) else None)
         for vw,vh in [(1280,720),(844,390)]:await menus(b,vw,vh)
-        await trade(b);await worldboss(b);await events(b);await endgame(b);await b.close()
+        await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
     httpd.shutdown()
     print('\n全部通過 ✔' if not FAIL else f'\n{len(FAIL)} 項失敗 ✘');sys.exit(1 if FAIL else 0)
 if __name__=="__main__":asyncio.run(main())

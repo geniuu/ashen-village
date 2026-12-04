@@ -2679,7 +2679,7 @@ function drawWBArena(){if(scene!=='village')return;const X=WBX()-camX,Y=WBY()-ca
   ctx.globalAlpha=live?.55+.15*Math.sin(time*3):.22;if(im&&im.complete&&im.width){const w=WBA.rx*F*2.1,h=w*im.height/im.width*.62;ctx.drawImage(im,X-w/2,Y-h/2,w,h)}else{ctx.strokeStyle='#a060ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X,Y,WBA.rx*F,WBA.ry*F,0,0,7);ctx.stroke()}ctx.restore()}
 /* 世界王 HUD：血條、倒數、你的傷害與排名 */
 function wbHud(ph){const el=document.getElementById('wbHud');if(!el)return;let html='';const S=WBS;
-  if(ph==='sched')html=`<div class="wbn">🐉 世界王 <b>${wbFmtT(S.start)}</b> 降臨・倒數 <small>${wbCountdown(S.start-Date.now())}</small></div>`;
+  if(ph==='sched')html=`<div class="wbn">🐉 <span class="wbsep">世界王 </span><b>${wbFmtT(S.start)}</b> 降臨<span class="wbsep">・倒數</span> <small>${wbCountdown(S.start-Date.now())}</small></div>`;
   else if(ph==='live'){if(scene!=='village')html=`<div class="wbn hot">🐉 世界王討伐中！回到村莊東北的龍之祭壇參戰</div>`;else{const R=wbRanks(),me=R.findIndex(e=>e.k===NET.me),hp=wbHpNow(),mx=S.max||1;
     html=`<div class="wbbar"><img class="wbi" src="img/wb/icon.webp" alt=""><div class="wbm"><div class="wbt"><b>深淵魔龍・尼德拉斯</b><span>${Math.ceil(hp).toLocaleString()} / ${mx.toLocaleString()}</span><em>⏱ ${wbClock((S.start+(S.dur||9e5)-Date.now())/1000)}</em></div><div class="wbg"><i style="width:${(hp/mx*100).toFixed(2)}%"></i></div>
       <div class="wbr">${R.slice(0,3).map((e,i)=>`<span>${['🥇','🥈','🥉'][i]} ${escH(e.n)} ${Math.round(e.d).toLocaleString()}</span>`).join('')}<span class="me">你：${me>=0?`第 ${me+1} 名・${Math.round(R[me].d).toLocaleString()}`:'尚未造成傷害'}</span></div></div></div>`}}
@@ -2888,6 +2888,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v9.4','2026/12/04',['手機直式：世界王倒數改放到小地圖左邊，不再擋住左上狀態列與按鈕；討伐中的血條放在按鈕下方，隊友狀態自動往下讓位']],
  ['v9.3','2026/12/04',['世界王管理分頁顯示這台裝置的管理員代碼；權限不足時會說明要把代碼加到 Firebase']],
  ['v9.2','2026/12/04',['世界王預告：登入時（或活動剛公布時）會跳出預告視窗，顯示降臨時間與即時倒數；開打前 10 分鐘、1 分鐘再提醒一次；畫面上方的倒數不再限 24 小時內才顯示','手機打字時畫面不再放大或跑掉，聊天輸入列會貼在鍵盤上方，收起鍵盤自動歸位','手機上拖曳移動角色時，整個遊戲畫面不會再跟著上下滑動（視窗內的清單仍可正常捲動）']],
  ['v9.1','2026/12/04',['手機直式：畫面上方不再模糊；裝備視窗的隊員卡改兩欄，裝備圖示不再超出','服飾店價格按鈕文字不再被切掉','修正英雄祭壇低語出現亂碼','自動攻擊按鈕全平台縮小']],

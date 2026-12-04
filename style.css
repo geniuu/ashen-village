@@ -615,3 +615,13 @@ body{position:fixed;inset:0;width:100%}
 #wbNote .wbcd{margin:4px auto 10px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.4);border:1px solid rgba(200,130,255,.4);font-size:15px}#wbNote .wbcd b{font:800 22px "Noto Sans TC",sans-serif;color:#ffe08a;font-variant-numeric:tabular-nums;margin-left:4px}
 #wbNote .rw{font-size:12.5px;color:#e0c8f0}#wbNote .dbt button{min-width:160px;height:40px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;color:#1a0a24;background:linear-gradient(180deg,#f0c8ff,#b070f0);border:1px solid #f8e0ff}
 @media (max-height:500px){#wbNote img{height:110px}#wbNote h3{font-size:21px}#wbNote p{font-size:12.5px}}
+/* v9.4 直式：世界王倒數放在小地圖左側空位，不擋狀態列；討伐血條放在按鈕下方，隊友狀態往下讓位 */
+@media (orientation:portrait) and (max-width:600px){
+ #wbHud{top:calc(max(6px,env(safe-area-inset-top)) + 72px)!important;left:auto!important;right:calc(min(104px,28vw) + 12px)!important;transform:none!important;width:min(176px,44vw)!important}
+ #wbHud .wbn{width:auto;padding:5px 9px;border-radius:12px;font-size:11px;line-height:1.35;white-space:normal}#wbHud .wbn small{display:block;font-size:13px}
+ #wrap:has(#wbHud:not([hidden]) .wbbar) #wbHud{left:6px!important;width:auto!important}
+ #wrap:has(#wbHud:not([hidden]) .wbbar) #ahudC{top:calc(max(6px,env(safe-area-inset-top)) + 150px)!important}
+ #wbHud .wbbar{padding:4px 6px!important}#wbHud .wbt b{font-size:11px!important}#wbHud .wbt span,#wbHud .wbt em,#wbHud .wbr span{font-size:9.5px!important}
+}
+@media (orientation:portrait) and (max-width:600px){#wbHud .wbsep{display:none}}
+@media (orientation:portrait) and (max-width:600px){#wbHud{width:min(146px,37vw)!important}#wbHud .wbn{font-size:10.5px}#wbHud .wbt b{white-space:nowrap}#wbHud .wbt span{display:none!important}}

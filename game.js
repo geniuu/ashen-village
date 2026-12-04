@@ -670,7 +670,8 @@ function micCanvas(n){if(_mic[n])return _mic[n];const T=MICON[micType(n)],c=cv(1
   const P={k:'#140f18',c:col,d:`rgb(${b.map(v=>v*.6|0)})`,l:`rgb(${b.map(v=>Math.min(255,v*.5+128)|0)})`,w:'#f0ece0',x:'#f0be3c',G:'#5ab43c'};
   for(let y=0;y<12;y++)for(let x=0;x<12;x++){const ch=T[y][x];if(ch!=='.'){g.fillStyle=P[ch]||col;g.fillRect(x,y,1,1)}}c.url=c.toDataURL();_mic[n]=c;return c}
 const micImg=n=>`<img class="mic" src="${micCanvas(n).url}" alt="">`;
-function rMats(){const e=Object.entries(pl.mats).sort((a,b)=>matTier(a[0])-matTier(b[0])||(BOSSSET.has(b[0])-BOSSSET.has(a[0])));return `<p class="lead">打倒魔物掉落的素材。<span class="tglg"><i class="g1"></i>白光＝第一章　<i class="g2"></i>綠光＝第二章　<i class="g3"></i>藍光＝第三章　<i class="g4"></i>紫光＝第四章</span></p><div class="eqg">`+(e.length?e.map(([n,c])=>`<div class="eqi mi g${matTier(n)}"><span class="nm"><b>${micImg(n)}${n}</b><u>× ${c}</u></span></div>`).join(''):'<p class="hint2">還沒有素材，去打魔物吧！</p>')+`</div>`}
+const isBossMat=n=>BOSSSET.has(n)||[BOSSMAT3,BOSSMAT4].some(o=>typeof o!=='undefined'&&Object.values(o).includes(n));
+function rMats(){const e=Object.entries(pl.mats).sort((a,b)=>matTier(a[0])-matTier(b[0])||(isBossMat(b[0])-isBossMat(a[0])));return `<p class="lead">打倒魔物掉落的素材。<span class="tglg"><i class="g1"></i>白光＝第一章　<i class="g2"></i>綠光＝第二章　<i class="g3"></i>藍光＝第三章　<i class="g4"></i>紫光＝第四章　<em class="bmt">王</em><span style="color:#ffd34a">金字＝魔王素材</span></span></p><div class="eqg">`+(e.length?e.map(([n,c])=>`<div class="eqi mi g${matTier(n)}${isBossMat(n)?' bm':''}"><span class="nm"><b>${micImg(n)}${isBossMat(n)?'<em class="bmt">王</em>':''}${n}</b><u>× ${c}</u></span></div>`).join(''):'<p class="hint2">還沒有素材，去打魔物吧！</p>')+`</div>`}
 /* ===== 成就 ===== */
 const ACH=[['kill','初出茅廬','擊倒魔物',s=>STA.kills,[10,50,200,500,1000],[50,150,400,1000,2000]],
  ['boss','王者獵人','擊敗 BOSS',s=>STA.boss,[1,5,10,20],[200,600,1500,3000]],
@@ -2856,6 +2857,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v8.8','2026/12/04',['背包素材頁：魔王素材改用金色字並加上「王」標籤，一眼就能分辨']],
  ['v8.7','2026/12/04',['困難模式改為一層一層解鎖：要先以困難模式通過前一層，才能挑戰下一層','世界王參加獎提高為 5 萬 G＋大祝福卷軸','村民對話大更新：會依劇情進度（第一～四章、全破）、世界王活動與深夜時段說不同的話，不再一直重複','旅人凱爾的冒險手札更新：新增 17 組成就（強化、詞條、服飾、交易、必殺技、今日挑戰、困難模式、無盡裂隙、世界王等），分成冒險／成長／收藏／挑戰分頁；凱爾會提醒還沒領的獎勵與快完成的成就','程式整理：原始碼拆成多個檔案（src/），並加入自動測試，之後改版更不容易出錯']],
  ['v8.6','2026/12/04',['世界王戰時，隊友也會施放第二技能與必殺技（手動必殺也能按 I／O／P），阿瑜也會挑釁']],
  ['v8.5','2026/12/04',['破關後的新挑戰（在地城選樓層的畫面最上方）：','🏅 今日挑戰：每天一隻強化魔王（血量 ×1.6、傷害 ×1.4），每天第一次打倒可得金幣、大祝福卷軸 ×2 與四大魔王素材','🌀 無盡裂隙：四章全破後開放，一層比一層強，每層都有獎勵，每 5 層大卷軸、每 10 層四大魔王素材；排行榜新增「裂隙週排行」（每週一重置）','🔥 困難模式：打倒該章大魔王後可開啟，敵人血量 ×2.2、傷害 ×1.7，金幣 ×2、經驗 ×1.6，魔王有機會額外掉落四大魔王素材，通關的樓層會標上 🔥']],

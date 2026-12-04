@@ -102,7 +102,8 @@ function micCanvas(n){if(_mic[n])return _mic[n];const T=MICON[micType(n)],c=cv(1
   const P={k:'#140f18',c:col,d:`rgb(${b.map(v=>v*.6|0)})`,l:`rgb(${b.map(v=>Math.min(255,v*.5+128)|0)})`,w:'#f0ece0',x:'#f0be3c',G:'#5ab43c'};
   for(let y=0;y<12;y++)for(let x=0;x<12;x++){const ch=T[y][x];if(ch!=='.'){g.fillStyle=P[ch]||col;g.fillRect(x,y,1,1)}}c.url=c.toDataURL();_mic[n]=c;return c}
 const micImg=n=>`<img class="mic" src="${micCanvas(n).url}" alt="">`;
-function rMats(){const e=Object.entries(pl.mats).sort((a,b)=>matTier(a[0])-matTier(b[0])||(BOSSSET.has(b[0])-BOSSSET.has(a[0])));return `<p class="lead">打倒魔物掉落的素材。<span class="tglg"><i class="g1"></i>白光＝第一章　<i class="g2"></i>綠光＝第二章　<i class="g3"></i>藍光＝第三章　<i class="g4"></i>紫光＝第四章</span></p><div class="eqg">`+(e.length?e.map(([n,c])=>`<div class="eqi mi g${matTier(n)}"><span class="nm"><b>${micImg(n)}${n}</b><u>× ${c}</u></span></div>`).join(''):'<p class="hint2">還沒有素材，去打魔物吧！</p>')+`</div>`}
+const isBossMat=n=>BOSSSET.has(n)||[BOSSMAT3,BOSSMAT4].some(o=>typeof o!=='undefined'&&Object.values(o).includes(n));
+function rMats(){const e=Object.entries(pl.mats).sort((a,b)=>matTier(a[0])-matTier(b[0])||(isBossMat(b[0])-isBossMat(a[0])));return `<p class="lead">打倒魔物掉落的素材。<span class="tglg"><i class="g1"></i>白光＝第一章　<i class="g2"></i>綠光＝第二章　<i class="g3"></i>藍光＝第三章　<i class="g4"></i>紫光＝第四章　<em class="bmt">王</em><span style="color:#ffd34a">金字＝魔王素材</span></span></p><div class="eqg">`+(e.length?e.map(([n,c])=>`<div class="eqi mi g${matTier(n)}${isBossMat(n)?' bm':''}"><span class="nm"><b>${micImg(n)}${isBossMat(n)?'<em class="bmt">王</em>':''}${n}</b><u>× ${c}</u></span></div>`).join(''):'<p class="hint2">還沒有素材，去打魔物吧！</p>')+`</div>`}
 /* ===== 成就 ===== */
 const ACH=[['kill','初出茅廬','擊倒魔物',s=>STA.kills,[10,50,200,500,1000],[50,150,400,1000,2000]],
  ['boss','王者獵人','擊敗 BOSS',s=>STA.boss,[1,5,10,20],[200,600,1500,3000]],

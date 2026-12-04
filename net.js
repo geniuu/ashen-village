@@ -72,7 +72,8 @@
     async board() { const s = await db.ref('board').get(); return s.exists() ? Object.entries(s.val()).map(([k, v]) => Object.assign({ k }, v)) : []; },
     kvSet(p, v) { return db.ref(p).set(v); },
     kvUpd(p, o) { return db.ref(p).update(o); },
-    kvOn(p, cb) { const r = db.ref(p), f = s => cb(s.exists() ? s.val() : null); r.on('value', f, () => {}); return () => r.off('value', f); }
+    kvOn(p, cb) { const r = db.ref(p), f = s => cb(s.exists() ? s.val() : null); r.on('value', f, () => {}); return () => r.off('value', f); },
+    async kvTx(p, fn) { const r = await db.ref(p).transaction(fn); return { committed: r.committed, v: r.snapshot.val() }; }
   };
 
   /* ---------- 本機測試模式 ---------- */
@@ -89,7 +90,7 @@
         if (d.type === 'pres') { peers[d.k] = d.d; presCbs.forEach(cb => cb(d.k, d.d)); }
         else if (d.type === 'chat') chatCbs.forEach(cb => cb(d.msg));
         else if (d.type === 'ann') annFire(d.m);
-        else if (d.type === 'kv') { kvMem[d.p] = d.v; kvFire(d.p); }
+        else if (d.type === 'kv') { kvPut(d.p, d.v, true); }
         else if (d.type === 'hello' && NET.me && LOC._last) bc.postMessage({ type: 'pres', k: NET.me, d: LOC._last });
       };
       addEventListener('pagehide', () => { if (bc && NET.me) bc.postMessage({ type: 'pres', k: NET.me, d: null }); });
@@ -111,14 +112,20 @@
       chatCbs.forEach(cb => cb(msg)); if (bc) bc.postMessage({ type: 'chat', msg });
     },
     async board() { return Object.entries(lget('board') || {}).map(([k, v]) => Object.assign({ k }, v)); },
-    kvSet(p, v) { const K = 'kv-' + p; lset(K, v); kvMem[p] = v; kvFire(p); if (bc) bc.postMessage({ type: 'kv', p, v }); return Promise.resolve(); },
-    kvUpd(p, o) { const K = 'kv-' + p, cur = JSON.parse(JSON.stringify(kvGet(p) || {})); for (const [k, v] of Object.entries(o)) { const ks = k.split('/'); let t = cur; for (let i = 0; i < ks.length - 1; i++) { if (typeof t[ks[i]] !== 'object' || !t[ks[i]]) t[ks[i]] = {}; t = t[ks[i]]; } if (v === null) delete t[ks[ks.length - 1]]; else t[ks[ks.length - 1]] = v; } lset(K, cur); kvMem[p] = cur; kvFire(p); if (bc) bc.postMessage({ type: 'kv', p, v: cur }); return Promise.resolve(); },
-    kvOn(p, cb) { const L = kvL[p] = kvL[p] || []; L.push(cb); setTimeout(() => cb(kvGet(p)), 0); return () => { const i = L.indexOf(cb); if (i >= 0) L.splice(i, 1); }; }
+    kvSet(p, v) { kvPut(p, v); return Promise.resolve(); },
+    kvUpd(p, o) { for (const [k, v] of Object.entries(o)) kvPut(p + '/' + k, v); return Promise.resolve(); },
+    kvOn(p, cb) { const L = kvL[p] = kvL[p] || []; L.push(cb); setTimeout(() => cb(kvGet(p)), 0); return () => { const i = L.indexOf(cb); if (i >= 0) L.splice(i, 1); }; },
+    kvTx(p, fn) { const v = fn(kvGet(p)); if (v !== undefined) kvPut(p, v); return Promise.resolve({ committed: v !== undefined, v: kvGet(p) }); }
   };
   /* 本機模式 kv 的訂閱者與記憶體快取（廣播訊息直接帶值，避免分頁間 localStorage 延遲） */
-  const kvL = {}, kvMem = {};
-  function kvGet(p) { return p in kvMem ? kvMem[p] : lget('kv-' + p); }
-  function kvFire(p) { const v = kvGet(p); (kvL[p] || []).slice().forEach(cb => { try { cb(v); } catch (e) { console.error(e); } }); }
+  /* 資料以一棵樹存在 kvroot，路徑用 / 分隔；任何路徑變動會通知上下層的訂閱者 */
+  const kvL = {};let kvRoot = null;
+  const kvR = () => kvRoot || (kvRoot = lget('kvroot') || {});
+  const kvClone = v => v === undefined || v === null ? null : JSON.parse(JSON.stringify(v));
+  function kvGet(p) { let t = kvR(); for (const k of p.split('/')) { if (t === null || typeof t !== 'object' || !(k in t)) return null; t = t[k]; } return kvClone(t); }
+  function kvPut(p, v, remote) { const ks = p.split('/'); let t = kvR(); for (let i = 0; i < ks.length - 1; i++) { if (typeof t[ks[i]] !== 'object' || !t[ks[i]]) t[ks[i]] = {}; t = t[ks[i]]; } const last = ks[ks.length - 1]; if (v === null || v === undefined) delete t[last]; else t[last] = kvClone(v);
+    if (!remote) { lset('kvroot', kvRoot); if (bc) bc.postMessage({ type: 'kv', p, v: kvClone(v) }); } kvFire(p); }
+  function kvFire(p) { for (const L of Object.keys(kvL)) { if (L === p || L.startsWith(p + '/') || p.startsWith(L + '/')) { const v = kvGet(L); kvL[L].slice().forEach(cb => { try { cb(v); } catch (e) { console.error(e); } }); } } }
 
   /* ===== 對外 API：遊戲只透過 NET.* 呼叫，不直接接觸後端 ===== */
   const B = useFB ? FB : LOC;
@@ -151,6 +158,7 @@
   NET.kvSet = (p, v) => B.kvSet(p, v);
   NET.kvUpd = (p, o) => B.kvUpd(p, o);
   NET.kvOn = (p, cb) => B.kvOn(p, cb);
+  NET.kvTx = (p, fn) => B.kvTx(p, fn);
   NET.lastAcc = () => { try { return localStorage.getItem('axnet-last') || ''; } catch (e) { return ''; } };
   window.NET = NET;
 })();

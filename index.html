@@ -605,7 +605,7 @@ footer{color:var(--mute);font-size:13px}
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <script src="assets.js?v=220909c479"></script>
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v8.5"></script>
+<script src="net.js?v=v8.6"></script>
 <script>
 {
 /* ==========================================================================
@@ -2161,7 +2161,8 @@ const near2=(s,o,r)=>Math.hypot(s.x-o.x,s.y-o.y)<r;
 function dumbWander(s,dt){s.t=(s.t||0)+dt;s.hurt=Math.max(0,(s.hurt||0)-dt);if(s.stun>0){s.stun-=dt;return}s.z=s.kind==='bat'?12:s.kind==='ghost'?8:0;if(Math.random()<dt*.8)s.wa=Math.random()*7;const sp=s.kind==='mush'?0:18,mx=Math.cos(s.wa)*sp*dt,my=Math.sin(s.wa)*sp*dt;const kx=(s.kx||0)*dt,ky=(s.ky||0)*dt;s.kx=(s.kx||0)*Math.pow(.002,dt);s.ky=(s.ky||0)*Math.pow(.002,dt);if(!blocked(s.x+mx+kx,s.y,6,3))s.x+=mx+kx;else s.wa+=PI;if(!blocked(s.x,s.y+my+ky,6,3))s.y+=my+ky;else s.wa+=PI;if(mx)s.face=mx<0?-1:1}
 function updateMob(s,dt){if(s.kind==='wboss')return;const T=s.tauntT>0&&s.taunter&&s.taunter.ko<=0&&allies.includes(s.taunter)?s.taunter:null;if(!T){s.tauntT=0;return updateMob0(s,dt)}s.tauntT-=dt;const ox=pl.x,oy=pl.y;pl.x=T.x;pl.y=T.y;TAUNT=T;try{updateMob0(s,dt)}finally{pl.x=ox;pl.y=oy;TAUNT=null}}
 function tauntMob(s,a,t){if(!s||s.hp<=0)return;const tt=s.kind==='boss'?Math.min(t,2.5):t;if(!(s.tauntT>0)||s.taunter!==a)pop(s.x,s.y-(s.kind==='boss'?120:40),'挑釁！','#ff9a60');s.taunter=a;s.tauntT=Math.max(s.tauntT||0,tt);s.aggro=true}
-function tankTick(dt){if(scene!=='dungeon')return;for(const a of allies){if(!ALLY_DEF[a.id].tank||a.ko>0)continue;a.tauntCd=(a.tauntCd??1)-dt;if(a.tauntCd>0)continue;a.tauntCd=3;for(const s of slimes)if(s.hp>0&&s.kind!=='boss'&&s.kind&&s.kind!=='slime'&&s.kind!=='gslime'&&Math.hypot(s.x-a.x,s.y-a.y)<120)tauntMob(s,a,3.2)}}
+function inCombatZone(){return scene==='dungeon'||(scene==='village'&&!!WBE)}
+function tankTick(dt){if(!inCombatZone())return;for(const a of allies){if(!ALLY_DEF[a.id].tank||a.ko>0)continue;a.tauntCd=(a.tauntCd??1)-dt;if(a.tauntCd>0)continue;a.tauntCd=3;for(const s of slimes)if(s.hp>0&&s.kind!=='boss'&&s.kind&&s.kind!=='slime'&&s.kind!=='gslime'&&Math.hypot(s.x-a.x,s.y-a.y)<120)tauntMob(s,a,3.2)}}
 function updateMob0(s,dt){s.t+=dt;s.hurt=Math.max(0,s.hurt-dt);s.atkCd-=dt;const d=Math.hypot(pl.x-s.x,pl.y-s.y);if(!s.aggro&&d<250)s.aggro=true;if(s.stun>0){s.stun-=dt;return}
   const kx=s.kx*dt,ky=s.ky*dt;if(!blocked(s.x+kx,s.y,6,3))s.x+=kx;if(!blocked(s.x,s.y+ky,6,3))s.y+=ky;s.kx*=Math.pow(.002,dt);s.ky*=Math.pow(.002,dt);if(!s.aggro)return;
   const go=(sp,ghost)=>{const a=Math.atan2(pl.y-s.y,pl.x-s.x),mx=Math.cos(a)*sp*dt,my=Math.sin(a)*sp*dt;if(ghost){s.x+=mx;s.y+=my;return}if(!blocked(s.x+mx,s.y,6,3))s.x+=mx;if(!blocked(s.x,s.y+my,6,3))s.y+=my;s.face=Math.cos(a)<0?-1:1};
@@ -2413,7 +2414,7 @@ function sneeze(pw){const S=SKILLS.sneeze;pl.mp-=S.mp;pl.cds.sneeze=S.cd;pl.cd=.
 const foes=(x,y,r)=>slimes.filter(s=>s.hp>0&&Math.hypot(s.x-x,s.y-y)<=r);
 function team(){return[pl].concat(allies.filter(q=>q.ko<=0))}
 function buffFx(col){for(const o of team())for(let k=0;k<10;k++){const an=Math.random()*PI*2;parts.push({x:o.x+Math.cos(an)*10,y:o.y-6,vx:Math.cos(an)*12,vy:-40-Math.random()*30,life:.6,col})}sfx('level')}
-function ally2(a,dt){const S=SK2[a.id];if(!S||a.ko>0||(a.lv||1)<S.lv)return;a.sk2T=(a.sk2T||0)-dt;if(a.sk2T>0||a.mp<S.mp||scene!=='dungeon')return;
+function ally2(a,dt){const S=SK2[a.id];if(!S||a.ko>0||(a.lv||1)<S.lv)return;a.sk2T=(a.sk2T||0)-dt;if(a.sk2T>0||a.mp<S.mp||!inCombatZone())return;
   const near=foes(pl.x,pl.y,240),bossOn=!!(boss&&boss.active&&boss.hp>0);if(!near.length&&a.id!=='song')return;
   const go=()=>{a.mp-=S.mp;a.sk2T=S.cd;pop(a.x,a.y-62,S.n+'！','#ffe08a')};const lowHp=team().some(o=>o.hp/o.max<.8);
   switch(a.id){
@@ -2538,7 +2539,7 @@ function castUlt(){const U=ULT.me;if(pl.lv<60){say('海草領域：Lv 60 解鎖'
   pl.mp-=U.mp*(1-.3*Math.min(1,AF('ultmp')));ultCd=U.cd;sfx('ultStart');setTimeout(()=>sfx('ult_me'),120);STA.ults=(STA.ults||0)+1;cutIn(document.getElementById('face').toDataURL(),PNAME,U.n,'#5ad070');fxFlash('#40ff80',.45);sfx('level');if(SET.shake)shake=.3;
   for(let k=0;k<44;k++)fxWeed(camX+Math.random()*VW,camY+20+Math.random()*(VH-20),1.6+Math.random()*.6);
   setTimeout(()=>{for(const s of onScr()){fxWeed(s.x,s.y+2,1.6);hitSlime(s,3.2,pl.x,pl.y,'#9cf080',true);if(s.hp>0){s.poison={t:6,acc:0};pop(s.x,s.y-40,'中毒','#9cf080')}}sfx('splat')},350)}
-function ally3(a,dt,force){const U=ULT[a.id];if(!U||a.ko>0||(a.lv||1)<60)return;a.sk3T=(a.sk3T||0)-dt;if(a.sk3T>0||a.mp<U.mp||scene!=='dungeon'||a.ult)return;if(!force&&umOf(a.id)==='manual')return;const FF=!!force;
+function ally3(a,dt,force){const U=ULT[a.id];if(!U||a.ko>0||(a.lv||1)<60)return;a.sk3T=(a.sk3T||0)-dt;if(a.sk3T>0||a.mp<U.mp||!inCombatZone()||a.ult)return;if(!force&&umOf(a.id)==='manual')return;const FF=!!force;
   const L=onScr(),bossOn=!!(boss&&boss.active&&boss.hp>0),tm=team();if(!L.length&&a.id!=='yun')return;
   const go=col=>{a.mp-=U.mp;a.sk3T=U.cd;sfx('ultStart');setTimeout(()=>sfx('ult_'+a.id),120);STA.ults=(STA.ults||0)+1;cutIn(ALLY_SRC[a.id][2],a.name,U.n,col);sfx('level');if(SET.shake)shake=.25};
   switch(a.id){
@@ -2715,7 +2716,7 @@ const itemIco=id=>ITEMS[id]?`<img class="iic t${itemTier(id)}" src="${itemIcoURL
 /* --- 隊友必殺：自動／手動（切換在「技能」視窗；手動時隊友欄顯示必殺施放鈕） --- */
 STA.um=STA.um||{};
 const umOf=id=>(STA.um&&STA.um[id])==='manual'?'manual':'auto';
-function allyUltKey(i){const a=allies[i];if(!a){say('這個位置沒有隊友');sfx('err');return}const U=ULT[a.id];if(!U)return;if((a.lv||1)<60){say(a.name+' 的必殺 Lv 60 解鎖');sfx('err');return}if(a.ko>0){say(a.name+' 倒下中');sfx('err');return}if(scene!=='dungeon'){say('必殺技只能在地下城使用');sfx('err');return}if(a.ult)return;
+function allyUltKey(i){const a=allies[i];if(!a){say('這個位置沒有隊友');sfx('err');return}const U=ULT[a.id];if(!U)return;if((a.lv||1)<60){say(a.name+' 的必殺 Lv 60 解鎖');sfx('err');return}if(a.ko>0){say(a.name+' 倒下中');sfx('err');return}if(!inCombatZone()){say('必殺技只能在地下城或世界王戰使用');sfx('err');return}if(a.ult)return;
   if((a.sk3T||0)>0){say(U.n+' 冷卻中（'+Math.ceil(a.sk3T)+' 秒）');sfx('err');return}if(a.mp<U.mp){say(a.name+' 魔力不足');sfx('err');return}const before=a.sk3T||0;ally3(a,0,true);if((a.sk3T||0)<=before&&!a.ult){say(U.n+'：附近沒有目標');sfx('err')}}
 addEventListener('keydown',e=>{if(!ONLINE||netBlk()||menuOpen||talk||e.repeat)return;const i={KeyI:0,KeyO:1,KeyP:2}[e.code];if(i!==undefined){e.preventDefault();e.stopImmediatePropagation();allyUltKey(i)}},true);
 function decorAhud(){if(!ahudC)return;allies.forEach((a,i)=>{const r=ahudC.children[i];if(!r||r.dataset.id!==a.id)return;let b=r.querySelector('.umb');const show=(a.lv||1)>=60&&ULT[a.id]&&umOf(a.id)==='manual';
@@ -3366,6 +3367,7 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v8.6','2026/12/04',['世界王戰時，隊友也會施放第二技能與必殺技（手動必殺也能按 I／O／P），阿瑜也會挑釁']],
  ['v8.5','2026/12/04',['破關後的新挑戰（在地城選樓層的畫面最上方）：','🏅 今日挑戰：每天一隻強化魔王（血量 ×1.6、傷害 ×1.4），每天第一次打倒可得金幣、大祝福卷軸 ×2 與四大魔王素材','🌀 無盡裂隙：四章全破後開放，一層比一層強，每層都有獎勵，每 5 層大卷軸、每 10 層四大魔王素材；排行榜新增「裂隙週排行」（每週一重置）','🔥 困難模式：打倒該章大魔王後可開啟，敵人血量 ×2.2、傷害 ×1.7，金幣 ×2、經驗 ×1.6，魔王有機會額外掉落四大魔王素材，通關的樓層會標上 🔥']],
  ['v8.4','2026/12/04',['載入加速：圖片搬到獨立檔案並由瀏覽器快取，改版後只需要下載很小的程式檔','支援「加到主畫面」：手機可以像 App 一樣全螢幕開啟灰燼村']],
  ['v8.3','2026/12/04',['提醒紅點：有點數可分配（角色）、背包有新裝備（裝備）、學會新技能（技能）、有新隊友（隊伍）時按鈕會出現紅點','阿瓈有每日任務或登入獎勵可以領時，頭上會出現「!」','第一次使用鐵匠鋪、服飾店、交易、裝備、技能、隊伍時，會跳出簡短說明','上衣在正面也看得出顏色與花紋了（連襯衫一起換色）']],

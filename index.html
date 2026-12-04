@@ -564,6 +564,16 @@ footer{color:var(--mute);font-size:13px}
 .htb{padding:12px 16px;border-radius:14px;background:linear-gradient(160deg,rgba(40,56,90,.97),rgba(22,26,44,.97));border:1px solid #9ac0ff;box-shadow:0 10px 30px rgba(0,0,0,.6);color:#eef}.htb b{color:#ffe08a;font-size:15px}.htb ul{margin:6px 0 8px;padding-left:20px;font-size:13px;line-height:1.6}.htb button{display:block;margin-left:auto;height:30px;padding:0 18px;border-radius:8px;border:0;background:#ffd070;color:#3a2a10;font-weight:800;cursor:pointer}
 @media (max-height:500px){#helpTip{bottom:auto;top:8px}.htb ul{font-size:11.5px;line-height:1.45}}
 
+/* --- 挑戰區：今日挑戰／無盡裂隙／困難模式 --- */
+.chl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.chl1{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 8px;align-items:center;text-align:left;padding:5px 10px;border-radius:12px;cursor:pointer;color:inherit;background:linear-gradient(160deg,rgba(255,200,90,.12),rgba(255,255,255,.03));border:1px solid rgba(255,200,110,.45)}
+.chl1>span{grid-row:1/3;font-size:22px}.chl1 b{font-size:14px;color:#ffe0a0}.chl1 small{font-size:11.5px;color:#e0d4c0;line-height:1.35}.chl1 em{font-style:normal;font-size:11px;color:#9ad8ff}
+.chl1.rift{background:linear-gradient(160deg,rgba(150,90,255,.2),rgba(255,255,255,.03));border-color:rgba(180,130,255,.55)}.chl1.rift b{color:#d8c0ff}
+.chl1.hard{background:linear-gradient(160deg,rgba(255,90,60,.14),rgba(255,255,255,.03));border-color:rgba(255,120,90,.45)}.chl1.hard.on{background:linear-gradient(160deg,rgba(255,90,60,.4),rgba(120,20,10,.3));box-shadow:0 0 12px rgba(255,100,60,.5)}.chl1.hard b{color:#ffb0a0}
+.chl1:disabled{opacity:.45;cursor:default}.fb .hs{color:#ff9a70;margin-left:4px}
+@media (max-width:700px){.chl{grid-template-columns:1fr}}@media (max-height:500px){.chl1{padding:4px 8px}.chl1>span{font-size:20px}.chl1 small{font-size:10px}}
+
+@media (min-width:900px){.flist2{grid-template-columns:repeat(3,1fr)!important}}
 </style>
 </head>
 <body>
@@ -595,7 +605,7 @@ footer{color:var(--mute);font-size:13px}
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <script src="assets.js?v=220909c479"></script>
 <script src="firebase-config.js"></script>
-<script src="net.js?v=v8.4"></script>
+<script src="net.js?v=v8.5"></script>
 <script>
 {
 /* ==========================================================================
@@ -1006,7 +1016,7 @@ function updateNPCs(dtm){for(const n of NPCS){n.blinkT-=dtm;if(n.blinkT<0)n.blin
   if(blocked(n.x+mx,n.y+my,8,3,n.obj)){n.ti=(n.ti+1)%n.route.length;n.wait=.6;continue}
   n.x+=mx;n.y+=my;n.obj.x=n.x;n.obj.y=n.y;n.moving=true;n.walk+=dtm;n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}}
 const need=lv=>Math.round(40+lv*25+lv*lv*6);
-function gainExp(v){if(AF('exp'))v=Math.round(v*(1+.3*AF('exp')));for(const a of allies)allyGain(a,v);pl.exp+=v;pop(pl.x,pl.y-62,'EXP +'+v,'#f4d878');while(pl.exp>=need(pl.lv)){pl.exp-=need(pl.lv);pl.lv++;pl.pts+=3;recalc(true);sfx('level');if(pl.lv===5){updateSkillBtns();setTimeout(()=>say('學會了技能「彈鼻屎」！'+(matchMedia('(pointer:coarse)').matches?'按右下技能鈕蓄力':'按住右鍵或 K 蓄力')),2600)}say('升級！Lv '+pl.lv+'　獲得 3 點屬性點，到「角色」分配');burst(pl.x,pl.y-30,['#ffd27a','#ffffff','#f0a030'],26,100)}}
+function gainExp(v){if(MOD&&MOD.exp)v=Math.round(v*MOD.exp);if(AF('exp'))v=Math.round(v*(1+.3*AF('exp')));for(const a of allies)allyGain(a,v);pl.exp+=v;pop(pl.x,pl.y-62,'EXP +'+v,'#f4d878');while(pl.exp>=need(pl.lv)){pl.exp-=need(pl.lv);pl.lv++;pl.pts+=3;recalc(true);sfx('level');if(pl.lv===5){updateSkillBtns();setTimeout(()=>say('學會了技能「彈鼻屎」！'+(matchMedia('(pointer:coarse)').matches?'按右下技能鈕蓄力':'按住右鍵或 K 蓄力')),2600)}say('升級！Lv '+pl.lv+'　獲得 3 點屬性點，到「角色」分配');burst(pl.x,pl.y-30,['#ffd27a','#ffffff','#f0a030'],26,100)}}
 const HB={};for(const c of['hp','mp','xp']){const el=document.getElementById('s'+c);HB[c]={el,v:el.querySelector('strong'),m:el.querySelector('small'),pc:el.querySelector('.pc'),fl:el.querySelector('.fl'),gh:el.querySelector('.gh'),last:''}}
 const lvEl=document.getElementById('lv');let lastLv=0;
 function setBar(k,v,m,g){const b=HB[k],f=Math.max(0,Math.min(1,v/m)),gv=g===undefined?v:g,key=Math.round(v)+'/'+m+'/'+Math.round(gv*2);if(key===b.last)return;b.last=key;
@@ -1213,7 +1223,7 @@ const ALLY_LV={};for(const id of Object.keys(ALLY_DEF))ALLY_LV[id]={lv:1,exp:0};
 function allyGain(a,v){const L=ALLY_LV[a.id];L.exp+=v;let up=false;while(L.exp>=need(L.lv)){L.exp-=need(L.lv);L.lv++;up=true}if(up){allyStats(a,true);pop(a.x,a.y-64,'Lv '+L.lv+'！','#ffd27a');burst(a.x,a.y-30,['#ffd27a','#ffffff'],14,70);say(a.name+' 升到 Lv '+L.lv+'！');ahudC._k=''}}
 /* ===== 金幣 ===== */
 const coins=[];pl.gold=0;
-function dropGold(s){const base=s.kind==='boss'?(s.bk===3?600:s.bk===2?320:150):Math.max(2,Math.round((s.exp||12)*.6));let total=Math.round(base*(.8+Math.random()*.5)*(1+.5*AF('gold'))),n=s.kind==='boss'?14:Math.min(4,1+Math.floor(total/12));
+function dropGold(s){const base=s.kind==='boss'?(s.bk===3?600:s.bk===2?320:150):Math.max(2,Math.round((s.exp||12)*.6));let total=Math.round(base*(.8+Math.random()*.5)*(1+.5*AF('gold'))*(MOD&&MOD.gold||1)),n=s.kind==='boss'?14:Math.min(4,1+Math.floor(total/12));
   for(let i=0;i<n;i++){const v=i===n-1?total:Math.max(1,Math.floor(total/n));total-=v;const a=Math.random()*PI*2,sp=30+Math.random()*50;coins.push({x:s.x,y:s.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,z:4,vz:70+Math.random()*50,v,t:0})}}
 function updateCoins(dt){updHearts(dt);for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt;c.vz-=260*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=-c.vz*.4;if(Math.abs(c.vz)<20)c.vz=0}c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=Math.pow(.05,dt);c.vy*=Math.pow(.05,dt);
     const d=Math.hypot(pl.x-c.x,pl.y-c.y);
@@ -1657,14 +1667,14 @@ function spawnDungeonMobs(){slimes.length=0;const FD=curCh===4?FL4[curFloor]:cur
   if(DG.spots){let sd=curFloor*31+Math.floor(Math.random()*1000);const pool=FD.pool;for(const[tx,ty]of DG.spots){sd=(sd*16807)%2147483647;slimes.push(mob(pool[sd%pool.length],tx,ty))}}
   else{const L=[['slime',19,39],['slime',24,42],['gslime',22,38],['bat',26,44],['skel',19,21],['skel',25,24],['mush',17,26],['mush',26,20],['bat',22,23],['ghost',6,7],['ghost',11,11],['skel',8,10],['bat',22,6],['bat',27,9],['mush',24,5],['ghost',38,7],['skel',41,10],['mush',36,12],['bat',36,28],['skel',41,27],['ghost',39,31],['gslime',37,32],['skel',51,31],['skel',56,34],['mush',58,32],['bat',53,36],['ghost',50,35]];
     L.forEach(([k,x,y],i)=>{const[tx,ty]=DG.tp(x,y);slimes.push(mob(FD.map[k],tx,ty));if(curCh>1&&i%2===0){const m=mob(FD.map[k],tx,ty);m.x+=20;m.y+=12;if(!DG.solidAt(m.x,m.y))slimes.push(m)}})}
-  {const[bx,by]=DG.bossPos,B=FD.boss,cm=curCh>1?3:1;boss=mob('boss',bx,by);boss.bk=curCh>=3?B.bk:curCh>1?(curFloor<=9?20+curFloor:30):B.bk;const BB=curCh>1&&curFloor<=4?CHBB[curCh][curFloor-1]:1;boss.hp=boss.max=boss.ghost=Math.round(B.hp*(curCh>=3?1:cm)*BB);boss.dmg=Math.round(B.dmg*(curCh===2?1.8:1)*Math.sqrt(BB));boss.exp=Math.round((curCh>=3?B.exp:B.exp*cm)*BB);{const BM=CHBM[curCh];if(BM){boss.hp=boss.max=boss.ghost=Math.round(boss.hp*BM[0]);boss.dmg=Math.round(boss.dmg*BM[1])}}boss.rad=boss.bk===30||boss.bk===50||boss.bk===70?30:boss.bk>=21?38:B.bk===3?40:B.bk>=4?36:34;boss.state='idle';boss.st=0;boss.n=0;slimes.push(boss)}floorTune()}
+  {const[bx,by]=DG.bossPos,B=FD.boss,cm=curCh>1?3:1;boss=mob('boss',bx,by);boss.bk=curCh>=3?B.bk:curCh>1?(curFloor<=9?20+curFloor:30):B.bk;const BB=curCh>1&&curFloor<=4?CHBB[curCh][curFloor-1]:1;boss.hp=boss.max=boss.ghost=Math.round(B.hp*(curCh>=3?1:cm)*BB);boss.dmg=Math.round(B.dmg*(curCh===2?1.8:1)*Math.sqrt(BB));boss.exp=Math.round((curCh>=3?B.exp:B.exp*cm)*BB);{const BM=CHBM[curCh];if(BM){boss.hp=boss.max=boss.ghost=Math.round(boss.hp*BM[0]);boss.dmg=Math.round(boss.dmg*BM[1])}}boss.rad=boss.bk===30||boss.bk===50||boss.bk===70?30:boss.bk>=21?38:B.bk===3?40:B.bk>=4?36:34;boss.state='idle';boss.st=0;boss.n=0;slimes.push(boss)}floorTune();modApply()}
 const CHF={1:['灰燼地城','🔥','#f0a040','灰燼與熔岩的古老地城'],2:['星墟迷宮','✦','#6fe3a0','沉睡在地底的星之遺跡'],3:['時之裂隙','⌛','#7ab8ff','通往失落世界的時空縫隙'],4:['終焉神域','✟','#c070ff','最終章・世界的盡頭']};
 function chOpen(c){return c===1||(c===2&&!!cleared[10])||(c===3&&!!cleared2[10])||(c===4&&!!cleared3[10])}
 function rFloor(){const u=unlockedFloor(),CL={1:cleared,2:cleared2,3:cleared3,4:cleared4},OP={1:MAXF,2:CH2_OPEN,3:CH3_OPEN,4:CH4_OPEN};
   const tabs=`<div class="chcards">`+[1,2,3,4].map(c=>{const F=CHF[c],o=chOpen(c),n=Object.values(CL[c]).filter(Boolean).length;return `<button class="chc${floorCh===c?' on':''}${o?'':' lock'}" style="--cc:${F[2]}" data-act="floorch" data-v="${c}" ${o?'':'disabled'}><span class="ic">${o?F[1]:'🔒'}</span><span class="tx"><small>第${'一二三四'[c-1]}章${c===4?'・最終章':''}</small><b>${F[0]}</b><em>${o?F[3]:'打倒上一章魔王後開放'}</em></span><span class="pg">${n}/10</span></button>`}).join('')+`</div>`;
   const C=floorCh,CC=CL[C];const list=Array.from({length:MAXF},(_,i)=>i+1).map(f=>{const ok=chOpen(C)&&f<=OP[C]&&(C===1?f<=u:(f===1||CC[f-1])),cl=CC[f],why=f>OP[C]?'尚未開放':'需先打倒第 '+(f-1)+' 層的王';
-    return `<button class="fb${cl?' cl':''}" style="--cc:${CHF[C][2]}" data-act="floor" data-v="${C}-${f}" ${ok?'':'disabled'}><span class="flv">${C}-${f}</span><span class="tx"><b>${flName(f,C)}</b><small>${!ok?'🔒 '+why:(cl?'✓ ':'')+'王：'+bossNm(f,C)}</small></span></button>`}).join('');
-  return `<div class="fsec">選擇章節</div>`+tabs+`<div class="fpanel" style="--cc:${CHF[C][2]}"><div class="fsec in"><span>${CHF[C][1]}</span>第${'一二三四'[C-1]}章・${CHF[C][0]}　選擇樓層</div><div class="flist2">`+list+`</div></div>`}
+    return `<button class="fb${cl?' cl':''}" style="--cc:${CHF[C][2]}" data-act="floor" data-v="${C}-${f}" ${ok?'':'disabled'}><span class="flv">${C}-${f}</span><span class="tx"><b>${flName(f,C)}</b><small>${!ok?'🔒 '+why:(cl?'✓ ':'')+'王：'+bossNm(f,C)}${STA.hard&&STA.hard[C+'-'+f]?'<span class="hs">🔥</span>':''}</small></span></button>`}).join('');
+  return rChallenge()+tabs+`<div class="fpanel" style="--cc:${CHF[C][2]}"><div class="fsec in"><span>${CHF[C][1]}</span>第${'一二三四'[C-1]}章・${CHF[C][0]}　選擇樓層</div><div class="flist2">`+list+`</div></div>`}
 
 /* ===== 新魔物 AI ===== */
 Object.assign(MOBIMG,{rat:up2c(SP_RAT),spider:[up2c(SP_SPIDER),up2c(SP_SPIDER2)],spiderling:[SP_SPIDER,SP_SPIDER2],frog:up2c(SP_FROG),plant:up2c(SP_PLANT),beetle:up2c(SP_BEETLE),beetleR:tint(up2c(SP_BEETLE),'rgba(255,60,40,.45)'),imp:up2c(SP_IMP),wisp:up2c(SP_WISP),golem:up2c(SP_GOLEM),golemR:tint(up2c(SP_GOLEM),'rgba(255,80,20,.4)'),lizard:up2c(SP_LIZARD),lich:up2c(SP_LICH),
@@ -2141,7 +2151,7 @@ function bark(id,t){const a=allies.find(q=>q.id===id);if(a)pops.push({x:a.x,y:a.
 function enterDungeon(f,ch){f=f||1;ch=ch||1;fade(()=>{curCh=ch;if(scene==='village')VSTATE={ground,objs:objs.slice(),lights:lights.slice(),MW,MH,slimes:slimes.slice()};curFloor=f;const dk=ch+'-'+f;if(!DGS[dk])DGS[dk]=buildDungeon(f,ch);DG=DGS[dk];scene='dungeon';DG.door=false;hazards.length=0;waves.length=0;bossBar(false);document.getElementById('shafts').style.opacity=0;
   ground=DG.ground;objs.length=0;objs.push(...DG.objs);lights.length=0;lights.push(...DG.lights);if(clr()[f]){if(DG.exitB.obj){objs.push(DG.exitB.obj);lights.push({x:DG.exitB.x,y:DG.exitB.y-20,r:100,col:'#8ab8ff',f:0})}}MW=DG.W;MH=DG.H;spawnDungeonMobs();pl.x=DG.start.x;pl.y=DG.start.y;pl.dir='right';pl.slow=0;pl.burnP=0;placeParty();
   say(CHN[ch]+'・地下 '+f+' 層・'+flName(f,ch)+(clr()[f]?'（已通關）':''));const B=[['ayu','好暗……大家跟緊！'],['hui','受傷了要跟我說喔。'],['aya','我先瞄準一下。'],['yun','老公～小心腳下喔。'],['yang','喂～立偉，你走前面啦。'],['song','我先開個 YT，邊上班邊打。'],['shui','水啦！準備好了！'],['tian','等我抽完這根……']];let k=0;for(const[id,t]of B)if(pl.party.includes(id))setTimeout(()=>bark(id,t),900+(k++)*1300)})}
-function exitDungeon(dead){fade(()=>{scene='village';document.getElementById('shafts').style.opacity='';ground=VSTATE.ground;objs.length=0;objs.push(...VSTATE.objs);lights.length=0;lights.push(...VSTATE.lights);MW=VSTATE.MW;MH=VSTATE.MH;slimes.length=0;slimes.push(...VSTATE.slimes.filter(s=>s.hp>0));while(slimes.length<7)spawnSlime();
+function exitDungeon(dead){MOD=null;fade(()=>{scene='village';document.getElementById('shafts').style.opacity='';ground=VSTATE.ground;objs.length=0;objs.push(...VSTATE.objs);lights.length=0;lights.push(...VSTATE.lights);MW=VSTATE.MW;MH=VSTATE.MH;slimes.length=0;slimes.push(...VSTATE.slimes.filter(s=>s.hp>0));while(slimes.length<7)spawnSlime();
   boss=null;hazards.length=0;waves.length=0;bossBar(false);pl.slow=0;pl.burnP=0;pl.poison=0;pl.x=RX(GX)*F;pl.y=340*F;pl.dir='down';if(dead){pl.hp=pl.ghost=pl.max;pl.mp=pl.maxMp;for(const a of allies){a.hp=a.max;a.mp=a.maxMp;a.ko=0}}placeParty();say(dead?'全員撤退，回到村子……':'回到灰燼村')})}
 const bbEl=document.getElementById('bossbar');function bossBar(on){bbEl.hidden=!on;if(on&&boss)bbEl.querySelector('i').style.width=(Math.max(0,boss.hp)/boss.max*100)+'%'}
 let TAUNT=null;function hurtPlayer(s,dmg){if(TAUNT&&TAUNT.ko<=0){const T=TAUNT;TAUNT=null;hurtAlly(T,dmg,s);TAUNT=T;return}if(s&&s===boss&&isBig())dmg*=.6;if(AF('dodge')&&!(pl.inv>0)&&Math.random()<.1*AF('dodge')){pop(pl.x,pl.y-54,'閃避','#9ae0ff');pl.inv=.25;return}if(AF('tough'))dmg*=1-.1*AF('tough');if(s&&s.blindE>0&&Math.random()<.5&&!(pl.inv>0)){pop(pl.x,pl.y-54,'MISS','#c8a0ff');pl.inv=.35;return}dmg*=dmM(pl);if(pl.hp-Math.max(3,dmg-pl.defP)<=0&&pl.hp>0&&!(pl.inv>0))STA.deaths++;if(pl.inv>0)return;if(s&&s.dumb>0)dmg*=.7;engage(s);const dm=Math.round(Math.max(3,dmg-pl.defP));pl.hp=Math.max(0,pl.hp-dm);pop(pl.x,pl.y-54,dm,'#ff9a8a');sfx('hurt');pl.calm=0;pl.inv=1.1;const a=Math.atan2(pl.y-s.y,pl.x-s.x);pl.kx=Math.cos(a)*160;pl.ky=Math.sin(a)*160;if(SET.shake)shake=.2;burst(pl.x,pl.y-14,['#ff8080','#ffffff'],6,50);
@@ -2193,7 +2203,7 @@ function drawHazards(){drawSig();if(scene==='dungeon'&&DG.door){for(const[i,j]of
   for(const h of hazards){if(h.type==='banana'){drawBanana(h);continue}if(h.type==='tele'){const X=Math.round(h.x)-camX,Y=Math.round(h.y)-camY;if(!h.done){const k=Math.min(1,h.t/h.delay);ctx.globalAlpha=.18+k*.25;ctx.fillStyle=h.col;ctx.beginPath();ctx.ellipse(X,Y,h.r*k,h.r*k/1.5,0,0,7);ctx.fill();ctx.globalAlpha=.7;for(let an=0;an<PI*2;an+=.06)ctx.fillRect(Math.round(X+Math.cos(an)*h.r),Math.round(Y+Math.sin(an)*h.r/1.5),2,1)}else{ctx.globalAlpha=Math.max(0,1-(h.t-h.delay)/.35);ctx.fillStyle='#ffe0a0';ctx.beginPath();ctx.ellipse(X,Y,h.r,h.r/1.5,0,0,7);ctx.fill()}ctx.globalAlpha=1;continue}if(h.type==='spore'){const X=Math.round(h.x)-camX,Y=Math.round(h.y)-camY;ctx.globalAlpha=.18*(1-h.t/h.life);ctx.fillStyle='#b070d0';ctx.beginPath();ctx.ellipse(X,Y,h.r,h.r*.55,0,0,7);ctx.fill();ctx.globalAlpha=1}
     if(h.type==='blob'){const X=Math.round(h.x)-camX,Y=Math.round(h.y)-camY;ctx.fillStyle='#1a1020';ctx.fillRect(X-3,Y-3,6,6);ctx.fillStyle=h.col||'#a060e0';ctx.fillRect(X-2,Y-2,4,4);ctx.fillStyle='#e8c8ff';ctx.fillRect(X-1,Y-2,1,1)}}}
 const DROP_P=[.6,.35];
-function onBossDead(s){const wasC=!!clr()[curFloor];clr()[curFloor]=true;bossBar(false);DG.door=false;for(let i=0;i<4;i++)setTimeout(()=>{burst(s.x+(Math.random()-.5)*60,s.y-20-Math.random()*40,['#7a3ab0','#d0a0ff','#ffe070','#ffffff'],30,140);sfx('kill')},i*220);
+function onBossDead(s){try{modBossDead()}catch(e){console.error(e)}const wasC=!!clr()[curFloor];clr()[curFloor]=true;bossBar(false);DG.door=false;for(let i=0;i<4;i++)setTimeout(()=>{burst(s.x+(Math.random()-.5)*60,s.y-20-Math.random()*40,['#7a3ab0','#d0a0ff','#ffe070','#ffffff'],30,140);sfx('kill')},i*220);
   for(const m of slimes)if(m.summon)m.hp=0;const ch=DG.chests[1];if(!ch.pool)ch.pool=[ch.item,ch.extra];ch.item=ch.pool[0]&&Math.random()<DROP_P[0]?ch.pool[0]:null;ch.extra=ch.pool[1]&&Math.random()<DROP_P[1]?ch.pool[1]:null;ch.open=false;ch.hidden=false;if(!objs.includes(ch.obj))objs.push(ch.obj);if(!wasC||!DG.exitB.obj){DG.exitB.hidden=false;DG.exitB.obj={stairs:true,x:DG.exitB.x,y:DG.exitB.y,box:null,r:4};objs.push(DG.exitB.obj);lights.push({x:DG.exitB.x,y:DG.exitB.y-20,r:100,col:'#8ab8ff',f:0})}
   if(wasC){sfx('level');say(bossNm(curFloor,curCh)+' 再次被擊倒！打開寶箱看看運氣吧');return}
   sfx('level');say(CHN[curCh]+'・地下 '+curFloor+' 層通關！'+(curCh===1?(curFloor<MAXF?'第 '+(curFloor+1)+' 層已解鎖。':'第一章完結！第二章已開放。'):(curCh===2?(curFloor<CH2_OPEN?'下一層已解鎖。':'第二章完結！第三章已開放。'):curCh===3?(curFloor<CH3_OPEN?'下一層已解鎖。':'第三章完結！最終章已開放。'):(curFloor<CH4_OPEN?'下一層已解鎖。':'恭喜通關最終章！')))+'打開寶箱，再從藍光樓梯回村');setTimeout(()=>bark('hui','大家辛苦了～'),1200);setTimeout(()=>bark('ayu','瑜祥拳果然最強！'),2400)}
@@ -2272,15 +2282,16 @@ const RANKB=(()=>{const c=cv(28,30),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fil
   R('#ffd040',12,11,4,1);R('#ffe890',13,12,2,1);
   return c})();
 function rankProg(){const cs=[cleared,cleared2,cleared3,cleared4];let pr='尚未通關';for(let c=0;c<4;c++){const f=Object.keys(cs[c]).filter(k=>cs[c][k]).map(Number);if(f.length)pr=`第${'一二三四'[c]}章 ${c+1}-${Math.max(...f)}`}return pr}
-function boardEntry(){return{o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:totalCleared(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,at:Date.now()}}
+function boardEntry(){return{rw:(STA.rift&&STA.rift.w)||'',rf:riftBest().wb,o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:totalCleared(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,at:Date.now()}}
 let RANK=null,rankErr='';
 const RKS=[['lv','等級',e=>`<b>Lv ${e.lv||1}</b>`,(a,b)=>(b.lv||0)-(a.lv||0)||(b.exp||0)-(a.exp||0)],['prog','冒險進度',e=>`<b>${escH(e.pr||'尚未通關')}</b><small>Lv ${e.lv||1}</small>`,(a,b)=>(b.prog||0)-(a.prog||0)||(b.lv||0)-(a.lv||0)],
   ['gold','累積金幣',e=>`<b>${(e.gold||0).toLocaleString()} G</b>`,(a,b)=>(b.gold||0)-(a.gold||0)],
   ['kills','擊殺魔物',e=>`<b>${(e.kills||0).toLocaleString()} 隻</b>`,(a,b)=>(b.kills||0)-(a.kills||0)],
-  ['boss','擊殺魔王',e=>`<b>${(e.boss||0).toLocaleString()} 次</b>`,(a,b)=>(b.boss||0)-(a.boss||0)]];
+  ['boss','擊殺魔王',e=>`<b>${(e.boss||0).toLocaleString()} 次</b>`,(a,b)=>(b.boss||0)-(a.boss||0)],
+  ['rift','裂隙週排行',e=>`<b>第 ${e.rf||0} 層</b><small>Lv ${e.lv||1}</small>`,(a,b)=>(b.rf||0)-(a.rf||0)||(b.lv||0)-(a.lv||0)]];
 const RKAV=new Map();function rankAv(o){o=/^-?\d+\.-?\d+\.-?\d+$/.test(o||'')?o:'-1.-1.-1';if(RKAV.has(o))return RKAV.get(o);const im=outfitFrame(o,'down');if(!im)return '';const D=im.getContext('2d').getImageData(0,0,im.width,im.height).data;let y0=0;outer:for(;y0<im.height;y0++)for(let x=0;x<im.width;x++)if(D[(y0*im.width+x)*4+3]>20)break outer;y0=Math.max(0,y0-1);const h=im.height-y0,c=cv(im.width*3,h*3),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,y0,im.width,h,0,0,c.width,c.height);const u=c.toDataURL();RKAV.set(o,u);return u}
 function rRankT(i){const[,t,fmt,cmp]=RKS[i];if(!RANK)return `<p class="lead">${rankErr||'讀取排行榜中……'}</p>`;
-  const L=RANK.slice().sort(cmp).slice(0,50),mi=RANK.slice().sort(cmp).findIndex(e=>e.k===NET.me);
+  const SRC=RKS[i][0]==='rift'?RANK.filter(e=>e.rw===twWeek()&&e.rf>0):RANK,L=SRC.slice().sort(cmp).slice(0,50),mi=SRC.slice().sort(cmp).findIndex(e=>e.k===NET.me);
   return `<p class="lead">依「${t}」排名，前 50 名。${mi>=0?`你目前是第 <b style="color:#ffd870">${mi+1}</b> 名。`:''}</p><div class="rk">`+(L.length?L.map((e,j)=>`<div class="rr${e.k===NET.me?' me':''}"><span class="no n${j<3?j+1:0}">${j+1}</span><span class="nm">${i===0?`<img class="rkav${e.g?' gl':''}" src="${rankAv(e.o)}" alt="">`:''}${escH(e.n||'無名')}</span><span class="v">${fmt(e)}</span></div>`).join(''):'<p class="hint2">還沒有任何紀錄</p>')+`</div>`}
 MENUS.rank={title:'灰燼村排行榜',tabs:RKS.map(r=>r[1]),r:RKS.map((r,i)=>()=>rRankT(i))};
 async function openRank(){RANK=null;rankErr='';openMenu('rank');try{await cloudSave();RANK=await NET.board()}catch(e){rankErr='❌ 排行榜讀取失敗：'+e.message}if(menuOpen==='rank')renderMenu()}
@@ -3320,8 +3331,42 @@ const HELP={smith:['鐵匠鋪怎麼用？',['左邊選一件裝備（標「裝�
   party:['隊伍站位',['先點左邊的位置，再點右邊的待機隊友就能替換','▲▼ 調整站位順序，裝備會跟著人走','只能在灰燼村調整隊伍']]};
 function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.help[k]=1;const[t,L]=HELP[k],el=document.getElementById('helpTip');el.innerHTML=`<div class="htb"><b>💡 ${t}</b><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><button type="button" id="helpOk">知道了</button></div>`;el.hidden=false;document.getElementById('helpOk').onclick=()=>{el.hidden=true;cloudSave()}}
 
+
+/* ===== 破關後內容：困難模式、今日挑戰、無盡裂隙 =====
+   MOD 是這一趟地下城的難度／獎勵倍率；floorTune() 套用血量與傷害，dropGold／gainExp 套用金幣與經驗。 */
+let MOD=null,hardOn=false;
+const twWeek=()=>{const d=new Date(Date.now()+8*3600e3),day=(d.getUTCDay()+6)%7,mon=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-day));return mon.toISOString().slice(0,10)};
+const chDone=c=>!!({1:cleared,2:cleared2,3:cleared3,4:cleared4}[c]||{})[10];
+const fourMat=()=>[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]][Math.random()*4|0];
+function modApply(){if(!MOD)return;for(const m of slimes){if(m.hp<=0||m.kind==='wboss')continue;m.hp=m.max=m.ghost=Math.max(1,Math.round(m.hp*MOD.hp));if(m.dmg)m.dmg=Math.round(m.dmg*MOD.dmg);if(m.kind==='boss')m.dmgMul=(m.dmgMul||1)*MOD.dmg}}
+/* 今日挑戰：每天固定一隻魔王（依台灣日期），血量 ×1.6、傷害 ×1.4，每天第一次打倒有大獎 */
+function dailyPick(){const day=twDay();let h=7;for(const c of day)h=(h*131+c.charCodeAt(0))%100003;return{ch:1+h%4,f:1+Math.floor(h/4)%9,day}}
+function floorUnlocked(ch,f){const CL={1:cleared,2:cleared2,3:cleared3,4:cleared4}[ch];return chOpen(ch)&&(f===1||CL[f-1]||CL[f])}
+/* 無盡裂隙：全破後開放，一層比一層強（第四章地圖隨機），每週排名 */
+function riftEnter(n){const f=1+Math.random()*9|0;MOD={kind:'rift',n,hp:1.15+.16*(n-1),dmg:1.05+.07*(n-1),gold:1+.12*n,exp:1+.1*n};closeMenu();enterDungeon(f,4);setTimeout(()=>say(`🌀 無盡裂隙 第 ${n} 層：打倒這層的魔王就能繼續深入（敵人血量 ×${MOD.hp.toFixed(2)}、傷害 ×${MOD.dmg.toFixed(2)}）`),1400)}
+function riftBest(){const R=STA.rift||{};return{best:R.best||0,wb:R.w===twWeek()?R.wb||0:0}}
+function modBossDead(){if(!MOD)return;const M=MOD,key=curCh+'-'+curFloor;
+  if(M.kind==='hard'){STA.hard=STA.hard||{};const first=!STA.hard[key];STA.hard[key]=1;const mt=fourMat();if(Math.random()<.5||first){pl.mats[mt]=(pl.mats[mt]||0)+1;logLoot('困難模式額外掉落：'+mt)}say(`🔥 困難模式 ${key} ${first?'首次':''}通關！`)}
+  else if(M.kind==='daily'){if(STA.dailyBoss!==M.day){STA.dailyBoss=M.day;const g=Math.round(30000*(1+pl.lv/25));pl.gold+=g;STA.goldTotal=(STA.goldTotal||0)+g;STA.scr=STA.scr||{s:0,l:0};STA.scr.l=(STA.scr.l||0)+2;const mt=fourMat();pl.mats[mt]=(pl.mats[mt]||0)+1;logLoot(`🏅 今日挑戰完成！獲得 ${g.toLocaleString()} G、祝福卷軸（大）×2、${mt}`);sfx('level')}else say('今天的挑戰獎勵已經領過了，明天再來！')}
+  else if(M.kind==='rift'){const n=M.n,R=STA.rift=STA.rift||{};R.best=Math.max(R.best||0,n);if(R.w!==twWeek()){R.w=twWeek();R.wb=0}R.wb=Math.max(R.wb||0,n);const g=Math.round(4000*n*(1+pl.lv/50));pl.gold+=g;STA.goldTotal=(STA.goldTotal||0)+g;const got=[g.toLocaleString()+' G'];STA.scr=STA.scr||{s:0,l:0};
+    if(n%5===0){STA.scr.l=(STA.scr.l||0)+1;got.push('祝福卷軸（大）×1')}else{STA.scr.s=(STA.scr.s||0)+1;got.push('祝福卷軸（小）×1')}if(n%10===0){const mt=fourMat();pl.mats[mt]=(pl.mats[mt]||0)+1;got.push(mt)}logLoot(`🌀 裂隙第 ${n} 層突破！獲得 ${got.join('、')}`);cloudSave();setTimeout(()=>riftAsk(n),1600)}}
+function riftAsk(n){if(scene!=='dungeon'||!MOD||MOD.kind!=='rift')return;const el=document.getElementById('exitDlg');menuOpen='exitdlg';el.innerHTML=`<div class="dbox"><h3>🌀 裂隙第 ${n} 層突破！</h3><p>本週最佳：第 ${riftBest().wb} 層・歷史最佳：第 ${riftBest().best} 層<br>繼續深入敵人會更強，倒下可以在魔王房門口重來。</p><div class="dbt"><button type="button" class="pri" id="rfGo">⬇ 前往第 ${n+1} 層</button><button type="button" id="rfBack">🏠 回村</button></div></div>`;el.hidden=false;
+  const close=()=>{el.hidden=true;if(menuOpen==='exitdlg')menuOpen=null};document.getElementById('rfGo').onclick=()=>{close();riftEnter(n+1)};document.getElementById('rfBack').onclick=()=>{close();exitDungeon(false)}}
+/* 地城樓層選單上方的「挑戰」區 */
+function rChallenge(){const D=dailyPick(),dOk=floorUnlocked(D.ch,D.f),dDone=STA.dailyBoss===D.day,rb=riftBest(),full=fullClear(),C=floorCh,hOk=chDone(C);
+  return `<div class="chl">
+  <button class="chl1" data-act="chdaily" ${dOk&&!dDone?'':'disabled'} title="今日挑戰：${D.ch}-${D.f} ${bossNm(D.f,D.ch)}（血量 ×1.6、傷害 ×1.4）。每天第一次打倒可得金幣、祝福卷軸（大）×2、四大魔王素材"><span>🏅</span><b>今日挑戰 ${D.ch}-${D.f}</b><small>${dDone?'✓ 今日已完成':dOk?bossNm(D.f,D.ch)+'・強化版':'🔒 尚未解鎖這一層'}</small></button>
+  <button class="chl1 rift" data-act="chrift" ${full?'':'disabled'} title="無盡裂隙：一層比一層強，每層都有獎勵，每週排名"><span>🌀</span><b>無盡裂隙</b><small>${full?`本週 ${rb.wb} 層・最佳 ${rb.best} 層`:'🔒 四章全破後開放'}</small></button>
+  <button class="chl1 hard${hardOn&&hOk?' on':''}" data-act="chhard" ${hOk?'':'disabled'} title="困難模式：血量 ×2.2、傷害 ×1.7；金幣 ×2、經驗 ×1.6，魔王有機會額外掉落四大魔王素材"><span>🔥</span><b>困難模式：${hardOn&&hOk?'開啟':'關閉'}</b><small>${hOk?(hardOn?'點下方樓層以困難模式進入':'敵人 ×2.2 血・獎勵加倍'):'🔒 打倒本章大魔王後開放'}</small></button></div>`}
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='floor')return;const a=b.dataset.act;
+  if(a==='chhard'){hardOn=!hardOn;sfx('ui');renderMenu();e.stopImmediatePropagation();return}
+  if(a==='chdaily'){const D=dailyPick();MOD={kind:'daily',day:D.day,hp:1.6,dmg:1.4,gold:1.3,exp:1.3};closeMenu();enterDungeon(D.f,D.ch);e.stopImmediatePropagation();return}
+  if(a==='chrift'){riftEnter(1);e.stopImmediatePropagation();return}
+  if(a==='floor'){const[C,f]=b.dataset.v.split('-').map(Number);MOD=hardOn&&chDone(C)?{kind:'hard',hp:2.2,dmg:1.7,gold:2,exp:1.6}:null}},true);
+
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v8.5','2026/12/04',['破關後的新挑戰（在地城選樓層的畫面最上方）：','🏅 今日挑戰：每天一隻強化魔王（血量 ×1.6、傷害 ×1.4），每天第一次打倒可得金幣、大祝福卷軸 ×2 與四大魔王素材','🌀 無盡裂隙：四章全破後開放，一層比一層強，每層都有獎勵，每 5 層大卷軸、每 10 層四大魔王素材；排行榜新增「裂隙週排行」（每週一重置）','🔥 困難模式：打倒該章大魔王後可開啟，敵人血量 ×2.2、傷害 ×1.7，金幣 ×2、經驗 ×1.6，魔王有機會額外掉落四大魔王素材，通關的樓層會標上 🔥']],
  ['v8.4','2026/12/04',['載入加速：圖片搬到獨立檔案並由瀏覽器快取，改版後只需要下載很小的程式檔','支援「加到主畫面」：手機可以像 App 一樣全螢幕開啟灰燼村']],
  ['v8.3','2026/12/04',['提醒紅點：有點數可分配（角色）、背包有新裝備（裝備）、學會新技能（技能）、有新隊友（隊伍）時按鈕會出現紅點','阿瓈有每日任務或登入獎勵可以領時，頭上會出現「!」','第一次使用鐵匠鋪、服飾店、交易、裝備、技能、隊伍時，會跳出簡短說明','上衣在正面也看得出顏色與花紋了（連襯衫一起換色）']],
  ['v8.2','2026/12/04',['新增世界王「深淵魔龍・尼德拉斯」！活動時間由管理員在服務員阿瓈設定並公告，時間一到魔龍會降臨村莊東北的「龍之祭壇」','所有在線玩家一起討伐，共用一條血量，畫面上方顯示血條、剩餘時間與傷害排名','魔龍有六種招式：暗晶爪擊、暗炎吐息、召喚隕石、深淵咆哮、深淵漩渦、晶刺爆裂（傷害依各自最大生命計算，任何等級都能參加）','討伐成功依傷害排名發獎：參加獎 3 萬 G＋大祝福卷軸；前 10 名再加 5 萬 G；前 3 名加大祝福卷軸 ×2 與四大魔王素材；第 1 名再加 10 萬 G']],

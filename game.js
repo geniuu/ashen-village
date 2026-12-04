@@ -2205,10 +2205,11 @@ function resumeDungeon(d){if(!d||!d.f)return;enterDungeon(d.f,d.ch);let tries=0;
 
 
 
-/* --- 魔王防卡牆（v9.5）：魔王不會被擊退；魔王或召喚物被逼到牆邊超過一下子，就瞬間回到魔王房中心 --- */
+/* --- 魔王防卡牆（v9.6）：魔王與召喚物可以被擊退，但擊退不會把牠們推到牆邊；萬一還是被逼到牆邊超過一下子，就瞬間回到魔王房中心 --- */
 function mobGuard(dt){if(scene!=='dungeon')return;const B=boss&&boss.hp>0?boss:null;
   for(const s of slimes){if(s.hp<=0)continue;const isB=s.kind==='boss';if(!isB&&!s.summon)continue;
-    if(isB){s.kx=s.ky=0;if(s.homeX===undefined){s.homeX=s.x;s.homeY=s.y}}
+    if(isB&&s.homeX===undefined){s.homeX=s.x;s.homeY=s.y}
+    {const m=isB?30:16;if(s.kx>0&&blocked(s.x+m,s.y,6,3)||s.kx<0&&blocked(s.x-m,s.y,6,3))s.kx=0;if(s.ky>0&&blocked(s.x,s.y+m*.75,6,3)||s.ky<0&&blocked(s.x,s.y-m*.75,6,3))s.ky=0}
     const hx=isB?s.homeX:(B&&B.homeX!==undefined?B.homeX:null),hy=isB?s.homeY:(B?B.homeY:null);if(hx==null)continue;
     const r=isB?22:12,inWall=blocked(s.x,s.y,6,3),near=inWall||blocked(s.x+r,s.y,6,3)||blocked(s.x-r,s.y,6,3)||blocked(s.x,s.y+r*.7,6,3)||blocked(s.x,s.y-r*.7,6,3);
     s.wallT=near?(s.wallT||0)+dt:0;
@@ -2899,7 +2900,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
- ['v9.5','2026/12/04',['魔王不會再被擊退；魔王或召喚物被逼到牆邊時，會瞬間回到魔王房中心，不再卡牆']],
+ ['v9.6','2026/12/04',['魔王與召喚物恢復可以被擊退，但擊退不會把牠們推到牆邊；萬一還是被逼到牆邊，會瞬間回到魔王房中心，不再卡牆']],
  ['v9.4','2026/12/04',['手機直式：世界王倒數改放到小地圖左邊，不再擋住左上狀態列與按鈕；討伐中的血條放在按鈕下方，隊友狀態自動往下讓位']],
  ['v9.3','2026/12/04',['世界王管理分頁顯示這台裝置的管理員代碼；權限不足時會說明要把代碼加到 Firebase']],
  ['v9.2','2026/12/04',['世界王預告：登入時（或活動剛公布時）會跳出預告視窗，顯示降臨時間與即時倒數；開打前 10 分鐘、1 分鐘再提醒一次；畫面上方的倒數不再限 24 小時內才顯示','手機打字時畫面不再放大或跑掉，聊天輸入列會貼在鍵盤上方，收起鍵盤自動歸位','手機上拖曳移動角色時，整個遊戲畫面不會再跟著上下滑動（視窗內的清單仍可正常捲動）']],

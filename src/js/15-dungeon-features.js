@@ -83,10 +83,11 @@ function resumeDungeon(d){if(!d||!d.f)return;enterDungeon(d.f,d.ch);let tries=0;
 
 
 
-/* --- 魔王防卡牆（v9.5）：魔王不會被擊退；魔王或召喚物被逼到牆邊超過一下子，就瞬間回到魔王房中心 --- */
+/* --- 魔王防卡牆（v9.6）：魔王與召喚物可以被擊退，但擊退不會把牠們推到牆邊；萬一還是被逼到牆邊超過一下子，就瞬間回到魔王房中心 --- */
 function mobGuard(dt){if(scene!=='dungeon')return;const B=boss&&boss.hp>0?boss:null;
   for(const s of slimes){if(s.hp<=0)continue;const isB=s.kind==='boss';if(!isB&&!s.summon)continue;
-    if(isB){s.kx=s.ky=0;if(s.homeX===undefined){s.homeX=s.x;s.homeY=s.y}}
+    if(isB&&s.homeX===undefined){s.homeX=s.x;s.homeY=s.y}
+    {const m=isB?30:16;if(s.kx>0&&blocked(s.x+m,s.y,6,3)||s.kx<0&&blocked(s.x-m,s.y,6,3))s.kx=0;if(s.ky>0&&blocked(s.x,s.y+m*.75,6,3)||s.ky<0&&blocked(s.x,s.y-m*.75,6,3))s.ky=0}
     const hx=isB?s.homeX:(B&&B.homeX!==undefined?B.homeX:null),hy=isB?s.homeY:(B?B.homeY:null);if(hx==null)continue;
     const r=isB?22:12,inWall=blocked(s.x,s.y,6,3),near=inWall||blocked(s.x+r,s.y,6,3)||blocked(s.x-r,s.y,6,3)||blocked(s.x,s.y+r*.7,6,3)||blocked(s.x,s.y-r*.7,6,3);
     s.wallT=near?(s.wallT||0)+dt:0;

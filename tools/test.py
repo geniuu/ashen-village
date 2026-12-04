@@ -1,0 +1,92 @@
+"""自動測試：啟動本機伺服器，用無頭 Chrome（本機測試模式，不連 Firebase）跑一輪主要功能，有錯誤就回報。
+用法：python3 tools/test.py        （需要 playwright 與 Chrome：pip install playwright）
+檢查項目：登入、每個視窗的每個分頁、換裝備／換隊友／分配點數／強化／買衣服、進入三個章節的魔王房（自動攻擊、技能、必殺）、
+退出地下城、雙帳號交易、世界王（開始→攻擊→擊倒→結算）、破關後挑戰（今日挑戰／困難模式／無盡裂隙）。"""
+import asyncio,os,sys,threading,http.server,functools,socketserver
+from playwright.async_api import async_playwright
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=8767
+CHROME=os.environ.get('CHROME','/usr/bin/google-chrome')
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a):pass
+def serve():
+    socketserver.TCPServer.allow_reuse_address=True
+    httpd=socketserver.TCPServer(('127.0.0.1',PORT),functools.partial(Q,directory=ROOT));threading.Thread(target=httpd.serve_forever,daemon=True).start();return httpd
+FAIL=[]
+def check(cond,msg):
+    print(('  ✔ ' if cond else '  ✘ ')+msg)
+    if not cond:FAIL.append(msg)
+async def newpage(b,acc,name,vw=1280,vh=720,ctx=None):
+    ctx=ctx or await b.new_context(viewport={'width':vw,'height':vh})
+    await ctx.route('**/firebase-config.js',lambda r:r.fulfill(status=200,content_type='text/javascript',body='window.FB_CONFIG={}'))
+    pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
+    await pg.goto(f'http://127.0.0.1:{PORT}/index.html?autotest');await pg.wait_for_timeout(2500)
+    await pg.fill('#gAcc',acc);await pg.click('#gReg');await pg.wait_for_timeout(500);await pg.click('#gHero');await pg.keyboard.type(name);await pg.keyboard.press('Enter');await pg.wait_for_timeout(3500)
+    if await pg.evaluate("!document.getElementById('tut').hidden"):await pg.click('#tutOk')
+    await pg.add_style_tag(content='#ann{pointer-events:none!important}')
+    return pg,errs,ctx
+async def dismiss(pg):
+    if await pg.evaluate("!document.getElementById('helpTip').hidden"):await pg.click('#helpOk')
+async def menus(b,vw,vh):
+    print(f'[視窗與操作 {vw}×{vh}]');pg,errs,ctx=await newpage(b,'t'+str(vw),'測',vw,vh)
+    await pg.evaluate("(()=>{const t=__t;t.pl.lv=70;t.pl.pts=6;t.pl.gold=5e6;t.pl.owned=['ayu','tian','shui','song','yang','yun','aya','hui'];t.pl.party=['ayu','tian','shui'];t.syncParty();for(const id of Object.keys(t.ITEMS).slice(0,18))if(!t.pl.bag.includes(id))t.pl.bag.push(id);for(const m of Object.values(t.BOSSMAT))t.pl.mats[m]=3;t.cleared[10]=1})()")
+    for k in ['char','bag','gear','skill','party','save','set','achv','floor','altar','shop','bless','li','smith','tailor','chief','rest']:
+        r=await pg.evaluate(f"(()=>{{try{{__t.openMenu('{k}',0);const M=__t.MENUS['{k}'];for(let i=0;i<M.tabs.length;i++)document.querySelector('#mTabs button[data-v=\"'+i+'\"]').click();return 'ok'}}catch(e){{return e.message}}}})()")
+        if r!='ok':check(False,f'視窗 {k}：{r}')
+        await pg.wait_for_timeout(250);await dismiss(pg);await pg.keyboard.press('Escape');await pg.wait_for_timeout(100)
+    await pg.evaluate("__t.openRank()");await pg.wait_for_timeout(800);await pg.keyboard.press('Escape')
+    for k,sel in [('gear','button[data-act=gset] >> nth=0'),('char','button[data-act="st+"] >> nth=0'),('smith','button[data-act=smenh]'),('tailor','button[data-act=wdbuy] >> nth=2')]:
+        await pg.evaluate(f"__t.openMenu('{k}',0)");await pg.wait_for_timeout(250);await dismiss(pg);await pg.click(sel,timeout=5000);await pg.wait_for_timeout(150);await pg.keyboard.press('Escape')
+    await pg.evaluate("__t.openMenu('party',0)");await pg.wait_for_timeout(250);await dismiss(pg);await pg.click('button[data-act=ptsel] >> nth=1');await pg.click('button[data-act=ptin] >> nth=0');await pg.keyboard.press('Escape')
+    for ch,f in [(1,2),(2,5),(4,10)]:
+        await pg.evaluate(f"__t.pl.max=__t.pl.hp=1e7;__t.enterDungeon({f},{ch})");await pg.wait_for_timeout(1500)
+        await pg.evaluate("(()=>{const B=__t.boss;if(B){__t.pl.x=B.x;__t.pl.y=B.y+90}})()");await pg.keyboard.press('r');await pg.wait_for_timeout(2500);await pg.keyboard.press('k');await pg.keyboard.press('u');await pg.wait_for_timeout(1200);await pg.keyboard.press('r')
+    await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2000)
+    check(await pg.evaluate("__t.scene")=='village','退出地下城回到村莊')
+    check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
+async def trade(b):
+    print('[雙帳號交易]');ctx=await b.new_context(viewport={'width':1280,'height':720})
+    A,ea,_=await newpage(b,'tra','甲',ctx=ctx);B,eb,_=await newpage(b,'trb','乙',ctx=ctx)
+    await A.evaluate("(()=>{const t=__t;t.pl.gold=50000;t.STA.goldTotal=0;for(const id of Object.keys(t.ITEMS).slice(3,8))if(!t.pl.bag.includes(id))t.pl.bag.push(id)})()")
+    await B.evaluate("(()=>{const t=__t;t.pl.gold=1000;t.STA.goldTotal=0;t.pl.mats['苔甲碎片']=5})()")
+    pa=await A.evaluate("[__t.pl.x,__t.pl.y]");await B.evaluate(f"(()=>{{__t.pl.x={pa[0]}+12;__t.pl.y={pa[1]}}})()");await B.wait_for_timeout(1500)
+    await A.bring_to_front();await A.keyboard.press('j');await A.wait_for_timeout(1200);await B.bring_to_front();await B.click('#trYes');await B.wait_for_timeout(1000)
+    await A.bring_to_front();await A.wait_for_timeout(400);await dismiss(A);await A.click('button[data-act=trtab][data-v="2"]');await A.fill('#trG','20000');await A.click('button[data-act=trgold]');await A.wait_for_timeout(400)
+    await B.bring_to_front();await dismiss(B);await B.click('button[data-act=trtab][data-v="1"]');await B.click('button[data-act=trmat][data-c="all"] >> nth=0');await B.wait_for_timeout(500)
+    await A.bring_to_front();await A.click('button[data-act=trok]');await A.wait_for_timeout(400);await B.bring_to_front();await B.click('button[data-act=trok]');await B.wait_for_timeout(1500);await A.bring_to_front();await A.wait_for_timeout(1500)
+    ga=await A.evaluate("[__t.pl.gold,__t.STA.goldTotal,__t.pl.mats['苔甲碎片']||0]");gb=await B.evaluate("[__t.pl.gold,__t.STA.goldTotal]")
+    check(ga[0]==30000 and ga[2]==5,f'甲給出 2 萬 G、收到素材（{ga}）');check(gb[0]==21000 and gb[1]==0,f'乙收到 2 萬 G 且不計入排行（{gb}）')
+    check(not ea and not eb,'沒有程式錯誤');await ctx.close()
+async def worldboss(b):
+    print('[世界王]');pg,errs,ctx=await newpage(b,'andy80104s','管')
+    await pg.evaluate("__t.openLi()");await pg.wait_for_timeout(300);await pg.click('#mTabs button[data-v="3"]');await pg.fill('#wbH','60000');await pg.click('button[data-act=wbnow]');await pg.wait_for_timeout(400);await pg.keyboard.press('Escape');await pg.wait_for_timeout(4000)
+    await pg.evaluate("(()=>{__t.pl.x=800*__t.F-140;__t.pl.y=168*__t.F+70;__t.pl.max=__t.pl.hp=1e7})()");await pg.keyboard.press('r');await pg.wait_for_timeout(5000)
+    s=await pg.evaluate("[!!__t.WBE,__t.WBS.hp]");check(s[0] and s[1]<60000,f'魔龍出現並受到傷害（血量 {s[1]}）')
+    await pg.evaluate("NET.kvSet('wboss/hp',10)");await pg.wait_for_timeout(5000)
+    r=await pg.evaluate("[__t.WBS.st,!document.getElementById('wbRes').hidden]");check(r==['dead',True],f'擊倒後出現結算（{r}）')
+    check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
+async def endgame(b):
+    print('[破關後挑戰]');pg,errs,ctx=await newpage(b,'endg','終')
+    await pg.evaluate("(()=>{const t=__t;for(const C of [t.cleared,t.cleared2,t.cleared3,t.cleared4])for(let f=1;f<=10;f++)C[f]=true;t.pl.max=t.pl.hp=1e7})()")
+    await pg.evaluate("__t.openMenu('floor')");await pg.wait_for_timeout(300);await pg.click('button[data-act=chdaily]');await pg.wait_for_timeout(2500)
+    check(await pg.evaluate("__t.MOD&&__t.MOD.kind")=='daily','今日挑戰進入')
+    await pg.evaluate("(()=>{const B=__t.boss;B.hp=0;__t.killSlime(B)})()");await pg.wait_for_timeout(600);await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
+    await pg.evaluate("__t.openMenu('floor')");await pg.click('button[data-act=chrift]');await pg.wait_for_timeout(2500)
+    await pg.evaluate("(()=>{const B=__t.boss;B.hp=0;__t.killSlime(B)})()");await pg.wait_for_timeout(2300);await pg.click('#rfGo');await pg.wait_for_timeout(2500)
+    check(await pg.evaluate("__t.MOD&&__t.MOD.n")==2,'無盡裂隙進入第 2 層')
+    await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
+    h=await pg.evaluate("(()=>{const t=__t;t.openMenu('floor');const tg=document.querySelector('button[data-act=chhard]');if(tg)tg.click();const b=[...document.querySelectorAll('#mB button[data-act=floor]')];return b.slice(0,3).map(x=>x.disabled)})()")
+    check(h[:2]==[False,True],f'困難模式需逐層解鎖（{h}）');await pg.keyboard.press('Escape')
+    t=await pg.evaluate("(()=>{const out=new Set();const n=__t.NPCS.find(x=>x.id==='guard');for(let i=0;i<6;i++){__t.openTalk(n);out.add(__t.talkLine());__t.closeTalk()}return out.size})()")
+    check(t>=3,f'村民對話依進度變化且不重複（{t} 種）')
+    a=await pg.evaluate("(()=>{__t.openMenu('achv',3);return [__t.MENUS.achv.tabs.length,document.querySelectorAll('#mB .achi').length]})()")
+    check(a[0]==5 and a[1]>10,f'成就分頁（{a}）');await pg.keyboard.press('Escape')
+    check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
+async def main():
+    httpd=serve()
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path=CHROME if os.path.exists(CHROME) else None)
+        for vw,vh in [(1280,720),(844,390)]:await menus(b,vw,vh)
+        await trade(b);await worldboss(b);await endgame(b);await b.close()
+    httpd.shutdown()
+    print('\n全部通過 ✔' if not FAIL else f'\n{len(FAIL)} 項失敗 ✘');sys.exit(1 if FAIL else 0)
+if __name__=="__main__":asyncio.run(main())

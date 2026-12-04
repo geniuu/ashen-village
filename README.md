@@ -7,12 +7,25 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `index.html` | 遊戲本體 |
+| `index.html` | 遊戲入口（由 `tools/build.py` 產生，請改 `src/index.html`） |
+| `game.js`、`style.css` | 遊戲程式與樣式（由 `tools/build.py` 從 `src/` 組合產生） |
+| `src/js/*.js` | 遊戲原始碼，依功能拆成多個檔案（檔名順序就是組合順序） |
+| `src/style.css`、`src/index.html` | 樣式與網頁樣板原始檔 |
+| `assets.js` | 內嵌圖片 |
+| `tools/build.py` | 組合 `src/` → `index.html`／`game.js`／`style.css` |
+| `tools/test.py` | 自動測試（無頭 Chrome、本機測試模式，不會動到線上資料） |
+| `tools-bump-version.py` | 改版：依更新紀錄第一筆產生 `version.json` 並重新組合 |
 | `cover.jpg` | 登入畫面封面 |
 | `net.js` | 連線層（Firebase／本機測試模式） |
 | `firebase-config.js` | **要填入你的 Firebase 設定** |
 | `database.rules.json` | 資料庫安全規則 |
 | `.nojekyll` | 讓 GitHub Pages 直接提供檔案 |
+
+### 改程式的流程
+
+1. 修改 `src/` 內的檔案（更新紀錄在 `src/js/23-login.js` 的 `CHANGELOG`）
+2. `python3 tools-bump-version.py`（產生 version.json 並組合檔案）
+3. `python3 tools/test.py`（需要 `pip install playwright` 與 Chrome），顯示「全部通過」再上傳
 
 `firebase-config.js` 沒填時，遊戲會以「本機測試模式」執行：資料只存在瀏覽器，只有同一個瀏覽器開的多個分頁能互相看到。
 

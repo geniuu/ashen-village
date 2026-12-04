@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灰燼村 像素 ARPG</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d0b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<!--BUILD:STYLE-->
+</head>
+<body>
+<!-- 此檔是 index.html 的樣板：請改這裡，再執行 python3 tools/build.py 產生 index.html -->
+<!-- 登入畫面：帳號登入／註冊、英雄命名、改版資訊 -->
+<div id="gate"><div class="gbg"></div><div class="gin">
+<h1>灰燼村<small>像素 ARPG・線上版</small></h1>
+<div class="gp"><div id="gStep1"><label>帳號<input id="gAcc" maxlength="16" autocomplete="username" placeholder="2～16 個字，免密碼"></label>
+<div class="gb"><button id="gLogin" type="button" class="pri">登入</button><button id="gReg" type="button">註冊新帳號</button></div></div>
+<div id="gStep2" hidden><label>主角的名字<input id="gHero" maxlength="8" placeholder="1～8 個字，其他玩家會看到"></label><div class="gb"><button id="gName" type="button" class="pri">開始冒險</button></div></div>
+<p id="gMsg" class="gm"></p><p class="gmode">伺服器：<span id="gMode">連線中…</span></p></div><details id="gLog"><summary>📜 更新資訊 <em id="gVer"></em></summary><div id="gLogL"></div></details></div></div>
+
+<section id="wrap" tabindex="0" aria-label="遊戲畫面">
+  <canvas id="game"></canvas><canvas id="fxBlur"></canvas><canvas id="fxBloom"></canvas>
+  <div class="fx" id="grade"></div><div class="fx" id="shafts"></div><div class="fx" id="vig"></div>
+  <div id="labels"></div>
+  <div class="top"><div id="hud"><div class="dia"><canvas id="face" width="64" height="64"></canvas></div><div class="st"><div class="nm"><span id="pnm">阿祥</span><em id="lv">Lv 1</em></div><div id="buffs"></div><div class="stat" id="shp"><label>HP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="smp"><label>MP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div><div class="stat" id="sxp"><label>EXP</label><strong>0</strong><small></small><b class="pc"></b><div class="ln"><i class="gh"></i><i class="fl"></i></div></div></div></div><div class="btns"><button id="bChar" title="C">角色</button><button id="bBag" title="B">背包</button><button id="bEq" title="E">裝備</button><button id="bSk" title="H">技能</button><button id="bParty" title="P">隊伍</button><button id="bSave">存檔</button><button id="bExit" hidden>退出地城</button><button id="bSet" title="Esc">設定</button></div><div hidden><button id="fs">全螢幕</button></div></div>
+  <div id="ahudC"></div><div id="mapw"><canvas id="mini" width="320" height="320" aria-label="小地圖"></canvas><div id="info"></div><div id="onl"><i></i>在線 – 人</div><div id="onlL" hidden></div><div id="dmeter" hidden></div></div><div id="ann" hidden></div><div id="cutin" hidden></div><div id="ontoast" hidden></div><div id="tut" hidden></div><div id="death" hidden></div><div id="trInv" hidden></div><div id="exitDlg" hidden></div><div id="wbHud" hidden></div><div id="helpTip" hidden></div><div id="wbRes" hidden></div><div id="chat"><div class="ct"><span>聊天・掉落紀錄</span><button id="chatB" type="button" aria-label="聊天">💬 聊天</button></div><div class="cl" id="chatL"></div><div class="ci" id="chatRow" hidden><input id="chatI" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="輸入訊息，Enter 送出，Esc 取消"><button id="chatE" type="button" aria-label="表情符號">😊</button><button id="chatS" type="button">送出</button></div><div id="chatEm" hidden></div></div>
+  <div id="fade"></div><div id="bossbar" hidden><b>黏液之王 古魯姆</b><div class="bb"><i></i></div></div>
+  <div id="fhint" hidden>點一下遊戲畫面，即可用鍵盤 WASD 操作</div>
+  <div id="msg">生成地圖中…</div>
+  <div class="keys" id="keys">移動 <b>WASD</b>　攻擊 <b>J</b>　技能 <b>K</b>/<b>L</b>　必殺 <b>U</b>　自動攻擊 <b>R</b>　隊友必殺 <b>I</b>/<b>O</b>/<b>P</b>　角色 <b>C</b>　背包 <b>B</b>　裝備 <b>E</b>　技能 <b>H</b>　隊伍 <b>G</b>　聊天 <b>Enter</b></div>
+  <div id="joy" hidden><i></i></div>
+  <div class="pad"><button class="sk" id="sk1" aria-label="技能 1"></button><button class="sk" id="sk2" aria-label="技能 2"></button><button class="sk" id="sk3" aria-label="必殺技" hidden>必殺</button><button id="atk" aria-label="攻擊或交談">攻</button><button id="autoA" aria-pressed="false" title="自動攻擊（R）">自動<br>攻擊</button></div>
+  <div id="menu" hidden><div class="mp" role="dialog" aria-labelledby="mT"><div class="mh"><h3 id="mT"></h3><button id="mX" aria-label="關閉選單">✕</button></div><nav class="mtabs" id="mTabs" role="tablist"></nav><div class="mb" id="mB"></div></div></div>
+  <div id="dlg" hidden><canvas id="dface" width="56" height="56"></canvas><div class="dtx"><b id="dn"></b><p id="dt"></p></div><i>▼</i></div>
+</section>
+
+
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script src="assets.js?v=220909c479"></script>
+<script src="firebase-config.js"></script>
+<script src="net.js?v=v8.7"></script>
+<!--BUILD:GAME-->
+</body>
+</html>

@@ -30,7 +30,7 @@ function wbTick(dt){if(!ONLINE||!NET.me)return;if(!wbUn&&NET.kvOn)wbUn=NET.kvOn(
     if(ph==='dead'){if(E.st!=='death'){E.st='death';E.at=0;SIGE.length=0;sfx('boss')}E.at+=dt;if(E.at>3.2)wbRemove()}else wbAI(E,dt)}
   if((wbFlushT-=dt)<=0){wbFlushT=1.2;wbFlush()}
   if((ph==='dead'||ph==='fail')&&id&&wbEndShown!==id&&WBS){wbEndShown=id;wbClaim(ph)}
-  wbHud(ph)}
+  wbNotice(ph);wbHud(ph)}
 /* 魔龍 AI：固定在祭壇中央，輪流施放六種招式；血量低於 35% 進入狂暴，出招更快 */
 function wbAI(E,dt){E.hurtT=Math.max(0,E.hurtT-dt);E.face=pl.x<E.x?-1:1;const d=Math.hypot(pl.x-E.x,pl.y-E.y),rage=E.hp<E.max*.35;
   if(E.st!=='idle'){E.at+=dt;if(E.at>=WB_ATK[E.st][1]){E.st='idle';E.at=0}return}
@@ -53,7 +53,7 @@ function drawWBArena(){if(scene!=='village')return;const X=WBX()-camX,Y=WBY()-ca
   ctx.globalAlpha=live?.55+.15*Math.sin(time*3):.22;if(im&&im.complete&&im.width){const w=WBA.rx*F*2.1,h=w*im.height/im.width*.62;ctx.drawImage(im,X-w/2,Y-h/2,w,h)}else{ctx.strokeStyle='#a060ff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X,Y,WBA.rx*F,WBA.ry*F,0,0,7);ctx.stroke()}ctx.restore()}
 /* 世界王 HUD：血條、倒數、你的傷害與排名 */
 function wbHud(ph){const el=document.getElementById('wbHud');if(!el)return;let html='';const S=WBS;
-  if(ph==='sched'&&S.start-Date.now()<864e5)html=`<div class="wbn">🐉 世界王 <b>${wbFmtT(S.start)}</b> 降臨 <small>${wbClock((S.start-Date.now())/1000)}</small></div>`;
+  if(ph==='sched')html=`<div class="wbn">🐉 世界王 <b>${wbFmtT(S.start)}</b> 降臨・倒數 <small>${wbCountdown(S.start-Date.now())}</small></div>`;
   else if(ph==='live'){if(scene!=='village')html=`<div class="wbn hot">🐉 世界王討伐中！回到村莊東北的龍之祭壇參戰</div>`;else{const R=wbRanks(),me=R.findIndex(e=>e.k===NET.me),hp=wbHpNow(),mx=S.max||1;
     html=`<div class="wbbar"><img class="wbi" src="img/wb/icon.webp" alt=""><div class="wbm"><div class="wbt"><b>深淵魔龍・尼德拉斯</b><span>${Math.ceil(hp).toLocaleString()} / ${mx.toLocaleString()}</span><em>⏱ ${wbClock((S.start+(S.dur||9e5)-Date.now())/1000)}</em></div><div class="wbg"><i style="width:${(hp/mx*100).toFixed(2)}%"></i></div>
       <div class="wbr">${R.slice(0,3).map((e,i)=>`<span>${['🥇','🥈','🥉'][i]} ${escH(e.n)} ${Math.round(e.d).toLocaleString()}</span>`).join('')}<span class="me">你：${me>=0?`第 ${me+1} 名・${Math.round(R[me].d).toLocaleString()}`:'尚未造成傷害'}</span></div></div></div>`}}
@@ -84,3 +84,21 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   NET.sendAnnounce(a==='wbnow'?'🐉 世界王「深淵魔龍・尼德拉斯」現在降臨灰燼村東北的龍之祭壇！快回村一起討伐！':`🐉 世界王「深淵魔龍・尼德拉斯」將於 ${wbFmtT(start)} 降臨灰燼村東北的龍之祭壇，準時回村一起討伐！`).catch(()=>{});sfx('level')});
 
 
+
+/* --- 世界王預告：登入（或活動公布）時跳出預告視窗；開打前 10 分鐘、1 分鐘提醒 --- */
+const wbCountdown=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0,ss=s%60,p=n=>String(n).padStart(2,'0');return d?`${d} 天 ${h} 小時 ${p(m)} 分`:h?`${h}:${p(m)}:${p(ss)}`:`${p(m)}:${p(ss)}`};
+let wbNoticeId=null,wbRemind={},wbDlgT=null;
+function wbNotice(ph){const S=WBS;if(!S||(ph!=='sched'&&ph!=='live'))return;const left=S.start-Date.now();
+  const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(wbNoticeId!==S.id+ph&&!menuOpen&&!talk&&!vis('gate')&&!vis('tut')&&!vis('death')&&!vis('exitDlg')&&!vis('wbRes')){wbNoticeId=S.id+ph;wbShowNotice()}
+  if(ph==='sched')for(const[k,t,msg]of[['10',6e5,'10 分鐘'],['1',6e4,'1 分鐘']])if(left<=t&&left>t-5e3&&!wbRemind[S.id+k]){wbRemind[S.id+k]=1;showAnn('世界王即將降臨',`深淵魔龍・尼德拉斯 再 ${msg}就要出現在龍之祭壇！快到村莊東北集合`);logLoot(`🐉 世界王再 ${msg}降臨！`);sfx('judge')}}
+function wbShowNotice(){const S=WBS,el=document.getElementById('wbNote')||Object.assign(document.createElement('div'),{id:'wbNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
+  const draw=()=>{const ph=wbPhase();if(ph!=='sched'&&ph!=='live'){close();return}const live=ph==='live';
+    el.querySelector('.wbcd').innerHTML=live?`⚔ 討伐進行中・剩餘 <b>${wbCountdown(S.start+(S.dur||9e5)-Date.now())}</b>`:`距離降臨還有 <b>${wbCountdown(S.start-Date.now())}</b>`};
+  const close=()=>{el.hidden=true;clearInterval(wbDlgT)};
+  const live=wbPhase()==='live';
+  el.innerHTML=`<div class="wbnb"><img src="img/wb/art.webp" alt=""><div class="wbnt"><small>WORLD BOSS・世界王${live?'討伐中':'預告'}</small><h3>深淵魔龍・尼德拉斯</h3>
+    <p>${live?'已經降臨在村莊東北的「龍之祭壇」！':'將於 <b>'+wbFmtT(S.start)+'</b>（台灣時間）降臨在村莊東北的「龍之祭壇」'}<br>討伐時間 ${Math.round((S.dur||9e5)/6e4)} 分鐘，全服玩家一起攻擊、共用血量</p>
+    <div class="wbcd"></div><p class="rw">🏆 參加 5 萬 G＋大祝福卷軸・前 10 名 +5 萬 G・前 3 名再送大祝福卷軸 ×2 與四大魔王素材・第 1 名再 +10 萬 G</p>
+    <div class="dbt"><button type="button" class="pri" id="wbnOk">${live?'⚔ 前往龍之祭壇':'知道了'}</button></div></div></div>`;
+  el.hidden=false;draw();clearInterval(wbDlgT);wbDlgT=setInterval(draw,1000);
+  el.querySelector('#wbnOk').onclick=()=>{close();if(wbPhase()==='live'&&scene==='village')say('沿著小地圖前往東北的「龍之祭壇」！')};el.onclick=e=>{if(e.target===el)close()}}

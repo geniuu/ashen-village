@@ -605,3 +605,13 @@ body{position:fixed;inset:0;width:100%}
 #wrap{position:fixed!important;inset:0;height:auto!important}
 #chatI,#gAcc,#gName,#menu input,#trG,#wbH{font-size:16px!important}
 #chat.typing{transition:none}
+
+/* 世界王預告視窗 */
+#wbNote{position:absolute;inset:0;z-index:46;display:flex;align-items:center;justify-content:center;background:rgba(6,2,12,.66)}#wbNote[hidden]{display:none}
+#wbNote .wbnb{position:relative;width:min(520px,94vw);border-radius:18px;overflow:hidden;border:1px solid rgba(200,130,255,.6);background:radial-gradient(circle at 70% 0%,rgba(160,60,220,.55),rgba(16,8,26,.97) 62%);box-shadow:0 0 50px rgba(170,80,255,.45);color:#f2e6f8;text-align:center}
+#wbNote img{display:block;width:108%;max-width:none;height:190px;object-fit:cover;object-position:60% 8%;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+#wbNote .wbnt{padding:0 20px 18px;margin-top:-34px;position:relative}#wbNote small{font-size:12px;letter-spacing:.25em;color:#d8b0ff;font-weight:700}
+#wbNote h3{margin:2px 0 6px;font:900 26px "Noto Serif TC",serif;color:#f6dcff;text-shadow:0 0 14px #a040ff}#wbNote p{margin:0 0 8px;font-size:14px;line-height:1.55}#wbNote p b{color:#ffd870}
+#wbNote .wbcd{margin:4px auto 10px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.4);border:1px solid rgba(200,130,255,.4);font-size:15px}#wbNote .wbcd b{font:800 22px "Noto Sans TC",sans-serif;color:#ffe08a;font-variant-numeric:tabular-nums;margin-left:4px}
+#wbNote .rw{font-size:12.5px;color:#e0c8f0}#wbNote .dbt button{min-width:160px;height:40px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;color:#1a0a24;background:linear-gradient(180deg,#f0c8ff,#b070f0);border:1px solid #f8e0ff}
+@media (max-height:500px){#wbNote img{height:110px}#wbNote h3{font-size:21px}#wbNote p{font-size:12.5px}}

@@ -15,7 +15,7 @@ const wbHpNow=()=>Math.max(0,((WBS&&WBS.hp)||0)-wbPend);
 const wbFmtT=ms=>{const d=new Date(ms+8*3600e3);return `${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`};
 const wbClock=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 /* 生成／移除場上的魔龍（它是 slimes 裡 kind='wboss' 的特殊魔物，攻擊、鎖定、傷害數字都沿用原本系統） */
-function wbSpawn(){WBZ.length=0;WBE={kind:'wboss',x:WBX(),y:WBY(),hp:wbHpNow()||1,max:WBS.max||1,ghost:1,dmg:40,rad:70,z:0,kx:0,ky:0,st:'idle',at:0,cd:3,face:-1,fr:0,hurtT:0,active:true,aggro:true,name:'深淵魔龍・尼德拉斯'};WBE.lastHp=WBE.hp;if(!slimes.includes(WBE))slimes.push(WBE)}
+function wbSpawn(){WBZ.length=0;WBE={kind:'wboss',x:WBX(),y:WBY(),hp:wbHpNow()||1,max:WBS.max||1,ghost:1,dmg:40,rad:WBS.mk?52:70,z:0,kx:0,ky:0,st:'idle',at:0,cd:3,face:-1,fr:0,hurtT:0,active:true,aggro:true,name:wbNm(),mk:WBS.mk||null,wid:WBS.id};WBE.lastHp=WBE.hp;if(!slimes.includes(WBE))slimes.push(WBE)}
 function wbRemove(){if(WBE){const i=slimes.indexOf(WBE);if(i>=0)slimes.splice(i,1)}WBE=null;SIGE.length=0}
 /* 伺服器同步：累積的傷害定時送出 */
 function wbFlush(){if(wbPend<1||!NET.kvTx)return;const d=Math.round(wbPend);wbPend-=d;STA.wbDmg=(STA.wbDmg||0)+d;
@@ -24,7 +24,7 @@ function wbFlush(){if(wbPend<1||!NET.kvTx)return;const d=Math.round(wbPend);wbPe
 /* 每一格呼叫：狀態轉換、魔龍 AI、傷害統計 */
 function wbTick(dt){if(!ONLINE||!NET.me)return;if(!wbUn&&NET.kvOn)wbUn=NET.kvOn('wboss',v=>{WBS=v});const ph=wbPhase(),id=WBS&&WBS.id;
   if(ph==='live'){if(wbSeen!==id){wbSeen=id;wbAnnounceLive()}
-    if(scene==='village'){if(!WBE)wbSpawn();else if(!slimes.includes(WBE))slimes.push(WBE)}else if(WBE)wbRemove()}
+    if(scene==='village'){if(WBE&&WBE.wid!==id)wbRemove();if(!WBE)wbSpawn();else if(!slimes.includes(WBE))slimes.push(WBE)}else if(WBE)wbRemove()}
   else if(WBE&&ph!=='dead')wbRemove();
   if(WBE&&ph==='live')wbZoneTick(dt);
   if(WBE){const E=WBE;const delta=E.lastHp-E.hp;if(delta>0){wbPend+=delta;E.hurtT=.12}E.max=WBS.max||E.max;E.hp=Math.max(1,wbHpNow());E.lastHp=E.hp;E.x=WBX();E.y=WBY();E.kx=E.ky=0;E.stun=0;E.wet=0;
@@ -33,7 +33,7 @@ function wbTick(dt){if(!ONLINE||!NET.me)return;if(!wbUn&&NET.kvOn)wbUn=NET.kvOn(
   if((ph==='dead'||ph==='fail')&&id&&wbEndShown!==id&&WBS){wbEndShown=id;wbClaim(ph)}
   wbNotice(ph);wbHud(ph)}
 /* 魔龍 AI：固定在祭壇中央，輪流施放六種招式；血量低於 35% 進入狂暴，出招更快 */
-function wbAI(E,dt){E.hurtT=Math.max(0,E.hurtT-dt);E.face=pl.x<E.x?-1:1;const d=Math.hypot(pl.x-E.x,pl.y-E.y),stg=wbStage(E);if(E.stg===undefined)E.stg=stg;else if(stg>E.stg){E.stg=stg;wbRage(E,stg)}const rage=stg>=1;
+function wbAI(E,dt){if(E.mk)return mwbAI(E,dt);E.hurtT=Math.max(0,E.hurtT-dt);E.face=pl.x<E.x?-1:1;const d=Math.hypot(pl.x-E.x,pl.y-E.y),stg=wbStage(E);if(E.stg===undefined)E.stg=stg;else if(stg>E.stg){E.stg=stg;wbRage(E,stg)}const rage=stg>=1;
   if(E.st!=='idle'){E.at+=dt;if(E.at>=WB_ATK[E.st][1]){E.st='idle';E.at=0}return}
   if(d>520)return;E.cd-=dt;if(E.cd>0)return;
   const pool=(d<170?['claw','claw','roar','spike','vortex']:['breath','summon','spike','vortex','roar','breath']).concat(stg>=1?['sweep','nova','donut']:[],stg>=2?['mark','sweep','mark']:[],stg>=3?['judge','nova','donut']:[]);
@@ -48,7 +48,7 @@ function wbCast(E,k,rage){if(WBZ_ATK[k]){wbZoneCast(E,k);return}const nm=WB_ATK[
   else if(k==='vortex'){sgPull(E.x,E.y,2.4,rage?105:85,'#a040ff',{dmg:D(.5),img:'vortex'});sgLater(2.2,()=>tele(E.x,E.y,120,.5,D(1.2),null,'#a040ff'))}
   else if(k==='spike'){const o=Math.random()*PI;for(let r=0;r<(rage?8:6);r++)for(let j=1;j<=6;j++){const a=o+r*PI*2/(rage?8:6);sgLater(j*.11,()=>tele(E.x+Math.cos(a)*j*52,E.y+Math.sin(a)*j*36,30,.6,D(.8),null,'#d090ff'))}}}
 /* 繪製魔龍（面向玩家左右翻轉）與祭壇地面 */
-function drawWB(s){const X=Math.round(s.x)-camX,Y=Math.round(s.y)-camY,key=s.st==='idle'?(s.hurtT>0?'hurt':'idle'):s.st==='spike'||s.st==='vortex'?'roar':s.st,im=WBIMG[key];if(!im||!im.complete||!im.width)return;
+function drawWB(s){if(s.mk)return drawMWB(s);const X=Math.round(s.x)-camX,Y=Math.round(s.y)-camY,key=s.st==='idle'?(s.hurtT>0?'hurt':'idle'):s.st==='spike'||s.st==='vortex'?'roar':s.st,im=WBIMG[key];if(!im||!im.complete||!im.width)return;
   const dur=s.st==='idle'?.9:s.st==='death'?3:WB_ATK[s.st][1],fr=s.st==='idle'?Math.floor(time*4.5)%4:Math.min(3,Math.floor(s.at/dur*4));const w=WB_FW*WB_SC,h=WB_FH*WB_SC;
   ctx.save();ctx.globalAlpha=s.st==='death'?Math.max(0,1-(s.at-2.2)):1;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X,Y,w*.36,22,0,0,7);ctx.fill();ctx.translate(X,Y);if(s.face<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;
   if(s.hurtT>0)ctx.filter='brightness(1.6)';ctx.drawImage(im,fr*WB_FW,0,WB_FW,WB_FH,-w/2,-h+8,w,h);ctx.restore();
@@ -60,17 +60,17 @@ function drawWBArena(){if(scene!=='village')return;const X=WBX()-camX,Y=WBY()-ca
 function wbHud(ph){const el=document.getElementById('wbHud');if(!el)return;let html='';const S=WBS;
   if(ph==='sched'&&S.start-Date.now()<=6e5)html=`<div class="wbn">🐉 <span class="wbsep">世界王 </span><b>${wbFmtT(S.start)}</b> 降臨<span class="wbsep">・倒數</span> <small>${wbCountdown(S.start-Date.now())}</small></div>`;
   else if(ph==='live'){if(scene!=='village')html=`<div class="wbn hot">🐉 世界王討伐中！回到村莊東北的龍之祭壇參戰</div>`;else{const R=wbRanks(),me=R.findIndex(e=>e.k===NET.me),hp=wbHpNow(),mx=S.max||1;
-    html=`<div class="wbbar"><img class="wbi" src="img/wb/icon.webp" alt=""><div class="wbm"><div class="wbt"><b>深淵魔龍・尼德拉斯</b><span>${Math.ceil(hp).toLocaleString()} / ${mx.toLocaleString()}</span><em>⏱ ${wbClock((S.start+(S.dur||9e5)-Date.now())/1000)}</em></div>${wbStanceChip()}<div class="wbg"><i style="width:${(hp/mx*100).toFixed(2)}%"></i></div>
+    html=`<div class="wbbar"><img class="wbi" src="${wbIco()}" alt=""><div class="wbm"><div class="wbt"><b>${wbNm()}</b><span>${Math.ceil(hp).toLocaleString()} / ${mx.toLocaleString()}</span><em>⏱ ${wbClock((S.start+(S.dur||9e5)-Date.now())/1000)}</em></div>${wbStanceChip()}<div class="wbg"><i style="width:${(hp/mx*100).toFixed(2)}%"></i></div>
       <div class="wbr">${R.slice(0,3).map((e,i)=>`<span>${['🥇','🥈','🥉'][i]} ${escH(e.n)} ${Math.round(e.d).toLocaleString()}</span>`).join('')}<span class="me">你：${me>=0?`第 ${me+1} 名・${Math.round(R[me].d).toLocaleString()}`:'尚未造成傷害'}</span></div></div></div>`}}
   if(menuOpen||!document.getElementById('wbRes').hidden)html='';if(el._h!==html){el._h=html;el.innerHTML=html;el.hidden=!html}}
-function wbAnnounceLive(){logLoot('🐉 世界王「深淵魔龍・尼德拉斯」降臨了！到村莊東北的龍之祭壇一起討伐！');sfx('judge');if(scene==='village')SIGBAN={t:0,txt:'世界王降臨',col:'#c070ff'}}
+function wbAnnounceLive(){const M=wbMini();logLoot(`${M?'👾 小':'🐉 '}世界王「${wbNm()}」降臨了！到村莊東北的龍之祭壇一起討伐！`);sfx('judge');if(scene==='village')SIGBAN={t:0,txt:(M?'小':'')+'世界王降臨',col:M?M.col:'#c070ff'}}
 /* 結算獎勵（每個活動只領一次；依傷害排名） */
 function wbClaim(ph){const S=WBS,R=wbRanks(),me=R.findIndex(e=>e.k===NET.me);STA.wbClaim=STA.wbClaim||{};if(!S||STA.wbClaim[S.id]||me<0)return;STA.wbClaim[S.id]=1;const rk=me+1,got=[];let g=0;STA.scr=STA.scr||{s:0,l:0};
-  const RW=wbRwCfg(),add=x=>{g+=x.g||0;if(x.s){STA.scr.s=(STA.scr.s||0)+x.s;got.push('祝福卷軸（小）×'+x.s)}if(x.l){STA.scr.l=(STA.scr.l||0)+x.l;got.push('祝福卷軸（大）×'+x.l)}for(let i=0;i<(x.mat||0);i++){const M=[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]][Math.random()*4|0];pl.mats[M]=(pl.mats[M]||0)+1;got.push(matN(M)+' ×1')}if(x.egg){const c=1+Math.random()*4|0;PST().eggs[c]=(PST().eggs[c]||0)+x.egg;got.push('🥚 '+EGG_DEF[c].n+' ×'+x.egg)}};
-  if(ph==='dead'){add(RW.join);if(rk<=10)add(RW.t10);if(rk<=3)add(RW.t3);if(rk===1){add(RW.t1);STA.wbMvp=(STA.wbMvp||0)+1}STA.wbKill=(STA.wbKill||0)+1}
+  const RW=wbCurRw(),add=x=>{g+=x.g||0;if(x.s){STA.scr.s=(STA.scr.s||0)+x.s;got.push('祝福卷軸（小）×'+x.s)}if(x.l){STA.scr.l=(STA.scr.l||0)+x.l;got.push('祝福卷軸（大）×'+x.l)}for(let i=0;i<(x.mat||0);i++){const M=[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]][Math.random()*4|0];pl.mats[M]=(pl.mats[M]||0)+1;got.push(matN(M)+' ×1')}if(x.egg){const c=1+Math.random()*4|0;PST().eggs[c]=(PST().eggs[c]||0)+x.egg;got.push('🥚 '+EGG_DEF[c].n+' ×'+x.egg)}};
+  if(ph==='dead'){add(RW.join);if(rk<=10)add(RW.t10);if(rk<=3)add(RW.t3);if(rk===1){add(RW.t1);if(!S.mk)STA.wbMvp=(STA.wbMvp||0)+1}if(S.mk)STA.mwbKill=(STA.mwbKill||0)+1;else STA.wbKill=(STA.wbKill||0)+1}
   else add(RW.fail);
   STA.wbJoin=(STA.wbJoin||0)+1;pl.gold+=g;STA.goldTotal=(STA.goldTotal||0)+g;got.unshift(g.toLocaleString()+' G');cloudSave();wbShowResult(ph,R,rk,got)}
-function wbShowResult(ph,R,rk,got){const el=document.getElementById('wbRes');el.innerHTML=`<div class="dbox wbbox"><img class="wbban" src="img/wb/banner.webp" alt=""><h3>${ph==='dead'?'討伐成功！':'魔龍飛走了……'}</h3><p>${ph==='dead'?`深淵魔龍・尼德拉斯 被擊倒了${WBS.killer?`（最後一擊：${escH(WBS.killer)}）`:''}`:'時間內沒能擊倒魔龍，下次再一起挑戰！'}</p>
+function wbShowResult(ph,R,rk,got){const el=document.getElementById('wbRes');el.innerHTML=`<div class="dbox wbbox">${wbMini()?`<img class="wbban mini" src="${wbIco()}" alt="">`:'<img class="wbban" src="img/wb/banner.webp" alt="">'}<h3>${ph==='dead'?'討伐成功！':wbNm()+' 離開了……'}</h3><p>${ph==='dead'?`${wbNm()} 被擊倒了${WBS.killer?`（最後一擊：${escH(WBS.killer)}）`:''}`:'時間內沒能擊倒，下次再一起挑戰！'}</p>
   <ol class="wbrk">${R.slice(0,8).map((e,i)=>`<li class="${e.k===NET.me?'me':''}"><b>${i+1}</b><span>${escH(e.n)}</span><em>${Math.round(e.d).toLocaleString()}</em></li>`).join('')}</ol><p class="wbgot">你是第 <b>${rk}</b> 名，獲得：${got.join('、')}</p><div class="dbt"><button type="button" class="pri" id="wbOk">太好了</button></div></div>`;el.hidden=false;sfx('level');document.getElementById('wbOk').onclick=()=>{el.hidden=true}}
 /* 管理員：在阿瓈的「世界王」分頁設定開始時間（會發出公告） */
 let wbDraft=null,wbAdmMsg='';
@@ -96,15 +96,15 @@ const wbCountdown=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=s/86400|0,h=s%86
 let wbNoticeId=null,wbRemind={},wbDlgT=null;
 function wbNotice(ph){const S=WBS;if(!S||(ph!=='sched'&&ph!=='live'))return;const left=S.start-Date.now();
   const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(wbNoticeId!==S.id+ph&&!menuOpen&&!talk&&!vis('gate')&&!vis('tut')&&!vis('evNote')&&evShown&&!vis('death')&&!vis('exitDlg')&&!vis('wbRes')){wbNoticeId=S.id+ph;wbShowNotice()}
-  if(ph==='sched')for(const[k,t,msg]of[['10',6e5,'10 分鐘'],['1',6e4,'1 分鐘']])if(left<=t&&left>t-5e3&&!wbRemind[S.id+k]){wbRemind[S.id+k]=1;showAnn('世界王即將降臨',`深淵魔龍・尼德拉斯 再 ${msg}就要出現在龍之祭壇！快到村莊東北集合`);logLoot(`🐉 世界王再 ${msg}降臨！`);sfx('judge')}}
+  if(ph==='sched')for(const[k,t,msg]of[['10',6e5,'10 分鐘'],['1',6e4,'1 分鐘']])if(left<=t&&left>t-5e3&&!wbRemind[S.id+k]){wbRemind[S.id+k]=1;showAnn((wbMini()?'小':'')+'世界王即將降臨',`${wbNm()} 再 ${msg}就要出現在龍之祭壇！快到村莊東北集合`);logLoot(`${wbMini()?'👾 小':'🐉 '}世界王「${wbNm()}」再 ${msg}降臨！`);sfx('judge')}}
 function wbShowNotice(){const S=WBS,el=document.getElementById('wbNote')||Object.assign(document.createElement('div'),{id:'wbNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
   const draw=()=>{const ph=wbPhase();if(ph!=='sched'&&ph!=='live'){close();return}const live=ph==='live';
     el.querySelector('.wbcd').innerHTML=live?`⚔ 討伐進行中・剩餘 <b>${wbCountdown(S.start+(S.dur||9e5)-Date.now())}</b>`:`距離降臨還有 <b>${wbCountdown(S.start-Date.now())}</b>`};
   const close=()=>{el.hidden=true;clearInterval(wbDlgT)};
   const live=wbPhase()==='live';
-  el.innerHTML=`<div class="wbnb"><img src="img/wb/art.webp" alt=""><div class="wbnt"><small>WORLD BOSS・世界王${live?'討伐中':'預告'}</small><h3>深淵魔龍・尼德拉斯</h3>
+  el.innerHTML=`<div class="wbnb${wbMini()?' mini':''}"><img src="${wbMini()?wbIco(1):'img/wb/art.webp'}" alt=""><div class="wbnt"><small>${wbMini()?'MINI BOSS・小世界王':'WORLD BOSS・世界王'}${live?'討伐中':'預告'}</small><h3>${wbNm()}</h3>
     <p>${live?'已經降臨在村莊東北的「龍之祭壇」！':'將於 <b>'+wbFmtT(S.start)+'</b>（台灣時間）降臨在村莊東北的「龍之祭壇」'}<br>討伐時間 ${Math.round((S.dur||9e5)/6e4)} 分鐘，全服玩家一起攻擊、共用血量</p>
-    <div class="wbcd"></div><p class="rw">🏆 參加 ${wbRwTxt(null,'join')}・前 10 名再加 ${wbRwTxt(null,'t10')}・前 3 名再加 ${wbRwTxt(null,'t3')}・第 1 名再加 ${wbRwTxt(null,'t1')}</p>
+    <div class="wbcd"></div><p class="rw">🏆 參加 ${wbRwTxt(wbCurRw(),'join')}・前 10 名再加 ${wbRwTxt(wbCurRw(),'t10')}・前 3 名再加 ${wbRwTxt(wbCurRw(),'t3')}・第 1 名再加 ${wbRwTxt(wbCurRw(),'t1')}</p>
     <div class="dbt"><button type="button" class="pri" id="wbnOk">${live?'⚔ 前往龍之祭壇':'知道了'}</button></div></div></div>`;
   el.hidden=false;draw();clearInterval(wbDlgT);wbDlgT=setInterval(draw,1000);
   el.querySelector('#wbnOk').onclick=()=>{close();if(wbPhase()==='live'&&scene==='village')say('沿著小地圖前往東北的「龍之祭壇」！')};el.onclick=e=>{if(e.target===el)close()}}
@@ -116,7 +116,7 @@ function wbShowNotice(){const S=WBS,el=document.getElementById('wbNote')||Object
 const WBZ=[],WBZ_ATK={sweep:['龍尾橫掃','#ff5a5a'],nova:['深淵新星・遠離！','#c070ff'],donut:['虛空潮汐・靠近！','#7a60ff'],mark:['點名追擊','#ff8040'],judge:['深淵審判','#ff3a6a']};
 const WBR=()=>({cx:WBX(),cy:WBY()});
 function wbStage(E){const r=E.hp/(E.max||1);return r<.2?3:r<.5?2:r<.7?1:0}
-function wbStance(){if(!WBS||!WBE||!WBS.start)return null;const t=(Date.now()-WBS.start)/1000;if(t<0)return null;
+function wbStance(){if(!WBS||!WBE||!WBS.start||WBS.mk)return null;const t=(Date.now()-WBS.start)/1000;if(t<0)return null;
   if((WBE.stg||0)>=3)return Math.floor(t/8)%2?'mag':'phys';const seg=t%24;return seg>=10&&seg<18?(Math.floor(t/24)%2?'mag':'phys'):null}
 function wbStanceChip(){const st=wbStance(),g=WBE?WBE.stg||0:0;return `<div class="wbx">${g?`<span class="wbrg">🔥 狂暴 ${'ⅠⅡⅢ'[g-1]}</span>`:''}${st?`<span class="wbsh ${st}">${st==='phys'?'🛡 物理無效：改用技能、魔法隊友':'🔮 魔法無效：改用普通攻擊'}</span>`:''}</div>`}
 let wbStLast=null;

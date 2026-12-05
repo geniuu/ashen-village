@@ -85,7 +85,7 @@ function drawFX(){ctx.save();ctx.globalCompositeOperation='lighter';
       ctx.globalAlpha=fade*.22;ctx.fillStyle=f.col;ctx.beginPath();ctx.moveTo(X,Y);ctx.arc(X,Y,R,f.b-.9,f.b+.9);ctx.closePath();ctx.fill()}
     else if(f.k==='slash'){const a0=p*PI*2.4;for(let j=0;j<2;j++){ctx.globalAlpha=fade*(j?.4:.95);ctx.strokeStyle=j?f.col:'#ffffff';ctx.lineWidth=j?5:2;ctx.beginPath();ctx.ellipse(X,Y-8,f.r,f.r*.5,0,a0,a0+PI*1.1);ctx.stroke()}}
     else if(f.k==='stars'){const o=f.o;if(!o||o.hp<=0)continue;const SX=Math.round(o.x)-camX,SY=Math.round(o.y)-camY-(o.kind==='boss'?70:38);for(let j=0;j<3;j++){const an=time*5+j*2.1,sx=SX+Math.cos(an)*10,sy=SY+Math.sin(an)*3;ctx.globalAlpha=Math.min(1,(f.dur-f.t)*2);ctx.fillStyle='#ffe070';ctx.fillRect(Math.round(sx)-1,Math.round(sy),3,1);ctx.fillRect(Math.round(sx),Math.round(sy)-1,1,3)}}}
-  ctx.restore();drawJud();drawSigBanner()}
+  ctx.restore();drawMFX();drawJud();drawSigBanner()}
 
 /* --- 管理員大聲公（介面已併入服務員阿瓈的「大聲公」分頁，只有管理員看得到） --- */
 const ADMIN_ACC='andy80104s';let megaMsg='',megaDraft='';

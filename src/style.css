@@ -706,3 +706,9 @@ body{position:fixed;inset:0;width:100%}
 .wbrwt{display:grid;gap:4px;margin:6px 0}.wbrwt>div{display:grid;grid-template-columns:104px repeat(5,1fr);gap:4px;align-items:center}.wbrwt .h b{font-size:11.5px;color:#d8c8e8;text-align:center}.wbrwt span{font-size:12.5px;color:#ffd0f0;font-weight:700}
 .wbrwt input{width:100%;min-width:0;box-sizing:border-box;padding:4px 5px;border-radius:7px;border:1px solid rgba(255,220,255,.3);background:rgba(10,6,20,.6);color:#fff;font-size:16px}
 @media (max-width:620px){.wbrwt>div{grid-template-columns:78px repeat(5,1fr)}.wbrwt span{font-size:11px}}
+/* v10.3 小世界王 */
+.mwrow{display:flex;gap:4px;flex-wrap:wrap}.mwrow img{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,220,255,.2)}
+.evb.mwb{background:rgba(255,140,60,.25);color:#ffd8b0;border:1px solid #ff9a50}
+#wbNote .wbnb.mini img{height:170px;object-fit:contain;object-position:50% 60%;width:100%;background:radial-gradient(circle at 50% 60%,rgba(255,150,80,.35),transparent 70%)}
+.wbban.mini{width:120px!important;height:120px;object-fit:contain;margin:0 auto;display:block}
+#evNote .evx.mwbx{background:rgba(255,140,60,.18);border-color:rgba(255,160,90,.5)}

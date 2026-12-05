@@ -1890,7 +1890,7 @@ function drawFX(){ctx.save();ctx.globalCompositeOperation='lighter';
       ctx.globalAlpha=fade*.22;ctx.fillStyle=f.col;ctx.beginPath();ctx.moveTo(X,Y);ctx.arc(X,Y,R,f.b-.9,f.b+.9);ctx.closePath();ctx.fill()}
     else if(f.k==='slash'){const a0=p*PI*2.4;for(let j=0;j<2;j++){ctx.globalAlpha=fade*(j?.4:.95);ctx.strokeStyle=j?f.col:'#ffffff';ctx.lineWidth=j?5:2;ctx.beginPath();ctx.ellipse(X,Y-8,f.r,f.r*.5,0,a0,a0+PI*1.1);ctx.stroke()}}
     else if(f.k==='stars'){const o=f.o;if(!o||o.hp<=0)continue;const SX=Math.round(o.x)-camX,SY=Math.round(o.y)-camY-(o.kind==='boss'?70:38);for(let j=0;j<3;j++){const an=time*5+j*2.1,sx=SX+Math.cos(an)*10,sy=SY+Math.sin(an)*3;ctx.globalAlpha=Math.min(1,(f.dur-f.t)*2);ctx.fillStyle='#ffe070';ctx.fillRect(Math.round(sx)-1,Math.round(sy),3,1);ctx.fillRect(Math.round(sx),Math.round(sy)-1,1,3)}}}
-  ctx.restore();drawJud();drawSigBanner()}
+  ctx.restore();drawMFX();drawJud();drawSigBanner()}
 
 /* --- 管理員大聲公（介面已併入服務員阿瓈的「大聲公」分頁，只有管理員看得到） --- */
 const ADMIN_ACC='andy80104s';let megaMsg='',megaDraft='';
@@ -2674,7 +2674,7 @@ const wbHpNow=()=>Math.max(0,((WBS&&WBS.hp)||0)-wbPend);
 const wbFmtT=ms=>{const d=new Date(ms+8*3600e3);return `${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`};
 const wbClock=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 /* 生成／移除場上的魔龍（它是 slimes 裡 kind='wboss' 的特殊魔物，攻擊、鎖定、傷害數字都沿用原本系統） */
-function wbSpawn(){WBZ.length=0;WBE={kind:'wboss',x:WBX(),y:WBY(),hp:wbHpNow()||1,max:WBS.max||1,ghost:1,dmg:40,rad:70,z:0,kx:0,ky:0,st:'idle',at:0,cd:3,face:-1,fr:0,hurtT:0,active:true,aggro:true,name:'深淵魔龍・尼德拉斯'};WBE.lastHp=WBE.hp;if(!slimes.includes(WBE))slimes.push(WBE)}
+function wbSpawn(){WBZ.length=0;WBE={kind:'wboss',x:WBX(),y:WBY(),hp:wbHpNow()||1,max:WBS.max||1,ghost:1,dmg:40,rad:WBS.mk?52:70,z:0,kx:0,ky:0,st:'idle',at:0,cd:3,face:-1,fr:0,hurtT:0,active:true,aggro:true,name:wbNm(),mk:WBS.mk||null,wid:WBS.id};WBE.lastHp=WBE.hp;if(!slimes.includes(WBE))slimes.push(WBE)}
 function wbRemove(){if(WBE){const i=slimes.indexOf(WBE);if(i>=0)slimes.splice(i,1)}WBE=null;SIGE.length=0}
 /* 伺服器同步：累積的傷害定時送出 */
 function wbFlush(){if(wbPend<1||!NET.kvTx)return;const d=Math.round(wbPend);wbPend-=d;STA.wbDmg=(STA.wbDmg||0)+d;
@@ -2683,7 +2683,7 @@ function wbFlush(){if(wbPend<1||!NET.kvTx)return;const d=Math.round(wbPend);wbPe
 /* 每一格呼叫：狀態轉換、魔龍 AI、傷害統計 */
 function wbTick(dt){if(!ONLINE||!NET.me)return;if(!wbUn&&NET.kvOn)wbUn=NET.kvOn('wboss',v=>{WBS=v});const ph=wbPhase(),id=WBS&&WBS.id;
   if(ph==='live'){if(wbSeen!==id){wbSeen=id;wbAnnounceLive()}
-    if(scene==='village'){if(!WBE)wbSpawn();else if(!slimes.includes(WBE))slimes.push(WBE)}else if(WBE)wbRemove()}
+    if(scene==='village'){if(WBE&&WBE.wid!==id)wbRemove();if(!WBE)wbSpawn();else if(!slimes.includes(WBE))slimes.push(WBE)}else if(WBE)wbRemove()}
   else if(WBE&&ph!=='dead')wbRemove();
   if(WBE&&ph==='live')wbZoneTick(dt);
   if(WBE){const E=WBE;const delta=E.lastHp-E.hp;if(delta>0){wbPend+=delta;E.hurtT=.12}E.max=WBS.max||E.max;E.hp=Math.max(1,wbHpNow());E.lastHp=E.hp;E.x=WBX();E.y=WBY();E.kx=E.ky=0;E.stun=0;E.wet=0;
@@ -2692,7 +2692,7 @@ function wbTick(dt){if(!ONLINE||!NET.me)return;if(!wbUn&&NET.kvOn)wbUn=NET.kvOn(
   if((ph==='dead'||ph==='fail')&&id&&wbEndShown!==id&&WBS){wbEndShown=id;wbClaim(ph)}
   wbNotice(ph);wbHud(ph)}
 /* 魔龍 AI：固定在祭壇中央，輪流施放六種招式；血量低於 35% 進入狂暴，出招更快 */
-function wbAI(E,dt){E.hurtT=Math.max(0,E.hurtT-dt);E.face=pl.x<E.x?-1:1;const d=Math.hypot(pl.x-E.x,pl.y-E.y),stg=wbStage(E);if(E.stg===undefined)E.stg=stg;else if(stg>E.stg){E.stg=stg;wbRage(E,stg)}const rage=stg>=1;
+function wbAI(E,dt){if(E.mk)return mwbAI(E,dt);E.hurtT=Math.max(0,E.hurtT-dt);E.face=pl.x<E.x?-1:1;const d=Math.hypot(pl.x-E.x,pl.y-E.y),stg=wbStage(E);if(E.stg===undefined)E.stg=stg;else if(stg>E.stg){E.stg=stg;wbRage(E,stg)}const rage=stg>=1;
   if(E.st!=='idle'){E.at+=dt;if(E.at>=WB_ATK[E.st][1]){E.st='idle';E.at=0}return}
   if(d>520)return;E.cd-=dt;if(E.cd>0)return;
   const pool=(d<170?['claw','claw','roar','spike','vortex']:['breath','summon','spike','vortex','roar','breath']).concat(stg>=1?['sweep','nova','donut']:[],stg>=2?['mark','sweep','mark']:[],stg>=3?['judge','nova','donut']:[]);
@@ -2707,7 +2707,7 @@ function wbCast(E,k,rage){if(WBZ_ATK[k]){wbZoneCast(E,k);return}const nm=WB_ATK[
   else if(k==='vortex'){sgPull(E.x,E.y,2.4,rage?105:85,'#a040ff',{dmg:D(.5),img:'vortex'});sgLater(2.2,()=>tele(E.x,E.y,120,.5,D(1.2),null,'#a040ff'))}
   else if(k==='spike'){const o=Math.random()*PI;for(let r=0;r<(rage?8:6);r++)for(let j=1;j<=6;j++){const a=o+r*PI*2/(rage?8:6);sgLater(j*.11,()=>tele(E.x+Math.cos(a)*j*52,E.y+Math.sin(a)*j*36,30,.6,D(.8),null,'#d090ff'))}}}
 /* 繪製魔龍（面向玩家左右翻轉）與祭壇地面 */
-function drawWB(s){const X=Math.round(s.x)-camX,Y=Math.round(s.y)-camY,key=s.st==='idle'?(s.hurtT>0?'hurt':'idle'):s.st==='spike'||s.st==='vortex'?'roar':s.st,im=WBIMG[key];if(!im||!im.complete||!im.width)return;
+function drawWB(s){if(s.mk)return drawMWB(s);const X=Math.round(s.x)-camX,Y=Math.round(s.y)-camY,key=s.st==='idle'?(s.hurtT>0?'hurt':'idle'):s.st==='spike'||s.st==='vortex'?'roar':s.st,im=WBIMG[key];if(!im||!im.complete||!im.width)return;
   const dur=s.st==='idle'?.9:s.st==='death'?3:WB_ATK[s.st][1],fr=s.st==='idle'?Math.floor(time*4.5)%4:Math.min(3,Math.floor(s.at/dur*4));const w=WB_FW*WB_SC,h=WB_FH*WB_SC;
   ctx.save();ctx.globalAlpha=s.st==='death'?Math.max(0,1-(s.at-2.2)):1;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X,Y,w*.36,22,0,0,7);ctx.fill();ctx.translate(X,Y);if(s.face<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;
   if(s.hurtT>0)ctx.filter='brightness(1.6)';ctx.drawImage(im,fr*WB_FW,0,WB_FW,WB_FH,-w/2,-h+8,w,h);ctx.restore();
@@ -2719,17 +2719,17 @@ function drawWBArena(){if(scene!=='village')return;const X=WBX()-camX,Y=WBY()-ca
 function wbHud(ph){const el=document.getElementById('wbHud');if(!el)return;let html='';const S=WBS;
   if(ph==='sched'&&S.start-Date.now()<=6e5)html=`<div class="wbn">🐉 <span class="wbsep">世界王 </span><b>${wbFmtT(S.start)}</b> 降臨<span class="wbsep">・倒數</span> <small>${wbCountdown(S.start-Date.now())}</small></div>`;
   else if(ph==='live'){if(scene!=='village')html=`<div class="wbn hot">🐉 世界王討伐中！回到村莊東北的龍之祭壇參戰</div>`;else{const R=wbRanks(),me=R.findIndex(e=>e.k===NET.me),hp=wbHpNow(),mx=S.max||1;
-    html=`<div class="wbbar"><img class="wbi" src="img/wb/icon.webp" alt=""><div class="wbm"><div class="wbt"><b>深淵魔龍・尼德拉斯</b><span>${Math.ceil(hp).toLocaleString()} / ${mx.toLocaleString()}</span><em>⏱ ${wbClock((S.start+(S.dur||9e5)-Date.now())/1000)}</em></div>${wbStanceChip()}<div class="wbg"><i style="width:${(hp/mx*100).toFixed(2)}%"></i></div>
+    html=`<div class="wbbar"><img class="wbi" src="${wbIco()}" alt=""><div class="wbm"><div class="wbt"><b>${wbNm()}</b><span>${Math.ceil(hp).toLocaleString()} / ${mx.toLocaleString()}</span><em>⏱ ${wbClock((S.start+(S.dur||9e5)-Date.now())/1000)}</em></div>${wbStanceChip()}<div class="wbg"><i style="width:${(hp/mx*100).toFixed(2)}%"></i></div>
       <div class="wbr">${R.slice(0,3).map((e,i)=>`<span>${['🥇','🥈','🥉'][i]} ${escH(e.n)} ${Math.round(e.d).toLocaleString()}</span>`).join('')}<span class="me">你：${me>=0?`第 ${me+1} 名・${Math.round(R[me].d).toLocaleString()}`:'尚未造成傷害'}</span></div></div></div>`}}
   if(menuOpen||!document.getElementById('wbRes').hidden)html='';if(el._h!==html){el._h=html;el.innerHTML=html;el.hidden=!html}}
-function wbAnnounceLive(){logLoot('🐉 世界王「深淵魔龍・尼德拉斯」降臨了！到村莊東北的龍之祭壇一起討伐！');sfx('judge');if(scene==='village')SIGBAN={t:0,txt:'世界王降臨',col:'#c070ff'}}
+function wbAnnounceLive(){const M=wbMini();logLoot(`${M?'👾 小':'🐉 '}世界王「${wbNm()}」降臨了！到村莊東北的龍之祭壇一起討伐！`);sfx('judge');if(scene==='village')SIGBAN={t:0,txt:(M?'小':'')+'世界王降臨',col:M?M.col:'#c070ff'}}
 /* 結算獎勵（每個活動只領一次；依傷害排名） */
 function wbClaim(ph){const S=WBS,R=wbRanks(),me=R.findIndex(e=>e.k===NET.me);STA.wbClaim=STA.wbClaim||{};if(!S||STA.wbClaim[S.id]||me<0)return;STA.wbClaim[S.id]=1;const rk=me+1,got=[];let g=0;STA.scr=STA.scr||{s:0,l:0};
-  const RW=wbRwCfg(),add=x=>{g+=x.g||0;if(x.s){STA.scr.s=(STA.scr.s||0)+x.s;got.push('祝福卷軸（小）×'+x.s)}if(x.l){STA.scr.l=(STA.scr.l||0)+x.l;got.push('祝福卷軸（大）×'+x.l)}for(let i=0;i<(x.mat||0);i++){const M=[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]][Math.random()*4|0];pl.mats[M]=(pl.mats[M]||0)+1;got.push(matN(M)+' ×1')}if(x.egg){const c=1+Math.random()*4|0;PST().eggs[c]=(PST().eggs[c]||0)+x.egg;got.push('🥚 '+EGG_DEF[c].n+' ×'+x.egg)}};
-  if(ph==='dead'){add(RW.join);if(rk<=10)add(RW.t10);if(rk<=3)add(RW.t3);if(rk===1){add(RW.t1);STA.wbMvp=(STA.wbMvp||0)+1}STA.wbKill=(STA.wbKill||0)+1}
+  const RW=wbCurRw(),add=x=>{g+=x.g||0;if(x.s){STA.scr.s=(STA.scr.s||0)+x.s;got.push('祝福卷軸（小）×'+x.s)}if(x.l){STA.scr.l=(STA.scr.l||0)+x.l;got.push('祝福卷軸（大）×'+x.l)}for(let i=0;i<(x.mat||0);i++){const M=[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]][Math.random()*4|0];pl.mats[M]=(pl.mats[M]||0)+1;got.push(matN(M)+' ×1')}if(x.egg){const c=1+Math.random()*4|0;PST().eggs[c]=(PST().eggs[c]||0)+x.egg;got.push('🥚 '+EGG_DEF[c].n+' ×'+x.egg)}};
+  if(ph==='dead'){add(RW.join);if(rk<=10)add(RW.t10);if(rk<=3)add(RW.t3);if(rk===1){add(RW.t1);if(!S.mk)STA.wbMvp=(STA.wbMvp||0)+1}if(S.mk)STA.mwbKill=(STA.mwbKill||0)+1;else STA.wbKill=(STA.wbKill||0)+1}
   else add(RW.fail);
   STA.wbJoin=(STA.wbJoin||0)+1;pl.gold+=g;STA.goldTotal=(STA.goldTotal||0)+g;got.unshift(g.toLocaleString()+' G');cloudSave();wbShowResult(ph,R,rk,got)}
-function wbShowResult(ph,R,rk,got){const el=document.getElementById('wbRes');el.innerHTML=`<div class="dbox wbbox"><img class="wbban" src="img/wb/banner.webp" alt=""><h3>${ph==='dead'?'討伐成功！':'魔龍飛走了……'}</h3><p>${ph==='dead'?`深淵魔龍・尼德拉斯 被擊倒了${WBS.killer?`（最後一擊：${escH(WBS.killer)}）`:''}`:'時間內沒能擊倒魔龍，下次再一起挑戰！'}</p>
+function wbShowResult(ph,R,rk,got){const el=document.getElementById('wbRes');el.innerHTML=`<div class="dbox wbbox">${wbMini()?`<img class="wbban mini" src="${wbIco()}" alt="">`:'<img class="wbban" src="img/wb/banner.webp" alt="">'}<h3>${ph==='dead'?'討伐成功！':wbNm()+' 離開了……'}</h3><p>${ph==='dead'?`${wbNm()} 被擊倒了${WBS.killer?`（最後一擊：${escH(WBS.killer)}）`:''}`:'時間內沒能擊倒，下次再一起挑戰！'}</p>
   <ol class="wbrk">${R.slice(0,8).map((e,i)=>`<li class="${e.k===NET.me?'me':''}"><b>${i+1}</b><span>${escH(e.n)}</span><em>${Math.round(e.d).toLocaleString()}</em></li>`).join('')}</ol><p class="wbgot">你是第 <b>${rk}</b> 名，獲得：${got.join('、')}</p><div class="dbt"><button type="button" class="pri" id="wbOk">太好了</button></div></div>`;el.hidden=false;sfx('level');document.getElementById('wbOk').onclick=()=>{el.hidden=true}}
 /* 管理員：在阿瓈的「世界王」分頁設定開始時間（會發出公告） */
 let wbDraft=null,wbAdmMsg='';
@@ -2755,15 +2755,15 @@ const wbCountdown=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=s/86400|0,h=s%86
 let wbNoticeId=null,wbRemind={},wbDlgT=null;
 function wbNotice(ph){const S=WBS;if(!S||(ph!=='sched'&&ph!=='live'))return;const left=S.start-Date.now();
   const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(wbNoticeId!==S.id+ph&&!menuOpen&&!talk&&!vis('gate')&&!vis('tut')&&!vis('evNote')&&evShown&&!vis('death')&&!vis('exitDlg')&&!vis('wbRes')){wbNoticeId=S.id+ph;wbShowNotice()}
-  if(ph==='sched')for(const[k,t,msg]of[['10',6e5,'10 分鐘'],['1',6e4,'1 分鐘']])if(left<=t&&left>t-5e3&&!wbRemind[S.id+k]){wbRemind[S.id+k]=1;showAnn('世界王即將降臨',`深淵魔龍・尼德拉斯 再 ${msg}就要出現在龍之祭壇！快到村莊東北集合`);logLoot(`🐉 世界王再 ${msg}降臨！`);sfx('judge')}}
+  if(ph==='sched')for(const[k,t,msg]of[['10',6e5,'10 分鐘'],['1',6e4,'1 分鐘']])if(left<=t&&left>t-5e3&&!wbRemind[S.id+k]){wbRemind[S.id+k]=1;showAnn((wbMini()?'小':'')+'世界王即將降臨',`${wbNm()} 再 ${msg}就要出現在龍之祭壇！快到村莊東北集合`);logLoot(`${wbMini()?'👾 小':'🐉 '}世界王「${wbNm()}」再 ${msg}降臨！`);sfx('judge')}}
 function wbShowNotice(){const S=WBS,el=document.getElementById('wbNote')||Object.assign(document.createElement('div'),{id:'wbNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
   const draw=()=>{const ph=wbPhase();if(ph!=='sched'&&ph!=='live'){close();return}const live=ph==='live';
     el.querySelector('.wbcd').innerHTML=live?`⚔ 討伐進行中・剩餘 <b>${wbCountdown(S.start+(S.dur||9e5)-Date.now())}</b>`:`距離降臨還有 <b>${wbCountdown(S.start-Date.now())}</b>`};
   const close=()=>{el.hidden=true;clearInterval(wbDlgT)};
   const live=wbPhase()==='live';
-  el.innerHTML=`<div class="wbnb"><img src="img/wb/art.webp" alt=""><div class="wbnt"><small>WORLD BOSS・世界王${live?'討伐中':'預告'}</small><h3>深淵魔龍・尼德拉斯</h3>
+  el.innerHTML=`<div class="wbnb${wbMini()?' mini':''}"><img src="${wbMini()?wbIco(1):'img/wb/art.webp'}" alt=""><div class="wbnt"><small>${wbMini()?'MINI BOSS・小世界王':'WORLD BOSS・世界王'}${live?'討伐中':'預告'}</small><h3>${wbNm()}</h3>
     <p>${live?'已經降臨在村莊東北的「龍之祭壇」！':'將於 <b>'+wbFmtT(S.start)+'</b>（台灣時間）降臨在村莊東北的「龍之祭壇」'}<br>討伐時間 ${Math.round((S.dur||9e5)/6e4)} 分鐘，全服玩家一起攻擊、共用血量</p>
-    <div class="wbcd"></div><p class="rw">🏆 參加 ${wbRwTxt(null,'join')}・前 10 名再加 ${wbRwTxt(null,'t10')}・前 3 名再加 ${wbRwTxt(null,'t3')}・第 1 名再加 ${wbRwTxt(null,'t1')}</p>
+    <div class="wbcd"></div><p class="rw">🏆 參加 ${wbRwTxt(wbCurRw(),'join')}・前 10 名再加 ${wbRwTxt(wbCurRw(),'t10')}・前 3 名再加 ${wbRwTxt(wbCurRw(),'t3')}・第 1 名再加 ${wbRwTxt(wbCurRw(),'t1')}</p>
     <div class="dbt"><button type="button" class="pri" id="wbnOk">${live?'⚔ 前往龍之祭壇':'知道了'}</button></div></div></div>`;
   el.hidden=false;draw();clearInterval(wbDlgT);wbDlgT=setInterval(draw,1000);
   el.querySelector('#wbnOk').onclick=()=>{close();if(wbPhase()==='live'&&scene==='village')say('沿著小地圖前往東北的「龍之祭壇」！')};el.onclick=e=>{if(e.target===el)close()}}
@@ -2775,7 +2775,7 @@ function wbShowNotice(){const S=WBS,el=document.getElementById('wbNote')||Object
 const WBZ=[],WBZ_ATK={sweep:['龍尾橫掃','#ff5a5a'],nova:['深淵新星・遠離！','#c070ff'],donut:['虛空潮汐・靠近！','#7a60ff'],mark:['點名追擊','#ff8040'],judge:['深淵審判','#ff3a6a']};
 const WBR=()=>({cx:WBX(),cy:WBY()});
 function wbStage(E){const r=E.hp/(E.max||1);return r<.2?3:r<.5?2:r<.7?1:0}
-function wbStance(){if(!WBS||!WBE||!WBS.start)return null;const t=(Date.now()-WBS.start)/1000;if(t<0)return null;
+function wbStance(){if(!WBS||!WBE||!WBS.start||WBS.mk)return null;const t=(Date.now()-WBS.start)/1000;if(t<0)return null;
   if((WBE.stg||0)>=3)return Math.floor(t/8)%2?'mag':'phys';const seg=t%24;return seg>=10&&seg<18?(Math.floor(t/24)%2?'mag':'phys'):null}
 function wbStanceChip(){const st=wbStance(),g=WBE?WBE.stg||0:0;return `<div class="wbx">${g?`<span class="wbrg">🔥 狂暴 ${'ⅠⅡⅢ'[g-1]}</span>`:''}${st?`<span class="wbsh ${st}">${st==='phys'?'🛡 物理無效：改用技能、魔法隊友':'🔮 魔法無效：改用普通攻擊'}</span>`:''}</div>`}
 let wbStLast=null;
@@ -2974,6 +2974,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v10.3','2026/12/05',['新增 8 隻「小世界王」：炎龍、巨型史萊姆王、獸人戰將、暗影狼王、骷髏騎士團長、古樹精、幽魂鬼火、岩石巨像，各有專屬招式與特效，血量 50% 以下狂暴','小世界王一樣在龍之祭壇出現，時段與獎勵由管理員在阿瓈設定，每週日程與登入公告也會顯示']],
  ['v10.2','2026/12/05',['世界王大改版：血量 70%／50%／20% 各進入一次狂暴（出招更快、傷害提高、解鎖新招）','世界王會輪流張開「物理無效」「魔法無效」護盾，要切換攻擊方式（普攻是物理、技能和法師治療隊友是魔法）','新增走位招式：龍尾橫掃半場、深淵新星（遠離）、虛空潮汐（靠近）、點名追擊、深淵審判（躲進綠圈）','世界王可以一天開打多場，獎勵可由管理員設定','排行榜新增「屠龍次數」']],
  ['v10.1','2026/12/05',['寵物改成跟在玩家和第一位隊友之間','寵物有自己的按鈕（右上「寵物」，快捷鍵 Y）','強化、打造詞條、購買等操作後，清單會停在原本的位置，不再跳回最上面','孵化中的蛋不再顯示在畫面上','今日挑戰改成從你已經打過的樓層中挑一層']],
  ['v10.0','2026/12/05',['新增寵物系統：魔王會掉寵物蛋（困難模式、無盡裂隙機率加倍），帶著蛋打怪就會孵化；14 種寵物（含 2 種稀有），每隻隨機一種被動，可升到 Lv 10、升到 5 星，星數越高外觀越華麗；在「隊伍 → 寵物」管理，其他玩家與等級排行榜也看得到你的寵物','1～9 層魔王出招間隔變長一點、傷害再 ×0.9','魔王房裡隊友會自由走位攻擊，不再被強制拉回玩家身邊','四大魔王新增招式（十字光柱、包圍圈、旋轉彈幕、追蹤落雷等）；阿智的兩個小孩變強，打中會把玩家擊退','英雄祝福新增「繳交全部非王素材」按鈕']],
@@ -3106,14 +3107,19 @@ function wbRwTxt(r,k){r=r||wbRwCfg();const x=r[k];return [x.g?(x.g>=10000&&x.g%1
 function rWbRw(r){return `<div class="wbrwt"><div class="h"><span></span>${WB_RW_C.map(c=>`<b>${c[1]}</b>`).join('')}</div>${Object.keys(WB_RW_DEF).map(k=>`<div><span>${WB_RW_N[k]}</span>${WB_RW_C.map(([c])=>`<input type="number" min="0" data-rw="${k}.${c}" value="${r[k][c]}">`).join('')}</div>`).join('')}</div><div class="svrow"><button class="pri" data-act="wsrw">儲存獎勵</button><button data-act="wsrwdef">恢復預設</button></div><p class="hint2">寵物蛋會依活動當天隨機一個章節。名次獎勵會疊加（第 1 名＝參加＋前10＋前3＋第1）。</p>`}
 let WBSCH=null,wbsUn=null,wbsDraft=null,wbsMsg='',wbAutoT=0;
 const wbTimes=C=>(C&&(C.times&&C.times.length?C.times:C.time?[C.time]:[])||[]).filter(t=>/^\d\d:\d\d$/.test(t)).sort();
-function wbSlotList(n=15){const C=WBSCH,TT=wbTimes(C);if(!C||!C.on||!(C.days||[]).length||!TT.length)return[];const b=new Date(Date.now()+8*3600e3),out=[];
+function wbSlotList(n=15){return slotsFor(WBSCH,n)}
+function slotsFor(C,n=15){const TT=wbTimes(C);if(!C||!C.on||!(C.days||[]).length||!TT.length)return[];const b=new Date(Date.now()+8*3600e3),out=[];
   for(let i=-1;i<n;i++)for(const tm of TT){const[hh,mm]=tm.split(':').map(Number),t=Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate()+i,hh,mm)-8*3600e3;if(C.days.includes(new Date(t+8*3600e3).getUTCDay()))out.push(t)}return out.sort((a,b)=>a-b)}
 function wbNextSlot(){const dur=(WBSCH&&WBSCH.dur||15)*60e3;return wbSlotList().find(t=>t+dur>Date.now())}
 const wbSchedTxt=C=>C&&C.on&&(C.days||[]).length?'每週'+[1,2,3,4,5,6,0].filter(d=>C.days.includes(d)).map(d=>WDN[d]).join('、')+' '+wbTimes(C).join('、'):'未設定';
 function wbAutoMake(st){const C=WBSCH,hp=Math.max(10000,Math.round(C.hp||3e6)),dur=Math.round(C.dur||15)*60e3;return{id:'S'+st,start:st,dur,hp,max:hp,st:'sched',by:'auto',auto:true}}
-function wbAuto(){if(!ONLINE||!NET.me||Date.now()<wbAutoT)return;wbAutoT=Date.now()+5000;const C=WBSCH;if(!C||!C.on)return;const st=wbNextSlot();if(!st)return;const id='S'+st,S=WBS,busy=c=>c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now();
+function wbAuto(){wbAutoT=Date.now()+5000;const C=WBSCH;if(!C||!C.on)return;const st=wbNextSlot();if(!st)return;const id='S'+st,S=WBS,busy=c=>c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now();
   if(S&&S.id===id||busy(S))return;
   NET.kvTx('wboss',cur=>{if(cur&&(cur.id===id||busy(cur)))return;return wbAutoMake(st)}).catch(()=>{})}
+/* 世界王與小世界王誰比較早就先排誰（同一時間只會有一場） */
+function wbAutoAll(){if(!ONLINE||!NET.me||Date.now()<wbAutoT)return;const a=WBSCH&&WBSCH.on?wbNextSlot():null,m=WBSCH&&WBSCH.mini&&WBSCH.mini.on?mwbNextSlot():null;if(!a&&!m)return;
+  if(a&&(!m||a<=m))return wbAuto();wbAutoT=Date.now()+5000;const id='M'+m,S=WBS,busy=c=>c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now();if(S&&S.id===id||busy(S))return;
+  NET.kvTx('wboss',cur=>{if(cur&&(cur.id===id||busy(cur)))return;return mwbMake(m)}).catch(()=>{})}
 function rWbSched(){const C=WBSCH||{};if(!wbsDraft)wbsDraft={on:C.on!==false&&!!(C.days||[]).length,days:(C.days||[6]).slice(),times:wbTimes(C).length?wbTimes(C):['20:30'],hp:C.hp||3000000,dur:C.dur||15,rw:JSON.parse(JSON.stringify(wbRwCfg()))};const D=wbsDraft,nx=wbNextSlot();
   return `<div class="libox"><div class="lihd"><img src="img/wb/icon.webp" alt=""><div><b>世界王每週排程</b><p>勾選每週開打的日子，同一時間（台灣時間）自動開打。<br>目前：<b style="color:#ffd870">${wbSchedTxt(C)}</b>${nx&&C.on?`　下一場：${wbFmtT(nx)}`:''}</p></div></div>
   <div class="wsdays">${[1,2,3,4,5,6,0].map(d=>`<button data-act="wsday" data-v="${d}" class="${D.days.includes(d)?'on':''}">週${WDN[d]}</button>`).join('')}</div>
@@ -3166,13 +3172,13 @@ function mailSend(){const D=mailDraft;if(!isAdmin())return;if(!D.title.trim()){m
 
 /* --- 阿瓈改版：每週日程｜登入獎勵｜每日任務｜（管理員）世界王排程｜發信獎勵｜廣播系統 --- */
 function rLiWeek(){const td=twDow(),mon=-((td+6)%7),slots=wbSlotList(16),dayOf=t=>{const d=new Date(t+8*3600e3);return d.getUTCFullYear()*1e4+(d.getUTCMonth()+1)*100+d.getUTCDate()},S=WBS,ph=wbPhase();
-  const rows=[0,1,2,3,4,5,6].map(i=>{const off=mon+i,dw=twDow(off),dk=+twDay(off),L=EV_WEEK[dw],wb=WBSCH&&WBSCH.on&&(WBSCH.days||[]).includes(dw)?[WBSCH.time]:[];
+  const rows=[0,1,2,3,4,5,6].map(i=>{const off=mon+i,dw=twDow(off),dk=+twDay(off),L=EV_WEEK[dw],wb=WBSCH&&WBSCH.on&&(WBSCH.days||[]).includes(dw)?wbTimes(WBSCH):[],mi=WBSCH&&WBSCH.mini&&WBSCH.mini.on&&(WBSCH.mini.days||[]).includes(dw)?wbTimes(WBSCH.mini):[];
     if(S&&(ph==='sched'||ph==='live')&&!S.auto&&dayOf(S.start)===dk)wb.push(wbFmtT(S.start).split(' ').pop()+'（加開）');
-    return `<div class="wkr${off===0?' today':''}${off<0?' past':''}"><div class="wkd"><b>週${WDN[dw]}</b><small>${twMD(off)}${off===0?'・今天':''}</small></div><div class="wke">${L.map(k=>`<span class="evb ${k}">${EV_DEF[k].ic} ${EV_DEF[k].n} ×1.5</span>`).join('')}${wb.map(t=>`<span class="evb wb">🐉 世界王 ${t}</span>`).join('')}</div></div>`});
+    return `<div class="wkr${off===0?' today':''}${off<0?' past':''}"><div class="wkd"><b>週${WDN[dw]}</b><small>${twMD(off)}${off===0?'・今天':''}</small></div><div class="wke">${L.map(k=>`<span class="evb ${k}">${EV_DEF[k].ic} ${EV_DEF[k].n} ×1.5</span>`).join('')}${wb.map(t=>`<span class="evb wb">🐉 世界王 ${t}</span>`).join('')}${mi.map(t=>`<span class="evb mwb">👾 小世界王 ${t}</span>`).join('')}</div></div>`});
   return `<div class="libox"><div class="lihd"><img src="${CN_FACE.li}" alt=""><div><b>阿瓈</b><p>「今天是週${WDN[td]}，<b style="color:#ffd870">${evLabel(evToday())}</b>！這週的活動都排在下面囉～」</p></div></div><div class="wkl">${rows.join('')}</div>
-  <p class="hint2">活動依台灣時間每天 0:00 切換。世界王固定時段：${wbSchedTxt(WBSCH)}。</p></div>`}
+  <p class="hint2">活動依台灣時間每天 0:00 切換。世界王：${wbSchedTxt(WBSCH)}；小世界王：${wbSchedTxt(WBSCH&&WBSCH.mini)}。</p></div>`}
 openLi=function(){if(!cleared[10]&&!isAdmin()){say('阿瓈：「等你打倒第一章的大魔王，我再來幫你安排每日任務和登入獎勵喔！」');return}liMsg='';wbsDraft=null;const M=MENUS.li,A=isAdmin();
-  M.tabs=['每週日程','登入獎勵','每日任務'].concat(A?['世界王排程','發信獎勵','廣播系統']:[]);M.r=[rLiWeek,rLiLogin,rLiDaily].concat(A?[rWbSched,rMailAdmin,rMega]:[]);
+  mwsDraft=null;M.tabs=['每週日程','登入獎勵','每日任務'].concat(A?['世界王排程','小世界王','發信獎勵','廣播系統']:[]);M.r=[rLiWeek,rLiLogin,rLiDaily].concat(A?[rWbSched,rMwbAdmin,rMailAdmin,rMega]:[]);
   const D=dailyInit();openMenu('li',D.last!==twDay()?1:0)};
 mB.addEventListener('input',e=>{const t=e.target,v=t.value;if(wbsDraft){if(t.dataset.ti!==undefined)wbsDraft.times[+t.dataset.ti]=v;else if(t.dataset.rw){const[a,b]=t.dataset.rw.split('.');wbsDraft.rw[a][b]=Math.max(0,+v||0)}else if(t.id==='wsH')wbsDraft.hp=+v;else if(t.id==='wsD')wbsDraft.dur=+v}
   if(mailDraft){const k={mlTo:'to',mlTi:'title',mlBo:'body',mlG:'g',mlS:'s',mlL:'l',mlD:'days',mlE:'eg',mlEN:'en'}[t.id];if(k)mailDraft[k]=/^(g|s|l|days|eg|en)$/.test(k)?+v:v}});
@@ -3189,20 +3195,20 @@ function openMailIcon(){const c=document.querySelector('#mB .mbic');if(c){c.widt
 /* --- 登入時的今日活動公告（圖文） --- */
 let evShown=false,mailToast=false,evReadyAt=0;
 function evShowNotice(){evShown=true;const td=twDow(),L=evToday(),mon=-((td+6)%7),nx=wbNextSlot(),S=WBS,ph=wbPhase(),un=mailUnread();
-  const wbT=(S&&(ph==='sched'||ph==='live'))?S.start:nx;const el=document.getElementById('evNote')||Object.assign(document.createElement('div'),{id:'evNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
+  const nm=mwbNextSlot(),wbT=(S&&(ph==='sched'||ph==='live'))?S.start:nx;const el=document.getElementById('evNote')||Object.assign(document.createElement('div'),{id:'evNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
   const talkTxt=L.length===3?'今天是週日超級加倍日！經驗、金幣、素材掉落全部 1.5 倍，衝呀～':`今天是「${EV_DEF[L[0]].n}加倍日」！${L[0]==='exp'?'打魔物和魔王拿到的經驗':L[0]==='gold'?'魔物和魔王掉的金幣':'魔物和魔王掉素材的機率'}都變成 1.5 倍喔～`;
   el.innerHTML=`<div class="evb0"><div class="evrib">今日活動・${twMD()}（週${WDN[td]}）</div>
    <div class="evtalk"><img src="${CN_FACE.li}" alt=""><p><b>阿瓈</b>${talkTxt}</p></div>
    <div class="evcards">${['exp','gold','mat'].map(k=>{const on=L.includes(k),D=EV_DEF[k];return `<div class="evcd ${k}${on?' on':''}"><span>${D.ic}</span><b>${D.n}</b><em>${on?'×1.5':'週'+[1,2,3,4,5,6,0].filter(d=>EV_WEEK[d].includes(k)&&d!==0).map(d=>WDN[d]).join('、')}</em></div>`}).join('')}</div>
    <div class="evwk">${[0,1,2,3,4,5,6].map(i=>{const dw=twDow(mon+i),LL=EV_WEEK[dw];return `<div class="${mon+i===0?'now':''}"><b>${WDN[dw]}</b><span>${LL.length===3?'🎉':EV_DEF[LL[0]].ic}</span></div>`}).join('')}</div>
-   ${wbT?`<div class="evx"><img src="img/wb/icon.webp" alt=""><p><b>世界王討伐</b>${ph==='live'?'正在龍之祭壇進行中！':wbFmtT(wbT)+' 降臨龍之祭壇'}${WBSCH&&WBSCH.on?`<small>固定時段：${wbSchedTxt(WBSCH)}</small>`:''}</p></div>`:''}
+   ${wbT?`<div class="evx"><img src="${S&&(ph==='sched'||ph==='live')?wbIco():'img/wb/icon.webp'}" alt=""><p><b>${S&&(ph==='sched'||ph==='live')&&S.mk?'小世界王：'+wbNm():'世界王討伐'}</b>${ph==='live'?'正在龍之祭壇進行中！':wbFmtT(wbT)+' 降臨龍之祭壇'}${WBSCH&&WBSCH.on?`<small>固定時段：${wbSchedTxt(WBSCH)}</small>`:''}</p></div>`:''}${nm&&!(S&&S.mk&&(ph==='sched'||ph==='live'))?`<div class="evx mwbx"><img src="${MWBICO[mwbKindAt(nm)]}" alt=""><p><b>下一隻小世界王：${MWB[mwbKindAt(nm)].n}</b>${wbFmtT(nm)} 出現在龍之祭壇<small>小世界王時段：${wbSchedTxt(WBSCH.mini)}</small></p></div>`:''}
    ${un?`<div class="evx"><canvas class="evmb" width="32" height="52"></canvas><p><b>你有 ${un} 封新信件</b>到噴水池前的信箱領取${mailList().some(m=>!STA.mailGot[m.id]&&mailRw(m).length)?'，裡面有獎勵喔！':''}</p></div>`:''}
    <div class="dbt"><button type="button" id="evOk">出發冒險！</button></div></div>`;
   const mc=el.querySelector('.evmb');if(mc){const g=mc.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(MAILB,0,0,32,52)}
   el.hidden=false;sfx('ui');el.querySelector('#evOk').onclick=()=>{el.hidden=true;sfx('ui')};el.onclick=e=>{if(e.target===el)el.hidden=true}}
 setInterval(()=>{if(!ONLINE||!NET.me)return;
   if(!wbsUn&&NET.kvOn)wbsUn=NET.kvOn('wbsched',v=>{WBSCH=v});if(!mailUn&&NET.kvOn)mailUn=NET.kvOn('mail',v=>{MAILS=v||{};if(menuOpen==='mail')renderMenu()});
-  wbAuto();if(!evReadyAt)evReadyAt=Date.now()+2500;
+  wbAutoAll();if(!evReadyAt)evReadyAt=Date.now()+2500;
   const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};
   if(!evShown&&Date.now()>evReadyAt&&!menuOpen&&!talk&&!vis('gate')&&!vis('tut')&&!vis('death'))evShowNotice();
   if(evShown&&!mailToast&&!vis('evNote')){mailToast=true;const n=mailUnread();if(n)logLoot(`📬 你有 <b>${n}</b> 封新信件，到噴水池前的信箱領取！`)}},800);
@@ -3334,9 +3340,100 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 ACH.push(['pet','寵物收藏家','收集不同寵物',()=>Object.keys((STA.pet&&STA.pet.own)||{}).length,[1,4,8,14],[3000,10000,30000,80000],' 隻','col'],
  ['pet5','寵物大師','培養 5 星寵物',()=>Object.values((STA.pet&&STA.pet.own)||{}).filter(o=>o.st>=5).length,[1,3],[20000,60000],' 隻','grow'],
  ['petlv','寵物訓練師','寵物升到 Lv 10',()=>Object.values((STA.pet&&STA.pet.own)||{}).filter(o=>o.lv>=10).length,[1,5],[10000,40000],' 隻','grow']);
+/* ===== 小世界王（v10.3） =====
+   八隻小世界王，跟世界王共用「龍之祭壇」與同一套活動流程（wboss 節點，多一個欄位 mk＝哪一隻）。
+   排程存在 wbsched/mini：{on, days, times, kind('rand' 或指定), hp, dur, rw}；任何在線玩家的遊戲會自動建立下一場。
+   傷害比世界王低（約最大 HP 的 13～22%），沒有護盾，血量 50% 以下進入狂暴（出招更快、加上走位招式）。 */
+const MWB={
+ dragon:{n:'炎龍・伊格尼斯',col:'#ff6a30',fr:1,h:150,mv:['breath','fireball','firering']},
+ slime:{n:'巨型史萊姆王',col:'#5ab8ff',fr:0,h:110,mv:['splash','wave','hop']},
+ orc:{n:'獸人戰將・格羅姆',col:'#a8c860',fr:0,h:140,mv:['smash','quake','charge']},
+ wolf:{n:'暗影狼王・芬里',col:'#9aa8e0',fr:1,h:120,mv:['claw','howl','pounce']},
+ skel:{n:'骷髏騎士團長',col:'#e8e0d0',fr:0,h:130,mv:['slash','souls','raise']},
+ treant:{n:'古樹精・艾爾德',col:'#7ac050',fr:0,h:150,mv:['whip','roots','leaf']},
+ ghost:{n:'幽魂鬼火・夜燈',col:'#b080ff',fr:-1,h:120,mv:['souls','vortex','blink']},
+ golem:{n:'岩石巨像・泰坦',col:'#a8b0c0',fr:0,h:140,mv:['rock','quake','beam']}};
+const MWB_IDS=Object.keys(MWB),MWBIMG={},MWBICO={};
+for(const k of MWB_IDS){(MWBIMG[k]=new Image()).src='img/mwb/'+k+'.webp';MWBICO[k]='img/mwb/'+k+'_i.webp'}
+for(const k of['breath','boom','drop','splash','wave','dust','rock','tornado','beam','ice','leaf','vortex','soul','whip'])(WBIMG['m_'+k]=new Image()).src='img/mwb/'+k+'.webp';
+const wbMini=()=>WBS&&WBS.mk&&MWB[WBS.mk]?MWB[WBS.mk]:null;
+const wbNm=()=>{const M=wbMini();return M?M.n:'深淵魔龍・尼德拉斯'};
+const wbIco=big=>WBS&&WBS.mk&&MWB[WBS.mk]?(big?'img/mwb/'+WBS.mk+'.webp':MWBICO[WBS.mk]):big?'img/wb/art.webp':'img/wb/icon.webp';
+const MWB_RW_DEF={join:{g:20000,s:1,l:0,mat:0,egg:0},t10:{g:10000,s:0,l:0,mat:0,egg:0},t3:{g:0,s:0,l:1,mat:0,egg:0},t1:{g:0,s:0,l:0,mat:0,egg:1},fail:{g:2000,s:1,l:0,mat:0,egg:0}};
+function mwbRwCfg(){const R=WBSCH&&WBSCH.mini&&WBSCH.mini.rw,out={};for(const k in MWB_RW_DEF){out[k]={};for(const[c]of WB_RW_C)out[k][c]=R&&R[k]&&R[k][c]!==undefined?+R[k][c]||0:MWB_RW_DEF[k][c]}return out}
+const wbCurRw=()=>wbMini()?mwbRwCfg():wbRwCfg();
+function mwbSlots(n=15){const C=WBSCH&&WBSCH.mini;return C?slotsFor(C,n):[]}
+function mwbNextSlot(){const C=WBSCH&&WBSCH.mini,dur=(C&&C.dur||10)*60e3;return mwbSlots().find(t=>t+dur>Date.now())}
+function mwbKindAt(st){const C=WBSCH&&WBSCH.mini;if(C&&MWB[C.kind])return C.kind;let h=7;for(const c of String(st))h=(h*131+c.charCodeAt(0))%100003;return MWB_IDS[h%MWB_IDS.length]}
+function mwbMake(st){const C=WBSCH.mini,hp=Math.max(10000,Math.round(C.hp||1e6)),dur=Math.round(C.dur||10)*60e3;return{id:'M'+st,start:st,dur,hp,max:hp,st:'sched',by:'auto',auto:true,mk:mwbKindAt(st)}}
+
+/* --- 招式 --- */
+const MFX=[];
+function mfx(img,x,y,w,delay,dur){MFX.push({img:'m_'+img,x,y,w,t:-(delay||0),dur:dur||.7})}
+function drawMFX(){if(scene!=='village'||!MFX.length)return;for(let i=MFX.length-1;i>=0;i--){const f=MFX[i];f.t+=RDT||.016;if(f.t>f.dur){MFX.splice(i,1);continue}if(f.t<0)continue;const im=WBIMG[f.img];if(!im||!im.complete||!im.width)continue;
+  const p=f.t/f.dur,w=f.w*(.8+.35*Math.min(1,p*3)),h=w*im.height/im.width;ctx.save();ctx.globalAlpha=Math.min(1,(1-p)*2.2);ctx.drawImage(im,Math.round(f.x-camX-w/2),Math.round(f.y-camY-h*.82),w,h);ctx.restore()}}
+function mwbCast(E,k,rage){const M=MWB[E.mk],col=M.col,D=x=>sgD(x*(rage?1.12:1)),P={x:pl.x,y:pl.y},ang=Math.atan2(pl.y-12-(E.y-40),pl.x-E.x),near=(r,dl,k2,img,eff,fw)=>{tele(P.x,P.y,r,dl,D(k2),eff||null,col);if(img)mfx(img,P.x,P.y+6,fw||r*2.4,dl)};
+  const NM={breath:'烈焰吐息',fireball:'火球雨',firering:'熔岩環',splash:'黏液噴濺',wave:'巨浪衝擊',hop:'重壓跳躍',smash:'碎地重擊',quake:'大地震盪',charge:'蠻牛衝鋒',claw:'影爪連擊',howl:'狼嚎',pounce:'飛撲',slash:'斷罪斬',souls:'怨靈墜落',raise:'亡者之環',whip:'藤鞭橫掃',roots:'樹根穿刺',leaf:'毒葉風暴',vortex:'冥界漩渦',blink:'鬼火包圍',rock:'落石',beam:'巨像光束'};
+  SIGBAN={t:0,txt:NM[k]||k,col};sfx('warnBig');E.st='atk';E.at=0;
+  const beam=(img,k2,eff,w)=>sgBeam(E.x+(pl.x<E.x?-50:50),E.y-40,ang,520,w||40,.9,.5,D(k2),col,{eff,img:'m_'+img});
+  const fall=(img,n,k2,eff)=>{for(let i=0;i<n;i++){const tg=i<2,a=Math.random()*PI*2,r=tg?Math.random()*30:50+Math.random()*170,x=(tg?pl.x:E.x)+Math.cos(a)*r,y=(tg?pl.y:E.y+20)+Math.sin(a)*r*.7;
+    sgLater(.2+i*.14,()=>{if(!sgFree(x,y))return;tele(x,y,44,1.1,D(k2),eff||null,col);SIGE.push({k:'fall',x,y,t:0,delay:1.1,img:'m_'+img});mfx(img==='soul'?'soul':img==='rock'?'rock':'boom',x,y+4,110,1.1)})}};
+  const ring=(eff,k2)=>{const g=Math.random()*PI*2;sgRing(E.x,E.y,420,D(k2),col,{gapA:g,gapW:1.2,eff,delay:.3,dur:1.2,band:22});if(rage)sgRing(E.x,E.y,420,D(k2),col,{gapA:g+PI,gapW:1.2,eff,delay:1.2,dur:1.2,band:22})};
+  const line=(k2,img,eff)=>{const a=Math.atan2(pl.y-E.y,pl.x-E.x);for(let j=1;j<=8;j++){const x=E.x+Math.cos(a)*j*46,y=E.y+Math.sin(a)*j*32;sgLater(j*.06,()=>{if(sgFree(x,y)){tele(x,y,30,.7,D(k2),eff||null,col);if(img&&j%2)mfx(img,x,y+4,80,.7)}})}};
+  const around=(n,r,k2,img,eff)=>{const o=Math.random()*PI*2;for(let i=0;i<n;i++){const x=P.x+Math.cos(o+i*PI*2/n)*r,y=P.y+Math.sin(o+i*PI*2/n)*r*.7;sgLater(i*.08,()=>{if(sgFree(x,y)){tele(x,y,34,.9,D(k2),eff||null,col);if(img)mfx(img,x,y+4,80,.9)}})}sgLater(1,()=>near(46,.6,k2,img,eff,100))};
+  if(k==='breath')beam('breath',1,'burn',46);else if(k==='fireball')fall('boom',rage?8:6,.8,'burn');else if(k==='firering')ring('burn',.75);
+  else if(k==='splash'){near(70,.8,.85,'splash','slow');if(rage)sgLater(.6,()=>near(70,.8,.85,'splash','slow'))}else if(k==='wave')beam('wave',.9,'slow',54);else if(k==='hop'){near(92,1.1,1,'splash','slow');E.hop=1.1}
+  else if(k==='smash'){const x=E.x+(pl.x<E.x?-80:80),y=E.y+30;tele(x,y,100,.8,D(1),null,col);mfx('dust',x,y,220,.8)}else if(k==='quake')ring(null,.8);else if(k==='charge')line(.9,'dust');
+  else if(k==='claw'){for(let i=0;i<(rage?4:3);i++)sgLater(i*.38,()=>{tele(pl.x,pl.y,42,.5,D(.6),null,col)})}else if(k==='howl')ring('slow',.7);else if(k==='pounce')near(80,.9,1,'ice',null,140);
+  else if(k==='slash')line(.9,'soul');else if(k==='souls')fall('soul',rage?7:5,.8);else if(k==='raise')around(rage?8:6,90,.7,'soul');
+  else if(k==='whip')beam('whip',.9,'poison',44);else if(k==='roots'){const cx=pl.x,cy=pl.y;for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++){const x=cx+i*56,y=cy+j*46;if(sgFree(x,y)){const dl=(i+j)&1?1.5:.85;tele(x,y,30,dl,D(.7),'poison',col);mfx('leaf',x,y+4,70,dl)}}}else if(k==='leaf'){for(let i=0;i<3;i++)sgLater(i*.4,()=>near(50,.6,.6,'leaf','poison',110))}
+  else if(k==='vortex'){sgPull(E.x,E.y,2.2,rage?90:75,col,{dmg:D(.4),img:'m_vortex'});sgLater(2,()=>{tele(E.x,E.y,110,.5,D(1),null,col);mfx('vortex',E.x,E.y,240,.5)})}else if(k==='blink')around(rage?8:6,80,.7,'soul');
+  else if(k==='rock')fall('rock',rage?8:6,.8);else if(k==='beam')beam('beam',1,null,50)}
+function mwbAI(E,dt){E.hurtT=Math.max(0,E.hurtT-dt);E.face=pl.x<E.x?-1:1;if(E.hop>0)E.hop-=dt;const d=Math.hypot(pl.x-E.x,pl.y-E.y),rage=E.hp<E.max*.5;
+  if(rage&&!E.rg){E.rg=1;SIGBAN={t:0,txt:'狂暴！',col:'#ff4060'};sfx('boss');if(SET.shake)shake=.4;say(wbNm()+' 進入狂暴！出招變快了！');logLoot(`👾 小世界王「${wbNm()}」進入狂暴！`)}
+  if(E.st!=='idle'){E.at+=dt;if(E.at>=.9){E.st='idle';E.at=0}return}if(d>520)return;E.cd-=dt;if(E.cd>0)return;
+  const pool=MWB[E.mk].mv.concat(rage?['sweep','nova']:[]);const k=pool[Math.random()*pool.length|0];E.cd=rage?1.9:2.6;if(WBZ_ATK[k]){wbZoneCast(E,k);E.st='atk'}else mwbCast(E,k,rage)}
+function drawMWB(s){const M=MWB[s.mk],im=MWBIMG[s.mk];if(!M||!im||!im.complete||!im.width)return;const X=Math.round(s.x)-camX,Y=Math.round(s.y)-camY,h=M.h,w=h*im.width/im.height;
+  const dead=s.st==='death',bob=dead?0:Math.sin(time*2.6)*3,atk=s.st==='atk'?Math.sin(Math.min(1,s.at/.9)*PI):0,hop=s.hop>0?Math.sin((1.1-s.hop)/1.1*PI)*60:0,sx=1+atk*.08,sy=1-atk*.06;
+  ctx.save();ctx.globalAlpha=dead?Math.max(0,1-(s.at-1.4)/1.6):1;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X,Y,w*.38,16,0,0,7);ctx.fill();
+  if(s.rg&&!dead){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25+.15*Math.sin(time*8);const g=ctx.createRadialGradient(X,Y-h/2,10,X,Y-h/2,w*.7);g.addColorStop(0,'#ff4040');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y-h/2,w*.7,0,7);ctx.fill();ctx.restore()}
+  ctx.translate(X,Y-hop+(dead?(s.at*12):0));const flip=M.fr&&s.face!==M.fr;ctx.scale((flip?-1:1)*sx,sy);if(s.hurtT>0)ctx.filter='brightness(1.7)';ctx.imageSmoothingEnabled=true;ctx.drawImage(im,-w/2,-h+bob,w,h);ctx.restore();
+  ctx.save();ctx.font="900 15px 'Noto Sans TC',sans-serif";ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.fillStyle=M.col;ctx.strokeText(M.n,X,Y-h-14);ctx.fillText(M.n,X,Y-h-14);ctx.restore()}
+
+/* --- 管理員：小世界王分頁（排程、獎勵、立即開始） --- */
+let mwsDraft=null,mwsMsg='',mwsRwOpen=false;document.addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.k==='mrw')mwsRwOpen=e.target.open},true);
+function rMwbAdmin(){const C=(WBSCH&&WBSCH.mini)||{};if(!mwsDraft)mwsDraft={days:(C.days||[0,1,2,3,4,5,6]).slice(),times:wbTimes(C).length?wbTimes(C):['12:30','18:30'],kind:C.kind||'rand',hp:C.hp||1000000,dur:C.dur||10,nk:'rand',rw:JSON.parse(JSON.stringify(mwbRwCfg()))};const D=mwsDraft,nx=mwbNextSlot();
+  const sel=(id,v)=>`<select id="${id}"><option value="rand" ${v==='rand'?'selected':''}>🎲 每場隨機</option>${MWB_IDS.map(k=>`<option value="${k}" ${v===k?'selected':''}>${MWB[k].n}</option>`).join('')}</select>`;
+  return `<div class="libox"><div class="mwrow">${MWB_IDS.map(k=>`<img src="${MWBICO[k]}" title="${MWB[k].n}" alt="">`).join('')}</div>
+  <p class="lih2" style="margin:0">目前：<b style="color:#ffd870">${C.on?wbSchedTxt(C):'未設定'}</b>${C.on&&nx?`　下一場：${wbFmtT(nx)}（${MWB[mwbKindAt(nx)].n}）`:''}</p>
+  <div class="wsdays">${[1,2,3,4,5,6,0].map(d=>`<button data-act="mwsday" data-v="${d}" class="${D.days.includes(d)?'on':''}">週${WDN[d]}</button>`).join('')}</div>
+  <div class="wstimes"><span>每天開打時間</span>${D.times.map((t,i)=>`<label class="wst"><input type="time" data-mti="${i}" value="${t}">${D.times.length>1?`<button data-act="mwstdel" data-v="${i}">✕</button>`:''}</label>`).join('')}${D.times.length<8?'<button data-act="mwstadd">＋ 加一場</button>':''}</div>
+  <div class="wbadm"><label>出現的小世界王${sel('mwK',D.kind)}</label><label>血量<input id="mwH" type="number" min="10000" step="100000" value="${D.hp}"></label><label>討伐時間（分鐘）<input id="mwD" type="number" min="3" max="60" value="${D.dur}"></label></div>
+  <div class="svrow"><button data-act="mwssave" class="pri">儲存排程並公告</button><button data-act="mwsoff" ${C.on?'':'disabled'}>停用排程</button></div>
+  <details class="lidt"${mwsRwOpen?' open':''} data-k="mrw"><summary>小世界王獎勵設定</summary>${rRwTable(D.rw,'mrw','mwsrw','mwsrwdef')}</details>
+  <details class="lidt"><summary>立即開始一場</summary><div class="wbadm"><label>小世界王${sel('mwNK',D.nk)}</label></div><div class="svrow"><button data-act="mwnow" class="pri">立即開始（用上面的血量與時間）</button></div></details>
+  ${mwsMsg?`<p class="limsg">${mwsMsg}</p>`:''}</div>`}
+function rRwTable(r,attr,save,def){return `<div class="wbrwt"><div class="h"><span></span>${WB_RW_C.map(c=>`<b>${c[1]}</b>`).join('')}</div>${Object.keys(WB_RW_DEF).map(k=>`<div><span>${WB_RW_N[k]}</span>${WB_RW_C.map(([c])=>`<input type="number" min="0" data-${attr}="${k}.${c}" value="${r[k][c]}">`).join('')}</div>`).join('')}</div><div class="svrow"><button class="pri" data-act="${save}">儲存獎勵</button><button data-act="${def}">恢復預設</button></div>`}
+mB.addEventListener('input',e=>{if(!mwsDraft||menuOpen!=='li')return;const t=e.target,v=t.value;if(t.dataset.mti!==undefined)mwsDraft.times[+t.dataset.mti]=v;else if(t.dataset.mrw){const[a,b]=t.dataset.mrw.split('.');mwsDraft.rw[a][b]=Math.max(0,+v||0)}
+  else if(t.id==='mwK')mwsDraft.kind=v;else if(t.id==='mwNK')mwsDraft.nk=v;else if(t.id==='mwH')mwsDraft.hp=+v;else if(t.id==='mwD')mwsDraft.dur=+v});
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='li'||!isAdmin()||!mwsDraft)return;const a=b.dataset.act,v=b.dataset.v,D=mwsDraft;if(!/^mw/.test(a))return;
+  const err=x=>{mwsMsg=admErr(x);renderMenu()};
+  if(a==='mwsday'){const d=+v;D.days.includes(d)?D.days.splice(D.days.indexOf(d),1):D.days.push(d);renderMenu()}
+  else if(a==='mwstadd'){D.times.push('20:00');renderMenu()}else if(a==='mwstdel'){D.times.splice(+v,1);renderMenu()}
+  else if(a==='mwsrw'){const rw=wbRwClean(D.rw);NET.kvSet('wbsched/mini/rw',rw).then(()=>{WBSCH=WBSCH||{};WBSCH.mini=Object.assign({},WBSCH.mini||{},{rw});mwsMsg='✔ 已儲存小世界王獎勵';renderMenu()}).catch(err)}
+  else if(a==='mwsrwdef'){D.rw=JSON.parse(JSON.stringify(MWB_RW_DEF));renderMenu()}
+  else if(a==='mwssave'||a==='mwsoff'){const on=a==='mwssave',TT=[...new Set(D.times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort(),dur=Math.min(60,Math.max(3,Math.round(D.dur||10)));
+    if(on&&(!D.days.length||!TT.length)){mwsMsg='❌ 請至少勾選一天並設定一個時間';renderMenu();return}
+    const mins=TT.map(t=>+t.slice(0,2)*60+ +t.slice(3));for(let i=1;i<mins.length;i++)if(mins[i]-mins[i-1]<dur+15){mwsMsg=`❌ 同一天的兩場要間隔至少 ${dur+15} 分鐘`;renderMenu();return}
+    const C={on,days:D.days.slice().sort(),times:TT,time:TT[0],kind:D.kind,hp:Math.max(10000,Math.round(D.hp||0)),dur,rw:wbRwClean(D.rw)};
+    NET.kvSet('wbsched/mini',C).then(()=>{WBSCH=WBSCH||{};WBSCH.mini=C;mwsMsg=on?'✔ 已儲存：'+wbSchedTxt(C):'✔ 已停用小世界王排程';if(WBS&&WBS.auto&&WBS.mk&&wbPhase()==='sched'){const st=on&&mwbNextSlot();NET.kvSet('wboss',st?mwbMake(st):Object.assign({},WBS,{st:'cancel'})).catch(()=>{})}wbAutoT=0;renderMenu()}).catch(err);
+    if(on)NET.sendAnnounce(`👾 小世界王固定出沒時段：${wbSchedTxt(C)}（台灣時間），到村莊東北的龍之祭壇一起討伐！`).catch(()=>{})}
+  else if(a==='mwnow'){if(wbPhase()==='live'&&!confirm('現在有世界王活動正在進行，確定要直接換成小世界王嗎？'))return;const mk=MWB[D.nk]?D.nk:MWB_IDS[Math.random()*MWB_IDS.length|0],hp=Math.max(10000,Math.round(D.hp||0)),dur=Math.min(60,Math.max(3,Math.round(D.dur||10)))*60e3;
+    NET.kvSet('wboss',{id:'M'+Date.now(),start:Date.now()+3000,dur,hp,max:hp,st:'sched',by:PNAME,mk}).then(()=>{mwsMsg=`✔ ${MWB[mk].n} 即將出現！`;renderMenu()}).catch(err);
+    NET.sendAnnounce(`👾 小世界王「${MWB[mk].n}」現在出現在村莊東北的龍之祭壇！快回村一起討伐！`).catch(()=>{});sfx('level')}});
 /* ===== 自動測試用掛鉤：網址加上 ?autotest 才會把內部狀態掛到 window.__t（給 tools/test.py 用，正常遊玩不會啟用） ===== */
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
   get boss(){return boss},get scene(){return scene},get DG(){return DG},get WBE(){return WBE},get WBS(){return WBS},get MOD(){return MOD},
-  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
+  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
 }

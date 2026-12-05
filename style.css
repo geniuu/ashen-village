@@ -747,3 +747,11 @@ body{position:fixed;inset:0;width:100%}
 .smstar{border-color:rgba(255,210,80,.4)!important;background:linear-gradient(180deg,rgba(255,210,80,.12),rgba(255,255,255,.03))!important}
 .mlbt{display:flex;flex-direction:column;gap:4px}.mlbt button{min-height:0;height:30px}.mldel{font-size:12px;background:rgba(200,60,60,.25)!important;border-color:rgba(255,120,120,.5)!important;color:#ffd0d0!important}
 .mli{grid-template-columns:34px 1fr 84px}
+/* v10.5b 每週日程手機版：格子加高、文字不被裁切 */
+.wkhd p{margin:0;flex:1;min-width:0;line-height:1.45}.wktd{display:inline-block;margin-top:2px;font-style:normal;font-size:10px;font-weight:900;color:#3a1a08;background:#ffc870;border-radius:99px;padding:0 6px}
+.wkc,.wkev{box-sizing:border-box}.wkc b{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 3px;box-sizing:border-box}
+@media (max-width:620px){
+ .wkev,.wkc{height:auto;min-height:62px;padding:4px 0 5px;justify-content:center}.wkc{width:64px}.wkc.wbc{width:76px}.wkev{width:66px}
+ .wkc i{font-size:12.5px}.wkc img{width:22px;height:22px;margin:1px 0}.wkc b,.wkev b{font-size:10.5px;line-height:1.25}.wkev span{font-size:18px}
+ .wkr2{grid-template-columns:44px minmax(0,1fr);padding:4px 5px}.wkr2 .wkd small{font-size:10px}.wkl2{gap:5px}
+}

@@ -742,3 +742,8 @@ body{position:fixed;inset:0;width:100%}
 .wkr2{padding:3px 8px}.wkev,.wkc{height:48px}.wkc img{width:20px;height:20px}.wkc.wbc img{width:20px;height:20px}.wkev span{font-size:17px}.wkr2.past{opacity:.62}.wkl2{gap:4px}
 @media (max-width:620px){.wkev,.wkc{height:46px}}
 .wkr2{padding:2px 8px}.wkev,.wkc{height:45px}.wkl2{gap:3px}.wkhd{font-size:12.5px}.wkhd img{width:26px;height:26px}
+/* v10.5 裝備星數、信件刪除 */
+.eqs{font-style:normal;color:#ffd040;font-size:.85em;letter-spacing:-1px;text-shadow:0 0 6px rgba(255,200,60,.6)}
+.smstar{border-color:rgba(255,210,80,.4)!important;background:linear-gradient(180deg,rgba(255,210,80,.12),rgba(255,255,255,.03))!important}
+.mlbt{display:flex;flex-direction:column;gap:4px}.mlbt button{min-height:0;height:30px}.mldel{font-size:12px;background:rgba(200,60,60,.25)!important;border-color:rgba(255,120,120,.5)!important;color:#ffd0d0!important}
+.mli{grid-template-columns:34px 1fr 84px}

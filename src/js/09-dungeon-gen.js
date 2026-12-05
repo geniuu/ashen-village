@@ -1,6 +1,6 @@
 /* ===== 隨機地城生成 ===== */
 function genLayout(f,ch){let seed=f*7919+13+(ch===3?77773:ch===4?155557:0);f=ch===3?f+3:ch===4?f+5:f;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},ri=(a,b)=>a+Math.floor(R()*(b-a+1));
-  const W=Math.min(112,60+f*4),H=Math.min(84,46+f*3),N=5+f,rooms=[],cors=[];
+  const RIFT=MOD&&MOD.kind==='rift',W=RIFT?60:Math.min(112,60+f*4),H=RIFT?50:Math.min(84,46+f*3),N=RIFT?2:5+f,rooms=[],cors=[];/* 無盡裂隙：每層只有 2 個小房間＋魔王房 */
   const ov=(a,b,m)=>a[0]-m<b[0]+b[2]&&b[0]-m<a[0]+a[2]&&a[1]-m<b[1]+b[3]&&b[1]-m<a[1]+a[3];
   const inb=r=>r[0]>=2&&r[1]>=2&&r[0]+r[2]<=W-2&&r[1]+r[3]<=H-2;
   const attach=(P,w,h,skip)=>{for(let t=0;t<40;t++){const dir=ri(0,3),gap=ri(4,8);let r,c;
@@ -12,7 +12,7 @@ function genLayout(f,ch){let seed=f*7919+13+(ch===3?77773:ch===4?155557:0);f=ch=
     if(!ok)continue;const b=attach(rooms[N-1],17,16);if(!b)continue;rooms.push(b.r);cors.push(b.c);const boss=b.r,bc=b.c;
     // door tiles: corridor tiles adjacent to boss room
     let door=[];if(b.dir===0)for(let j=0;j<3;j++)door.push([boss[0]-1,bc[1]+j]);else if(b.dir===1)for(let j=0;j<3;j++)door.push([boss[0]+boss[2],bc[1]+j]);else if(b.dir===2)for(let j=0;j<3;j++)door.push([bc[0]+j,boss[1]-1]);else for(let j=0;j<3;j++)door.push([bc[0]+j,boss[1]+boss[3]]);
-    const side=[];for(let i=0;i<Math.floor(f/2)+1;i++){const P=rooms[ri(1,N-1)],a=attach(P,ri(8,11),ri(7,9));if(a&&!ov(a.r,boss,3)&&!ov(a.c,boss,1)){rooms.splice(rooms.length-1,0,a.r);cors.push(a.c);side.push(a.r)}}
+    const side=[];for(let i=0;i<(RIFT?0:Math.floor(f/2)+1);i++){const P=rooms[ri(1,N-1)],a=attach(P,ri(8,11),ri(7,9));if(a&&!ov(a.r,boss,3)&&!ov(a.c,boss,1)){rooms.splice(rooms.length-1,0,a.r);cors.push(a.c);side.push(a.r)}}
     return{W,H,rooms,cors,boss,door,start:rooms[0],side,R}}
   return null}
 

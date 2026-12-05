@@ -87,12 +87,18 @@ function mailSend(){const D=mailDraft;if(!isAdmin())return;if(!D.title.trim()){m
   if(!names.length)NET.sendAnnounce(`📬 灰燼村寄來新信件「${m.title}」，請到噴水池前的信箱領取！`).catch(()=>{})}
 
 /* --- 阿瓈改版：每週日程｜登入獎勵｜每日任務｜（管理員）世界王排程｜發信獎勵｜廣播系統 --- */
-function rLiWeek(){const td=twDow(),mon=-((td+6)%7),slots=wbSlotList(16),dayOf=t=>{const d=new Date(t+8*3600e3);return d.getUTCFullYear()*1e4+(d.getUTCMonth()+1)*100+d.getUTCDate()},S=WBS,ph=wbPhase();
-  const rows=[0,1,2,3,4,5,6].map(i=>{const off=mon+i,dw=twDow(off),dk=+twDay(off),L=EV_WEEK[dw],wb=WBSCH&&WBSCH.on&&(WBSCH.days||[]).includes(dw)?wbTimes(WBSCH):[],mi=WBSCH&&WBSCH.mini&&WBSCH.mini.on&&(WBSCH.mini.days||[]).includes(dw)?wbTimes(WBSCH.mini):[];
-    if(S&&(ph==='sched'||ph==='live')&&!S.auto&&dayOf(S.start)===dk)wb.push(wbFmtT(S.start).split(' ').pop()+'（加開）');
-    return `<div class="wkr${off===0?' today':''}${off<0?' past':''}"><div class="wkd"><b>週${WDN[dw]}</b><small>${twMD(off)}${off===0?'・今天':''}</small></div><div class="wke">${L.map(k=>`<span class="evb ${k}">${EV_DEF[k].ic} ${EV_DEF[k].n} ×1.5</span>`).join('')}${wb.map(t=>`<span class="evb wb">🐉 世界王 ${t}</span>`).join('')}${mi.map(t=>`<span class="evb mwb">👾 小世界王 ${t}</span>`).join('')}</div></div>`});
-  return `<div class="libox"><div class="lihd"><img src="${CN_FACE.li}" alt=""><div><b>阿瓈</b><p>「今天是週${WDN[td]}，<b style="color:#ffd870">${evLabel(evToday())}</b>！這週的活動都排在下面囉～」</p></div></div><div class="wkl">${rows.join('')}</div>
-  <p class="hint2">活動依台灣時間每天 0:00 切換。世界王：${wbSchedTxt(WBSCH)}；小世界王：${wbSchedTxt(WBSCH&&WBSCH.mini)}。</p></div>`}
+function rLiWeek(){const td=twDow(),mon=-((td+6)%7),S=WBS,ph=wbPhase(),now=Date.now(),b=new Date(now+8*3600e3);
+  const at=(off,tm)=>{const[hh,mm]=tm.split(':').map(Number);return Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate()+off,hh,mm)-8*3600e3},hm=t=>{const d=new Date(t+8*3600e3);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+  const C=WBSCH||{},M=C.mini||{};
+  const rows=[0,1,2,3,4,5,6].map(i=>{const off=mon+i,dw=twDow(off),L=EV_WEEK[dw],ev=[];
+    if(C.on&&(C.days||[]).includes(dw))for(const tm of wbTimes(C))ev.push({t:at(off,tm),wb:1,dur:(C.dur||15)*6e4});
+    if(M.on&&(M.days||[]).includes(dw))for(const tm of wbTimes(M)){const t=at(off,tm);ev.push({t,mk:mwbKindAt(t),dur:(M.dur||10)*6e4})}
+    if(S&&!S.auto&&(ph==='sched'||ph==='live')){const d0=at(off,'00:00');if(S.start>=d0&&S.start<d0+864e5&&!ev.some(e=>Math.abs(e.t-S.start)<6e4))ev.push({t:S.start,wb:!S.mk,mk:S.mk,dur:S.dur||9e5,extra:1})}
+    ev.sort((a,b)=>a.t-b.t);
+    const cells=ev.map(e=>{const st=now>e.t+e.dur?' done':now>=e.t?' live':'';if(e.wb)return `<div class="wkc wbc${st}"><i>${hm(e.t)}</i><img src="img/wb/icon.webp" alt=""><b>世界王${e.extra?'（加開）':''}</b><small>深淵魔龍</small>${st===' live'?'<em>討伐中</em>':''}</div>`;
+      const m=MWB[e.mk];return `<div class="wkc mwc${st}"><i>${hm(e.t)}</i><img src="${MWBICO[e.mk]}" alt=""><b>${m.n.split('・')[0]}${e.extra?'（加開）':''}</b>${st===' live'?'<em>討伐中</em>':''}</div>`}).join('');
+    return `<div class="wkr2${off===0?' today':''}${off<0?' past':''}"><div class="wkd"><b>週${WDN[dw]}</b><small>${twMD(off)}${off===0?'・今天':''}</small></div><div class="wkcs"><div class="wkev ${L.length===3?'all':L[0]}"><span>${L.length===3?'🎉':EV_DEF[L[0]].ic}</span><b>${L.length===3?'全部 ×1.5':EV_DEF[L[0]].n.replace('素材掉落率','素材掉落')+' ×1.5'}</b></div>${cells||'<div class="wknone">沒有討伐活動</div>'}</div></div>`});
+  return `<div class="libox"><p class="wkhd"><img src="${CN_FACE.li}" alt="">今天是週${WDN[td]}，<b>${evLabel(evToday())}</b>！每天第一格是加倍活動，後面依時間排出世界王與小世界王</p><div class="wkl2">${rows.join('')}</div></div>`}
 openLi=function(){if(!cleared[10]&&!isAdmin()){say('阿瓈：「等你打倒第一章的大魔王，我再來幫你安排每日任務和登入獎勵喔！」');return}liMsg='';wbsDraft=null;const M=MENUS.li,A=isAdmin();
   mwsDraft=null;M.tabs=['每週日程','登入獎勵','每日任務'].concat(A?['世界王排程','小世界王','發信獎勵','廣播系統']:[]);M.r=[rLiWeek,rLiLogin,rLiDaily].concat(A?[rWbSched,rMwbAdmin,rMailAdmin,rMega]:[]);
   const D=dailyInit();openMenu('li',D.last!==twDay()?1:0)};

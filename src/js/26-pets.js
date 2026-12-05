@@ -2,9 +2,9 @@
    取得：地城魔王低機率掉「寵物蛋」（依章節不同；困難模式、無盡裂隙機率加倍），管理員也能用信箱寄蛋。
    孵化：在「隊伍 → 寵物」把蛋帶在身上，打倒一定數量的魔物就孵化；4% 機率孵出稀有寵物。
    能力：每隻寵物孵化時隨機一個被動（稀有寵物才可能拿到全隊攻擊／防禦／移動速度）。
-   成長：帶著打怪升級（最高 10 級，每級 +1%）；用同章節的蛋升星（最高 5 星，每星 +1%，需求 1/2/4/8/16 顆）。
+   成長：帶著打怪升級（最高 10 級，每級 +1%）；用相同的寵物升星（孵出重複的寵物可以分開培養，也可以拿來升星；最高 5 星，每星 +1%，需求 1/2/4/8/16 隻）。
    外觀：1 星起戴領巾、3 星戴小皇冠、4 星發出彩光、5 星背後金色眩光（跟四章全破的光一樣）。
-   存檔：STA.pet = {eggs:{1..4}, ek:{章節:孵化進度}, own:{寵物id:{lv,xp,st,pas}}, carry:'寵物id' 或 'e章節' } */
+   存檔：STA.pet = {eggs:{1..4}, ek:{章節:孵化進度}, list:[{u 編號,id 種類,lv,xp,st,pas}], carry:寵物編號 或 'e章節' } */
 const PET_DEF={
  slime:{n:'小黏液',ch:1,ty:'blob',p:['#5ad06a','#2f8a3c','#c8ffb8']},mush:{n:'蘑菇仔',ch:1,ty:'mush',p:['#e04848','#fff0e0','#8a5a3a']},bat:{n:'小蝙蝠',ch:1,ty:'bat',p:['#7a5a9a','#3a2450','#ff6a8a']},
  icebat:{n:'冰蝙蝠',ch:2,ty:'bat',p:['#8ad8ff','#2a70a8','#ffffff']},spider:{n:'星蛛寶寶',ch:2,ty:'spider',p:['#5a5a80','#2a2a44','#ffe070']},wisp:{n:'星光精靈',ch:2,ty:'ghost',p:['#c0a8ff','#6a50c8','#fff4c0']},
@@ -17,10 +17,12 @@ const EGG_NEED={1:60,2:90,3:120,4:150};
 const PAS={exp:'經驗',gold:'金幣',mat:'素材掉落',regen:'每 30 秒回復 HP／MP',atk:'全隊攻擊',def:'全隊防禦',spd:'全隊移動速度'};
 const PAS_N=['exp','gold','mat','regen'],PAS_R=['exp','gold','mat','regen','atk','def','spd'];
 const STAR_NEED=[1,2,4,8,16],PET_LVNEED=lv=>lv*15;
-function PST(){const P=STA.pet=STA.pet||{};P.eggs=P.eggs||{};P.ek=P.ek||{};P.own=P.own||{};return P}
+function PST(){const P=STA.pet=STA.pet||{};P.eggs=P.eggs||{};P.ek=P.ek||{};if(!P.list){P.list=[];for(const id in P.own||{}){const o=P.own[id];P.list.push({u:'p'+(P.n=(P.n||0)+1),id,lv:o.lv||1,xp:o.xp||0,st:o.st||0,pas:o.pas});if(P.carry===id)P.carry='p'+P.n}delete P.own}return P}
+const petGet=u=>{const P=STA.pet;return P&&P.list?P.list.find(o=>o.u===u):null};
+const petCur=()=>{const P=STA.pet;return P&&P.carry&&P.carry[0]!=='e'?petGet(P.carry):null};
 const petVal=o=>o?(o.lv||1)+(o.st||0):0;
-function petP(k){const P=STA.pet;if(!P||!P.carry||P.carry[0]==='e')return 0;const o=P.own&&P.own[P.carry];return o&&o.pas===k?petVal(o)/100:0}
-function petTag(){const P=STA.pet;if(!P||!P.carry)return '';if(P.carry[0]==='e')return '';const o=P.own[P.carry];return o?P.carry+'.'+(o.st||0):''}
+function petP(k){const o=petCur();return o&&o.pas===k?petVal(o)/100:0}
+function petTag(){const o=petCur();return o?o.id+'.'+(o.st||0):''}
 const pasTxt=o=>o.pas==='regen'?`每 30 秒回復 ${petVal(o)}% HP／MP`:`${PAS[o.pas]} +${petVal(o)}%`;
 
 /* --- 像素圖：16×16，朝右；自動加深色外框；依星數加裝飾 --- */
@@ -56,29 +58,26 @@ function petIcon(tag,sc=3){const k=tag+'@'+sc;if(PETURL.has(k))return PETURL.get
 /* --- 掉蛋、孵化、升級 --- */
 function petEggGive(ch,n,why){const P=PST();P.eggs[ch]=(P.eggs[ch]||0)+n;logLoot(`🥚 ${why||'獲得'}「<b style="color:${EGG_DEF[ch].c[1]}">${EGG_DEF[ch].n}</b>」×${n}！到「隊伍 → 寵物」帶著牠孵化`)}
 function petOnKill(s){const P=PST();
-  if(s.kind==='boss'&&scene==='dungeon'){const ch=Math.min(4,Math.max(1,curCh||1));let r=curFloor>=10?.10:.04;if(MOD&&(MOD.kind==='hard'||MOD.kind==='rift'))r*=2;else if(MOD&&MOD.kind==='daily')r*=1.5;
+  if(s.kind==='boss'&&scene==='dungeon'){const ch=Math.min(4,Math.max(1,curCh||1));let r=curFloor>=10?.18:.08;/* v10.4 機率提高 */if(MOD&&(MOD.kind==='hard'||MOD.kind==='rift'))r*=2;else if(MOD&&MOD.kind==='daily')r*=1.5;
     if(Math.random()<r){petEggGive(ch,1,'魔王掉落了');pop(pl.x,pl.y-90,'寵物蛋！',EGG_DEF[ch].c[1]);sfx('level');burst(s.x,s.y-30,EGG_DEF[ch].c.concat('#ffffff'),26,100)}}
   if(!P.carry)return;
   if(P.carry[0]==='e'){const ch=+P.carry[1];if(!(P.eggs[ch]>0)){P.carry=null;return}P.ek[ch]=(P.ek[ch]||0)+1;if(P.ek[ch]>=EGG_NEED[ch])petHatch(ch);return}
-  const o=P.own[P.carry];if(!o||o.lv>=10)return;o.xp=(o.xp||0)+1;if(o.xp>=PET_LVNEED(o.lv)){o.xp=0;o.lv++;pop(pl.x,pl.y-96,PET_DEF[P.carry].n+' 升到 Lv '+o.lv+'！','#ffd870');sfx('level');PETURL.clear()}}
-function petHatch(ch){const P=PST();P.eggs[ch]--;P.ek[ch]=0;const rare=Math.random()<.04,pool=rare?['dragon','phoenix']:PET_IDS.filter(id=>PET_DEF[id].ch===ch),id=pool[Math.random()*pool.length|0],D=PET_DEF[id];
-  let msg;if(P.own[id]){P.eggs[ch]++;msg=`孵出了已經擁有的「${D.n}」，牠變回一顆蛋留給你升星用`}
-  else{const L=D.rare?PAS_R:PAS_N;P.own[id]={lv:1,xp:0,st:0,pas:L[Math.random()*L.length|0]};msg=`孵出了${D.rare?'稀有寵物':''}「${D.n}」！被動：${pasTxt(P.own[id])}`}
-  if(P.carry==='e'+ch&&!(P.eggs[ch]>0))P.carry=id;
+  const o=petCur();if(!o||o.lv>=10)return;o.xp=(o.xp||0)+1;if(o.xp>=PET_LVNEED(o.lv)){o.xp=0;o.lv++;pop(pl.x,pl.y-96,PET_DEF[o.id].n+' 升到 Lv '+o.lv+'！','#ffd870');sfx('level');PETURL.clear()}}
+function petHatch(ch){const P=PST();P.eggs[ch]--;P.ek[ch]=0;const rare=Math.random()<.04,pool=rare?['dragon','phoenix']:PET_IDS.filter(id=>PET_DEF[id].ch===ch),id=pool[Math.random()*pool.length|0],D=PET_DEF[id],L=D.rare?PAS_R:PAS_N;
+  const dup=P.list.some(o=>o.id===id),o={u:'p'+(P.n=(P.n||0)+1),id,lv:1,xp:0,st:0,pas:L[Math.random()*L.length|0]};P.list.push(o);
+  const msg=`孵出了${D.rare?'稀有寵物':''}「${D.n}」！被動：${pasTxt(o)}${dup?'（已經有同樣的寵物，可以分開培養或拿來升星）':''}`;
+  if(P.carry==='e'+ch&&!(P.eggs[ch]>0))P.carry=o.u;
   say('🐣 '+msg);logLoot('🐣 '+msg);sfx('level');burst(pl.x,pl.y-30,D.rare?['#ffd040','#ffffff','#ff8ac0']:EGG_DEF[ch].c.concat('#ffffff'),40,120);fxPillar&&fxPillar(pl.x,pl.y,D.rare?'#ffd040':EGG_DEF[ch].c[1],1);petPos=null;cloudSave()}
-function petStarCost(id){const o=PST().own[id];return o&&o.st<5?STAR_NEED[o.st]:0}
-function petStarEggs(id){const P=PST(),D=PET_DEF[id];return D.rare?[1,2,3,4].reduce((t,c)=>t+(P.eggs[c]||0),0):(P.eggs[D.ch]||0)}
-function petStarUp(id){const P=PST(),o=P.own[id],D=PET_DEF[id],need=petStarCost(id);if(!o||!need||petStarEggs(id)<need)return false;let left=need;
-  if(D.rare){for(const c of[1,2,3,4].sort((a,b)=>(P.eggs[b]||0)-(P.eggs[a]||0))){const t=Math.min(left,P.eggs[c]||0);P.eggs[c]-=t;left-=t;if(!left)break}}else P.eggs[D.ch]-=need;
-  for(const c of[1,2,3,4])if(P.carry==='e'+c&&!(P.eggs[c]>0))P.carry=null;o.st++;PETURL.clear();sfx('level');burst(pl.x,pl.y-30,['#ffd040','#ffffff'],30,110);return true}
-
-/* --- 跟在腳邊 --- */
+const petStarCost=o=>o&&o.st<5?STAR_NEED[o.st]:0;
+/* 升星：用相同種類的其他寵物當材料（同行中的不能當材料） */
+function petStarUp(u,mats){const P=PST(),o=petGet(u),need=petStarCost(o);if(!o||!need||mats.length!==need)return false;const M=mats.map(petGet);if(M.some(m=>!m||m.id!==o.id||m.u===o.u||m.u===P.carry))return false;
+  P.list=P.list.filter(m=>!mats.includes(m.u));o.st++;PETURL.clear();sfx('level');burst(pl.x,pl.y-30,['#ffd040','#ffffff'],30,110);return true}
 let petPos=null,petRegenT=0;
 function petTick(dt){const P=STA.pet;if(!P||!P.carry||P.carry[0]==='e'){petPos=null;return}/* 孵化中的蛋不顯示在畫面上 */const tr=trail[Math.max(0,trail.length-1-6)]||[pl.x,pl.y];let tx=tr[0]+(pl.dir==='up'||pl.dir==='down'?20:0),ty=tr[1]+2;/* 玩家和第一位隊友之間；上下走時偏到旁邊，不會擋在頭上 */
   if(Math.hypot(tx-pl.x,ty-pl.y)<20){tx=pl.x+(pl.dir==='right'?-24:24);ty=pl.y+4}/* 站著不動時待在主角身旁，不疊在身上 */
   if(!petPos||Math.hypot(petPos.x-pl.x,petPos.y-pl.y)>260)petPos={x:pl.x-18,y:pl.y+6,face:1,mv:0,t:0};const dx=tx-petPos.x,dy=ty-petPos.y,d=Math.hypot(dx,dy);
   if(d>6){const sp=Math.max(pl.spd*1.15,d>60?200:90)*dt,k=Math.min(1,sp/d);petPos.x+=dx*k;petPos.y+=dy*k;petPos.mv=1;if(Math.abs(dx)>1)petPos.face=dx>0?1:-1}else{petPos.mv=0;petPos.face=pl.x>petPos.x?1:-1}petPos.t+=dt;
-  if(P.carry[0]!=='e'){const o=P.own[P.carry];if(o&&o.pas==='regen'){petRegenT+=dt;if(petRegenT>=30){petRegenT=0;const v=petVal(o)/100;if(pl.hp>0&&(pl.hp<pl.max||pl.mp<pl.maxMp)){pl.hp=Math.min(pl.max,pl.hp+Math.round(pl.max*v));pl.mp=Math.min(pl.maxMp,pl.mp+Math.round(pl.maxMp*v));pop(petPos.x,petPos.y-40,'💚 回復','#9cf0a0')}}}}}
+  {const o=petCur();if(o&&o.pas==='regen'){petRegenT+=dt;if(petRegenT>=30){petRegenT=0;const v=petVal(o)/100;if(pl.hp>0&&(pl.hp<pl.max||pl.mp<pl.maxMp)){pl.hp=Math.min(pl.max,pl.hp+Math.round(pl.max*v));pl.mp=Math.min(pl.maxMp,pl.mp+Math.round(pl.maxMp*v));pop(petPos.x,petPos.y-40,'💚 回復','#9cf0a0')}}}}}
 function petDrawAt(tag,x,y,face,t,mv){const X=Math.round(x)-camX,Y=Math.round(y)-camY;if(X<-60||X>VW+60||Y<-60||Y>VH+60)return;const isEgg=tag[0]==='e',[id,s]=tag.split('.'),st=+s||0,f=Math.floor(t*(mv?7:2.5))%2;
   const im=isEgg?eggCanvas(+tag[1],f):petCanvas(id,st,f);if(!im)return;const D=PET_DEF[id],fly=!isEgg&&/bat|ghost|bird|dragon/.test(D.ty),hov=fly?Math.round(6+Math.sin(t*4)*2):0;
   ctx.globalAlpha=.3;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(X,Y,9,3,0,0,7);ctx.fill();ctx.globalAlpha=1;
@@ -92,29 +91,32 @@ function petDrawItems(list){petTick(RDT||.016);const P=STA.pet;if(petPos&&P&&P.c
     if(d>200){q.x=tx;q.y=ty}else if(d>5){const k=Math.min(1,(RDT||.016)*6);q.x+=dx*k;q.y+=dy*k;q.mv=1;if(Math.abs(dx)>1)q.face=dx>0?1:-1}else q.mv=0;q.t+=RDT||.016;list.push({y:q.y,f:()=>petDrawAt(o.pt,q.x,q.y,q.face,q.t,q.mv)})}}
 
 /* --- 隊伍 → 寵物 分頁 --- */
-let petMsg='',petSel=null;
-function rPet(){const P=PST(),C=P.carry,own=PET_IDS.filter(id=>P.own[id]),sel=petSel&&P.own[petSel]?petSel:C&&C[0]!=='e'?C:own[0];
-  let cur;if(!C)cur=`<div class="pcur none"><p>目前沒有帶任何寵物或蛋。<br>從下方選一隻寵物或一顆蛋帶在身上吧！</p></div>`;
-  else if(C[0]==='e'){const ch=+C[1],k=P.ek[ch]||0;cur=`<div class="pcur"><img src="${petIcon(C,4)}" alt=""><div><b>${EGG_DEF[ch].n}（孵化中）</b><small>打倒魔物就能孵化，還差 ${EGG_NEED[ch]-k} 隻</small><i class="pbar"><em style="width:${k/EGG_NEED[ch]*100}%"></em></i><small>${k} / ${EGG_NEED[ch]}・4% 機率孵出稀有寵物</small></div></div>`}
-  else{const o=P.own[C],D=PET_DEF[C];cur=`<div class="pcur${o.st>=5?' gold':''}"><img src="${petIcon(C+'.'+o.st,4)}" alt=""><div><b>${D.n}${D.rare?' <span class="prare">稀有</span>':''}</b><span class="pst">${'★'.repeat(o.st)}${'☆'.repeat(5-o.st)}</span><small>Lv ${o.lv}${o.lv<10?`・升級還差 ${PET_LVNEED(o.lv)-(o.xp||0)} 隻魔物`:'・已滿級'}</small>${o.lv<10?`<i class="pbar"><em style="width:${(o.xp||0)/PET_LVNEED(o.lv)*100}%"></em></i>`:''}<p class="ppas">✨ ${pasTxt(o)}</p></div></div>`}
+let petMsg='',petSp=null,petSel=null,petMat=[];
+const pasShort=o=>o.pas==='regen'?`回復 ${petVal(o)}%`:`${PAS[o.pas].replace('全隊移動速度','全隊移速').replace('素材掉落','素材')} +${petVal(o)}%`;
+function rPet(){const P=PST(),C=P.carry,cur=petCur(),L=P.list,sp=[...new Set(L.map(o=>o.id))];if(petSel&&!petGet(petSel))petSel=null;if(!petSp)petSp=cur?cur.id:sp[0]||null;
+  let curH;if(!C)curH=`<div class="pcur none"><p>目前沒有帶任何寵物或蛋。<br>從下方選一隻寵物或一顆蛋帶在身上吧！</p></div>`;
+  else if(C[0]==='e'){const ch=+C[1],k=P.ek[ch]||0;curH=`<div class="pcur"><img src="${petIcon('e'+ch,4)}" alt=""><div><b>${EGG_DEF[ch].n}（孵化中）</b><small>打倒魔物就能孵化，還差 ${EGG_NEED[ch]-k} 隻</small><i class="pbar"><em style="width:${k/EGG_NEED[ch]*100}%"></em></i><small>${k} / ${EGG_NEED[ch]}・4% 機率孵出稀有寵物</small></div></div>`}
+  else if(cur){const D=PET_DEF[cur.id];curH=`<div class="pcur${cur.st>=5?' gold':''}"><img src="${petIcon(cur.id+'.'+cur.st,4)}" alt=""><div><b>${D.n}${D.rare?' <span class="prare">稀有</span>':''}</b><span class="pst">${'★'.repeat(cur.st)}${'☆'.repeat(5-cur.st)}</span><small>Lv ${cur.lv}${cur.lv<10?`・升級還差 ${PET_LVNEED(cur.lv)-(cur.xp||0)} 隻魔物`:'・已滿級'}</small>${cur.lv<10?`<i class="pbar"><em style="width:${(cur.xp||0)/PET_LVNEED(cur.lv)*100}%"></em></i>`:''}<p class="ppas">✨ ${pasTxt(cur)}</p></div></div>`}
+  else curH=`<div class="pcur none"><p>同行的寵物不見了，請重新選一隻。</p></div>`;
   const eggs=[1,2,3,4].map(ch=>{const n=P.eggs[ch]||0,on=C==='e'+ch;return `<div class="pegg${n?'':' off'}"><img src="${petIcon('e'+ch,2)}" alt=""><b>${EGG_DEF[ch].n}</b><small>×${n}${P.ek[ch]?`・進度 ${P.ek[ch]}/${EGG_NEED[ch]}`:''}</small><button data-act="pegg" data-v="${ch}" ${n&&!on?'':'disabled'}>${on?'孵化中':'帶著孵化'}</button></div>`}).join('');
-  const dex=PET_IDS.map(id=>{const o=P.own[id],D=PET_DEF[id];if(!o)return `<div class="pdx no" title="${D.rare?'稀有寵物：任何蛋都有機會孵出':EGG_DEF[D.ch].n+'孵化'}"><span>？</span><small>${D.rare?'稀有':'第 '+D.ch+' 章'}</small></div>`;
-    return `<button class="pdx${id===sel?' sel':''}${C===id?' on':''}${o.st>=5?' gold':''}" data-act="psel" data-v="${id}"><img src="${petIcon(id+'.'+o.st,2)}" alt=""><b>${D.n}</b><small>Lv${o.lv}・${o.st}★</small></button>`}).join('');
-  let det='';if(sel){const o=P.own[sel],D=PET_DEF[sel],need=petStarCost(sel),have=petStarEggs(sel),en=D.rare?'任意寵物蛋':EGG_DEF[D.ch].n;
-    det=`<div class="pdet"><b>${D.n}</b><span class="pst">${'★'.repeat(o.st)}${'☆'.repeat(5-o.st)}</span><small>✨ ${pasTxt(o)}</small><div class="acts"><button data-act="pcarry" data-v="${sel}" ${C===sel?'disabled':''}>${C===sel?'同行中':'帶著牠'}</button>${o.st<5?`<button data-act="pstar" data-v="${sel}" ${have>=need?'':'disabled'}>升星（${en} ×${need}，持有 ${have}）</button>`:'<button disabled>已滿 5 星</button>'}${C?`<button data-act="poff">讓寵物休息</button>`:''}</div></div>`}
-  return `<div class="petw"><div class="petL">${cur}<h4>寵物蛋</h4><div class="peggs">${eggs}</div></div><div class="petR"><h4>寵物圖鑑 <span>${own.length} / ${PET_IDS.length}</span></h4><div class="pdex">${dex}</div>${det}${petMsg?`<p class="limsg">${petMsg}</p>`:''}</div></div>`}
+  const dex=PET_IDS.map(id=>{const n=L.filter(o=>o.id===id).length,D=PET_DEF[id];if(!n)return `<div class="pdx no" title="${D.rare?'稀有寵物：任何蛋都有機會孵出':EGG_DEF[D.ch].n+'孵化'}"><span>？</span><small>${D.rare?'稀有':'第 '+D.ch+' 章'}</small></div>`;
+    const best=L.filter(o=>o.id===id).reduce((a,o)=>o.st>a.st?o:a);return `<button class="pdx${id===petSp?' sel':''}${cur&&cur.id===id?' on':''}${best.st>=5?' gold':''}" data-act="psp" data-v="${id}"><img src="${petIcon(id+'.'+best.st,2)}" alt=""><b>${D.n}</b><small>×${n}</small></button>`}).join('');
+  let ins='';if(petSp&&sp.includes(petSp)){const D=PET_DEF[petSp],G=L.filter(o=>o.id===petSp).sort((a,b)=>b.st-a.st||b.lv-a.lv),main=petSel&&petGet(petSel)&&petGet(petSel).id===petSp?petGet(petSel):null,need=petStarCost(main);petMat=petMat.filter(u=>G.some(o=>o.u===u)&&u!==(main&&main.u));
+    ins=`<h4>${D.n}<span>共 ${G.length} 隻・點一隻來帶著或升星</span></h4><div class="pins">${G.map(o=>{const isM=main&&o.u===main.u,isMat=petMat.includes(o.u),canMat=main&&!isM&&need&&o.u!==C;return `<div class="pin${isM?' sel':''}${isMat?' mat':''}${o.u===C?' on':''}${o.st>=5?' gold':''}"><button class="pinb" data-act="pins" data-v="${o.u}"><img src="${petIcon(o.id+'.'+o.st,2)}" alt=""><b>Lv${o.lv} ${o.st?'★'.repeat(o.st):'☆'}</b><small>${pasShort(o)}</small>${o.u===C?'<em>同行中</em>':''}</button>${canMat?`<button class="pmat" data-act="pmat" data-v="${o.u}">${isMat?'✔ 當材料':'當材料'}</button>`:''}</div>`}).join('')}</div>`;
+    if(main)ins+=`<div class="pdet"><b>${D.n}</b><span class="pst">${'★'.repeat(main.st)}${'☆'.repeat(5-main.st)}</span><small>Lv ${main.lv}・✨ ${pasTxt(main)}</small><div class="acts"><button data-act="pcarry" data-v="${main.u}" ${C===main.u?'disabled':''}>${C===main.u?'同行中':'帶著牠'}</button>${need?`<button class="pri" data-act="pstar" data-v="${main.u}" ${petMat.length===need?'':'disabled'}>升星（選 ${need} 隻相同寵物當材料：已選 ${petMat.length}）</button>`:'<button disabled>已滿 5 星</button>'}${C?`<button data-act="poff">讓寵物休息</button>`:''}</div>${need&&G.length-1<need?`<p class="hint2">還需要 ${need-(G.length-1)} 隻「${D.n}」才能升星（同行中的那隻可以先換下來再當材料）</p>`:''}</div>`}
+  return `<div class="petw"><div class="petL">${curH}<h4>寵物蛋</h4><div class="peggs">${eggs}</div></div><div class="petR"><h4>寵物圖鑑 <span>${sp.length} / ${PET_IDS.length} 種・共 ${L.length} 隻</span></h4><div class="pdex">${dex}</div>${ins}${petMsg?`<p class="limsg">${petMsg}</p>`:''}</div></div>`}
 MENUS.pet={title:'寵物',tabs:['寵物與圖鑑'],r:[rPet]};
 document.getElementById('bPet').addEventListener('click',()=>menuOpen==='pet'?closeMenu():openMenu('pet'));
 addEventListener('keydown',e=>{if(e.code!=='KeyY'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(talk||(menuOpen&&menuOpen!=='pet'))return;menuOpen==='pet'?closeMenu():openMenu('pet')});
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='pet')return;const a=b.dataset.act,v=b.dataset.v,P=PST();
   if(a==='pegg'){P.carry='e'+v;petPos=null;petMsg=`帶著${EGG_DEF[v].n}，打倒魔物就會慢慢孵化～`}
-  else if(a==='psel'){petSel=v;petMsg=''}
-  else if(a==='pcarry'){P.carry=v;petPos=null;petMsg=`${PET_DEF[v].n} 跟在你身邊了！`;sfx('ui')}
+  else if(a==='psp'){petSp=v;petSel=null;petMat=[];petMsg=''}
+  else if(a==='pins'){petSel=petSel===v?null:v;petMat=[];petMsg=''}
+  else if(a==='pmat'){petMat.includes(v)?petMat.splice(petMat.indexOf(v),1):petMat.push(v);const need=petStarCost(petGet(petSel));if(petMat.length>need)petMat.shift()}
+  else if(a==='pcarry'){P.carry=v;petPos=null;petMat=petMat.filter(u=>u!==v);petMsg=`${PET_DEF[petGet(v).id].n} 跟在你身邊了！`;sfx('ui')}
   else if(a==='poff'){P.carry=null;petMsg='寵物回去休息了'}
-  else if(a==='pstar'){petMsg=petStarUp(v)?`${PET_DEF[v].n} 升到 ${P.own[v].st} 星！被動變成 ${pasTxt(P.own[v])}`:'蛋不夠喔'}
+  else if(a==='pstar'){const o=petGet(v);petMsg=petStarUp(v,petMat.slice())?`${PET_DEF[o.id].n} 升到 ${o.st} 星！被動變成 ${pasTxt(o)}`:'材料數量不對喔';petMat=[]}
   else return;cloudSave();renderMenu()});
-
-/* --- 成就 --- */
-ACH.push(['pet','寵物收藏家','收集不同寵物',()=>Object.keys((STA.pet&&STA.pet.own)||{}).length,[1,4,8,14],[3000,10000,30000,80000],' 隻','col'],
- ['pet5','寵物大師','培養 5 星寵物',()=>Object.values((STA.pet&&STA.pet.own)||{}).filter(o=>o.st>=5).length,[1,3],[20000,60000],' 隻','grow'],
- ['petlv','寵物訓練師','寵物升到 Lv 10',()=>Object.values((STA.pet&&STA.pet.own)||{}).filter(o=>o.lv>=10).length,[1,5],[10000,40000],' 隻','grow']);
+ACH.push(['pet','寵物收藏家','收集不同種類的寵物',()=>new Set(((STA.pet&&STA.pet.list)||[]).map(o=>o.id)).size,[1,4,8,14],[3000,10000,30000,80000],' 種','col'],
+ ['pet5','寵物大師','培養 5 星寵物',()=>((STA.pet&&STA.pet.list)||[]).filter(o=>o.st>=5).length,[1,3],[20000,60000],' 隻','grow'],
+ ['petlv','寵物訓練師','寵物升到 Lv 10',()=>((STA.pet&&STA.pet.list)||[]).filter(o=>o.lv>=10).length,[1,5],[10000,40000],' 隻','grow']);

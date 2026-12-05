@@ -110,6 +110,8 @@ async def endgame(b):
     check(await pg.evaluate("__t.MOD&&__t.MOD.kind")=='daily','今日挑戰進入')
     await pg.evaluate("(()=>{const B=__t.boss;B.hp=0;__t.killSlime(B)})()");await pg.wait_for_timeout(600);await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
     await pg.evaluate("__t.openMenu('floor')");await pg.click('button[data-act=chrift]');await pg.wait_for_timeout(2500)
+    check(await pg.evaluate("!!__t.DG.exitB.hidden||!__t.DG.exitB.obj"),'裂隙一進來沒有樓梯（要打倒魔王才出現）')
+    check('無盡裂隙 第 1 層' in await pg.evaluate("document.getElementById('info')?document.getElementById('info').textContent:document.body.textContent"),'小地圖下方顯示無盡裂隙層數')
     await pg.evaluate("(()=>{const B=__t.boss;B.hp=0;__t.killSlime(B)})()");await pg.wait_for_timeout(2300)
     rc=await pg.evaluate("[__t.DG.tw,__t.DG.th]");check(rc==[60,50],f'裂隙每層是小地圖（2 間小房間＋魔王房，{rc}）')
     await pg.evaluate("(()=>{__t.pl.x=__t.DG.exitB.x;__t.pl.y=__t.DG.exitB.y})()");await pg.wait_for_timeout(300);await pg.keyboard.press('j');await pg.wait_for_timeout(2500)

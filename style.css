@@ -697,3 +697,12 @@ body{position:fixed;inset:0;width:100%}
 
 /* v10.1 直式：右上按鈕改 5 欄（多了寵物） */
 @media (orientation:portrait) and (max-width:600px){.top .btns{grid-template-columns:repeat(5,minmax(0,1fr))!important;width:min(228px,60vw)}#wbHud{width:min(140px,35vw)!important}}
+/* v10.2 世界王：狂暴／護盾提示、排程多時段、獎勵表 */
+#wbHud .wbx{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 1px}#wbHud .wbx:empty{display:none}
+.wbrg{padding:2px 8px;border-radius:99px;background:linear-gradient(90deg,#ff3a5a,#ff8a3c);color:#fff;font-size:11.5px;font-weight:900;animation:evPulse 1s ease-in-out infinite}
+.wbsh{padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:800;border:1px solid}.wbsh.phys{background:rgba(220,230,255,.18);color:#eef2ff;border-color:#e0e8ff}.wbsh.mag{background:rgba(190,110,255,.22);color:#f0d8ff;border-color:#c070ff}
+.wstimes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:#e8d8f4}.wstimes>span{margin-right:2px}
+.wst{display:flex;align-items:center;gap:2px}.wst input{width:104px;padding:5px 6px;border-radius:8px;border:1px solid rgba(255,220,255,.3);background:rgba(10,6,20,.6);color:#fff;font-size:16px}.wst button,.wstimes>button{height:30px;padding:0 9px;border-radius:8px;font-size:12.5px;cursor:pointer}
+.wbrwt{display:grid;gap:4px;margin:6px 0}.wbrwt>div{display:grid;grid-template-columns:104px repeat(5,1fr);gap:4px;align-items:center}.wbrwt .h b{font-size:11.5px;color:#d8c8e8;text-align:center}.wbrwt span{font-size:12.5px;color:#ffd0f0;font-weight:700}
+.wbrwt input{width:100%;min-width:0;box-sizing:border-box;padding:4px 5px;border-radius:7px;border:1px solid rgba(255,220,255,.3);background:rgba(10,6,20,.6);color:#fff;font-size:16px}
+@media (max-width:620px){.wbrwt>div{grid-template-columns:78px repeat(5,1fr)}.wbrwt span{font-size:11px}}

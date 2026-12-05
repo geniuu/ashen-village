@@ -14,7 +14,7 @@ const RANKB=(()=>{const c=cv(28,30),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fil
   R('#ffd040',12,11,4,1);R('#ffe890',13,12,2,1);
   return c})();
 function rankProg(){const cs=[cleared,cleared2,cleared3,cleared4];let pr='尚未通關';for(let c=0;c<4;c++){const f=Object.keys(cs[c]).filter(k=>cs[c][k]).map(Number);if(f.length)pr=`第${'一二三四'[c]}章 ${c+1}-${Math.max(...f)}`}return pr}
-function boardEntry(){return{pt:petTag(),rw:(STA.rift&&STA.rift.w)||'',rf:riftBest().wb,o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:totalCleared(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,at:Date.now()}}
+function boardEntry(){return{pt:petTag(),rw:(STA.rift&&STA.rift.w)||'',rf:riftBest().wb,o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:totalCleared(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,wbk:STA.wbKill||0,wbj:STA.wbJoin||0,at:Date.now()}}
 let RANK=null,rankErr='';
 /* 多久沒上線：在線中→綠字；否則依排行資料最後存檔時間（在線時每 30 秒更新一次） */
 function rkSeen(e){if(e.k===NET.me||ONL.has(e.k))return '<small class="rkon">● 在線中</small>';if(!e.at)return '<small class="rkoff">很久沒上線</small>';const m=Math.max(0,(Date.now()-e.at)/6e4);
@@ -23,6 +23,7 @@ const RKS=[['lv','等級',e=>`<b>Lv ${e.lv||1}</b>${rkSeen(e)}`,(a,b)=>(b.lv||0)
   ['gold','累積金幣',e=>`<b>${(e.gold||0).toLocaleString()} G</b>`,(a,b)=>(b.gold||0)-(a.gold||0)],
   ['kills','擊殺魔物',e=>`<b>${(e.kills||0).toLocaleString()} 隻</b>`,(a,b)=>(b.kills||0)-(a.kills||0)],
   ['boss','擊殺魔王',e=>`<b>${(e.boss||0).toLocaleString()} 次</b>`,(a,b)=>(b.boss||0)-(a.boss||0)],
+  ['wbk','屠龍次數',e=>`<b>${(e.wbk||0).toLocaleString()} 次</b><small>參加 ${e.wbj||0} 次</small>`,(a,b)=>(b.wbk||0)-(a.wbk||0)||(b.wbj||0)-(a.wbj||0)],
   ['rift','裂隙週排行',e=>`<b>第 ${e.rf||0} 層</b><small>Lv ${e.lv||1}</small>`,(a,b)=>(b.rf||0)-(a.rf||0)||(b.lv||0)-(a.lv||0)]];
 const RKAV=new Map();function rankAv(o){o=/^-?\d+\.-?\d+\.-?\d+$/.test(o||'')?o:'-1.-1.-1';if(RKAV.has(o))return RKAV.get(o);const im=outfitFrame(o,'down');if(!im)return '';const D=im.getContext('2d').getImageData(0,0,im.width,im.height).data;let y0=0;outer:for(;y0<im.height;y0++)for(let x=0;x<im.width;x++)if(D[(y0*im.width+x)*4+3]>20)break outer;y0=Math.max(0,y0-1);const h=im.height-y0,c=cv(im.width*3,h*3),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,y0,im.width,h,0,0,c.width,c.height);const u=c.toDataURL();RKAV.set(o,u);return u}
 function rRankT(i){const[,t,fmt,cmp]=RKS[i];if(!RANK)return `<p class="lead">${rankErr||'讀取排行榜中……'}</p>`;

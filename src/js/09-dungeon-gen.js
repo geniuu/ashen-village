@@ -105,7 +105,8 @@ function drawKid(q){const K=ZI[q.id];if(!K||!K.d)return;const X=Math.round(q.x)-
 const WEI_SRC={"d": [ASSET.ib271ae7b0d, 3], "l": [ASSET.i4970394bfa, 4], "u": [ASSET.i11baa2becc, 4], "a": [ASSET.i77f5acd82e, 3], "s": [ASSET.i40d33ad829, 4]},WI={};
 for(const[k,[u,n]]of Object.entries(WEI_SRC)){const im=new Image();im.onload=()=>{const w=im.width/n,fr=[];for(let i=0;i<n;i++){const c=cv(w,im.height);c.getContext('2d').drawImage(im,i*w,0,w,im.height,0,0,w,im.height);fr.push(c)}WI[k]=fr;WI[k+'W']=fr.map(whiten)};im.src=u}
 const WST={phys:['鐵壁','物理無效','#d8e0f0'],mag:['聖光護盾','魔法無效','#ffd040'],refl:['反射之盾','傷害反射','#70f0ff']};
-function bossGuard(s,dmg,type,src){if(!s||s.bk!==70||!s.stance)return dmg;const st=s.stance;
+function bossGuard(s,dmg,type,src){if(s&&s.kind==='wboss'){const st=wbStance();if(st&&st===type){if((s.gnT||0)<time){s.gnT=time+.45;pop(s.x,s.y-160,st==='phys'?'物理無效':'魔法無效',st==='phys'?'#e0e8ff':'#d090ff')}return Math.max(1,Math.round(dmg*.1))}return dmg}
+  if(!s||s.bk!==70||!s.stance)return dmg;const st=s.stance;
   const note=t=>{if((s.gnT||0)<time){s.gnT=time+.45;pop(s.x,s.y-100,t,WST[st][2])}};
   if(st==='phys'&&type==='phys'){note('物理無效');return Math.max(1,Math.round(dmg*.1))}
   if(st==='mag'&&type==='mag'){note('魔法無效');return Math.max(1,Math.round(dmg*.1))}

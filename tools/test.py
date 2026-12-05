@@ -62,11 +62,11 @@ async def trade(b):
     check(not ea and not eb,'沒有程式錯誤');await ctx.close()
 async def worldboss(b):
     print('[世界王]');pg,errs,ctx=await newpage(b,'andy80104s','管')
-    await pg.evaluate("__t.openLi()");await pg.wait_for_timeout(300);await pg.click('#mTabs button[data-v="3"]');await pg.evaluate("document.querySelector('#mB .lidt').open=true");await pg.fill('#wbH','60000');await pg.click('button[data-act=wbnow]');await pg.wait_for_timeout(400);await pg.keyboard.press('Escape');await pg.wait_for_timeout(4000)
+    await pg.evaluate("__t.openLi()");await pg.wait_for_timeout(300);await pg.click('#mTabs button[data-v="3"]');await pg.evaluate("document.querySelectorAll('#mB .lidt').forEach(d=>d.open=true)");await pg.fill('#wbH','60000');await pg.click('button[data-act=wbnow]');await pg.wait_for_timeout(400);await pg.keyboard.press('Escape');await pg.wait_for_timeout(4000)
     await pg.evaluate("(()=>{__t.pl.x=800*__t.F-140;__t.pl.y=168*__t.F+70;__t.pl.max=__t.pl.hp=1e7})()");await pg.keyboard.press('r');await pg.wait_for_timeout(5000)
     s=await pg.evaluate("[!!__t.WBE,__t.WBS.hp]");check(s[0] and s[1]<60000,f'魔龍出現並受到傷害（血量 {s[1]}）')
     await pg.evaluate("NET.kvSet('wboss/hp',10)");await pg.wait_for_timeout(5000)
-    r=await pg.evaluate("[__t.WBS.st,!document.getElementById('wbRes').hidden]");check(r==['dead',True],f'擊倒後出現結算（{r}）')
+    r=await pg.evaluate("[__t.WBS.st,!document.getElementById('wbRes').hidden,__t.STA.wbKill]");check(r==['dead',True,1],f'擊倒後出現結算並計入屠龍次數（{r}）')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
 async def events(b):
     print('[每日活動／信箱／世界王排程]');ctx=await b.new_context(viewport={'width':1280,'height':720})
@@ -78,7 +78,7 @@ async def events(b):
     await A.click('#mTabs button[data-v="3"]');t=await A.evaluate("(()=>{const d=new Date(Date.now()+8*3600e3+3*60e3);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')})()")
     for d in range(7):
         if not await A.evaluate(f"document.querySelector('button[data-act=wsday][data-v=\"{d}\"]').classList.contains('on')"):await A.click(f'button[data-act=wsday][data-v="{d}"]')
-    await A.fill('#wsT',t);await A.fill('#wsH','50000');await A.click('button[data-act=wssave]');await A.wait_for_timeout(6500)
+    await A.fill('input[data-ti="0"]',t);await A.fill('#wsH','50000');await A.click('button[data-act=wssave]');await A.wait_for_timeout(6500)
     w=await A.evaluate("__t.WBS&&[__t.WBS.auto,__t.WBS.hp,__t.WBS.st]");check(w==[True,50000,'sched'],f'排程自動建立下一場世界王（{w}）')
     await A.evaluate("(()=>{const e=document.getElementById('wbNote');if(e)e.hidden=true})()");await A.click('#mTabs button[data-v="4"]')
     await A.fill('#mlTi','補償');await A.fill('#mlG','20000');await A.fill('#mlL','2');await A.click('button[data-act=mlsend]');await A.wait_for_timeout(600);await A.keyboard.press('Escape')

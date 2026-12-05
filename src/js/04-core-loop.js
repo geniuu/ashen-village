@@ -192,7 +192,7 @@ function render(){
   else{camS.k=null;let fx=pl.x,fy=pl.y-14;if(WBE){const d=Math.hypot(WBE.x-pl.x,WBE.y-pl.y),w=Math.max(0,Math.min(1,(650-d)/250))*.45;fx+=(WBE.x-fx)*w*.6;fy+=(WBE.y-100-fy)*w}camX=Math.round(Math.min(Math.max(fx-VW/2,0),MW-VW));camY=Math.round(Math.min(Math.max(fy-VH/2,0),MH-VH))}
   if(shake>0&&SET.shake){camX+=Math.round((Math.random()-.5)*2);camY+=Math.round((Math.random()-.5)*2)}
   ctx.globalAlpha=1;if(scene==='dungeon'){ctx.fillStyle='#07060a';ctx.fillRect(0,0,VW,VH)}ctx.drawImage(ground,camX,camY,VW,VH,0,0,VW,VH);
-  if(scene==='village')drawWBArena();
+  if(scene==='village'){drawWBArena();drawWBZones()}
   if(scene==='village')for(const[x,y,ph,len]of shimmer){const v=Math.sin(time*1.6+ph);if(v>.6&&x>=camX-4&&x<camX+VW&&y>=camY&&y<camY+VH){ctx.fillStyle=v>.88?'#7aa8c8':'#3a6680';ctx.fillRect(x-camX,y-camY,len,1)}}
   const vis=objs.filter(o=>o.x>camX-200&&o.x<camX+VW+200&&o.y>camY-40&&o.y<camY+VH+320);
   for(const o of vis)if(o.sh){const s=SH[o.sh];ctx.drawImage(s,o.x-camX-(s.width>>1),o.y-camY+o.sy)}

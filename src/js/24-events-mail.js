@@ -13,24 +13,35 @@ function evLabel(list){return list.length===3?'經驗・金幣・素材 全部 �
 function evChip(){const L=evToday();return `<span class="evc" title="今日活動">${L.length===3?'🎉 全部 ×1.5':EV_DEF[L[0]].ic+' '+EV_DEF[L[0]].n.replace('素材掉落率','素材')+' ×1.5'}</span>`}
 
 /* --- 世界王每週排程 --- */
-let wbsOpen=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('lidt'))wbsOpen=e.target.open},true);
+let wbsOpen=false,wbsRwOpen=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('lidt')){if(e.target.dataset.k==='rw')wbsRwOpen=e.target.open;else wbsOpen=e.target.open}},true);
+/* 世界王獎勵（存在 wbsched/rw）：參加／前10名追加／前3名追加／第1名追加／失敗 */
+const WB_RW_DEF={join:{g:50000,s:0,l:1,mat:0,egg:0},t10:{g:50000,s:0,l:0,mat:0,egg:0},t3:{g:0,s:0,l:2,mat:1,egg:0},t1:{g:100000,s:0,l:0,mat:0,egg:0},fail:{g:5000,s:1,l:0,mat:0,egg:0}};
+const WB_RW_N={join:'擊倒・參加',t10:'前 10 名再加',t3:'前 3 名再加',t1:'第 1 名再加',fail:'時間內沒打倒'},WB_RW_C=[['g','金幣'],['s','小卷軸'],['l','大卷軸'],['mat','魔王素材'],['egg','寵物蛋']];
+function wbRwCfg(){const R=WBSCH&&WBSCH.rw,out={};for(const k in WB_RW_DEF){out[k]={};for(const[c]of WB_RW_C)out[k][c]=R&&R[k]&&R[k][c]!==undefined?+R[k][c]||0:WB_RW_DEF[k][c]}return out}
+function wbRwClean(r){const o={};for(const k in WB_RW_DEF){o[k]={};for(const[c]of WB_RW_C)o[k][c]=Math.max(0,Math.min(c==='g'?1e8:99,Math.round(+((r&&r[k]&&r[k][c])||0))))}return o}
+function wbRwTxt(r,k){r=r||wbRwCfg();const x=r[k];return [x.g?(x.g>=10000&&x.g%10000===0?x.g/10000+' 萬':x.g.toLocaleString())+' G':'',x.s?'小祝福卷軸 ×'+x.s:'',x.l?'大祝福卷軸 ×'+x.l:'',x.mat?'四大魔王素材 ×'+x.mat:'',x.egg?'寵物蛋 ×'+x.egg:''].filter(Boolean).join('＋')||'無'}
+function rWbRw(r){return `<div class="wbrwt"><div class="h"><span></span>${WB_RW_C.map(c=>`<b>${c[1]}</b>`).join('')}</div>${Object.keys(WB_RW_DEF).map(k=>`<div><span>${WB_RW_N[k]}</span>${WB_RW_C.map(([c])=>`<input type="number" min="0" data-rw="${k}.${c}" value="${r[k][c]}">`).join('')}</div>`).join('')}</div><div class="svrow"><button class="pri" data-act="wsrw">儲存獎勵</button><button data-act="wsrwdef">恢復預設</button></div><p class="hint2">寵物蛋會依活動當天隨機一個章節。名次獎勵會疊加（第 1 名＝參加＋前10＋前3＋第1）。</p>`}
 let WBSCH=null,wbsUn=null,wbsDraft=null,wbsMsg='',wbAutoT=0;
-function wbSlotList(n=15){const C=WBSCH;if(!C||!C.on||!(C.days||[]).length||!/^\d\d:\d\d$/.test(C.time||''))return[];const[hh,mm]=C.time.split(':').map(Number),b=new Date(Date.now()+8*3600e3),out=[];
-  for(let i=-1;i<n;i++){const t=Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate()+i,hh,mm)-8*3600e3;if(C.days.includes(new Date(t+8*3600e3).getUTCDay()))out.push(t)}return out}
+const wbTimes=C=>(C&&(C.times&&C.times.length?C.times:C.time?[C.time]:[])||[]).filter(t=>/^\d\d:\d\d$/.test(t)).sort();
+function wbSlotList(n=15){const C=WBSCH,TT=wbTimes(C);if(!C||!C.on||!(C.days||[]).length||!TT.length)return[];const b=new Date(Date.now()+8*3600e3),out=[];
+  for(let i=-1;i<n;i++)for(const tm of TT){const[hh,mm]=tm.split(':').map(Number),t=Date.UTC(b.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate()+i,hh,mm)-8*3600e3;if(C.days.includes(new Date(t+8*3600e3).getUTCDay()))out.push(t)}return out.sort((a,b)=>a-b)}
 function wbNextSlot(){const dur=(WBSCH&&WBSCH.dur||15)*60e3;return wbSlotList().find(t=>t+dur>Date.now())}
-const wbSchedTxt=C=>C&&C.on&&(C.days||[]).length?'每週'+[1,2,3,4,5,6,0].filter(d=>C.days.includes(d)).map(d=>WDN[d]).join('、')+' '+C.time:'未設定';
+const wbSchedTxt=C=>C&&C.on&&(C.days||[]).length?'每週'+[1,2,3,4,5,6,0].filter(d=>C.days.includes(d)).map(d=>WDN[d]).join('、')+' '+wbTimes(C).join('、'):'未設定';
 function wbAutoMake(st){const C=WBSCH,hp=Math.max(10000,Math.round(C.hp||3e6)),dur=Math.round(C.dur||15)*60e3;return{id:'S'+st,start:st,dur,hp,max:hp,st:'sched',by:'auto',auto:true}}
 function wbAuto(){if(!ONLINE||!NET.me||Date.now()<wbAutoT)return;wbAutoT=Date.now()+5000;const C=WBSCH;if(!C||!C.on)return;const st=wbNextSlot();if(!st)return;const id='S'+st,S=WBS,busy=c=>c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now();
   if(S&&S.id===id||busy(S))return;
   NET.kvTx('wboss',cur=>{if(cur&&(cur.id===id||busy(cur)))return;return wbAutoMake(st)}).catch(()=>{})}
-function rWbSched(){const C=WBSCH||{};if(!wbsDraft)wbsDraft={on:C.on!==false&&!!(C.days||[]).length,days:(C.days||[6]).slice(),time:C.time||'20:30',hp:C.hp||3000000,dur:C.dur||15};const D=wbsDraft,nx=wbNextSlot();
+function rWbSched(){const C=WBSCH||{};if(!wbsDraft)wbsDraft={on:C.on!==false&&!!(C.days||[]).length,days:(C.days||[6]).slice(),times:wbTimes(C).length?wbTimes(C):['20:30'],hp:C.hp||3000000,dur:C.dur||15,rw:JSON.parse(JSON.stringify(wbRwCfg()))};const D=wbsDraft,nx=wbNextSlot();
   return `<div class="libox"><div class="lihd"><img src="img/wb/icon.webp" alt=""><div><b>世界王每週排程</b><p>勾選每週開打的日子，同一時間（台灣時間）自動開打。<br>目前：<b style="color:#ffd870">${wbSchedTxt(C)}</b>${nx&&C.on?`　下一場：${wbFmtT(nx)}`:''}</p></div></div>
   <div class="wsdays">${[1,2,3,4,5,6,0].map(d=>`<button data-act="wsday" data-v="${d}" class="${D.days.includes(d)?'on':''}">週${WDN[d]}</button>`).join('')}</div>
-  <div class="wbadm"><label>開打時間<input id="wsT" type="time" value="${D.time}"></label><label>魔龍血量<input id="wsH" type="number" min="10000" step="100000" value="${D.hp}"></label><label>討伐時間（分鐘）<input id="wsD" type="number" min="3" max="120" value="${D.dur}"></label></div>
+  <div class="wstimes"><span>每天開打時間</span>${D.times.map((t,i)=>`<label class="wst"><input type="time" data-ti="${i}" value="${t}">${D.times.length>1?`<button data-act="wstdel" data-v="${i}">✕</button>`:''}</label>`).join('')}${D.times.length<6?'<button data-act="wstadd">＋ 加一場</button>':''}</div>
+  <div class="wbadm"><label>魔龍血量<input id="wsH" type="number" min="10000" step="100000" value="${D.hp}"></label><label>討伐時間（分鐘）<input id="wsD" type="number" min="3" max="120" value="${D.dur}"></label></div>
   <div class="svrow"><button data-act="wssave" class="pri">儲存排程並公告</button><button data-act="wsoff" ${C.on?'':'disabled'}>停用排程</button></div>${wbsMsg?`<p class="limsg">${wbsMsg}</p>`:''}
+  <details class="lidt"${wbsRwOpen?' open':''} data-k="rw"><summary>世界王獎勵設定</summary>${rWbRw(D.rw)}</details>
   <details class="lidt"${wbsOpen?' open':''}><summary>單場活動（臨時加開／立即開始）</summary>${rWbAdmin().replace(/^<div class="libox">/,'<div class="libox sub">')}</details></div>`}
-function wsSave(on){if(!isAdmin())return;const D=wbsDraft;if(on&&(!D.days.length||!/^\d\d:\d\d$/.test(D.time))){wbsMsg='❌ 請至少勾選一天並設定時間';renderMenu();return}
-  const C={on:!!on,days:D.days.slice().sort(),time:D.time,hp:Math.max(10000,Math.round(D.hp||0)),dur:Math.min(120,Math.max(3,Math.round(D.dur||15)))};
+function wsSave(on){if(!isAdmin())return;const D=wbsDraft,TT=[...new Set(D.times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();if(on&&(!D.days.length||!TT.length)){wbsMsg='❌ 請至少勾選一天並設定一個時間';renderMenu();return}
+  const mins=TT.map(t=>+t.slice(0,2)*60+ +t.slice(3));for(let i=1;i<mins.length;i++)if(mins[i]-mins[i-1]<(D.dur||15)+15){wbsMsg=`❌ 同一天的兩場要間隔至少 ${(D.dur||15)+15} 分鐘（討伐時間＋15 分鐘）`;renderMenu();return}
+  const C={on:!!on,days:D.days.slice().sort(),time:TT[0],times:TT,rw:wbRwClean(D.rw),hp:Math.max(10000,Math.round(D.hp||0)),dur:Math.min(120,Math.max(3,Math.round(D.dur||15)))};
   NET.kvSet('wbsched',C).then(()=>{WBSCH=C;wbsMsg=on?'✔ 已儲存：'+wbSchedTxt(C):'✔ 已停用每週排程';
     if(WBS&&WBS.auto&&wbPhase()==='sched'){const st=on&&wbNextSlot();NET.kvSet('wboss',st?wbAutoMake(st):Object.assign({},WBS,{st:'cancel'})).catch(()=>{})}wbAutoT=0;renderMenu()})
   .catch(err=>{wbsMsg=admErr(err);renderMenu()});
@@ -80,13 +91,14 @@ function rLiWeek(){const td=twDow(),mon=-((td+6)%7),slots=wbSlotList(16),dayOf=t
 openLi=function(){if(!cleared[10]&&!isAdmin()){say('阿瓈：「等你打倒第一章的大魔王，我再來幫你安排每日任務和登入獎勵喔！」');return}liMsg='';wbsDraft=null;const M=MENUS.li,A=isAdmin();
   M.tabs=['每週日程','登入獎勵','每日任務'].concat(A?['世界王排程','發信獎勵','廣播系統']:[]);M.r=[rLiWeek,rLiLogin,rLiDaily].concat(A?[rWbSched,rMailAdmin,rMega]:[]);
   const D=dailyInit();openMenu('li',D.last!==twDay()?1:0)};
-mB.addEventListener('input',e=>{const t=e.target,v=t.value;if(wbsDraft){if(t.id==='wsT')wbsDraft.time=v;else if(t.id==='wsH')wbsDraft.hp=+v;else if(t.id==='wsD')wbsDraft.dur=+v}
+mB.addEventListener('input',e=>{const t=e.target,v=t.value;if(wbsDraft){if(t.dataset.ti!==undefined)wbsDraft.times[+t.dataset.ti]=v;else if(t.dataset.rw){const[a,b]=t.dataset.rw.split('.');wbsDraft.rw[a][b]=Math.max(0,+v||0)}else if(t.id==='wsH')wbsDraft.hp=+v;else if(t.id==='wsD')wbsDraft.dur=+v}
   if(mailDraft){const k={mlTo:'to',mlTi:'title',mlBo:'body',mlG:'g',mlS:'s',mlL:'l',mlD:'days',mlE:'eg',mlEN:'en'}[t.id];if(k)mailDraft[k]=/^(g|s|l|days|eg|en)$/.test(k)?+v:v}});
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
   if(menuOpen==='mail'){if(a==='mlget'){const m=mailList().find(x=>x.id===v),got=mailClaim(m);mailMsg=got.length?'獲得 '+got.join('、'):'已讀';if(got.length){sfx('level');burst(pl.x,pl.y-20,['#ffd040','#ff8ab0'],18,80)}else sfx('ui')}
     else if(a==='mlall'){const got=[];for(const m of mailList())got.push(...mailClaim(m));mailMsg=got.length?'獲得 '+got.join('、'):'全部已讀';sfx('level')}else return;cloudSave();renderMenu();openMailIcon();return}
   if(menuOpen!=='li'||!isAdmin())return;
-  if(a==='wsday'){const d=+v,L=wbsDraft.days;L.includes(d)?L.splice(L.indexOf(d),1):L.push(d);renderMenu()}else if(a==='wssave')wsSave(true);else if(a==='wsoff')wsSave(false);
+  if(a==='wstadd'){wbsDraft.times.push('21:30');renderMenu()}else if(a==='wstdel'){wbsDraft.times.splice(+v,1);renderMenu()}else if(a==='wsrw'){NET.kvSet('wbsched/rw',wbRwClean(wbsDraft.rw)).then(()=>{WBSCH=Object.assign({},WBSCH||{},{rw:wbRwClean(wbsDraft.rw)});wbsMsg='✔ 已儲存世界王獎勵';renderMenu()}).catch(err=>{wbsMsg=admErr(err);renderMenu()})}else if(a==='wsrwdef'){wbsDraft.rw=JSON.parse(JSON.stringify(WB_RW_DEF));renderMenu()}
+  else if(a==='wsday'){const d=+v,L=wbsDraft.days;L.includes(d)?L.splice(L.indexOf(d),1):L.push(d);renderMenu()}else if(a==='wssave')wsSave(true);else if(a==='wsoff')wsSave(false);
   else if(a==='mlto'){mailDraft.all=v==='1';renderMenu()}else if(a==='mlsend')mailSend();
   else if(a==='mldel'){NET.kvSet('mail/'+v,null).then(()=>{delete MAILS[v];mailAdmMsg='已刪除信件';renderMenu()}).catch(err=>{mailAdmMsg=admErr(err);renderMenu()})}});
 function openMailIcon(){const c=document.querySelector('#mB .mbic');if(c){c.width=32;c.height=52;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(MAILB,0,0,32,52)}}

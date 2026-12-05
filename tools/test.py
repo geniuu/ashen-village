@@ -118,7 +118,9 @@ async def endgame(b):
     check(await pg.evaluate("__t.MOD&&__t.MOD.n")==2,'走上樓梯進入無盡裂隙第 2 層');bh=await pg.evaluate("__t.boss.max");check(bh>583200,f'裂隙魔王比 4-10 強（血量 {bh}）')
     await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
     h=await pg.evaluate("(()=>{const t=__t;t.openMenu('floor');const tg=document.querySelector('button[data-act=chhard]');if(tg)tg.click();const b=[...document.querySelectorAll('#mB button[data-act=floor]')];return b.slice(0,3).map(x=>x.disabled)})()")
-    check(h[:2]==[False,True],f'困難模式需逐層解鎖（{h}）');await pg.keyboard.press('Escape')
+    check(h[:2]==[False,True],f'困難模式需逐層解鎖（{h}）');
+    h2=await pg.evaluate("(()=>{const t=__t;[t.cleared,t.cleared2].forEach(o=>{for(let f=1;f<=10;f++)o[f]=true});const r=[];for(const H of [{},{'1-10':1}]){t.STA.hard=H;t.openMenu('floor');document.querySelector('button[data-act=floorch][data-v=\"2\"]').click();if(!document.querySelector('button[data-act=floor][data-v=\"2-1\"]'))document.querySelector('button[data-act=chhard]')?.click();r.push(document.querySelector('button[data-act=floor][data-v=\"2-1\"]').disabled)}return r})()")
+    check(h2==[True,False],f'困難 2-1 要先通過困難 1-10（{h2}）');await pg.keyboard.press('Escape')
     t=await pg.evaluate("(()=>{const out=new Set();const n=__t.NPCS.find(x=>x.id==='guard');for(let i=0;i<6;i++){__t.openTalk(n);out.add(__t.talkLine());__t.closeTalk()}return out.size})()")
     check(t>=3,f'村民對話依進度變化且不重複（{t} 種）')
     a=await pg.evaluate("(()=>{__t.openMenu('achv',3);return [__t.MENUS.achv.tabs.length,document.querySelectorAll('#mB .achi').length]})()")

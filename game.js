@@ -1073,7 +1073,7 @@ const CHF={1:['灰燼地城','🔥','#f0a040','灰燼與熔岩的古老地城'],
 function chOpen(c){return c===1||(c===2&&!!cleared[10])||(c===3&&!!cleared2[10])||(c===4&&!!cleared3[10])}
 function rFloor(){const u=unlockedFloor(),CL={1:cleared,2:cleared2,3:cleared3,4:cleared4},OP={1:MAXF,2:CH2_OPEN,3:CH3_OPEN,4:CH4_OPEN};
   const tabs=`<div class="chcards">`+[1,2,3,4].map(c=>{const F=CHF[c],o=chOpen(c),n=Object.values(CL[c]).filter(Boolean).length;return `<button class="chc${floorCh===c?' on':''}${o?'':' lock'}" style="--cc:${F[2]}" data-act="floorch" data-v="${c}" ${o?'':'disabled'}><span class="ic">${o?F[1]:'🔒'}</span><span class="tx"><small>第${'一二三四'[c-1]}章${c===4?'・最終章':''}</small><b>${F[0]}</b><em>${o?F[3]:'打倒上一章魔王後開放'}</em></span><span class="pg">${n}/10</span></button>`}).join('')+`</div>`;
-  const C=floorCh,CC=CL[C];const list=Array.from({length:MAXF},(_,i)=>i+1).map(f=>{const HM=hardOn&&chDone(C),HD=STA.hard||{},ok=chOpen(C)&&f<=OP[C]&&(C===1?f<=u:(f===1||CC[f-1]))&&(!HM||f===1||HD[C+'-'+(f-1)]),cl=CC[f],why=f>OP[C]?'尚未開放':HM?'困難模式需先通過第 '+(f-1)+' 層':'需先打倒第 '+(f-1)+' 層的王';
+  const C=floorCh,CC=CL[C];const list=Array.from({length:MAXF},(_,i)=>i+1).map(f=>{const HM=hardOn&&chDone(C),HD=STA.hard||{},ok=chOpen(C)&&f<=OP[C]&&(C===1?f<=u:(f===1||CC[f-1]))&&(!HM||(f===1?(C===1||HD[(C-1)+'-'+MAXF]):HD[C+'-'+(f-1)])),cl=CC[f],why=f>OP[C]?'尚未開放':HM?(f===1?'困難模式需先通過 '+(C-1)+'-'+MAXF:'困難模式需先通過第 '+(f-1)+' 層'):'需先打倒第 '+(f-1)+' 層的王';
     return `<button class="fb${cl?' cl':''}" style="--cc:${CHF[C][2]}" data-act="floor" data-v="${C}-${f}" ${ok?'':'disabled'}><span class="flv">${C}-${f}</span><span class="tx"><b>${flName(f,C)}</b><small>${!ok?'🔒 '+why:(cl?'✓ ':'')+'王：'+bossNm(f,C)}${STA.hard&&STA.hard[C+'-'+f]?'<span class="hs">🔥</span>':''}</small></span></button>`}).join('');
   return rChallenge()+tabs+`<div class="fpanel" style="--cc:${CHF[C][2]}"><div class="fsec in"><span>${CHF[C][1]}</span>第${'一二三四'[C-1]}章・${CHF[C][0]}　選擇樓層</div><div class="flist2">`+list+`</div></div>`}
 
@@ -1692,8 +1692,9 @@ const RANKB=(()=>{const c=cv(28,30),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fil
   paper(4,11,6,8,'#c83a3a');paper(11,10,6,10,'#ffd040');paper(18,11,6,7,'#4a8ad8');
   R('#ffd040',12,11,4,1);R('#ffe890',13,12,2,1);
   return c})();
-function rankProg(){const cs=[cleared,cleared2,cleared3,cleared4];let pr='尚未通關';for(let c=0;c<4;c++){const f=Object.keys(cs[c]).filter(k=>cs[c][k]).map(Number);if(f.length)pr=`第${'一二三四'[c]}章 ${c+1}-${Math.max(...f)}`}return pr}
-function boardEntry(){return{pt:petTag(),ptn:petCur()?petName(petCur()):'',rw:(STA.rift&&STA.rift.w)||'',rf:riftBest().wb,o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:totalCleared(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,wbk:(STA.wbKill||0)+(STA.mwbKill||0),wbj:STA.wbJoin||0,at:Date.now()}}
+function rankProg(){const cs=[cleared,cleared2,cleared3,cleared4];let pr='尚未通關';for(let c=0;c<4;c++){const f=Object.keys(cs[c]).filter(k=>cs[c][k]).map(Number);if(f.length)pr=`第${'一二三四'[c]}章 ${c+1}-${Math.max(...f)}`}const H=Object.keys(STA.hard||{}).map(k=>k.split('-').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).pop();if(H)pr+=` ・困難 ${H[0]}-${H[1]}`;return pr}
+const rankProgN=()=>totalCleared()+Object.keys(STA.hard||{}).length;
+function boardEntry(){return{pt:petTag(),ptn:petCur()?petName(petCur()):'',rw:(STA.rift&&STA.rift.w)||'',rf:riftBest().wb,o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:rankProgN(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,wbk:(STA.wbKill||0)+(STA.mwbKill||0),wbj:STA.wbJoin||0,at:Date.now()}}
 let RANK=null,rankErr='';
 /* 多久沒上線：在線中→綠字；否則依排行資料最後存檔時間（在線時每 30 秒更新一次） */
 function rkSeen(e){if(e.k===NET.me||ONL.has(e.k))return '<small class="rkon">● 在線中</small>';if(!e.at)return '<small class="rkoff">很久沒上線</small>';const m=Math.max(0,(Date.now()-e.at)/6e4);
@@ -2988,6 +2989,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v10.7','2026/12/06',['困難模式要先通過上一章的困難 10 層才會解鎖下一章（例如 1-10 破關才開 2-1）','困難模式的通關層數也算進冒險進度排行']],
  ['v10.6','2026/12/06',['重複取得的裝備變成獨立的一件，主角和隊友可以各穿一件同樣的裝備，強化、詞條、星數也各自分開','裝備升星改成自己選要消耗哪幾件相同的裝備（裝備中的不能當材料）','寵物可以改名字','等級排行榜會顯示寵物的名字']],
  ['v10.5','2026/12/05',['已經擁有的裝備還是會再掉落，重複的裝備可以在鐵匠鋪幫原裝備升星（需要 1／2／4／8／16 件，最高 5 星，每星能力 +8%）','信箱可以刪除已領取或已讀的信件，也能一次刪除全部已讀','無盡裂隙修正：遇到打過的關卡不會一進來就有樓梯，要打倒魔王才會出現，而且一樣算一層；小地圖下方改顯示「無盡裂隙 第 N 層」','修正登入時會短暫看到已經離線的玩家出現在線上名單和村莊裡']],
  ['v10.4','2026/12/05',['寵物可以孵出重複的寵物，每一隻都能分開帶著練等級','寵物升星改成用相同種類的寵物當材料（可自己選要用哪幾隻），不再消耗蛋','排行榜「世界王討伐」次數包含小世界王','阿瓈每週日程改版：每天一列，第一格是加倍活動，後面依時間排出世界王和小世界王，世界王格特別華麗','無盡裂隙改版：每層只有 2 個小房間和魔王房，打倒魔王後走上樓梯直接前往下一層；裂隙魔王強度從第 1 層起就高於 4-10','寵物蛋掉落機率提高：1～9 層魔王 4%→8%，第 10 層 10%→18%（困難模式、無盡裂隙一樣加倍）']],

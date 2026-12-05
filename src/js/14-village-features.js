@@ -107,7 +107,7 @@ function floorTune(){if(boss){const U=curFloor>=10?BOSS_UP.big:BOSS_UP.n;boss.hp
 
 /* --- 裝備圖示 --- */
 const ICO_CACHE={};let ITEM_RANK=null;
-function itemTier(id){if(!ITEM_RANK){const L=Object.keys(ITEMS).sort((a,b)=>itemVal(a)-itemVal(b));ITEM_RANK={};L.forEach((k,i)=>ITEM_RANK[k]=Math.min(4,Math.floor(i/L.length*5)))}return ITEM_RANK[id]||0}
+function itemTier(id){if(!ITEM_RANK){const L=Object.keys(ITEMS).sort((a,b)=>itemVal(a)-itemVal(b));ITEM_RANK={};L.forEach((k,i)=>ITEM_RANK[k]=Math.min(4,Math.floor(i/L.length*5)))}return ITEM_RANK[baseId(id)]||0}
 const TIERC=[['#c8c8d0','#ffffff','#6a6a78'],['#6ae08a','#c8ffd8','#1e6a3a'],['#5ab0ff','#cfe8ff','#1a4a8a'],['#c070ff','#ecd0ff','#5a1a8a'],['#ffc840','#fff4b0','#8a5a10']];
 function itemKind(it){const n=it.name;if(it.slot==='weapon')return /杖|錫|權/.test(n)?'staff':/弓|弩/.test(n)?'bow':/牙|爪|匕|短/.test(n)?'dagger':/斧|錘|鎚/.test(n)?'axe':/槍|矛|戟/.test(n)?'spear':'sword';
   if(it.slot==='armor')return /斗篷|披風|袍|衣/.test(n)?'cloak':'armor';return /戒|指環/.test(n)?'ring':/冠|頭/.test(n)?'crown':/珠|晶|石|寶/.test(n)?'gem':'amulet'}

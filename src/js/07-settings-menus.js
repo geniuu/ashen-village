@@ -81,11 +81,11 @@ const SKSH={ayu:['坦克','單體重擊＋暈眩，挑釁敵人改打自己','�
 /* ===== 存檔資料：snap() 打包進度、applySnap() 還原進度（雲端存檔使用） ===== */
 function snap(){return{v:1,dg:dgSnap(),at:Date.now(),lv:pl.lv,exp:pl.exp,gold:pl.gold,base:pl.base,pts:pl.pts,eq:pl.eq,bag:pl.bag,slot:pl.slot,kills:pl.kills,mats:pl.mats,party:pl.party,owned:pl.owned,alv:ALLY_LV,c1:cleared,c2:cleared2,c3:cleared3,c4:cleared4,sta:STA,bless:pl.bless,time:Math.floor(time)}}
 function applySnap(d){if(!d||typeof d.lv!=='number')throw new Error('bad');pl.lv=d.lv;pl.exp=d.exp||0;pl.gold=d.gold||0;Object.assign(pl.base,d.base||{});pl.pts=d.pts||0;pl.bless=d.bless&&typeof d.bless.lv==='number'?{lv:d.bless.lv,exp:d.bless.exp||0}:{lv:0,exp:0};
-  pl.eq={weapon:null,armor:null,acc:null};for(const[k,v]of Object.entries(d.eq||{}))if(!v||ITEMS[v])pl.eq[k]=v;pl.bag=(d.bag||[]).filter(id=>ITEMS[id]);for(const id of Object.values(pl.eq))if(id&&!pl.bag.includes(id))pl.bag.push(id);
+  pl.eq={weapon:null,armor:null,acc:null};(d.bag||[]).concat(Object.values(d.eq||{})).forEach(itemAlias);for(const[k,v]of Object.entries(d.eq||{}))if(!v||ITEMS[v])pl.eq[k]=v;pl.bag=(d.bag||[]).filter(id=>ITEMS[id]);for(const id of Object.values(pl.eq))if(id&&!pl.bag.includes(id))pl.bag.push(id);
   pl.slot=(d.slot||['nose',null]).map(x=>x&&SKILLS[x]?x:null);pl.kills=d.kills||0;pl.mats=migMats(d.mats);
   pl.owned=Array.isArray(d.owned)?d.owned.filter(x=>ALLY_DEF[x]):ROSTER.slice();pl.party=(d.party||[null,null,null]).map(x=>x&&ALLY_DEF[x]&&pl.owned.includes(x)?x:null);for(const k in d.alv||{})if(ALLY_LV[k])ALLY_LV[k]=d.alv[k];
   for(const k of Object.keys(cleared))delete cleared[k];Object.assign(cleared,d.c1||{});for(const k of Object.keys(cleared2))delete cleared2[k];Object.assign(cleared2,d.c2||{});for(const k of Object.keys(cleared3))delete cleared3[k];Object.assign(cleared3,d.c3||{});for(const k of Object.keys(cleared4))delete cleared4[k];Object.assign(cleared4,d.c4||{});
-  delete STA.achSeen;Object.assign(STA,d.sta||{});setTimeout(()=>{try{applyOutfit()}catch(_){}},0);if(d.time)time=d.time;for(const k of Object.keys(DGS))delete DGS[k];
+  delete STA.achSeen;Object.assign(STA,d.sta||{});eqMigrate();setTimeout(()=>{try{applyOutfit()}catch(_){}},0);if(d.time)time=d.time;for(const k of Object.keys(DGS))delete DGS[k];
   recalc(true);syncParty();for(const a of allies){a.ko=0;allyStats(a,true)}updateSkillBtns();ahudC._k='';if(scene!=='village')exitDungeon(false);else placeParty()}
 /* ===== 設定選單 UI 元件與各分頁（操作／畫面／音效／其他） ===== */
 const tg=(k,l,d)=>`<label class="tg"><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span><input type="checkbox" data-set="${k}" ${SET[k]?'checked':''}></label>`;

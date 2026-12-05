@@ -755,3 +755,9 @@ body{position:fixed;inset:0;width:100%}
  .wkc i{font-size:12.5px}.wkc img{width:22px;height:22px;margin:1px 0}.wkc b,.wkev b{font-size:10.5px;line-height:1.25}.wkev span{font-size:18px}
  .wkr2{grid-template-columns:44px minmax(0,1fr);padding:4px 5px}.wkr2 .wkd small{font-size:10px}.wkl2{gap:5px}
 }
+/* v10.6 裝備分件、寵物改名 */
+.itg .cpy{font-size:.72em;color:#9a8ea8;margin-left:3px;font-weight:400}
+.smmats{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.smm{display:flex;align-items:center;gap:4px;min-height:0;padding:3px 6px;border-radius:8px;font-size:12px}.smm.on{border-color:#ff8a8a;background:rgba(200,60,60,.25)}.smm u{font-size:10px;text-decoration:none;color:#ffcf8a}.smm em{font-style:normal;font-size:10px;color:#ffb0b0}
+.pren{display:flex;gap:6px;margin-top:6px}.pren input{flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,220,160,.35);background:rgba(10,6,4,.5);color:#fff;font-size:16px}.pren button{min-height:0;height:34px}
+.pinm{font-style:normal;font-size:11px;color:#fff0d0;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkpw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px 0 -6px}.rkpw .rkpet{margin:0}.rkpw small{font-size:10px;color:#ffe08a;line-height:1;white-space:nowrap}

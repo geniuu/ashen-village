@@ -34,9 +34,9 @@ function trMine(){const d=TRD.d,S=trSide();return JSON.parse(JSON.stringify(d['o
 function trPut(o){const S=trSide();o.v=(o.v||0)+1;o.items=o.items||[];o.mats=o.mats||[];NET.kvUpd('trades/'+TRD.sid,{['o'+S]:o,okA:'',okB:''})}
 function trCheck(o){for(const[id]of o.items||[])if(!trTradeable(id))return '你的「'+(ITEMS[id]?.name||id)+'」已經不能交易了';for(const[n,c]of o.mats||[])if((pl.mats[n]||0)<c)return '素材「'+n+'」數量不足';if(pl.gold<(o.gold||0))return '金幣不足';return ''}
 function trApply(d,S,O){const mine=d['o'+S]||trEmpty(),his=d['o'+O]||trEmpty(),err=trCheck(mine);if(err){trMsg='❌ '+err;NET.kvUpd('trades/'+TRD.sid,{okA:'',okB:''});return}TRD.applied=1;
-  for(const[id]of mine.items||[]){if(eqDup(id)>0){STA.eqdup[id]--;continue}const i=pl.bag.indexOf(id);if(i>=0)pl.bag.splice(i,1);if(STA.enh)delete STA.enh[id];if(STA.eqst)delete STA.eqst[id]}
+  for(const[id]of mine.items||[]){const i=pl.bag.indexOf(id);if(i>=0)pl.bag.splice(i,1);if(STA.enh)delete STA.enh[id];if(STA.eqst)delete STA.eqst[id]}
   for(const[n,c]of mine.mats||[]){pl.mats[n]-=c;if(pl.mats[n]<=0)delete pl.mats[n]}pl.gold-=mine.gold||0;
-  const got=[];for(const[id,e]of his.items||[]){if(!ITEMS[id])continue;if(pl.bag.includes(id)){STA.eqdup=STA.eqdup||{};STA.eqdup[id]=(STA.eqdup[id]||0)+1;got.push(ITEMS[id].name+'（重複，可到鐵匠鋪升星）')}else{pl.bag.push(id);if(e&&(e.lv||e.af)){STA.enh=STA.enh||{};STA.enh[id]={lv:e.lv||0,af:e.af||null}}got.push(ITEMS[id].name+(e&&e.lv?' +'+e.lv:''))}}
+  const got=[];for(const[id0,e]of his.items||[]){itemAlias(id0);if(!ITEMS[id0])continue;const own=allMyItems(),id=own.includes(id0)||own.some(x=>baseId(x)===baseId(id0))?newCopy(baseId(id0)):id0;pl.bag.push(id);if(e&&(e.lv||e.af)){STA.enh=STA.enh||{};STA.enh[id]={lv:e.lv||0,af:e.af||null}}if(e&&e.st){(STA.eqst=STA.eqst||{})[id]=e.st}got.push(ITEMS[id].name+(e&&e.lv?' +'+e.lv:'')+(e&&e.st?' '+'★'.repeat(e.st):''))}
   for(const[n,c]of his.mats||[])pl.mats[n]=(pl.mats[n]||0)+c;if(his.gold>0){pl.gold+=his.gold;got.push(his.gold.toLocaleString()+' G')}
   if(his.mats&&his.mats.length)got.push(his.mats.map(([n,c])=>n+' ×'+c).join('、'));recalc(false);cloudSave();logLoot('交易獲得：'+(got.join('、')||'（無）'));NET.kvUpd('trades/'+TRD.sid,{['d'+S]:1})}
 function trOfferHtml(o,mine){const it=(o.items||[]).map(([id,e])=>`<div class="tro">${ITEMS[id]?`<span class="itg e${e&&e.lv||0}">${itemIco(id)}<b>${ITEMS[id].name}${e&&e.lv?` <em>+${e.lv}</em>`:''}</b></span>${e&&e.af?`<i class="afx" title="${AFX[e.af]||''}">詞</i>`:''}`:id}${mine?`<button data-act="trrm" data-v="i:${id}">✕</button>`:''}</div>`).join('')+
@@ -56,7 +56,7 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='trx'){trCancel();return}
   if(a==='trok'){const err=trCheck(trMine());if(err){trMsg='❌ '+err;renderMenu();return}NET.kvUpd('trades/'+TRD.sid,{['ok'+trSide()]:trVer(TRD.d)});sfx('ui');return}
   const o=trMine();if((o.items||[]).length+(o.mats||[]).length>=TRM&&(a==='tradd'||a==='trmat')){trMsg='一次最多 '+TRM+' 樣';renderMenu();return}
-  if(a==='tradd'){if(!trTradeable(v))return;const E=enhE(v);(o.items=o.items||[]).push([v,E?{lv:E.lv||0,af:E.af||null}:0])}
+  if(a==='tradd'){if(!trTradeable(v))return;const E=enhE(v),S=eqSt(v);(o.items=o.items||[]).push([v,E||S?{lv:E&&E.lv||0,af:E&&E.af||null,st:S}:0])}
   else if(a==='trmat'){o.mats=o.mats||[];const cur=o.mats.find(x=>x[0]===v),have=pl.mats[v]||0;const add=b.dataset.c==='all'?have-(cur?cur[1]:0):1;if(add<=0)return;if(cur)cur[1]+=add;else o.mats.push([v,add])}
   else if(a==='trgold'){const g=Math.max(0,Math.min(pl.gold,Math.floor(+(trGD??0)||0)));o.gold=g;trGD=null}
   else if(a==='trrm'){const[t,x]=v.split(/:(.*)/s);if(t==='i')o.items=(o.items||[]).filter(q=>q[0]!==x);else if(t==='m')o.mats=(o.mats||[]).filter(q=>q[0]!==x);else o.gold=0}else return;trPut(o)});

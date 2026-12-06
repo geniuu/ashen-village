@@ -29,12 +29,13 @@ function slotsFor(C,n=15){const TT=wbTimes(C);if(!C||!C.on||!(C.days||[]).length
 function wbNextSlot(){const dur=(WBSCH&&WBSCH.dur||15)*60e3;return wbSlotList().find(t=>t+dur>Date.now())}
 const wbSchedTxt=C=>C&&C.on&&(C.days||[]).length?'每週'+[1,2,3,4,5,6,0].filter(d=>C.days.includes(d)).map(d=>WDN[d]).join('、')+' '+wbTimes(C).join('、'):'未設定';
 function wbAutoMake(st){const C=WBSCH,hp=Math.max(10000,Math.round(C.hp||3e6)),dur=Math.round(C.dur||15)*60e3;return{id:'S'+st,start:st,dur,hp,max:hp,st:'sched',by:'auto',auto:true}}
-function wbAuto(){wbAutoT=Date.now()+5000;const C=WBSCH;if(!C||!C.on)return;const st=wbNextSlot();if(!st)return;const id='S'+st,S=WBS,busy=c=>c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now();
+function wbAuto(){wbAutoT=Date.now()+5000;const C=WBSCH;if(!C||!C.on)return;const st=wbNextSlot();if(!st)return;const id='S'+st,S=WBS,busy=c=>wbBusy(c,st);
   if(S&&S.id===id||busy(S))return;
   NET.kvTx('wboss',cur=>{if(cur&&(cur.id===id||busy(cur)))return;return wbAutoMake(st)}).catch(()=>{})}
-/* 世界王與小世界王誰比較早就先排誰（同一時間只會有一場） */
+/* 世界王與小世界王誰比較早就先排誰（同一時間只會有一場）；還沒開始、而且比較晚的那場會先讓出來，打完再自動排回去 */
+const wbBusy=(c,st)=>!!(c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now()&&!(c.start>Date.now()&&c.start>st&&!c.dmg&&!c.dead));
 function wbAutoAll(){if(!ONLINE||!NET.me||Date.now()<wbAutoT)return;const a=WBSCH&&WBSCH.on?wbNextSlot():null,m=WBSCH&&WBSCH.mini&&WBSCH.mini.on?mwbNextSlot():null;if(!a&&!m)return;
-  if(a&&(!m||a<=m))return wbAuto();wbAutoT=Date.now()+5000;const id='M'+m,S=WBS,busy=c=>c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now();if(S&&S.id===id||busy(S))return;
+  if(a&&(!m||a<=m))return wbAuto();wbAutoT=Date.now()+5000;const id='M'+m,S=WBS,busy=c=>wbBusy(c,m);if(S&&S.id===id||busy(S))return;
   NET.kvTx('wboss',cur=>{if(cur&&(cur.id===id||busy(cur)))return;return mwbMake(m)}).catch(()=>{})}
 function rWbSched(){const C=WBSCH||{};if(!wbsDraft)wbsDraft={on:C.on!==false&&!!(C.days||[]).length,days:(C.days||[6]).slice(),times:wbTimes(C).length?wbTimes(C):['20:30'],hp:C.hp||3000000,dur:C.dur||15,rw:JSON.parse(JSON.stringify(wbRwCfg()))};const D=wbsDraft,nx=wbNextSlot();
   return `<div class="libox"><div class="lihd"><img src="img/wb/icon.webp" alt=""><div><b>世界王每週排程</b><p>勾選每週開打的日子，同一時間（台灣時間）自動開打。<br>目前：<b style="color:#ffd870">${wbSchedTxt(C)}</b>${nx&&C.on?`　下一場：${wbFmtT(nx)}`:''}</p></div></div>
@@ -46,7 +47,7 @@ function rWbSched(){const C=WBSCH||{};if(!wbsDraft)wbsDraft={on:C.on!==false&&!!
   <details class="lidt"${wbsOpen?' open':''}><summary>單場活動（臨時加開／立即開始）</summary>${rWbAdmin().replace(/^<div class="libox">/,'<div class="libox sub">')}</details></div>`}
 function wsSave(on){if(!isAdmin())return;const D=wbsDraft,TT=[...new Set(D.times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();if(on&&(!D.days.length||!TT.length)){wbsMsg='❌ 請至少勾選一天並設定一個時間';renderMenu();return}
   const mins=TT.map(t=>+t.slice(0,2)*60+ +t.slice(3));for(let i=1;i<mins.length;i++)if(mins[i]-mins[i-1]<(D.dur||15)+15){wbsMsg=`❌ 同一天的兩場要間隔至少 ${(D.dur||15)+15} 分鐘（討伐時間＋15 分鐘）`;renderMenu();return}
-  const C={on:!!on,days:D.days.slice().sort(),time:TT[0],times:TT,rw:wbRwClean(D.rw),hp:Math.max(10000,Math.round(D.hp||0)),dur:Math.min(120,Math.max(3,Math.round(D.dur||15)))};
+  const C={on:!!on,days:D.days.slice().sort(),time:TT[0],times:TT,rw:wbRwClean(D.rw),hp:Math.max(10000,Math.round(D.hp||0)),dur:Math.min(120,Math.max(3,Math.round(D.dur||15)))};if(WBSCH&&WBSCH.mini)C.mini=WBSCH.mini;
   NET.kvSet('wbsched',C).then(()=>{WBSCH=C;wbsMsg=on?'✔ 已儲存：'+wbSchedTxt(C):'✔ 已停用每週排程';
     if(WBS&&WBS.auto&&wbPhase()==='sched'){const st=on&&wbNextSlot();NET.kvSet('wboss',st?wbAutoMake(st):Object.assign({},WBS,{st:'cancel'})).catch(()=>{})}wbAutoT=0;renderMenu()})
   .catch(err=>{wbsMsg=admErr(err);renderMenu()});

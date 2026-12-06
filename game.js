@@ -2989,6 +2989,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v10.8','2026/12/06',['修正：已排好的大世界王會卡住比它更早的小世界王，導致小世界王不出現','修正：儲存大世界王排程時會把小世界王排程洗掉']],
  ['v10.7','2026/12/06',['困難模式要先通過上一章的困難 10 層才會解鎖下一章（例如 1-10 破關才開 2-1）','困難模式的通關層數也算進冒險進度排行']],
  ['v10.6','2026/12/06',['重複取得的裝備變成獨立的一件，主角和隊友可以各穿一件同樣的裝備，強化、詞條、星數也各自分開','裝備升星改成自己選要消耗哪幾件相同的裝備（裝備中的不能當材料）','寵物可以改名字','等級排行榜會顯示寵物的名字']],
  ['v10.5','2026/12/05',['已經擁有的裝備還是會再掉落，重複的裝備可以在鐵匠鋪幫原裝備升星（需要 1／2／4／8／16 件，最高 5 星，每星能力 +8%）','信箱可以刪除已領取或已讀的信件，也能一次刪除全部已讀','無盡裂隙修正：遇到打過的關卡不會一進來就有樓梯，要打倒魔王才會出現，而且一樣算一層；小地圖下方改顯示「無盡裂隙 第 N 層」','修正登入時會短暫看到已經離線的玩家出現在線上名單和村莊裡']],
@@ -3132,12 +3133,13 @@ function slotsFor(C,n=15){const TT=wbTimes(C);if(!C||!C.on||!(C.days||[]).length
 function wbNextSlot(){const dur=(WBSCH&&WBSCH.dur||15)*60e3;return wbSlotList().find(t=>t+dur>Date.now())}
 const wbSchedTxt=C=>C&&C.on&&(C.days||[]).length?'每週'+[1,2,3,4,5,6,0].filter(d=>C.days.includes(d)).map(d=>WDN[d]).join('、')+' '+wbTimes(C).join('、'):'未設定';
 function wbAutoMake(st){const C=WBSCH,hp=Math.max(10000,Math.round(C.hp||3e6)),dur=Math.round(C.dur||15)*60e3;return{id:'S'+st,start:st,dur,hp,max:hp,st:'sched',by:'auto',auto:true}}
-function wbAuto(){wbAutoT=Date.now()+5000;const C=WBSCH;if(!C||!C.on)return;const st=wbNextSlot();if(!st)return;const id='S'+st,S=WBS,busy=c=>c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now();
+function wbAuto(){wbAutoT=Date.now()+5000;const C=WBSCH;if(!C||!C.on)return;const st=wbNextSlot();if(!st)return;const id='S'+st,S=WBS,busy=c=>wbBusy(c,st);
   if(S&&S.id===id||busy(S))return;
   NET.kvTx('wboss',cur=>{if(cur&&(cur.id===id||busy(cur)))return;return wbAutoMake(st)}).catch(()=>{})}
-/* 世界王與小世界王誰比較早就先排誰（同一時間只會有一場） */
+/* 世界王與小世界王誰比較早就先排誰（同一時間只會有一場）；還沒開始、而且比較晚的那場會先讓出來，打完再自動排回去 */
+const wbBusy=(c,st)=>!!(c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now()&&!(c.start>Date.now()&&c.start>st&&!c.dmg&&!c.dead));
 function wbAutoAll(){if(!ONLINE||!NET.me||Date.now()<wbAutoT)return;const a=WBSCH&&WBSCH.on?wbNextSlot():null,m=WBSCH&&WBSCH.mini&&WBSCH.mini.on?mwbNextSlot():null;if(!a&&!m)return;
-  if(a&&(!m||a<=m))return wbAuto();wbAutoT=Date.now()+5000;const id='M'+m,S=WBS,busy=c=>c&&c.st!=='cancel'&&c.start&&c.start+(c.dur||9e5)+6e5>Date.now();if(S&&S.id===id||busy(S))return;
+  if(a&&(!m||a<=m))return wbAuto();wbAutoT=Date.now()+5000;const id='M'+m,S=WBS,busy=c=>wbBusy(c,m);if(S&&S.id===id||busy(S))return;
   NET.kvTx('wboss',cur=>{if(cur&&(cur.id===id||busy(cur)))return;return mwbMake(m)}).catch(()=>{})}
 function rWbSched(){const C=WBSCH||{};if(!wbsDraft)wbsDraft={on:C.on!==false&&!!(C.days||[]).length,days:(C.days||[6]).slice(),times:wbTimes(C).length?wbTimes(C):['20:30'],hp:C.hp||3000000,dur:C.dur||15,rw:JSON.parse(JSON.stringify(wbRwCfg()))};const D=wbsDraft,nx=wbNextSlot();
   return `<div class="libox"><div class="lihd"><img src="img/wb/icon.webp" alt=""><div><b>世界王每週排程</b><p>勾選每週開打的日子，同一時間（台灣時間）自動開打。<br>目前：<b style="color:#ffd870">${wbSchedTxt(C)}</b>${nx&&C.on?`　下一場：${wbFmtT(nx)}`:''}</p></div></div>
@@ -3149,7 +3151,7 @@ function rWbSched(){const C=WBSCH||{};if(!wbsDraft)wbsDraft={on:C.on!==false&&!!
   <details class="lidt"${wbsOpen?' open':''}><summary>單場活動（臨時加開／立即開始）</summary>${rWbAdmin().replace(/^<div class="libox">/,'<div class="libox sub">')}</details></div>`}
 function wsSave(on){if(!isAdmin())return;const D=wbsDraft,TT=[...new Set(D.times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();if(on&&(!D.days.length||!TT.length)){wbsMsg='❌ 請至少勾選一天並設定一個時間';renderMenu();return}
   const mins=TT.map(t=>+t.slice(0,2)*60+ +t.slice(3));for(let i=1;i<mins.length;i++)if(mins[i]-mins[i-1]<(D.dur||15)+15){wbsMsg=`❌ 同一天的兩場要間隔至少 ${(D.dur||15)+15} 分鐘（討伐時間＋15 分鐘）`;renderMenu();return}
-  const C={on:!!on,days:D.days.slice().sort(),time:TT[0],times:TT,rw:wbRwClean(D.rw),hp:Math.max(10000,Math.round(D.hp||0)),dur:Math.min(120,Math.max(3,Math.round(D.dur||15)))};
+  const C={on:!!on,days:D.days.slice().sort(),time:TT[0],times:TT,rw:wbRwClean(D.rw),hp:Math.max(10000,Math.round(D.hp||0)),dur:Math.min(120,Math.max(3,Math.round(D.dur||15)))};if(WBSCH&&WBSCH.mini)C.mini=WBSCH.mini;
   NET.kvSet('wbsched',C).then(()=>{WBSCH=C;wbsMsg=on?'✔ 已儲存：'+wbSchedTxt(C):'✔ 已停用每週排程';
     if(WBS&&WBS.auto&&wbPhase()==='sched'){const st=on&&wbNextSlot();NET.kvSet('wboss',st?wbAutoMake(st):Object.assign({},WBS,{st:'cancel'})).catch(()=>{})}wbAutoT=0;renderMenu()})
   .catch(err=>{wbsMsg=admErr(err);renderMenu()});
@@ -3467,5 +3469,5 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
   get boss(){return boss},get scene(){return scene},get DG(){return DG},get WBE(){return WBE},get WBS(){return WBS},get MOD(){return MOD},
-  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
+  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
 }

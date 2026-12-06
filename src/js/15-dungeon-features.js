@@ -76,7 +76,7 @@ function dgSnap(){if(scene!=='dungeon'||!DG||deathOn)return null;try{
   return{ch:curCh,f:curFloor,x:Math.round(pl.x),y:Math.round(pl.y),mobs,bh:boss?Math.max(0,Math.round(boss.hp)):-1,ch2:DG.chests.map(c=>[c.open?1:0,c.hidden?1:0,c.item||'',c.extra||'',c.pool?1:0]),rooms,t:Date.now()}}catch(e){return null}}
 function resumeDungeon(d){if(!d||!d.f)return;enterDungeon(d.f,d.ch);let tries=0;const iv=setInterval(()=>{if(++tries>40){clearInterval(iv);return}if(scene!=='dungeon'||curFloor!==d.f||curCh!==d.ch||fading)return;clearInterval(iv);
   const B=slimes.find(m=>m.kind==='boss');slimes.length=0;for(const[k,x,y,hp,mx,ex,dm]of d.mobs){if(!MOBDEF[k])continue;const m=mob(k,0,0);m.x=x;m.y=y;m.max=mx;m.hp=m.ghost=hp;m.exp=ex;if(dm)m.dmg=dm;slimes.push(m)}
-  if(B&&d.bh!==0){if(d.bh>0)B.hp=B.ghost=Math.min(B.max,d.bh);slimes.push(B)}else if(B&&d.bh===0){boss=null}
+  if(B&&d.bh!==0){if(d.bh>0)B.hp=B.ghost=Math.min(B.max,d.bh);slimes.push(B)}else if(B&&d.bh===0){boss=null;DG.exitB.hidden=false;DG.exitB.obj={stairs:true,x:DG.exitB.x,y:DG.exitB.y,box:null,r:4};objs.push(DG.exitB.obj);lights.push({x:DG.exitB.x,y:DG.exitB.y-20,r:100,col:'#8ab8ff',f:0})}
   (d.ch2||[]).forEach((c,i)=>{const C=DG.chests[i];if(!C)return;C.open=!!c[0];C.hidden=!!c[1];if(c[4]){C.item=c[2]||null;C.extra=c[3]||null}if(!C.hidden&&!objs.includes(C.obj))objs.push(C.obj)});
   const px=pl.x,py=pl.y;for(const k of d.rooms||[]){const r=DG.R[k];if(!Array.isArray(r))continue;pl.x=(r[0]+r[2]/2)*TS;pl.y=(r[1]+r[3]/2)*TS;try{miniReveal(DG)}catch(e){}}
   pl.x=d.x||px;pl.y=d.y||py;placeParty();say('已回到上次離開的地下城位置（'+curCh+'-'+curFloor+'）')},100)}

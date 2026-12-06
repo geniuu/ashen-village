@@ -75,7 +75,7 @@ function AF(k){let n=0;for(const id of Object.values(pl.eq))if(id&&enhAf(id)===k
 const ENH_REQ=[null,{mats:Object.values(BOSSMAT).slice(0,9),g:1e4,nm:'第一章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT2).slice(0,9),g:2e4,nm:'第二章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT3).slice(0,9),g:3e4,nm:'第三章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT4).slice(0,9),g:4e4,nm:'第四章魔王素材（1～9 層）'},{mats:[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]],g:5e4,nm:'四大魔王素材（任一章第 10 層）'}];
 const AFX_COST=1e4,ENH_COL=['','#ffffff','#5cff7a','#4aa8ff','#c060ff','#ffc840'];
 function reqMat(req){let best=null,bc=0;for(const m of req.mats){const c=pl.mats[m]||0;if(c>bc){bc=c;best=m}}return[best,bc]}
-function itemTag(id,short){const it=ITEMS[id];if(!it)return '';const cp=String(id).includes('#')?`<small class="cpy">#${String(id).split('#')[1]}</small>`:'';const lv=enhLv(id);const st=eqSt(id);return `<span class="itg e${lv}">${itemIco(id)}<b>${it.name}${lv?` <em>+${lv}</em>`:''}${st?` <i class="eqs">${'★'.repeat(st)}</i>`:''}${cp}</b></span>`}
+function itemTag(id,short){const it=ITEMS[id];if(!it)return '';const cp=String(id).includes('#')?`<small class="cpy">#${String(id).split('#')[1]}</small>`:'';const lv=enhLv(id);const st=eqSt(id);if(lv>=5&&st>=5)return `<span class="itg emax">${itemIco(id)}<b>${it.name} <em>MAX</em>${cp}</b></span>`;return `<span class="itg e${lv}">${itemIco(id)}<b>${it.name}${lv?` <em>+${lv}</em>`:''}${st?` <i class="eqs">${'★'.repeat(st)}</i>`:''}${cp}</b></span>`}
 function allMyItems(){const S=new Set(pl.bag);for(const id of Object.values(pl.eq))if(id)S.add(id);if(typeof allyEqAll==='function')for(const id of allyEqAll())S.add(id);return[...S].filter(id=>ITEMS[id])}
 let smSel=null,smMsg='';
 let smMat=[];

@@ -119,6 +119,17 @@ async def endgame(b):
     await pg.evaluate("__t.openMenu('floor')");await pg.wait_for_timeout(300);await pg.click('button[data-act=chdaily]');await pg.wait_for_timeout(2500)
     check(await pg.evaluate("__t.MOD&&__t.MOD.kind")=='daily','今日挑戰進入')
     await pg.evaluate("(()=>{const B=__t.boss;B.hp=0;__t.killSlime(B)})()");await pg.wait_for_timeout(600);await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
+    # 重刷已通關的樓層：王房寶箱、樓梯要清掉，打倒魔王才再出現
+    for rnd in range(2):
+        await pg.evaluate("__t.enterDungeon(3,1)");await pg.wait_for_timeout(2300)
+        r=await pg.evaluate("(()=>{const D=__t.DG,c=D.chests[1];return [!!c.hidden,!!D.exitB.hidden,!!D.exitB.obj]})()")
+        check(r==[True,True,False],f'第 {rnd+1} 次進入已通關的 1-3，王房沒有寶箱和樓梯（{r}）')
+        await pg.evaluate("(()=>{const B=__t.boss;B.hp=0;__t.killSlime(B)})()");await pg.wait_for_timeout(600)
+        r=await pg.evaluate("(()=>{const D=__t.DG,c=D.chests[1];return [!c.hidden,!D.exitB.hidden,!!D.exitB.obj]})()")
+        check(r==[True,True,True],f'打倒魔王後寶箱和樓梯出現（{r}）')
+        await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
+    m=await pg.evaluate("(()=>{const t=__t,id=Object.keys(t.ITEMS)[2];t.STA.enh=t.STA.enh||{};t.STA.eqst=t.STA.eqst||{};t.STA.enh[id]={lv:5,af:null};t.STA.eqst[id]=5;const h=t.itemTag(id);t.STA.eqst[id]=4;const h2=t.itemTag(id);return [h.includes('MAX'),h.includes('emax'),h.includes('★'),h.includes('<em>+5'),h2.includes('MAX')]})()")
+    check(m==[True,True,False,False,False],f'+5 且 5 星的裝備顯示彩色 MAX（{m}）')
     await pg.evaluate("__t.openMenu('floor')");await pg.click('button[data-act=chrift]');await pg.wait_for_timeout(2500)
     check(await pg.evaluate("!!__t.DG.exitB.hidden||!__t.DG.exitB.obj"),'裂隙一進來沒有樓梯（要打倒魔王才出現）')
     check('無盡裂隙 第 1 層' in await pg.evaluate("document.getElementById('info')?document.getElementById('info').textContent:document.body.textContent"),'小地圖下方顯示無盡裂隙層數')

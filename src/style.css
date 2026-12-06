@@ -761,3 +761,9 @@ body{position:fixed;inset:0;width:100%}
 .pren{display:flex;gap:6px;margin-top:6px}.pren input{flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,220,160,.35);background:rgba(10,6,4,.5);color:#fff;font-size:16px}.pren button{min-height:0;height:34px}
 .pinm{font-style:normal;font-size:11px;color:#fff0d0;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rkpw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px 0 -6px}.rkpw .rkpet{margin:0}.rkpw small{font-size:10px;color:#ffe08a;line-height:1;white-space:nowrap}
+/* v11.0 強化 +5 且 5 星：彩色 MAX */
+.itg.emax{background:linear-gradient(90deg,rgba(60,20,40,.9),rgba(30,30,60,.9)) padding-box,linear-gradient(90deg,#ff5050,#ffc83c,#50ff8c,#50aaff,#c85aff,#ff5050) border-box;background-size:100% 100%,300% 100%;border:1.5px solid transparent;border-radius:7px;box-shadow:0 0 12px rgba(255,200,120,.55);animation:emaxBg 3s linear infinite}
+.itg.emax b{background:linear-gradient(90deg,#ff7070,#ffd060,#70ffa0,#70c0ff,#d890ff,#ff7070);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:emaxTx 2.4s linear infinite;font-weight:800}
+.itg.emax em{font-style:normal;font-weight:900;letter-spacing:.04em}
+.itg.emax .cpy{-webkit-text-fill-color:#c8bcd8}
+@keyframes emaxBg{to{background-position:0 0,300% 0}}@keyframes emaxTx{to{background-position:200% 0}}

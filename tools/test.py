@@ -111,6 +111,8 @@ async def bigboss(b):
     h=await pg.evaluate("(()=>{const P=__t.PST();return [P.list.length,P.carry===P.list[0].u]})()");check(h==[1,True],f'帶著蛋打怪會孵化並自動帶著寵物（{h}）')
     s=await pg.evaluate("""(()=>{const P=__t.PST(),id=P.list[0].id;P.list.push({u:'px1',id,lv:3,xp:0,st:0,pas:'exp'},{u:'px2',id,lv:1,xp:0,st:0,pas:'gold'});return __t.petStarUp(P.list[0].u,['px1'])?[P.list.length,P.list[0].st]:'fail'})()""")
     check(s==[2,1],f'用相同寵物升星（{s}）')
+    e=await pg.evaluate("(()=>{const P=__t.PST(),o=P.list[0];o.pas='gold';const on=__t.petP('gold');const c=P.carry;P.carry=null;const off=__t.petP('gold');P.carry=c;return [on>0,off]})()")
+    check(e==[True,0],f'寵物要帶上場才有能力效果（{e}）')
     await pg.click('#bPet');await pg.wait_for_timeout(300);check(await pg.evaluate("!!document.querySelector('#mB .petw')"),'寵物按鈕打開寵物視窗');await pg.keyboard.press('Escape')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
 async def endgame(b):
@@ -128,6 +130,8 @@ async def endgame(b):
         r=await pg.evaluate("(()=>{const D=__t.DG,c=D.chests[1];return [!c.hidden,!D.exitB.hidden,!!D.exitB.obj]})()")
         check(r==[True,True,True],f'打倒魔王後寶箱和樓梯出現（{r}）')
         await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
+    fm=await pg.evaluate("(()=>{const s=new Set();for(let i=0;i<200;i++)s.add(__t.fourMat());return s.size})()")
+    check(fm==4,f'困難模式額外素材在四章最終魔王素材中隨機（{fm} 種）')
     m=await pg.evaluate("(()=>{const t=__t,id=Object.keys(t.ITEMS)[2];t.STA.enh=t.STA.enh||{};t.STA.eqst=t.STA.eqst||{};t.STA.enh[id]={lv:5,af:null};t.STA.eqst[id]=5;const h=t.itemTag(id);t.STA.eqst[id]=4;const h2=t.itemTag(id);return [h.includes('MAX'),h.includes('emax'),h.includes('★'),h.includes('<em>+5'),h2.includes('MAX')]})()")
     check(m==[True,True,False,False,False],f'+5 且 5 星的裝備顯示彩色 MAX（{m}）')
     await pg.evaluate("__t.openMenu('floor')");await pg.click('button[data-act=chrift]');await pg.wait_for_timeout(2500)

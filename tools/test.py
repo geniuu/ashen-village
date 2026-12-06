@@ -113,6 +113,8 @@ async def bigboss(b):
     check(s==[2,1],f'用相同寵物升星（{s}）')
     e=await pg.evaluate("(()=>{const P=__t.PST(),o=P.list[0];o.pas='gold';const on=__t.petP('gold');const c=P.carry;P.carry=null;const off=__t.petP('gold');P.carry=c;return [on>0,off]})()")
     check(e==[True,0],f'寵物要帶上場才有能力效果（{e}）')
+    v=await pg.evaluate("(()=>{const P=__t.PST(),o=P.list[0],c=P.carry;o.pas='atk';const g=()=>{__t.openMenu('char');const t=[...document.querySelectorAll('#mB .derive div')].find(d=>d.textContent.includes('攻擊力'));return t?t.querySelector('b').textContent:''};const on=g();P.carry=null;const off=g();P.carry=c;__t.closeMenu();return [on,off]})()")
+    check(v[0]!=v[1] and '🐾' in v[0] and '🐾' not in v[1],f'角色面板攻擊力會隨寵物上下場改變（{v}）')
     await pg.click('#bPet');await pg.wait_for_timeout(300);check(await pg.evaluate("!!document.querySelector('#mB .petw')"),'寵物按鈕打開寵物視窗');await pg.keyboard.press('Escape')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
 async def endgame(b):

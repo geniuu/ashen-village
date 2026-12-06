@@ -903,7 +903,7 @@ function rStats(){const t=totals(),eqB=k=>t[k]-pl.base[k],left=pl.pts-Object.val
   const dv=(l,a,b)=>`<div><small>${l}</small><b>${a}${b!==a?` <i>→ ${b}</i>`:''}</b></div>`;
   const row2=k=>`<div class="sc2"><div class="t"><b>${STATN[k]}</b><span class="sv"><span>${pl.base[k]+tmp[k]}</span>${eqB(k)?`<em>${sgn(eqB(k))}</em>`:''}</span></div><small>${STATD[k]}</small><div class="pm"><button data-act="st-" data-v="${k}" ${tmp[k]?'':'disabled'} aria-label="減少${STATN[k]}">−</button><button data-act="st+" data-v="${k}" ${left>0?'':'disabled'} aria-label="增加${STATN[k]}">＋</button></div></div>`;
   return `<div class="sthead"><span>阿祥　Lv ${pl.lv}</span><span>可分配點數 <strong class="big">${left}</strong></span><small>升級時獲得 3 點</small></div><div class="sgrid">${['str','vit','int','agi'].map(row2).join('')}</div>
-   <div class="derive d3">${dv('生命上限',now.max,nx.max)}${dv('魔力上限',now.maxMp,nx.maxMp)}${dv('攻擊力',now.atk,nx.atk)}${dv('魔法攻擊',now.matk,nx.matk)}${dv('防禦力',now.def,nx.def)}${dv('移動速度',now.spd,nx.spd)}</div>
+   <div class="derive d3">${dv('生命上限',now.max,nx.max)}${dv('魔力上限',now.maxMp,nx.maxMp)}${(()=>{/* 帶上場的寵物加成直接算進顯示的數值，並標示 🐾 */const P=k=>typeof petP==='function'?petP(k):0,pa=P('atk'),pd=P('def'),ps=P('spd'),m=(v,f)=>f?Math.round(v*(1+f)):v,tg=(f,t)=>f?` <u class="petb">🐾${t||'+'+Math.round(f*100)+'%'}</u>`:'';return `${dv('攻擊力',m(now.atk,pa),m(nx.atk,pa)).replace('</b>',tg(pa)+'</b>')}${dv('魔法攻擊',m(now.matk,pa),m(nx.matk,pa)).replace('</b>',tg(pa)+'</b>')}${dv('防禦力',now.def,nx.def).replace('</b>',tg(pd,'受傷 -'+Math.round(pd*100)+'%')+'</b>')}${dv('移動速度',m(now.spd,ps),m(nx.spd,ps)).replace('</b>',tg(ps)+'</b>')}`})()}</div>
    <div class="acts"><button class="pri" data-act="stok" ${left===pl.pts?'disabled':''}>確認分配</button><button data-act="streset" ${left===pl.pts?'disabled':''}>重置</button></div>`}
 function deriveWith(sl,id){const o=pl.eq[sl];pl.eq[sl]=id;const d=derive(totals());pl.eq[sl]=o;return d}
 const inTown=()=>scene==='village'&&pl.x<RX(540)*F;
@@ -2996,6 +2996,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v11.2','2026/12/06',['角色面板的攻擊力、魔法攻擊、移動速度會算進寵物加成並標示 🐾，防禦力旁顯示寵物減傷']],
  ['v11.1','2026/12/06',['寵物詳情會標示「生效中」或「帶上場才有效果」：只有帶在身上的那一隻寵物，能力才會生效']],
  ['v11.0','2026/12/06',['修正：重刷打過的關卡時，王房的寶箱和樓梯沒有清掉；現在要再打倒魔王才會出現','強化 +5 又升到 5 星的裝備會變成彩色外框、彩色名字，名字後面顯示 MAX']],
  ['v10.9','2026/12/06',['手機打字時，聊天視窗會移到鍵盤上方，看得到自己打的字','世界王戰鬥期間不能交易：靠近玩家不會跳出交易，也不會收到交易邀請（按 J 就是攻擊）']],

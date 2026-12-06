@@ -768,3 +768,4 @@ body{position:fixed;inset:0;width:100%}
 .itg.emax .cpy{-webkit-text-fill-color:#c8bcd8}
 @keyframes emaxBg{to{background-position:0 0,300% 0}}@keyframes emaxTx{to{background-position:200% 0}}
 .pdet small .pon,.pdet small .poff{font-style:normal;font-size:10px;margin-left:6px;padding:0 5px;border-radius:6px}.pdet small .pon{background:rgba(90,220,120,.25);color:#a8ffb8}.pdet small .poff{background:rgba(255,160,80,.2);color:#ffc890}
+.derive u.petb{text-decoration:none;font-size:10px;font-weight:700;color:#ffd890;background:rgba(255,190,90,.16);border-radius:6px;padding:0 4px;margin-left:4px;white-space:nowrap}

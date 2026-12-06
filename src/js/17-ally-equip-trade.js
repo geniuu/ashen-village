@@ -14,8 +14,10 @@ let trGD=null;mB.addEventListener('input',e=>{if(e.target&&e.target.id==='trG')t
 const trSide=()=>TRD&&TRD.me===TRD.d?.a?'A':'B',trOther=s=>s==='A'?'B':'A';
 const trEmpty=()=>({v:0,items:[],mats:[],gold:0});
 function trTradeable(id){return ITEMS[id]&&pl.bag.includes(id)&&!Object.values(pl.eq).includes(id)&&allyUsing(id)<0}
-function trListen(){if(trInvUn||!NET.me||!NET.kvOn)return;trInvUn=NET.kvOn('tinv/'+NET.me,v=>{if(!v||!v.sid||Date.now()-(v.t||0)>60000||TRD)return;trShowInvite(v)})}
-function tradeInvite(o){if(scene!=='village'){say('只能在村莊裡交易');return}if(TRD){openMenu('trade');return}const me=NET.me,k=o.k,a=me<k?me:k,b=me<k?k:me,sid=a+'__'+b+'__'+Date.now().toString(36);
+function trListen(){if(trInvUn||!NET.me||!NET.kvOn)return;trInvUn=NET.kvOn('tinv/'+NET.me,v=>{if(!v||!v.sid||Date.now()-(v.t||0)>60000||TRD)return;if(wbNoTrade()){NET.kvSet('tinv/'+NET.me,null);return}trShowInvite(v)})}
+/* 世界王戰鬥期間不能交易：靠近玩家不顯示交易、不能送出邀請、收到的邀請直接忽略 */
+const wbNoTrade=()=>typeof wbPhase==='function'&&wbPhase()==='live';
+function tradeInvite(o){if(scene!=='village'){say('只能在村莊裡交易');return}if(wbNoTrade()){say('世界王戰鬥中，不能邀請交易');return}if(TRD){openMenu('trade');return}const me=NET.me,k=o.k,a=me<k?me:k,b=me<k?k:me,sid=a+'__'+b+'__'+Date.now().toString(36);
   const d={a,b,na:me===a?PNAME:o.n,nb:me===a?o.n:PNAME,st:'wait',t:Date.now(),oA:trEmpty(),oB:trEmpty(),okA:'',okB:'',dA:0,dB:0};
   NET.kvSet('trades/'+sid,d).then(()=>NET.kvSet('tinv/'+k,{sid,from:me,n:PNAME,t:Date.now()}));trBind(sid);say(`已邀請 ${o.n} 交易，等待對方回應…`);sfx('ui')}
 function trShowInvite(v){const el=document.getElementById('trInv');el.innerHTML=`<div class="trinv"><b>🤝 交易邀請</b><p><em>${escH(v.n||'旅人')}</em> 想和你交易</p><div><button id="trYes">接受</button><button id="trNo">拒絕</button></div></div>`;el.hidden=false;sfx('ui');

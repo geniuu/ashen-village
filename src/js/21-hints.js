@@ -20,8 +20,13 @@ function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.h
 /* --- 手機鍵盤：畫面不縮放、不位移；聊天列跟著鍵盤上移，收起後歸位 --- */
 {const VV=window.visualViewport,chatEl=document.getElementById('chat');
  const kbFix=()=>{if(window.scrollX||window.scrollY)window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
-   if(!VV)return;const kb=Math.max(0,Math.round(window.innerHeight-VV.height-VV.offsetTop));
+   if(!VV)return;const act=document.activeElement,typing=act&&/INPUT|TEXTAREA/.test(act.tagName);
+   /* iPhone 開鍵盤時 innerHeight 也會跟著變小，所以記住「沒開鍵盤時」的完整高度來算鍵盤有多高 */
+   if(!typing)fullH=Math.max(VV.height,window.innerHeight);
+   const L=Math.max(fullH,document.documentElement.clientHeight,window.innerHeight),kb=Math.max(0,Math.round(L-VV.height-VV.offsetTop));
    chatEl.style.marginBottom=(chatEl.classList.contains('typing')&&kb>40)?kb+'px':''};
+ let fullH=VV?VV.height:0;window.addEventListener('orientationchange',()=>{fullH=0;setTimeout(kbFix,400)});
+ document.addEventListener('focusin',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))for(const t of[60,250,500,900])setTimeout(kbFix,t)});
  if(VV){VV.addEventListener('resize',kbFix);VV.addEventListener('scroll',kbFix)}
  window.addEventListener('scroll',kbFix,{passive:true});
  document.addEventListener('focusout',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))setTimeout(()=>{chatEl.style.marginBottom='';kbFix()},60)});

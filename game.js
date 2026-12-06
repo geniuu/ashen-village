@@ -1622,7 +1622,7 @@ function openChest(ch){if(ch.open)return;ch.open=true;STA.chests++;sfx('level');
 function drawChest(o){const ch=o.chest,c2=up2c(ch.open?CHEST_O:CHEST);ctx.drawImage(SH.rock,o.x-camX-16,o.y-camY-8);ctx.drawImage(c2,o.x-camX-(c2.width>>1),o.y-camY-c2.height+2);if(!ch.open&&Math.sin(time*4)>.5){ctx.fillStyle='#fff4c0';ctx.fillRect(o.x-camX+8,o.y-camY-22,1,3);ctx.fillRect(o.x-camX+7,o.y-camY-21,3,1)}}
 function drawStairsObj(o){const X=o.x-camX,Y=o.y-camY;for(let k=0;k<4;k++){ctx.fillStyle=k%2?'#5a5464':'#7a7488';ctx.fillRect(X-26+k*3,Y-34+k*9,52-k*6,8)}ctx.globalAlpha=.4+Math.sin(time*3)*.2;ctx.fillStyle='#8ab8ff';ctx.fillRect(X-22,Y-36,44,3);ctx.globalAlpha=1}
 let nearAct=null;
-function sceneInteract(){nearAct=null;if(scene==='village'){if(ONLINE&&typeof OPS!=='undefined'){let bo=null,bd=30;for(const o of OPS.values()){const d=Math.hypot(o.x-pl.x,o.y-pl.y);if(d<bd){bd=d;bo=o}}if(bo)nearAct={k:'trade',l:'易',t:'按 J 邀請 '+bo.n+' 交易',o:bo}}if(Math.hypot(pl.x-RX(42)*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-RX(378)*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-RX(BLESS.x)*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};{const rr=nearRester();if(rr)nearAct={k:'rest',l:'談',t:'按 J 和'+rr.name+'聊天',r:rr}}{const cn=nearCN();if(cn)nearAct={k:'cn',l:'談',t:'按 J 和'+cn.name+'說話',n:cn}}if(Math.hypot(pl.x-RX(MBX)*F,pl.y-(MBY+6)*F)<46)nearAct={k:'mail',l:'信',t:'按 J 打開信箱'+(mailUnread()?'（有 '+mailUnread()+' 封新信件）':'')};if(Math.hypot(pl.x-RX(GX)*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
+function sceneInteract(){nearAct=null;if(scene==='village'){if(ONLINE&&typeof OPS!=='undefined'&&!wbNoTrade()){let bo=null,bd=30;for(const o of OPS.values()){const d=Math.hypot(o.x-pl.x,o.y-pl.y);if(d<bd){bd=d;bo=o}}if(bo)nearAct={k:'trade',l:'易',t:'按 J 邀請 '+bo.n+' 交易',o:bo}}if(Math.hypot(pl.x-RX(42)*F,pl.y-262*F)<56)nearAct={k:'altar',l:'祭',t:'按 J 使用英雄祭壇'};if(Math.hypot(pl.x-RX(378)*F,pl.y-300*F)<50)nearAct={k:'rank',l:'榜',t:'按 J 查看排行榜'};if(Math.hypot(pl.x-RX(BLESS.x)*F,pl.y-(BLESS.y+8)*F)<52)nearAct={k:'bless',l:'祝',t:'按 J 使用英雄祝福'};{const rr=nearRester();if(rr)nearAct={k:'rest',l:'談',t:'按 J 和'+rr.name+'聊天',r:rr}}{const cn=nearCN();if(cn)nearAct={k:'cn',l:'談',t:'按 J 和'+cn.name+'說話',n:cn}}if(Math.hypot(pl.x-RX(MBX)*F,pl.y-(MBY+6)*F)<46)nearAct={k:'mail',l:'信',t:'按 J 打開信箱'+(mailUnread()?'（有 '+mailUnread()+' 封新信件）':'')};if(Math.hypot(pl.x-RX(GX)*F,pl.y-306*F)<60)nearAct={k:'enter',l:'進',t:'按 J 選擇地城樓層'}}
   else{if(Math.hypot(pl.x-DG.exitA.x,pl.y-DG.exitA.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};if(!DG.exitB.hidden&&Math.hypot(pl.x-DG.exitB.x,pl.y-DG.exitB.y)<48)nearAct=MOD&&MOD.kind==='rift'?{k:'riftup',l:'上',t:`按 J 爬上樓梯，前往無盡裂隙第 ${MOD.n+1} 層`}:{k:'exit',l:'出',t:'按 J 回到村莊'};
     for(const ch of DG.chests)if(!ch.hidden&&!ch.open&&Math.hypot(pl.x-ch.x,pl.y-ch.y)<44)nearAct={k:'chest',l:'開',t:'按 J 打開寶箱',ch}}
   if(nearAct&&time-archMsg>3.5){archMsg=time;say(nearAct.t)}}
@@ -2434,8 +2434,10 @@ let trGD=null;mB.addEventListener('input',e=>{if(e.target&&e.target.id==='trG')t
 const trSide=()=>TRD&&TRD.me===TRD.d?.a?'A':'B',trOther=s=>s==='A'?'B':'A';
 const trEmpty=()=>({v:0,items:[],mats:[],gold:0});
 function trTradeable(id){return ITEMS[id]&&pl.bag.includes(id)&&!Object.values(pl.eq).includes(id)&&allyUsing(id)<0}
-function trListen(){if(trInvUn||!NET.me||!NET.kvOn)return;trInvUn=NET.kvOn('tinv/'+NET.me,v=>{if(!v||!v.sid||Date.now()-(v.t||0)>60000||TRD)return;trShowInvite(v)})}
-function tradeInvite(o){if(scene!=='village'){say('只能在村莊裡交易');return}if(TRD){openMenu('trade');return}const me=NET.me,k=o.k,a=me<k?me:k,b=me<k?k:me,sid=a+'__'+b+'__'+Date.now().toString(36);
+function trListen(){if(trInvUn||!NET.me||!NET.kvOn)return;trInvUn=NET.kvOn('tinv/'+NET.me,v=>{if(!v||!v.sid||Date.now()-(v.t||0)>60000||TRD)return;if(wbNoTrade()){NET.kvSet('tinv/'+NET.me,null);return}trShowInvite(v)})}
+/* 世界王戰鬥期間不能交易：靠近玩家不顯示交易、不能送出邀請、收到的邀請直接忽略 */
+const wbNoTrade=()=>typeof wbPhase==='function'&&wbPhase()==='live';
+function tradeInvite(o){if(scene!=='village'){say('只能在村莊裡交易');return}if(wbNoTrade()){say('世界王戰鬥中，不能邀請交易');return}if(TRD){openMenu('trade');return}const me=NET.me,k=o.k,a=me<k?me:k,b=me<k?k:me,sid=a+'__'+b+'__'+Date.now().toString(36);
   const d={a,b,na:me===a?PNAME:o.n,nb:me===a?o.n:PNAME,st:'wait',t:Date.now(),oA:trEmpty(),oB:trEmpty(),okA:'',okB:'',dA:0,dB:0};
   NET.kvSet('trades/'+sid,d).then(()=>NET.kvSet('tinv/'+k,{sid,from:me,n:PNAME,t:Date.now()}));trBind(sid);say(`已邀請 ${o.n} 交易，等待對方回應…`);sfx('ui')}
 function trShowInvite(v){const el=document.getElementById('trInv');el.innerHTML=`<div class="trinv"><b>🤝 交易邀請</b><p><em>${escH(v.n||'旅人')}</em> 想和你交易</p><div><button id="trYes">接受</button><button id="trNo">拒絕</button></div></div>`;el.hidden=false;sfx('ui');
@@ -2848,8 +2850,13 @@ function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.h
 /* --- 手機鍵盤：畫面不縮放、不位移；聊天列跟著鍵盤上移，收起後歸位 --- */
 {const VV=window.visualViewport,chatEl=document.getElementById('chat');
  const kbFix=()=>{if(window.scrollX||window.scrollY)window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;
-   if(!VV)return;const kb=Math.max(0,Math.round(window.innerHeight-VV.height-VV.offsetTop));
+   if(!VV)return;const act=document.activeElement,typing=act&&/INPUT|TEXTAREA/.test(act.tagName);
+   /* iPhone 開鍵盤時 innerHeight 也會跟著變小，所以記住「沒開鍵盤時」的完整高度來算鍵盤有多高 */
+   if(!typing)fullH=Math.max(VV.height,window.innerHeight);
+   const L=Math.max(fullH,document.documentElement.clientHeight,window.innerHeight),kb=Math.max(0,Math.round(L-VV.height-VV.offsetTop));
    chatEl.style.marginBottom=(chatEl.classList.contains('typing')&&kb>40)?kb+'px':''};
+ let fullH=VV?VV.height:0;window.addEventListener('orientationchange',()=>{fullH=0;setTimeout(kbFix,400)});
+ document.addEventListener('focusin',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))for(const t of[60,250,500,900])setTimeout(kbFix,t)});
  if(VV){VV.addEventListener('resize',kbFix);VV.addEventListener('scroll',kbFix)}
  window.addEventListener('scroll',kbFix,{passive:true});
  document.addEventListener('focusout',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))setTimeout(()=>{chatEl.style.marginBottom='';kbFix()},60)});
@@ -2989,6 +2996,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v10.9','2026/12/06',['手機打字時，聊天視窗會移到鍵盤上方，看得到自己打的字','世界王戰鬥期間不能交易：靠近玩家不會跳出交易，也不會收到交易邀請（按 J 就是攻擊）']],
  ['v10.8','2026/12/06',['修正：已排好的大世界王會卡住比它更早的小世界王，導致小世界王不出現','修正：儲存大世界王排程時會把小世界王排程洗掉']],
  ['v10.7','2026/12/06',['困難模式要先通過上一章的困難 10 層才會解鎖下一章（例如 1-10 破關才開 2-1）','困難模式的通關層數也算進冒險進度排行']],
  ['v10.6','2026/12/06',['重複取得的裝備變成獨立的一件，主角和隊友可以各穿一件同樣的裝備，強化、詞條、星數也各自分開','裝備升星改成自己選要消耗哪幾件相同的裝備（裝備中的不能當材料）','寵物可以改名字','等級排行榜會顯示寵物的名字']],
@@ -3469,5 +3477,5 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
   get boss(){return boss},get scene(){return scene},get DG(){return DG},get WBE(){return WBE},get WBS(){return WBS},get MOD(){return MOD},
-  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
+  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
 }

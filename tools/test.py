@@ -53,6 +53,11 @@ async def trade(b):
     await A.evaluate("(()=>{const t=__t;t.pl.gold=50000;t.STA.goldTotal=0;for(const id of Object.keys(t.ITEMS).slice(3,8))if(!t.pl.bag.includes(id))t.pl.bag.push(id)})()")
     await B.evaluate("(()=>{const t=__t;t.pl.gold=1000;t.STA.goldTotal=0;t.pl.mats['苔甲碎片']=5})()")
     pa=await A.evaluate("[__t.pl.x,__t.pl.y]");await B.evaluate(f"(()=>{{__t.pl.x={pa[0]}+12;__t.pl.y={pa[1]}}})()");await B.wait_for_timeout(1500)
+    # 跨功能：世界王戰鬥期間不能交易
+    await A.evaluate("NET.kvSet('wboss',{id:'T1',start:Date.now()-5000,dur:9e5,hp:1e9,max:1e9,st:'sched'})");await A.wait_for_timeout(1500)
+    await A.bring_to_front();nt=await A.evaluate("__t.wbNoTrade()");await A.keyboard.press('j');await A.wait_for_timeout(1200);await B.bring_to_front();await B.wait_for_timeout(600)
+    inv=await B.evaluate("!document.getElementById('trInv').hidden");check(nt and not inv,f'世界王戰鬥中按 J 不會送出交易邀請（{nt},{inv}）')
+    await A.evaluate("NET.kvSet('wboss',null)");await A.wait_for_timeout(1500)
     await A.bring_to_front();await A.keyboard.press('j');await A.wait_for_timeout(1200);await B.bring_to_front();await B.click('#trYes');await B.wait_for_timeout(1000)
     await A.bring_to_front();await A.wait_for_timeout(400);await dismiss(A);await A.click('button[data-act=trtab][data-v="2"]');await A.fill('#trG','20000');await A.click('button[data-act=trgold]');await A.wait_for_timeout(400)
     await B.bring_to_front();await dismiss(B);await B.click('button[data-act=trtab][data-v="1"]');await B.click('button[data-act=trmat][data-c="all"] >> nth=0');await B.wait_for_timeout(500)

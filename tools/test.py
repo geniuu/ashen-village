@@ -80,6 +80,11 @@ async def events(b):
         if not await A.evaluate(f"document.querySelector('button[data-act=wsday][data-v=\"{d}\"]').classList.contains('on')"):await A.click(f'button[data-act=wsday][data-v="{d}"]')
     await A.fill('input[data-ti="0"]',t);await A.fill('#wsH','50000');await A.click('button[data-act=wssave]');await A.wait_for_timeout(6500)
     w=await A.evaluate("__t.WBS&&[__t.WBS.auto,__t.WBS.hp,__t.WBS.st]");check(w==[True,50000,'sched'],f'排程自動建立下一場世界王（{w}）')
+    # 跨功能回歸：已排好的大世界王不能擋住更早的小世界王；儲存大世界王排程不能洗掉小世界王排程
+    await A.evaluate("(()=>{const d=new Date(Date.now()+8*3600e3+60e3),tm=String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');__t.WBSCH.mini={on:true,days:[0,1,2,3,4,5,6],times:[tm],time:tm,hp:20000,dur:3,kind:''}})()");await A.wait_for_timeout(6500)
+    w=await A.evaluate("__t.WBS&&[!!__t.WBS.mk,__t.WBS.hp]");check(w==[True,20000],f'較早的小世界王會排進去，不被已排好的大世界王擋住（{w}）')
+    await A.click('button[data-act=wssave]');await A.wait_for_timeout(800)
+    check(await A.evaluate("!!(__t.WBSCH.mini&&__t.WBSCH.mini.on)"),'儲存大世界王排程不會洗掉小世界王排程')
     await A.evaluate("(()=>{const e=document.getElementById('wbNote');if(e)e.hidden=true})()");await A.click('#mTabs button[data-v="5"]')
     await A.fill('#mlTi','補償');await A.fill('#mlG','20000');await A.fill('#mlL','2');await A.click('button[data-act=mlsend]');await A.wait_for_timeout(600);await A.keyboard.press('Escape')
     B,eb,_=await newpage(b,'evb','乙',ctx=ctx);await B.add_style_tag(content='#wbNote{display:none!important}');await B.wait_for_timeout(4000)

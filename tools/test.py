@@ -111,6 +111,7 @@ async def bigboss(b):
     h=await pg.evaluate("(()=>{const P=__t.PST();return [P.list.length,P.carry===P.list[0].u]})()");check(h==[1,True],f'帶著蛋打怪會孵化並自動帶著寵物（{h}）')
     s=await pg.evaluate("""(()=>{const P=__t.PST(),id=P.list[0].id;P.list.push({u:'px1',id,lv:3,xp:0,st:0,pas:'exp'},{u:'px2',id,lv:1,xp:0,st:0,pas:'gold'});return __t.petStarUp(P.list[0].u,['px1'])?[P.list.length,P.list[0].st]:'fail'})()""")
     check(s==[2,1],f'用相同寵物升星（{s}）')
+    sn=await pg.evaluate("[__t.STAR_NEED,__t.EQ_STAR_NEED]");check(sn==[[1,2,3,4,5],[1,2,3,4,5]],f'升星需求 1/2/3/4/5（寵物與裝備）（{sn}）')
     e=await pg.evaluate("(()=>{const P=__t.PST(),o=P.list[0];o.pas='gold';const on=__t.petP('gold');const c=P.carry;P.carry=null;const off=__t.petP('gold');P.carry=c;return [on>0,off]})()")
     check(e==[True,0],f'寵物要帶上場才有能力效果（{e}）')
     v=await pg.evaluate("(()=>{const P=__t.PST(),o=P.list[0],c=P.carry;o.pas='atk';const g=()=>{__t.openMenu('char');const t=[...document.querySelectorAll('#mB .derive div')].find(d=>d.textContent.includes('攻擊力'));return t?t.querySelector('b').textContent:''};const on=g();P.carry=null;const off=g();P.carry=c;__t.closeMenu();return [on,off]})()")

@@ -2,7 +2,7 @@
    取得：地城魔王低機率掉「寵物蛋」（依章節不同；困難模式、無盡裂隙機率加倍），管理員也能用信箱寄蛋。
    孵化：在「隊伍 → 寵物」把蛋帶在身上，打倒一定數量的魔物就孵化；4% 機率孵出稀有寵物。
    能力：每隻寵物孵化時隨機一個被動（稀有寵物才可能拿到全隊攻擊／防禦／移動速度）。
-   成長：帶著打怪升級（最高 10 級，每級 +1%）；用相同的寵物升星（孵出重複的寵物可以分開培養，也可以拿來升星；最高 5 星，每星 +1%，需求 1/2/4/8/16 隻）。
+   成長：帶著打怪升級（最高 10 級，每級 +1%）；用相同的寵物升星（孵出重複的寵物可以分開培養，也可以拿來升星；最高 5 星，每星 +1%，需求 1/2/3/4/5 隻）。
    外觀：1 星起戴領巾、3 星戴小皇冠、4 星發出彩光、5 星背後金色眩光（跟四章全破的光一樣）。
    存檔：STA.pet = {eggs:{1..4}, ek:{章節:孵化進度}, list:[{u 編號,id 種類,lv,xp,st,pas}], carry:寵物編號 或 'e章節' } */
 const PET_DEF={
@@ -16,7 +16,7 @@ const EGG_DEF={1:{n:'森林之蛋',c:['#c8f0a0','#5a9a3a']},2:{n:'星墟之蛋',
 const EGG_NEED={1:60,2:90,3:120,4:150};
 const PAS={exp:'經驗',gold:'金幣',mat:'素材掉落',regen:'每 30 秒回復 HP／MP',atk:'全隊攻擊',def:'全隊防禦',spd:'全隊移動速度'};
 const PAS_N=['exp','gold','mat','regen'],PAS_R=['exp','gold','mat','regen','atk','def','spd'];
-const STAR_NEED=[1,2,4,8,16],PET_LVNEED=lv=>lv*15;
+const STAR_NEED=[1,2,3,4,5],PET_LVNEED=lv=>lv*15;
 function PST(){const P=STA.pet=STA.pet||{};P.eggs=P.eggs||{};P.ek=P.ek||{};if(!P.list){P.list=[];for(const id in P.own||{}){const o=P.own[id];P.list.push({u:'p'+(P.n=(P.n||0)+1),id,lv:o.lv||1,xp:o.xp||0,st:o.st||0,pas:o.pas});if(P.carry===id)P.carry='p'+P.n}delete P.own}return P}
 const petGet=u=>{const P=STA.pet;return P&&P.list?P.list.find(o=>o.u===u):null};
 const petCur=()=>{const P=STA.pet;return P&&P.carry&&P.carry[0]!=='e'?petGet(P.carry):null};

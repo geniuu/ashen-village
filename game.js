@@ -2299,8 +2299,8 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 /* --- 鐵匠 阿鋼：裝備強化（+1～+5）與詞條 --- */
 STA.enh=STA.enh||{};
 function enhE(id){try{return STA.enh&&STA.enh[id]||null}catch(e){return null}}function enhLv(id){const e=enhE(id);return e&&e.lv||0}function enhAf(id){const e=enhE(id);return e&&e.af||null}
-/* 裝備星數：用重複取得的同件裝備升星（1/2/4/8/16 件），每星能力 +8% */
-const EQ_STAR_NEED=[1,2,4,8,16];function eqSt(id){return STA.eqst&&STA.eqst[id]||0}
+/* 裝備星數：用重複取得的同件裝備升星（1/2/3/4/5 件），每星能力 +8% */
+const EQ_STAR_NEED=[1,2,3,4,5];function eqSt(id){return STA.eqst&&STA.eqst[id]||0}
 /* 重複取得的裝備是獨立的一件（編號「原本id#數字」），可以分別裝備、強化、升星；ITEMS 用不可列舉的別名指到同一筆資料 */
 const baseId=id=>String(id).split('#')[0];
 function itemAlias(id){if(!id||ITEMS[id])return;const b=baseId(id);if(b!==id&&ITEMS[b])Object.defineProperty(ITEMS,id,{value:ITEMS[b],enumerable:false,configurable:true})}
@@ -2996,6 +2996,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v11.3','2026/12/06',['升星需求調降（裝備與寵物都一樣）：升 1 星要 1 件／隻，2 星 2、3 星 3、4 星 4、5 星 5，從 0 升到滿星總共 15（原本是 31）']],
  ['v11.2','2026/12/06',['角色面板的攻擊力、魔法攻擊、移動速度會算進寵物加成並標示 🐾，防禦力旁顯示寵物減傷']],
  ['v11.1','2026/12/06',['寵物詳情會標示「生效中」或「帶上場才有效果」：只有帶在身上的那一隻寵物，能力才會生效']],
  ['v11.0','2026/12/06',['修正：重刷打過的關卡時，王房的寶箱和樓梯沒有清掉；現在要再打倒魔王才會出現','強化 +5 又升到 5 星的裝備會變成彩色外框、彩色名字，名字後面顯示 MAX']],
@@ -3264,7 +3265,7 @@ function bxChase(s,col,dmg,n){for(let i=0;i<n;i++)setTimeout(()=>{if(s.hp<=0||bo
    取得：地城魔王低機率掉「寵物蛋」（依章節不同；困難模式、無盡裂隙機率加倍），管理員也能用信箱寄蛋。
    孵化：在「隊伍 → 寵物」把蛋帶在身上，打倒一定數量的魔物就孵化；4% 機率孵出稀有寵物。
    能力：每隻寵物孵化時隨機一個被動（稀有寵物才可能拿到全隊攻擊／防禦／移動速度）。
-   成長：帶著打怪升級（最高 10 級，每級 +1%）；用相同的寵物升星（孵出重複的寵物可以分開培養，也可以拿來升星；最高 5 星，每星 +1%，需求 1/2/4/8/16 隻）。
+   成長：帶著打怪升級（最高 10 級，每級 +1%）；用相同的寵物升星（孵出重複的寵物可以分開培養，也可以拿來升星；最高 5 星，每星 +1%，需求 1/2/3/4/5 隻）。
    外觀：1 星起戴領巾、3 星戴小皇冠、4 星發出彩光、5 星背後金色眩光（跟四章全破的光一樣）。
    存檔：STA.pet = {eggs:{1..4}, ek:{章節:孵化進度}, list:[{u 編號,id 種類,lv,xp,st,pas}], carry:寵物編號 或 'e章節' } */
 const PET_DEF={
@@ -3278,7 +3279,7 @@ const EGG_DEF={1:{n:'森林之蛋',c:['#c8f0a0','#5a9a3a']},2:{n:'星墟之蛋',
 const EGG_NEED={1:60,2:90,3:120,4:150};
 const PAS={exp:'經驗',gold:'金幣',mat:'素材掉落',regen:'每 30 秒回復 HP／MP',atk:'全隊攻擊',def:'全隊防禦',spd:'全隊移動速度'};
 const PAS_N=['exp','gold','mat','regen'],PAS_R=['exp','gold','mat','regen','atk','def','spd'];
-const STAR_NEED=[1,2,4,8,16],PET_LVNEED=lv=>lv*15;
+const STAR_NEED=[1,2,3,4,5],PET_LVNEED=lv=>lv*15;
 function PST(){const P=STA.pet=STA.pet||{};P.eggs=P.eggs||{};P.ek=P.ek||{};if(!P.list){P.list=[];for(const id in P.own||{}){const o=P.own[id];P.list.push({u:'p'+(P.n=(P.n||0)+1),id,lv:o.lv||1,xp:o.xp||0,st:o.st||0,pas:o.pas});if(P.carry===id)P.carry='p'+P.n}delete P.own}return P}
 const petGet=u=>{const P=STA.pet;return P&&P.list?P.list.find(o=>o.u===u):null};
 const petCur=()=>{const P=STA.pet;return P&&P.carry&&P.carry[0]!=='e'?petGet(P.carry):null};
@@ -3480,5 +3481,5 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
   get boss(){return boss},get scene(){return scene},get DG(){return DG},get WBE(){return WBE},get WBS(){return WBS},get MOD(){return MOD},
-  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,fourMat:()=>fourMat(),petP:k=>petP(k),get matDrops(){return matDrops},itemTag:i=>itemTag(i),wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
+  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,STAR_NEED,EQ_STAR_NEED,fourMat:()=>fourMat(),petP:k=>petP(k),get matDrops(){return matDrops},itemTag:i=>itemTag(i),wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
 }

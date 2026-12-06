@@ -60,8 +60,8 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 /* --- 鐵匠 阿鋼：裝備強化（+1～+5）與詞條 --- */
 STA.enh=STA.enh||{};
 function enhE(id){try{return STA.enh&&STA.enh[id]||null}catch(e){return null}}function enhLv(id){const e=enhE(id);return e&&e.lv||0}function enhAf(id){const e=enhE(id);return e&&e.af||null}
-/* 裝備星數：用重複取得的同件裝備升星（1/2/4/8/16 件），每星能力 +8% */
-const EQ_STAR_NEED=[1,2,4,8,16];function eqSt(id){return STA.eqst&&STA.eqst[id]||0}
+/* 裝備星數：用重複取得的同件裝備升星（1/2/3/4/5 件），每星能力 +8% */
+const EQ_STAR_NEED=[1,2,3,4,5];function eqSt(id){return STA.eqst&&STA.eqst[id]||0}
 /* 重複取得的裝備是獨立的一件（編號「原本id#數字」），可以分別裝備、強化、升星；ITEMS 用不可列舉的別名指到同一筆資料 */
 const baseId=id=>String(id).split('#')[0];
 function itemAlias(id){if(!id||ITEMS[id])return;const b=baseId(id);if(b!==id&&ITEMS[b])Object.defineProperty(ITEMS,id,{value:ITEMS[b],enumerable:false,configurable:true})}

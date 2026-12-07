@@ -20,7 +20,7 @@ WDR.h.push({k:13,n:'聖誕老人帽',P:XM_RED,a:'#ffffff',ev:1});
 WDR.t.push({k:XM_PAT,n:'聖誕老人外套',P:XM_RED,a:'#fff6ec',ev:1});
 WDR.p.push({k:XM_PATP,n:'聖誕老人褲',P:XM_RED,a:'#fff6ec',ev:1});
 PET_DEF.deer={n:'聖誕麋鹿',ch:'ev',ty:'deer',ev:1,p:['#a0683a','#5a3518','#fff0d8']};PET_IDS.push('deer');PET_ANCH.deer=[9,-1,7,8];
-const XM_SHOP=[{id:'h',n:'聖誕老人帽',c:150},{id:'t',n:'聖誕老人外套',c:200},{id:'p',n:'聖誕老人褲',c:150},{id:'deer',n:'聖誕麋鹿（寵物）',c:300}];
+const XM_SHOP=[{id:'h',n:'聖誕老人帽',c:300},{id:'t',n:'聖誕老人外套',c:400},{id:'p',n:'聖誕老人褲',c:300},{id:'deer',n:'聖誕麋鹿（寵物）',c:600}];
 const XM_QUIZ_REWARD=100;
 
 /* --- 問答（10 題，選項每次重新洗牌） --- */
@@ -40,7 +40,7 @@ function xqStart(){const ord=XM_Q.map((_,i)=>i).sort(()=>Math.random()-.5);XQ={o
 function xqOpts(){const q=XM_Q[XQ.ord[XQ.i]];XQ.opts=[q[1],...q[2]].sort(()=>Math.random()-.5)}
 
 /* --- NPC：聖誕少女 諾艾兒 --- */
-CN_FACE.xmas=XM_IMG.face;
+CN_FACE.xmas=XM_IMG.face;{const r=document.documentElement.style;r.setProperty('--xmcane',`url(${XM_IMG.cane})`);r.setProperty('--xmwreath',`url(${XM_IMG.wreath})`);r.setProperty('--xmbell',`url(${XM_IMG.bell})`)}
 const XM_NPC={id:'xmas',name:'聖誕少女 諾艾兒',act:'xmas',still:1,line:'聖誕快樂～答對聖誕問答、收集拐杖糖，就能換限定的聖誕服飾和麋鹿喔！'};CNPCS.push(XM_NPC);
 let XM_POS=null;
 loadImg(XM_IMG.npc).then(im=>{if(im)CN_C.xmas=buildCustom(im,{cols:4,rows:4,order:'dlru',scale:1,foot:1})});
@@ -85,7 +85,8 @@ function xmSnow(){if(scene!=='village'||!xmDecoOn())return;if(!SNOW.length)for(l
 
 /* --- NPC 選單 --- */
 function xmCandyBar(){return `<div class="xmbar"><img src="${XM_IMG.cane}" alt=""><span>拐杖糖</span><b>${XST().candy.toLocaleString()}</b><small>活動期間打倒魔物 70% 會掉 1 根</small></div>`}
-function rXmQuiz(){const X=XST();let h=`<div class="xmtop"><img class="xmface" src="${XM_IMG.face}" alt=""><div><b>諾艾兒</b><p>${X.quiz?'「謝謝你陪我玩問答～聖誕快樂！」':'「來挑戰聖誕問答吧！10 題全部答對，就送你 '+XM_QUIZ_REWARD+' 根拐杖糖！答錯也沒關係，可以重新挑戰喔～」'}</p></div></div>`;
+function rXmQuiz(){return `<div class="xmwrap"><img class="xmfull" src="img/xmas/noel.webp" alt="聖誕少女 諾艾兒"><div class="xmside">${rXmQuizIn()}</div></div>`}
+function rXmQuizIn(){const X=XST();let h=`<div class="xmtop"><div><b>諾艾兒</b><p>${X.quiz?'「謝謝你陪我玩問答～聖誕快樂！」':'「來挑戰聖誕問答吧！10 題全部答對，就送你 '+XM_QUIZ_REWARD+' 根拐杖糖！答錯也沒關係，可以重新挑戰喔～」'}</p></div></div>`;
   if(X.quiz)return h+`<div class="xmdone">🎉 今年的聖誕問答已經全部答對！<br>已領取 ${XM_QUIZ_REWARD} 根拐杖糖</div>`+xmCandyBar();
   if(!XQ)return h+`<div class="xmq"><p class="xmql">共 10 題，每題四選一，要全部答對才算過關。</p><button class="xmgo" data-act="xqstart">開始挑戰</button></div>`;
   if(XQ.wrong){const q=XM_Q[XQ.wrong.q];return h+`<div class="xmq bad"><p class="xmn">第 ${XQ.i+1} / 10 題　答錯了！</p><p class="xmqt">${q[0]}</p><p class="xmans">你選的是「${escH(XQ.wrong.a)}」，正確答案是「${q[1]}」</p><button class="xmgo" data-act="xqstart">重新挑戰</button></div>`}

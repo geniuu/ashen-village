@@ -8,15 +8,15 @@ const MANNEQ=(()=>{const c=cv(12,24),g=c.getContext('2d'),Rr=(col,x,y,w,h)=>{g.f
 const QBOARD=(()=>{const c=cv(20,26),g=c.getContext('2d'),Rr=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};Rr('#0c0806',2,4,3,22);Rr('#0c0806',15,4,3,22);Rr('#6a4a30',3,5,1,21);Rr('#6a4a30',16,5,1,21);Rr('#0c0806',0,1,20,15);Rr('#6a4a30',1,2,18,13);Rr('#8a2a3a',6,3,8,10);Rr('#ffd040',9,5,2,4);Rr('#ffd040',9,10,2,1);Rr('#e8d8b0',2,4,3,4);Rr('#e8d8b0',15,7,3,5);return c})();
 const CNPCS=[{id:'li',name:'服務員 阿瓈',x:LIPOS.x,y:LIPOS.y,act:'li',line:'需要幫忙嗎？每日任務和登入獎勵都在我這裡喔！'},{id:'smith',name:'鐵匠 阿鋼',x:SMITHY.x+20,y:SMITHY.y+20,act:'smith',line:'要強化裝備還是打造詞條？交給我吧！'},{id:'tailor',name:'服飾店 阿繡',x:TAILOR.x+12,y:TAILOR.y+20,act:'tailor',line:'歡迎光臨～今天想換什麼樣的打扮呢？'}];
 let CN_C={};const cnReady=Promise.all(Object.entries(CN_SRC).map(([k,src])=>loadImg(src).then(im=>{if(im)CN_C[k]=buildCustom(im,{cols:4,rows:4,order:'dlru',scale:1,foot:1})})));
-cnReady.then(()=>{for(const n of CNPCS){n.wx=RX(n.x)*F;n.wy=n.y*F;n.hx=n.wx;n.hy=n.wy;n.dir='down';n.walk=0;n.moving=false;n.t=2+Math.random()*3;n.obj={cnpc:n,x:n.wx,y:n.wy,box:null,r:10}}});
+cnReady.then(()=>{for(const n of CNPCS){if(n.x==null)continue;n.wx=RX(n.x)*F;n.wy=n.y*F;n.hx=n.wx;n.hy=n.wy;n.dir='down';n.walk=0;n.moving=false;n.t=2+Math.random()*3;n.obj={cnpc:n,x:n.wx,y:n.wy,box:null,r:10}}});
 function updCN(dt){if(scene!=='village')return;for(const n of CNPCS){if(n.wx==null)continue;const dp=Math.hypot(pl.x-n.wx,pl.y-n.wy);if(dp<70){n.moving=false;const dx=pl.x-n.wx,dy=pl.y-n.wy;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');continue}
-  n.t-=dt;if(n.t<=0){if(n.tx==null){const a=Math.random()*7,r=8+Math.random()*22;n.tx=n.hx+Math.cos(a)*r;n.ty=n.hy+Math.sin(a)*r*.6}else{n.tx=null;n.dir='down'}n.t=n.tx==null?3+Math.random()*4:2}
+  if(n.still){n.moving=false;n.dir='down';continue}n.t-=dt;if(n.t<=0){if(n.tx==null){const a=Math.random()*7,r=8+Math.random()*22;n.tx=n.hx+Math.cos(a)*r;n.ty=n.hy+Math.sin(a)*r*.6}else{n.tx=null;n.dir='down'}n.t=n.tx==null?3+Math.random()*4:2}
   if(n.tx!=null){const dx=n.tx-n.wx,dy=n.ty-n.wy,d=Math.hypot(dx,dy);if(d<1.5){n.tx=null;n.moving=false;n.dir='down';n.t=3+Math.random()*3}else{const v=Math.min(d,28*dt);n.wx+=dx/d*v;n.wy+=dy/d*v;n.moving=true;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}}else n.moving=false;
   n.walk=n.moving?n.walk+dt:0}}
 function drawCN(n){const C=CN_C[n.id];if(!C)return;const X=Math.round(n.wx)-camX,Y=Math.round(n.wy)-camY;ctx.drawImage(SH.p,X-11,Y-4);drawCustom(C,X,Y,n.dir,n.moving,n.walk,0);drawExcl(n)}
 function nearCN(){if(scene!=='village')return null;let best=null,bd=40;for(const n of CNPCS){if(n.wx==null)continue;const d=Math.hypot(pl.x-n.wx,pl.y-n.wy);if(d<bd){bd=d;best=n}}return best}
 
-function openCN(n){if(n.id==='li'){openLi();return}if(n.id==='smith'){openSmith();return}if(n.id==='tailor'){openTailor();return}}
+function openCN(n){if(n.id==='xmas'){openXmas();return}if(n.id==='li'){openLi();return}if(n.id==='smith'){openSmith();return}if(n.id==='tailor'){openTailor();return}}
 
 
 /* --- 服務員 阿瓈：每日任務／7 天登入獎勵；祝福卷軸的資料與使用（卷軸在英雄祝福使用）；管理員另有大聲公分頁 --- */

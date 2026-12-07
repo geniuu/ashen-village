@@ -165,6 +165,9 @@ async def endgame(b):
     await pg.evaluate("__t.XM_FORCE=true");await pg.wait_for_timeout(1300)
     on=await pg.evaluate("__t.CNPCS.find(n=>n.id==='xmas').wx")
     check(off is None and on is not None,f'聖誕 NPC 只在活動期間出現（活動外 {off}、活動中 {on}）')
+    await pg.evaluate("(()=>{const e=document.getElementById('evNote');if(e)e.hidden=true;__t.closeMenu&&__t.closeMenu()})()");await pg.wait_for_timeout(1200)
+    xn=await pg.evaluate("(()=>{const e=document.getElementById('xmNote');return !!e&&e.innerHTML.includes('聖誕活動')})()");check(xn,'活動期間登入會跳出聖誕活動公告')
+    await pg.evaluate("(()=>{const e=document.getElementById('xmNote');if(e)e.hidden=true})()")
     c=await pg.evaluate("(()=>{const t=__t,X=t.XST();X.candy=0;for(let i=0;i<400;i++)t.xmOnKill({x:0,y:0});return X.candy})()")
     check(230<=c<=330,f'打倒魔物約 70% 掉拐杖糖（400 隻掉 {c} 根）')
     await pg.evaluate("(()=>{__t.XST().candy=0;__t.openMenu('xmas',0)})()");await pg.wait_for_timeout(300);await dismiss(pg)
@@ -210,7 +213,7 @@ async def mobilehud(b):
     print('[手機精簡戰鬥畫面]')
     for vw,vh in [(390,844),(844,390)]:
         ctx=await b.new_context(viewport={'width':vw,'height':vh},has_touch=True,is_mobile=True)
-        pg,errs,_=await newpage(b,'mh'+str(vw),'測',ctx=ctx);await pg.add_style_tag(content='#evNote,#wbNote,#ann{display:none!important}');await pg.wait_for_timeout(800);await dismiss(pg)
+        pg,errs,_=await newpage(b,'mh'+str(vw),'測',ctx=ctx);await pg.add_style_tag(content='#evNote,#xmNote,#wbNote,#ann{display:none!important}');await pg.wait_for_timeout(800);await dismiss(pg)
         st=await pg.evaluate("(()=>{const v=id=>getComputedStyle(document.getElementById(id)).display!=='none';return [document.body.classList.contains('hudlite'),v('bChar'),v('bSet'),v('bBag'),v('bEq'),v('bMore'),__t.frameGap()]})()")
         check(st==[True,False,False,True,True,True,30],f'{vw}×{vh}：手機預設精簡畫面＋省電 30fps（{st}）')
         y0=await pg.evaluate("document.getElementById('sxp').getBoundingClientRect().bottom");await pg.evaluate("(()=>{__t.pl.defB=30})()");await pg.wait_for_timeout(450)

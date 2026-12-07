@@ -877,3 +877,17 @@ body.hudlite #hud .dia #buffs em{display:none}
 #menu[data-k=xmas] .xmopts button:active{background:#ffe0e0!important}
 #menu[data-k=xmas] .xmbar::after{content:'';width:22px;height:30px;margin-left:auto;background:var(--xmcane) center/contain no-repeat;order:2}
 @media (prefers-reduced-motion:reduce){#menu[data-k=xmas] .mp::before,#menu[data-k=xmas] .mp::after,#menu[data-k=xmas] #mT::after{animation:none}}
+/* v12.2 聖誕活動登入公告 */
+#xmNote{position:absolute;inset:0;z-index:47;display:flex;align-items:center;justify-content:center;background:rgba(8,4,10,.62)}#xmNote[hidden]{display:none}
+#xmNote .xmb0{position:relative;width:min(560px,94vw);max-height:92%;overflow:auto;border-radius:18px;border:2px solid #e8c060;box-shadow:0 0 0 3px #7a1418,0 0 44px rgba(255,90,90,.45);padding:0 14px 14px;color:#fff3e0;text-align:center;
+ background:radial-gradient(120% 70% at 0% 0%,rgba(200,40,50,.6),transparent 60%),radial-gradient(120% 80% at 100% 100%,rgba(30,110,60,.6),transparent 60%),linear-gradient(180deg,#3a0c14,#1a1420 50%,#0e2416)}
+#xmNote .xmb0::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent 60%),radial-gradient(1.5px 1.5px at 80px 120px,#fff,transparent 60%),radial-gradient(2.5px 2.5px at 150px 60px,#fff,transparent 60%),radial-gradient(1.5px 1.5px at 210px 160px,#fff,transparent 60%),radial-gradient(2px 2px at 120px 230px,#fff,transparent 60%);background-size:260px 260px;animation:xmSnowFall 10s linear infinite}
+#xmNote .xmrib{position:relative;margin:0 -14px 10px;padding:10px;background:repeating-linear-gradient(-45deg,#c81a24 0 14px,#d8343c 14px 28px);border-bottom:3px solid #e8c060;font:900 20px "Noto Serif TC",serif;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+#xmNote .xmbody{position:relative;display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:10px;align-items:center;text-align:left}
+#xmNote .xmnfull{width:100%;max-height:min(52vh,380px);object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+#xmNote .xmtalk{background:rgba(255,255,255,.08);border:1px solid rgba(232,192,96,.45);border-radius:12px;padding:8px 10px}#xmNote .xmtalk>b{color:#ff9aa8;font-size:14px}#xmNote .xmtalk p{margin:4px 0 0;font-size:13.5px;line-height:1.6}#xmNote .xmtalk p b{color:#ffe08a}
+#xmNote .xmcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}#xmNote .xmcards>div{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:linear-gradient(180deg,rgba(120,16,24,.55),rgba(16,60,30,.5));border:1px solid rgba(232,192,96,.45);text-align:center}
+#xmNote .xmcards span{font-size:22px;height:28px;display:flex;align-items:center}#xmNote .xmcards span img{height:26px;image-rendering:pixelated}#xmNote .xmcards b{font-size:13px;color:#ffe0a1}#xmNote .xmcards em{font-style:normal;font-size:11px;opacity:.85;line-height:1.35}
+#xmNote .xmhave{margin:8px 0 0;font-size:13px;text-align:center}#xmNote .xmhave b{color:#ff9aa8;font-size:16px}
+#xmNote .xmok{position:relative;margin-top:12px;min-height:46px;padding:0 26px;font-size:16px;font-weight:800;border-radius:999px;color:#7a1418;background:linear-gradient(180deg,#fff8ec,#f0dcc0);border:2px solid #d8202a}
+@media (max-width:440px){#xmNote .xmbody{grid-template-columns:minmax(0,32%) minmax(0,1fr)}#xmNote .xmcards{grid-template-columns:1fr}#xmNote .xmcards>div{grid-template-columns:30px 1fr;justify-items:start;text-align:left;padding:5px 8px;column-gap:6px}#xmNote .xmcards span{grid-row:span 2}}

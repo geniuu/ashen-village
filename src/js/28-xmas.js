@@ -71,14 +71,26 @@ function xmGiftImg(c1,c2){return xmPix(18,16,R=>{R('#1a1010',0,3,18,13);R(c1,1,4
 function xmShade(h,k){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return'#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
 let XM_TREE=null,XM_TREE2=null,XM_CANE=null,XM_GIFTS=null;
 function xmBuildDeco(){if(XM_DECO.length||!XM_POS)return;XM_TREE=xmTreeImg(0);XM_TREE2=xmTreeImg(1);XM_CANE=xmCaneImg();XM_GIFTS=[xmGiftImg('#d02a30','#f0d050'),xmGiftImg('#2a8a3a','#f04050'),xmGiftImg('#3a6ad8','#f8f0e0'),xmGiftImg('#f0c040','#d02a30')];
-  const{fx,fy}=XM_POS,big=(img,x,y,s)=>XM_DECO.push({x,y,xd:o=>{const im=time%1<.5?XM_TREE:XM_TREE2,w=im.width*s,h=im.height*s;ctx.drawImage(SH.p,o.x-camX-22,o.y-camY-6,44,12);ctx.drawImage(im,Math.round(o.x-camX-w/2),Math.round(o.y-camY-h+4),w,h)}});
+  const{fx,fy}=XM_POS,big=(img,x,y,s)=>XM_DECO.push({x,y,tree:1,xd:o=>{const im=time%1<.5?XM_TREE:XM_TREE2,w=im.width*s,h=im.height*s;ctx.drawImage(SH.p,o.x-camX-22,o.y-camY-6,44,12);ctx.drawImage(im,Math.round(o.x-camX-w/2),Math.round(o.y-camY-h+4),w,h)}});
   big(XM_TREE,fx-215,fy+18,1.6);big(XM_TREE,fx+215,fy+18,1.6);
   const gifts=[[-245,30,0],[-190,34,1],[-226,40,2],[188,32,3],[240,36,0],[205,42,2],[-28,72,3],[30,74,1]];
   for(const[dx,dy,k]of gifts)XM_DECO.push({x:fx+dx,y:fy+dy,xd:o=>{const im=XM_GIFTS[k];ctx.drawImage(im,Math.round(o.x-camX-9),Math.round(o.y-camY-15))}});
   for(const[dx,dy]of[[-120,70],[120,70],[-120,-70],[120,-70],[-60,150],[60,150]])XM_DECO.push({x:fx+dx,y:fy+dy,xd:o=>{ctx.drawImage(XM_CANE,Math.round(o.x-camX-6),Math.round(o.y-camY-33))}})}
 function xmDecoObjs(){if(scene!=='village'||!xmDecoOn())return null;xmBuildDeco();return XM_DECO.length?XM_DECO:null}
 const SNOW=[];
-function xmSnow(){if(scene!=='village'||!xmDecoOn())return;if(!SNOW.length)for(let i=0;i<90;i++)SNOW.push({x:Math.random(),y:Math.random(),s:.4+Math.random()*.9,w:Math.random()*6.28,r:Math.random()<.25?2:1});
+/* 聖誕樹燈串：黃、紅、綠三色輪流閃爍；晚上更亮、還會有光暈（畫在光影之後，才不會被夜色蓋掉） */
+const XM_BULBS=Array.from({length:30},(_,i)=>[32+Math.sin(i*1.7)*(4+i*.8),10+i*2.5,i]);
+const XM_BCOL=[[255,214,90],[255,60,70],[70,230,110]];
+function xmTreeLights(){const nf=typeof nightF==='function'?nightF():0,s=1.6;ctx.save();
+  for(const o of XM_DECO){if(!o.tree)continue;const ox=o.x-camX-64*s/2,oy=o.y-camY-100*s+4;if(ox<-120||ox>VW+20||oy<-200||oy>VH+20)continue;
+    /* 站在樹前面的角色會擋住燈泡 */const occ=[pl,...allies].filter(c=>c&&c.y>o.y).map(c=>[c.x-camX-14,c.y-camY-52,c.x-camX+14,c.y-camY+2]);
+    if(nf>.15){ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(ox+32*s,oy+55*s,4,ox+32*s,oy+55*s,90);gr.addColorStop(0,`rgba(255,200,120,${.18*nf})`);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(ox-60,oy-40,32*s*2+120,100*s+80)}
+    for(const[bx,by,i]of XM_BULBS){const ph=Math.floor(time*2.2+i*.37)%3,c=XM_BCOL[(i+ph)%3],tw=.55+.45*Math.sin(time*6+i*2.1);if(tw<.25)continue;const X=ox+bx*s,Y=oy+by*s;if(occ.some(r=>X>r[0]&&X<r[2]&&Y>r[1]&&Y<r[3]))continue;
+      if(nf>.1){ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(X,Y,0,X,Y,7+5*nf);g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${(.35+.55*nf)*tw})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X-13,Y-13,26,26)}
+      ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${.75+.25*tw})`;ctx.fillRect(Math.round(X)-1,Math.round(Y)-1,2,2);ctx.fillStyle=`rgba(255,255,255,${.6*tw})`;ctx.fillRect(Math.round(X)-1,Math.round(Y)-1,1,1)}
+    /* 樹頂星星 */const sx=ox+32*s,sy=oy+3*s,sp=.6+.4*Math.sin(time*3);ctx.globalCompositeOperation='lighter';const g2=ctx.createRadialGradient(sx,sy,0,sx,sy,10+12*nf);g2.addColorStop(0,`rgba(255,230,120,${.35+.5*nf*sp})`);g2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g2;ctx.fillRect(sx-24,sy-24,48,48)}
+  ctx.restore()}
+function xmSnow(){if(scene!=='village'||!xmDecoOn())return;xmTreeLights();if(!SNOW.length)for(let i=0;i<90;i++)SNOW.push({x:Math.random(),y:Math.random(),s:.4+Math.random()*.9,w:Math.random()*6.28,r:Math.random()<.25?2:1});
   const dt=RDT||0;ctx.save();ctx.fillStyle='rgba(200,220,255,.05)';ctx.fillRect(0,0,VW,VH);
   for(const f of SNOW){f.y+=dt*.09*f.s;f.w+=dt*1.6;if(f.y>1.02){f.y=-.02;f.x=Math.random()}const X=((f.x+Math.sin(f.w)*.01)*VW+(-camX*.15*f.s)%VW+VW)%VW,Y=f.y*VH;ctx.fillStyle=f.r>1?'rgba(255,255,255,.95)':'rgba(240,246,255,.8)';ctx.fillRect(Math.round(X),Math.round(Y),f.r,f.r)}
   ctx.restore()}
@@ -113,3 +125,15 @@ function rXmAdmin(){const on=EVCFG.xmasDeco!==false;return `<div class="xmadm"><
   <p class="dim">裝飾只在活動期間出現；關閉後全部玩家的村莊都會恢復原本的樣子。</p>${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}</div>`}
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act=xmdeco]');if(!b||menuOpen!=='li')return;if(!isAdmin()){xmMsg='只有管理員可以設定';renderMenu();return}
   const nv=EVCFG.xmasDeco===false;NET.kvSet('evcfg/xmasDeco',nv).then(()=>{EVCFG=Object.assign({},EVCFG,{xmasDeco:nv});xmMsg=nv?'已開啟村莊聖誕裝飾':'已關閉村莊聖誕裝飾';renderMenu()}).catch(err=>{xmMsg='設定失敗：'+(err&&err.message||err)+'（請確認已發布最新的資料庫規則）';renderMenu()})});
+
+/* --- 登入時的聖誕活動公告（接在今日活動公告後面、世界王公告前面） --- */
+let xmShown=false;
+function xmShowNotice(){xmShown=true;const X=XST(),el=document.getElementById('xmNote')||Object.assign(document.createElement('div'),{id:'xmNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
+  const left=XM_SHOP.filter(it=>!X.got[it.id]).length,d=twNow(),dl=31-d.getUTCDate();
+  el.innerHTML=`<div class="xmb0"><div class="xmrib">🎄 聖誕活動・12/1 ～ 12/31</div><div class="xmbody"><img class="xmnfull" src="img/xmas/noel.webp" alt=""><div class="xmnr">
+   <div class="xmtalk"><b>聖誕少女 諾艾兒</b><p>聖誕快樂～我在<b>噴水池前面</b>等你喔！答對問答、收集拐杖糖，就能換到限定的聖誕服飾和麋鹿！</p></div>
+   <div class="xmcards"><div><span>🎅</span><b>聖誕問答</b><em>${X.quiz?'已完成 ✔':'10 題全對送 100 根'}</em></div><div><span><img src="${XM_IMG.cane}" alt=""></span><b>拐杖糖</b><em>打倒魔物 70% 掉落</em></div><div><span>🎁</span><b>兌換獎勵</b><em>${left?'還有 '+left+' 樣可換':'全部換到了！'}</em></div></div>
+   <p class="xmhave">目前拐杖糖 <b>${X.candy.toLocaleString()}</b> 根・活動${dl>0?'剩 '+dl+' 天':'最後一天'}</p></div></div>
+   <button class="xmok" type="button">知道了，聖誕快樂！</button></div>`;
+  el.hidden=false;el.querySelector('.xmok').onclick=()=>{el.hidden=true;sfx('ui')};el.onclick=e=>{if(e.target===el){el.hidden=true}}}
+setInterval(()=>{if(/autotest/.test(location.search)&&XM_FORCE===null)return;if(xmShown||!xmActive()||typeof evShown==='undefined'||!evShown)return;const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(menuOpen||talk||vis('gate')||vis('tut')||vis('evNote')||vis('death'))return;xmShowNotice()},700);

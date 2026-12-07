@@ -133,6 +133,12 @@ async def endgame(b):
         r=await pg.evaluate("(()=>{const D=__t.DG,c=D.chests[1];return [!c.hidden,!D.exitB.hidden,!!D.exitB.obj]})()")
         check(r==[True,True,True],f'打倒魔王後寶箱和樓梯出現（{r}）')
         await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
+    # 貼在魔王身上：碰撞傷害只給很短的無敵時間，魔王的招式還打得到
+    await pg.evaluate("__t.enterDungeon(7,4)");await pg.wait_for_timeout(2300)
+    await pg.evaluate("(()=>{const t=__t,B=t.boss;t.pl.max=t.pl.hp=1e7;B.active=B.aggro=true;t.pl.inv=0;t.pl.tT=-9;window.__bt=setInterval(()=>{t.pl.x=B.x;t.pl.y=B.y},30)})()");await pg.wait_for_timeout(700)
+    tv=await pg.evaluate("(()=>{clearInterval(window.__bt);const t=__t;return [t.pl.hp<1e7,(t.pl.inv||0)<=.25||t.pl.hp<1e7-3e3]})()")
+    check(tv==[True,True],f'貼身時魔王碰撞傷害不會長時間無敵擋掉招式（{tv}）')
+    await pg.evaluate("__t.pl.hp=__t.pl.max");await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
     fm=await pg.evaluate("(()=>{const s=new Set();for(let i=0;i<200;i++)s.add(__t.fourMat());return s.size})()")
     check(fm==4,f'困難模式額外素材在四章最終魔王素材中隨機（{fm} 種）')
     m=await pg.evaluate("(()=>{const t=__t,id=Object.keys(t.ITEMS)[2];t.STA.enh=t.STA.enh||{};t.STA.eqst=t.STA.eqst||{};t.STA.enh[id]={lv:5,af:null};t.STA.eqst[id]=5;const h=t.itemTag(id);t.STA.eqst[id]=4;const h2=t.itemTag(id);return [h.includes('MAX'),h.includes('emax'),h.includes('★'),h.includes('<em>+5'),h2.includes('MAX')]})()")

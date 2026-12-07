@@ -1084,7 +1084,9 @@ for(const k of['rat','frog','plant','beetle','imp','wisp','golem','lizard','lich
 function bodyD(o,x,y){const y0=o.y-34,y1=o.y-6,cy=Math.max(y0,Math.min(y1,y));return Math.hypot(x-o.x,y-cy)}
 function shoot(s,ang,o){hazards.push(Object.assign({type:'blob',x:s.x,y:s.y-(o.h||16),vx:Math.cos(ang)*(o.sp||150),vy:Math.sin(ang)*(o.sp||150),t:0,life:o.life||2,col:o.col,eff:o.eff,dmg:o.dmg,src:s},o))}
 function tele(x,y,r,delay,dmg,eff,col){if(typeof isBig==='function'&&isBig()){dmg=Math.round(dmg*1.6);delay+=.15}hazards.push({type:'tele',x,y,r,t:0,life:delay+.35,delay,dmg,eff,col:col||'#ff4060',done:false})}
-function touch(s,r){const d=Math.hypot(pl.x-s.x,pl.y-s.y);if(d<r)hurtPlayer(s,s.dmg);for(const al of allies)if(al.ko<=0&&near2(s,al,r))hurtAlly(al,s.dmg,s)}
+/* 魔王的身體碰撞：每 1 秒最多一次，而且只給很短的無敵時間，
+   避免貼在魔王身上時，碰撞傷害的無敵時間把魔王的招式全部擋掉（看起來像魔王不攻擊） */
+function touch(s,r){const d=Math.hypot(pl.x-s.x,pl.y-s.y);if(d<r){if(s===boss){if(time-(pl.tT??-9)>=1&&!(pl.inv>0)){const h0=pl.hp;hurtPlayer(s,s.dmg);if(pl.hp<h0){pl.tT=time;if(pl.hp>0)pl.inv=Math.min(pl.inv,.2)}}}else hurtPlayer(s,s.dmg)}for(const al of allies)if(al.ko<=0&&near2(s,al,r))hurtAlly(al,s.dmg,s)}
 function updateMob2(s,dt,d){const a=Math.atan2(pl.y-s.y,pl.x-s.x);
   const go=(sp,away)=>{const k=away?-1:1,mx=Math.cos(a)*sp*dt*k,my=Math.sin(a)*sp*dt*k;if(!blocked(s.x+mx,s.y,6,3))s.x+=mx;if(!blocked(s.x,s.y+my,6,3))s.y+=my;s.face=Math.cos(a)<0?-1:1};
   const keep=(lo,hi,sp)=>{if(d>hi)go(sp);else if(d<lo)go(sp*.8,true);else s.face=Math.cos(a)<0?-1:1};
@@ -2996,6 +2998,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v11.4','2026/12/07',['修正：貼在魔王身上時，身體碰撞的無敵時間會把魔王的招式擋掉，看起來像魔王不攻擊；現在貼身一樣會吃到魔王的招式']],
  ['v11.3','2026/12/06',['升星需求調降（裝備與寵物都一樣）：升 1 星要 1 件／隻，2 星 2、3 星 3、4 星 4、5 星 5，從 0 升到滿星總共 15（原本是 31）']],
  ['v11.2','2026/12/06',['角色面板的攻擊力、魔法攻擊、移動速度會算進寵物加成並標示 🐾，防禦力旁顯示寵物減傷']],
  ['v11.1','2026/12/06',['寵物詳情會標示「生效中」或「帶上場才有效果」：只有帶在身上的那一隻寵物，能力才會生效']],
@@ -3481,5 +3484,5 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
   get boss(){return boss},get scene(){return scene},get DG(){return DG},get WBE(){return WBE},get WBS(){return WBS},get MOD(){return MOD},
-  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,STAR_NEED,EQ_STAR_NEED,fourMat:()=>fourMat(),petP:k=>petP(k),get matDrops(){return matDrops},itemTag:i=>itemTag(i),wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
+  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,get hazards(){return hazards},STAR_NEED,EQ_STAR_NEED,fourMat:()=>fourMat(),petP:k=>petP(k),get matDrops(){return matDrops},itemTag:i=>itemTag(i),wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
 }

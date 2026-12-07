@@ -125,7 +125,9 @@ for(const k of['rat','frog','plant','beetle','imp','wisp','golem','lizard','lich
 function bodyD(o,x,y){const y0=o.y-34,y1=o.y-6,cy=Math.max(y0,Math.min(y1,y));return Math.hypot(x-o.x,y-cy)}
 function shoot(s,ang,o){hazards.push(Object.assign({type:'blob',x:s.x,y:s.y-(o.h||16),vx:Math.cos(ang)*(o.sp||150),vy:Math.sin(ang)*(o.sp||150),t:0,life:o.life||2,col:o.col,eff:o.eff,dmg:o.dmg,src:s},o))}
 function tele(x,y,r,delay,dmg,eff,col){if(typeof isBig==='function'&&isBig()){dmg=Math.round(dmg*1.6);delay+=.15}hazards.push({type:'tele',x,y,r,t:0,life:delay+.35,delay,dmg,eff,col:col||'#ff4060',done:false})}
-function touch(s,r){const d=Math.hypot(pl.x-s.x,pl.y-s.y);if(d<r)hurtPlayer(s,s.dmg);for(const al of allies)if(al.ko<=0&&near2(s,al,r))hurtAlly(al,s.dmg,s)}
+/* 魔王的身體碰撞：每 1 秒最多一次，而且只給很短的無敵時間，
+   避免貼在魔王身上時，碰撞傷害的無敵時間把魔王的招式全部擋掉（看起來像魔王不攻擊） */
+function touch(s,r){const d=Math.hypot(pl.x-s.x,pl.y-s.y);if(d<r){if(s===boss){if(time-(pl.tT??-9)>=1&&!(pl.inv>0)){const h0=pl.hp;hurtPlayer(s,s.dmg);if(pl.hp<h0){pl.tT=time;if(pl.hp>0)pl.inv=Math.min(pl.inv,.2)}}}else hurtPlayer(s,s.dmg)}for(const al of allies)if(al.ko<=0&&near2(s,al,r))hurtAlly(al,s.dmg,s)}
 function updateMob2(s,dt,d){const a=Math.atan2(pl.y-s.y,pl.x-s.x);
   const go=(sp,away)=>{const k=away?-1:1,mx=Math.cos(a)*sp*dt*k,my=Math.sin(a)*sp*dt*k;if(!blocked(s.x+mx,s.y,6,3))s.x+=mx;if(!blocked(s.x,s.y+my,6,3))s.y+=my;s.face=Math.cos(a)<0?-1:1};
   const keep=(lo,hi,sp)=>{if(d>hi)go(sp);else if(d<lo)go(sp*.8,true);else s.face=Math.cos(a)<0?-1:1};

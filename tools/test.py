@@ -58,6 +58,8 @@ async def trade(b):
     await A.evaluate("NET.kvSet('wboss',{id:'T1',start:Date.now()-5000,dur:9e5,hp:1e9,max:1e9,st:'sched'})");await A.wait_for_timeout(1500)
     await A.bring_to_front();nt=await A.evaluate("__t.wbNoTrade()");await A.keyboard.press('j');await A.wait_for_timeout(1200);await B.bring_to_front();await B.wait_for_timeout(600)
     inv=await B.evaluate("!document.getElementById('trInv').hidden");check(nt and not inv,f'世界王戰鬥中按 J 不會送出交易邀請（{nt},{inv}）')
+    z0=await A.evaluate("(()=>{const t=__t;if(t.WBE2)t.wbZoneCast(t.WBE2,'sweep');return t.WBZ.length})()");await A.evaluate("NET.kvUpd('wboss',{st:'dead',dead:Date.now()})");await A.wait_for_timeout(800)
+    z1=await A.evaluate("__t.WBZ.length");check(z0>0 and z1==0,f'世界王倒下後招式範圍會清掉（{z0}→{z1}）')
     await A.evaluate("NET.kvSet('wboss',null)");await A.wait_for_timeout(1500)
     await A.bring_to_front();await A.keyboard.press('j');await A.wait_for_timeout(1200);await B.bring_to_front();await B.click('#trYes');await B.wait_for_timeout(1000)
     await A.bring_to_front();await A.wait_for_timeout(400);await dismiss(A);await A.click('button[data-act=trtab][data-v="2"]');await A.fill('#trG','20000');await A.click('button[data-act=trgold]');await A.wait_for_timeout(400)

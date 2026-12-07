@@ -16,7 +16,7 @@ const wbFmtT=ms=>{const d=new Date(ms+8*3600e3);return `${d.getUTCMonth()+1}/${d
 const wbClock=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 /* 生成／移除場上的魔龍（它是 slimes 裡 kind='wboss' 的特殊魔物，攻擊、鎖定、傷害數字都沿用原本系統） */
 function wbSpawn(){WBZ.length=0;WBE={kind:'wboss',x:WBX(),y:WBY(),hp:wbHpNow()||1,max:WBS.max||1,ghost:1,dmg:40,rad:WBS.mk?52:70,z:0,kx:0,ky:0,st:'idle',at:0,cd:3,face:-1,fr:0,hurtT:0,active:true,aggro:true,name:wbNm(),mk:WBS.mk||null,wid:WBS.id};WBE.lastHp=WBE.hp;if(!slimes.includes(WBE))slimes.push(WBE)}
-function wbRemove(){if(WBE){const i=slimes.indexOf(WBE);if(i>=0)slimes.splice(i,1)}WBE=null;SIGE.length=0}
+function wbRemove(){if(WBE){const i=slimes.indexOf(WBE);if(i>=0)slimes.splice(i,1)}WBE=null;SIGE.length=0;WBZ.length=0}
 /* 伺服器同步：累積的傷害定時送出 */
 function wbFlush(){if(wbPend<1||!NET.kvTx)return;const d=Math.round(wbPend);wbPend-=d;STA.wbDmg=(STA.wbDmg||0)+d;
   NET.kvTx('wboss/hp',v=>v===null||v===undefined?v:Math.max(0,v-d)).then(r=>{if(r&&r.committed&&r.v===0&&WBS&&WBS.st!=='dead')NET.kvUpd('wboss',{st:'dead',dead:Date.now(),killer:PNAME})}).catch(()=>{});
@@ -27,6 +27,7 @@ function wbTick(dt){if(!ONLINE||!NET.me)return;if(!wbUn&&NET.kvOn)wbUn=NET.kvOn(
     if(scene==='village'){if(WBE&&WBE.wid!==id)wbRemove();if(!WBE)wbSpawn();else if(!slimes.includes(WBE))slimes.push(WBE)}else if(WBE)wbRemove()}
   else if(WBE&&ph!=='dead')wbRemove();
   if(WBE&&ph==='live')wbZoneTick(dt);
+  /* 世界王倒下或活動結束：清掉還沒落下的招式範圍與特效，不會留在地上 */else{if(WBZ.length)WBZ.length=0;if(SIGE.length)SIGE.length=0;if(typeof MFX!=='undefined'&&MFX.length)MFX.length=0}
   if(WBE){const E=WBE;const delta=E.lastHp-E.hp;if(delta>0){wbPend+=delta;E.hurtT=.12}E.max=WBS.max||E.max;E.hp=Math.max(1,wbHpNow());E.lastHp=E.hp;E.x=WBX();E.y=WBY();E.kx=E.ky=0;E.stun=0;E.wet=0;
     if(ph==='dead'){if(E.st!=='death'){E.st='death';E.at=0;SIGE.length=0;sfx('boss')}E.at+=dt;if(E.at>3.2)wbRemove()}else wbAI(E,dt)}
   if((wbFlushT-=dt)<=0){wbFlushT=1.2;wbFlush()}

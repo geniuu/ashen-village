@@ -2698,7 +2698,7 @@ const wbFmtT=ms=>{const d=new Date(ms+8*3600e3);return `${d.getUTCMonth()+1}/${d
 const wbClock=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 /* 生成／移除場上的魔龍（它是 slimes 裡 kind='wboss' 的特殊魔物，攻擊、鎖定、傷害數字都沿用原本系統） */
 function wbSpawn(){WBZ.length=0;WBE={kind:'wboss',x:WBX(),y:WBY(),hp:wbHpNow()||1,max:WBS.max||1,ghost:1,dmg:40,rad:WBS.mk?52:70,z:0,kx:0,ky:0,st:'idle',at:0,cd:3,face:-1,fr:0,hurtT:0,active:true,aggro:true,name:wbNm(),mk:WBS.mk||null,wid:WBS.id};WBE.lastHp=WBE.hp;if(!slimes.includes(WBE))slimes.push(WBE)}
-function wbRemove(){if(WBE){const i=slimes.indexOf(WBE);if(i>=0)slimes.splice(i,1)}WBE=null;SIGE.length=0}
+function wbRemove(){if(WBE){const i=slimes.indexOf(WBE);if(i>=0)slimes.splice(i,1)}WBE=null;SIGE.length=0;WBZ.length=0}
 /* 伺服器同步：累積的傷害定時送出 */
 function wbFlush(){if(wbPend<1||!NET.kvTx)return;const d=Math.round(wbPend);wbPend-=d;STA.wbDmg=(STA.wbDmg||0)+d;
   NET.kvTx('wboss/hp',v=>v===null||v===undefined?v:Math.max(0,v-d)).then(r=>{if(r&&r.committed&&r.v===0&&WBS&&WBS.st!=='dead')NET.kvUpd('wboss',{st:'dead',dead:Date.now(),killer:PNAME})}).catch(()=>{});
@@ -2709,6 +2709,7 @@ function wbTick(dt){if(!ONLINE||!NET.me)return;if(!wbUn&&NET.kvOn)wbUn=NET.kvOn(
     if(scene==='village'){if(WBE&&WBE.wid!==id)wbRemove();if(!WBE)wbSpawn();else if(!slimes.includes(WBE))slimes.push(WBE)}else if(WBE)wbRemove()}
   else if(WBE&&ph!=='dead')wbRemove();
   if(WBE&&ph==='live')wbZoneTick(dt);
+  /* 世界王倒下或活動結束：清掉還沒落下的招式範圍與特效，不會留在地上 */else{if(WBZ.length)WBZ.length=0;if(SIGE.length)SIGE.length=0;if(typeof MFX!=='undefined'&&MFX.length)MFX.length=0}
   if(WBE){const E=WBE;const delta=E.lastHp-E.hp;if(delta>0){wbPend+=delta;E.hurtT=.12}E.max=WBS.max||E.max;E.hp=Math.max(1,wbHpNow());E.lastHp=E.hp;E.x=WBX();E.y=WBY();E.kx=E.ky=0;E.stun=0;E.wet=0;
     if(ph==='dead'){if(E.st!=='death'){E.st='death';E.at=0;SIGE.length=0;sfx('boss')}E.at+=dt;if(E.at>3.2)wbRemove()}else wbAI(E,dt)}
   if((wbFlushT-=dt)<=0){wbFlushT=1.2;wbFlush()}
@@ -3018,6 +3019,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v11.8','2026/12/07',['修正：世界王（含小世界王）倒下後，還沒落下的招式範圍（例如「快到另一邊！」）會一直留在地上']],
  ['v11.7','2026/12/07',['手機：裝備清單改成兩行，裝備名稱不再被擠成直排','手機：商人賣素材與英雄祝福的清單改成兩行，「全部繳交」等按鈕不再互相擠壓']],
  ['v11.6','2026/12/07',['手機：聊天收成一行時，攻擊與技能鍵往下移，貼齊聊天列','手機：小地圖與右側資訊縮小']],
  ['v11.5','2026/12/07',['手機發熱改善：打開選單或死亡畫面時，背景停止重畫（原本每秒重畫 60 次）','新增「流暢 60fps」設定：手機預設省電 30fps，比較不會發熱、也比較省電；想要更順可以到 設定 → 畫面 打開','地城背景只保留最近 3 層，連打很多層不會越來越吃記憶體','名牌只在位置有變化時才更新，減少手機負擔','精簡戰鬥畫面（手機預設開啟，設定 → 畫面 可關閉）：角色、技能、隊伍、寵物、存檔、設定收進右上「☰」；隊友只顯示頭像與血／魔條；聊天預設收成一行，點一下展開；直式時魔王血條不再壓到隊友']],

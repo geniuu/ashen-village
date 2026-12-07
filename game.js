@@ -1865,8 +1865,8 @@ function updHearts(dt){updCN(dt);try{wbTick(dt)}catch(e){console.error(e)}if(pl.
     if(d<16&&h.t>.4&&pl.hp>0){HEARTS.splice(i,1);STA.hearts=(STA.hearts||0)+1;const v=Math.round(pl.max*.2),b4=pl.hp;pl.hp=Math.min(pl.max,pl.hp+v);pop(pl.x,pl.y-58,'HP +'+Math.round(pl.hp-b4),'#ff7a9a');sfx('level');burst(pl.x,pl.y-20,['#ff4a6a','#ffd0d8','#ffffff'],14,60);continue}
     if(h.t>20)HEARTS.splice(i,1)}}
 function drawLH(){for(const h of HEARTS){if(h.t>15&&Math.floor(h.t*8)%2)continue;const X=Math.round(h.x)-camX,Y=Math.round(h.y-h.z-4+Math.sin(time*4+h.x)*1.5)-camY;ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.fillRect(Math.round(h.x)-camX-4,Math.round(h.y)-camY,9,2);ctx.globalAlpha=1;ctx.drawImage(HEART_IMG,X-7,Y-14)}}
-const buffEl=document.getElementById('buffs');setInterval(()=>{if(!buffEl)return;const L=[];if(TB.def>0)L.push(['🛡','雙防',TB.def]);if(TB.agi>0)L.push(['💨','敏捷',TB.agi]);if(TB.atk>0)L.push(['⚔','攻擊',TB.atk]);if(pl.defB>0)L.push(['🚽','防禦',pl.defB]);
-  const h=L.map(([i,n,t])=>`<span>${i}${n} ${Math.ceil(t)}s</span>`).join('');if(buffEl.innerHTML!==h)buffEl.innerHTML=h},200);
+const buffEl=document.getElementById('buffs');/* 增益狀態疊在頭像下緣，不再把 HP／MP／EXP 往下擠 */{const dia=document.querySelector('#hud .dia');if(dia&&buffEl)dia.appendChild(buffEl)}setInterval(()=>{if(!buffEl)return;const L=[];if(TB.def>0)L.push(['🛡','雙防',TB.def]);if(TB.agi>0)L.push(['💨','敏捷',TB.agi]);if(TB.atk>0)L.push(['⚔','攻擊',TB.atk]);if(pl.defB>0)L.push(['🚽','防禦',pl.defB]);
+  const h=L.map(([i,n,t])=>`<span title="${n}">${i}<em>${n} </em>${Math.ceil(t)}s</span>`).join('');if(buffEl.innerHTML!==h)buffEl.innerHTML=h},200);
 
 
 /* --- 伺服器公告 --- */
@@ -3019,6 +3019,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v11.9','2026/12/07',['左上角的增益狀態（攻擊、雙防、敏捷、防禦）改成疊在頭像下緣的小標籤，不再把 HP／MP／EXP 往下擠；手機精簡畫面只顯示圖示與秒數']],
  ['v11.8','2026/12/07',['修正：世界王（含小世界王）倒下後，還沒落下的招式範圍（例如「快到另一邊！」）會一直留在地上']],
  ['v11.7','2026/12/07',['手機：裝備清單改成兩行，裝備名稱不再被擠成直排','手機：商人賣素材與英雄祝福的清單改成兩行，「全部繳交」等按鈕不再互相擠壓']],
  ['v11.6','2026/12/07',['手機：聊天收成一行時，攻擊與技能鍵往下移，貼齊聊天列','手機：小地圖與右側資訊縮小']],

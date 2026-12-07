@@ -51,8 +51,8 @@ function updHearts(dt){updCN(dt);try{wbTick(dt)}catch(e){console.error(e)}if(pl.
     if(d<16&&h.t>.4&&pl.hp>0){HEARTS.splice(i,1);STA.hearts=(STA.hearts||0)+1;const v=Math.round(pl.max*.2),b4=pl.hp;pl.hp=Math.min(pl.max,pl.hp+v);pop(pl.x,pl.y-58,'HP +'+Math.round(pl.hp-b4),'#ff7a9a');sfx('level');burst(pl.x,pl.y-20,['#ff4a6a','#ffd0d8','#ffffff'],14,60);continue}
     if(h.t>20)HEARTS.splice(i,1)}}
 function drawLH(){for(const h of HEARTS){if(h.t>15&&Math.floor(h.t*8)%2)continue;const X=Math.round(h.x)-camX,Y=Math.round(h.y-h.z-4+Math.sin(time*4+h.x)*1.5)-camY;ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.fillRect(Math.round(h.x)-camX-4,Math.round(h.y)-camY,9,2);ctx.globalAlpha=1;ctx.drawImage(HEART_IMG,X-7,Y-14)}}
-const buffEl=document.getElementById('buffs');setInterval(()=>{if(!buffEl)return;const L=[];if(TB.def>0)L.push(['🛡','雙防',TB.def]);if(TB.agi>0)L.push(['💨','敏捷',TB.agi]);if(TB.atk>0)L.push(['⚔','攻擊',TB.atk]);if(pl.defB>0)L.push(['🚽','防禦',pl.defB]);
-  const h=L.map(([i,n,t])=>`<span>${i}${n} ${Math.ceil(t)}s</span>`).join('');if(buffEl.innerHTML!==h)buffEl.innerHTML=h},200);
+const buffEl=document.getElementById('buffs');/* 增益狀態疊在頭像下緣，不再把 HP／MP／EXP 往下擠 */{const dia=document.querySelector('#hud .dia');if(dia&&buffEl)dia.appendChild(buffEl)}setInterval(()=>{if(!buffEl)return;const L=[];if(TB.def>0)L.push(['🛡','雙防',TB.def]);if(TB.agi>0)L.push(['💨','敏捷',TB.agi]);if(TB.atk>0)L.push(['⚔','攻擊',TB.atk]);if(pl.defB>0)L.push(['🚽','防禦',pl.defB]);
+  const h=L.map(([i,n,t])=>`<span title="${n}">${i}<em>${n} </em>${Math.ceil(t)}s</span>`).join('');if(buffEl.innerHTML!==h)buffEl.innerHTML=h},200);
 
 
 /* --- 伺服器公告 --- */

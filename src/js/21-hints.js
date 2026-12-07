@@ -45,5 +45,6 @@ function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.h
  const syncLast=()=>{const m=cl.lastElementChild;last.textContent=m?m.textContent:''};new MutationObserver(syncLast).observe(cl,{childList:true});syncLast();
  chat.querySelector('.ct').addEventListener('click',e=>{if(e.target.closest('button'))return;if(document.body.classList.contains('hudlite'))chat.classList.toggle('open')});}
 /* 聊天收成一行時加上 chatmin，讓攻擊／技能鍵往下貼齊聊天列 */
-{const chat=document.getElementById('chat'),sync=()=>document.body.classList.toggle('chatmin',document.body.classList.contains('hudlite')&&!chat.classList.contains('open')&&!chat.classList.contains('typing'));
+{const chat=document.getElementById('chat'),cl0=document.getElementById('chatL');let wasMin=null;const sync=()=>{const mn=document.body.classList.contains('hudlite')&&!chat.classList.contains('open')&&!chat.classList.contains('typing');document.body.classList.toggle('chatmin',mn);
+  /* 收合時新訊息照樣進來，但隱藏中的清單沒辦法自動捲動：展開的那一刻直接捲到最新一則 */if(wasMin&&!mn){cl0.scrollTop=cl0.scrollHeight;requestAnimationFrame(()=>{cl0.scrollTop=cl0.scrollHeight});setTimeout(()=>{cl0.scrollTop=cl0.scrollHeight},120)}wasMin=mn};
  new MutationObserver(sync).observe(chat,{attributes:true,attributeFilter:['class']});new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});sync()}

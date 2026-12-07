@@ -2411,11 +2411,20 @@ const W_PV=new Map();let wdTry=null,wdMsg='';const WK=['h','t','p'],WKN=['帽子
 const W_THUMB=new Map();
 function wThumb(k,i){const key=k+i;if(W_THUMB.has(key))return W_THUMB.get(key);const code=k==='h'?i+'.-1.-1':k==='t'?'-1.'+i+'.-1':'-1.-1.'+i,im=outfitFrame(code,k==='t'?'up':'down');if(!im)return '';[y0,y1]=k==='h'?[0,36]:k==='t'?[34,56]:[50,64],c=cv(im.width*2,(y1-y0)*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,y0,im.width,y1-y0,0,0,c.width,c.height);const u=c.toDataURL();W_THUMB.set(key,u);return u}
 function codeWith(k,i){const a=myOutfit().split('.');a[WK.indexOf(k)]=i;return a.join('.')}
+function wdPrev(btns){const tryC=wdTry||myOutfit();return `<div class="wdpv"><div class="wdfig">${['down','left','right','up'].map(d=>{const key=tryC+'|'+d;let u=W_PV.get(key);if(!u){const im=outfitFrame(tryC,d);if(!im)return '';const c=cv(im.width*2,im.height*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);u=c.toDataURL();if(W_PV.size>200)W_PV.clear();W_PV.set(key,u)}return `<img src="${u}" alt="">`}).join('')}</div>${wdMsg?`<p class="wdmsg">${wdMsg}</p>`:'<p class="wdmsg dim">點選衣服可以先試穿喔～</p>'}<div class="svrow">${btns}</div></div>`}
+/* 衣櫃：買過的服飾（以及未來活動送的特殊服飾）都在這裡換穿 */
+const wdName=id=>{const k=id[0],i=+id.slice(1);return WDR[k]&&WDR[k][i]?WDR[k][i].n:id};
+function wdGrant(id){STA.wd=STA.wd||{};STA.wd.own=STA.wd.own||[];if(!STA.wd.own.includes(id))STA.wd.own.push(id)}
+function rWardrobe(){STA.wd=STA.wd||{};const own=STA.wd.own||[],tryC=wdTry||myOutfit();
+  const sec=WK.map((k,ki)=>{const L=own.filter(id=>id[0]===k&&WDR[k]&&WDR[k][+id.slice(1)]).map(id=>+id.slice(1)).sort((a,b)=>a-b),cur=STA.wd[k]??-1;
+    return `<div class="wdsec"><div class="wdsh"><b>${WKN[ki]}</b><small>${L.length} 件</small><button data-act="wdoff" data-v="${k}" ${cur>=0?'':'disabled'}>脫下</button></div>${L.length?`<div class="wdgrid">${L.map(i=>{const it=WDR[k][i],on=cur===i,tc=codeWith(k,i);return `<div class="wdi${on?' on':''}${tryC===tc?' try':''}"><button class="wdth" data-act="wdtry" data-v="${k}.${i}"><img src="${wThumb(k,i)}" alt=""></button><small>${it.ev?'<i class="wdev">活動</i>':''}${it.n}</small>${on?'<button disabled>穿著中</button>':`<button data-act="wdwear" data-v="${k}.${i}">穿上</button>`}</div>`}).join('')}</div>`:`<p class="hint2">還沒有${WKN[ki]}，可以到前面的分頁購買</p>`}</div>`}).join('');
+  const evN=own.filter(id=>{const k=id[0],it=WDR[k]&&WDR[k][+id.slice(1)];return it&&it.ev}).length;
+  return `<div class="wdwrap"><div class="wdrobe">${sec}<p class="wdnote">✨ ${evN?`已收藏 ${evN} 件活動服飾`:'未來活動的特殊服飾也會放進衣櫃'}</p></div>${wdPrev('<button data-act="wdreset">取消試穿</button>')}</div>`}
 function rWdShop(k){return()=>{STA.wd=STA.wd||{};const own=STA.wd.own||[],cur=STA.wd[k]??-1,tryC=wdTry||myOutfit();
   const prev=`<div class="wdpv"><div class="wdfig">${['down','left','right','up'].map(d=>{const key=tryC+'|'+d;let u=W_PV.get(key);if(!u){const im=outfitFrame(tryC,d);if(!im)return '';const c=cv(im.width*2,im.height*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);u=c.toDataURL();if(W_PV.size>200)W_PV.clear();W_PV.set(key,u)}return `<img src="${u}" alt="">`}).join('')}</div>${wdMsg?`<p class="wdmsg">${wdMsg}</p>`:'<p class="wdmsg dim">點選衣服可以先試穿喔～</p>'}<div class="svrow"><button data-act="wdoff" data-v="${k}" ${cur>=0?'':'disabled'}>脫下${WKN[WK.indexOf(k)]}</button><button data-act="wdreset">取消試穿</button></div></div>`;
-  const grid=`<div class="wdgrid">`+WDR[k].map((it,i)=>{const id=k+i,has=own.includes(id),on=cur===i,tc=codeWith(k,i);return `<div class="wdi${on?' on':''}${tryC===tc?' try':''}"><button class="wdth" data-act="wdtry" data-v="${k}.${i}"><img src="${wThumb(k,i)}" alt=""></button><small>${it.n}</small>${on?'<button disabled>穿著中</button>':has?`<button data-act="wdwear" data-v="${k}.${i}">穿上</button>`:`<button data-act="wdbuy" data-v="${k}.${i}" ${pl.gold>=WPRICE?'':'disabled'}>💰5,000</button>`}</div>`}).join('')+`</div>`;
+  const grid=`<div class="wdgrid">`+WDR[k].map((it,i)=>{if(it.ev)return '';const id=k+i,has=own.includes(id),on=cur===i,tc=codeWith(k,i);return `<div class="wdi${on?' on':''}${tryC===tc?' try':''}"><button class="wdth" data-act="wdtry" data-v="${k}.${i}"><img src="${wThumb(k,i)}" alt=""></button><small>${it.n}</small>${on?'<button disabled>穿著中</button>':has?`<button data-act="wdwear" data-v="${k}.${i}">穿上</button>`:`<button data-act="wdbuy" data-v="${k}.${i}" ${pl.gold>=WPRICE?'':'disabled'}>💰5,000</button>`}</div>`}).join('')+`</div>`;
   return `<div class="wdwrap">${grid}${prev}</div>`}}
-MENUS.tailor={title:'服飾店',tabs:WKN,r:WK.map(rWdShop)};
+MENUS.tailor={title:'服飾店',tabs:[...WKN,'衣櫃'],r:[...WK.map(rWdShop),rWardrobe]};
 function openTailor(){wdTry=null;wdMsg='';openMenu('tailor')}
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='tailor')return;const a=b.dataset.act;STA.wd=STA.wd||{};STA.wd.own=STA.wd.own||[];const[k,i]=(b.dataset.v||'').split('.');const n=+i;
   if(a==='wdtry'){wdTry=codeWith(k,n);wdMsg=`試穿：${WDR[k][n].n}`}
@@ -2883,7 +2892,8 @@ function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.h
  const syncLast=()=>{const m=cl.lastElementChild;last.textContent=m?m.textContent:''};new MutationObserver(syncLast).observe(cl,{childList:true});syncLast();
  chat.querySelector('.ct').addEventListener('click',e=>{if(e.target.closest('button'))return;if(document.body.classList.contains('hudlite'))chat.classList.toggle('open')});}
 /* 聊天收成一行時加上 chatmin，讓攻擊／技能鍵往下貼齊聊天列 */
-{const chat=document.getElementById('chat'),sync=()=>document.body.classList.toggle('chatmin',document.body.classList.contains('hudlite')&&!chat.classList.contains('open')&&!chat.classList.contains('typing'));
+{const chat=document.getElementById('chat'),cl0=document.getElementById('chatL');let wasMin=null;const sync=()=>{const mn=document.body.classList.contains('hudlite')&&!chat.classList.contains('open')&&!chat.classList.contains('typing');document.body.classList.toggle('chatmin',mn);
+  /* 收合時新訊息照樣進來，但隱藏中的清單沒辦法自動捲動：展開的那一刻直接捲到最新一則 */if(wasMin&&!mn){cl0.scrollTop=cl0.scrollHeight;requestAnimationFrame(()=>{cl0.scrollTop=cl0.scrollHeight});setTimeout(()=>{cl0.scrollTop=cl0.scrollHeight},120)}wasMin=mn};
  new MutationObserver(sync).observe(chat,{attributes:true,attributeFilter:['class']});new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});sync()}
 /* ===== 破關後內容：困難模式、今日挑戰、無盡裂隙 =====
    MOD 是這一趟地下城的難度／獎勵倍率；floorTune() 套用血量與傷害，dropGold／gainExp 套用金幣與經驗。 */
@@ -3019,6 +3029,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v12.0','2026/12/07',['服飾店新增「衣櫃」分頁：買過的帽子、上衣、褲子都集中在這裡，可以試穿、換穿或脫下','未來活動的特殊服飾也會放進衣櫃','修正：手機聊天收成一行時，展開後顯示的不是最新訊息、還要自己往下滑']],
  ['v11.9','2026/12/07',['左上角的增益狀態（攻擊、雙防、敏捷、防禦）改成疊在頭像下緣的小標籤，不再把 HP／MP／EXP 往下擠；手機精簡畫面只顯示圖示與秒數']],
  ['v11.8','2026/12/07',['修正：世界王（含小世界王）倒下後，還沒落下的招式範圍（例如「快到另一邊！」）會一直留在地上']],
  ['v11.7','2026/12/07',['手機：裝備清單改成兩行，裝備名稱不再被擠成直排','手機：商人賣素材與英雄祝福的清單改成兩行，「全部繳交」等按鈕不再互相擠壓']],

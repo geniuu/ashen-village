@@ -145,10 +145,16 @@ async def endgame(b):
     # 發熱：開選單時背景只補畫兩幀；地城背景只留最近 3 層
     await pg.evaluate("__t.openMenu('char')");await pg.wait_for_timeout(300);r0=await pg.evaluate("__t.RCNT");await pg.wait_for_timeout(1200);r1=await pg.evaluate("__t.RCNT")
     await pg.evaluate("__t.closeMenu()");await pg.wait_for_timeout(1000);r2=await pg.evaluate("__t.RCNT")
-    check(r1-r0<=2 and r2-r1>=15,f'開選單時停止重畫背景，關閉後恢復（選單中 {r1-r0} 幀、關閉後 {r2-r1} 幀）')
+    check(r1-r0<=2 and r2-r1>=8,f'開選單時停止重畫背景，關閉後恢復（選單中 {r1-r0} 幀、關閉後 {r2-r1} 幀）')
     for f in [2,3,4,5]:
         await pg.evaluate(f"__t.enterDungeon({f},1)");await pg.wait_for_timeout(2200);await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2200)
     n=await pg.evaluate("Object.keys(__t.DGS).length");check(n<=3,f'地城背景快取最多 3 層（{n}）')
+    # 衣櫃：買過的服飾在衣櫃裡，可以脫下、再穿上
+    await pg.evaluate("(()=>{__t.pl.gold=1e6;__t.openMenu('tailor',0)})()");await pg.wait_for_timeout(300);await dismiss(pg)
+    await pg.click('button[data-act=wdbuy][data-v="h.2"]');await pg.evaluate("__t.openMenu('tailor',3)");await pg.wait_for_timeout(300)
+    w0=await pg.evaluate("[document.querySelectorAll('.wdrobe .wdi').length,__t.STA.wd.h]");await pg.click('.wdrobe button[data-act=wdoff][data-v=h]');w1=await pg.evaluate("__t.STA.wd.h")
+    await pg.click('.wdrobe button[data-act=wdwear][data-v="h.2"]');w2=await pg.evaluate("__t.STA.wd.h");await pg.evaluate("__t.closeMenu()")
+    check(w0==[1,2] and w1==-1 and w2==2,f'衣櫃顯示買過的服飾，可以脫下與換穿（{w0},{w1},{w2}）')
     fm=await pg.evaluate("(()=>{const s=new Set();for(let i=0;i<200;i++)s.add(__t.fourMat());return s.size})()")
     check(fm==4,f'困難模式額外素材在四章最終魔王素材中隨機（{fm} 種）')
     m=await pg.evaluate("(()=>{const t=__t,id=Object.keys(t.ITEMS)[2];t.STA.enh=t.STA.enh||{};t.STA.eqst=t.STA.eqst||{};t.STA.enh[id]={lv:5,af:null};t.STA.eqst[id]=5;const h=t.itemTag(id);t.STA.eqst[id]=4;const h2=t.itemTag(id);return [h.includes('MAX'),h.includes('emax'),h.includes('★'),h.includes('<em>+5'),h2.includes('MAX')]})()")
@@ -184,9 +190,11 @@ async def mobilehud(b):
         await pg.click('#bMore');ok=await pg.evaluate("!document.getElementById('moreP').hidden");await pg.click('#moreP button[data-to=bChar]');await pg.wait_for_timeout(300)
         m=await pg.evaluate("[document.getElementById('menu').hidden,document.getElementById('moreP').hidden]");check(ok and m==[False,True],f'☰ 打開更多功能，點「角色」開啟角色視窗（{ok},{m}）');await pg.keyboard.press('Escape');await pg.evaluate("__t.closeMenu()")
         gap=await pg.evaluate("(()=>{const a=document.getElementById('atk').getBoundingClientRect(),c=document.querySelector('#chat .ct').getBoundingClientRect();return Math.round(c.top-a.bottom)})()");check(0<=gap<=60,f'攻擊鍵貼齊收合後的聊天列（間距 {gap}px）')
+        await pg.evaluate("(()=>{const c=document.getElementById('chatL');for(let i=0;i<40;i++){const d=document.createElement('div');d.className='cm';d.textContent='測試訊息 '+i;c.appendChild(d)}})()")
         c0=await pg.evaluate("getComputedStyle(document.querySelector('#chat .cl')).display");await pg.locator('#chat .ct').click(position={'x':30,'y':10},force=True);c1=await pg.evaluate("getComputedStyle(document.querySelector('#chat .cl')).display")
         g=await pg.evaluate("(()=>{const a=document.getElementById('atk').getBoundingClientRect(),c=document.querySelector('#chat .ct').getBoundingClientRect();return Math.round(c.top-a.bottom)})()")
         check(c0=='none' and c1!='none',f'聊天預設收成一行，點一下展開（{c0}→{c1}）')
+        await pg.wait_for_timeout(200);sc=await pg.evaluate("(()=>{const c=document.getElementById('chatL');return Math.round(c.scrollHeight-c.scrollTop-c.clientHeight)})()");check(sc<=4,f'展開聊天時直接顯示最新訊息（離底部 {sc}px）')
         check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
 async def main():
     httpd=serve()

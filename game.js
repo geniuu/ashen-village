@@ -525,9 +525,9 @@ function hpBar(wx,wy,w,f,gf,me){const x=Math.round(wx)-camX-(w>>1),y=Math.round(
   ctx.fillStyle=col[0];ctx.fillRect(x,y,fw,ih);ctx.fillStyle=col[1];ctx.fillRect(x,y,fw,1);}
 const labelsEl=document.getElementById('labels'),LBL=new Map();
 function label(key,text,me){let el=LBL.get(key);if(!el){el=document.createElement('span');el.textContent=text;el.className=me?'me':'npc';labelsEl.appendChild(el);LBL.set(key,el)}return el}
-function placeLabels(){if(scene!=='village')for(const n of NPCS){const el=LBL.get(n.id);if(el)el.style.display='none'}for(const[k,el]of LBL)if(k.startsWith('al_')&&!allies.find(a=>'al_'+a.id===k))el.style.display='none';const items=(scene==='village'?NPCS:[]).map(n=>[n.id,n.name,n.x,n.y+3,false]);for(const a of allies)items.push(['al_'+a.id,a.name,a.x,a.y+8,true]);items.push(['me',PNAME,pl.x,pl.y+8,true]);for(const[k,el]of LBL)if((k.startsWith('bd_')||k.startsWith('rh_'))&&(scene!=='village'||(k.startsWith('rh_')&&!RESTERS.find(r=>'rh_'+r.id===k))))el.style.display='none';if(scene==='village'){items.push(['bd_altar','英雄祭壇',RX(42)*F,212*F,false],['bd_rank','排行榜',RX(378)*F,300*F,false],['bd_rest','英雄休憩所',RX(120)*F,520*F,false],['bd_bless','英雄祝福',RX(BLESS.x)*F,(BLESS.y-48)*F,false],['bd_chief','村長家',RX(240)*F,52*F,false],['bd_smithy','鐵匠鋪',RX(SMITHY.x)*F,(SMITHY.y-74)*F,false],['bd_tailor','服飾店',RX(TAILOR.x)*F,(TAILOR.y-72)*F,false]);for(const n of CNPCS)if(n.wx!=null)items.push(['cn_'+n.id,n.name,n.wx,n.wy+3,false]);for(const r of RESTERS)items.push(['rh_'+r.id,r.name,r.x,r.y+8,true])}
-  stepOPS();opItems(items);for(const[k,t,wx,wy,me]of items){const el=label(k,t,me),sx=(wx-camX)*CS+offX,sy=(wy-camY)*CS+offY,on=!(talk&&!me&&talk.n.id!==k)&&sx>-60&&sx<wrap.clientWidth+60&&sy>-20&&sy<wrap.clientHeight+40;
-    el.style.display=on?'':'none';if(on){el.style.left=sx.toFixed(1)+'px';el.style.top=sy.toFixed(1)+'px'}}}
+function placeLabels(){if(scene!=='village')for(const n of NPCS){const el=LBL.get(n.id);if(el){el.style.display='none';el._d='none'}}for(const[k,el]of LBL)if(k.startsWith('al_')&&!allies.find(a=>'al_'+a.id===k)){el.style.display='none';el._d='none'}const items=(scene==='village'?NPCS:[]).map(n=>[n.id,n.name,n.x,n.y+3,false]);for(const a of allies)items.push(['al_'+a.id,a.name,a.x,a.y+8,true]);items.push(['me',PNAME,pl.x,pl.y+8,true]);for(const[k,el]of LBL)if((k.startsWith('bd_')||k.startsWith('rh_'))&&(scene!=='village'||(k.startsWith('rh_')&&!RESTERS.find(r=>'rh_'+r.id===k)))){el.style.display='none';el._d='none'}if(scene==='village'){items.push(['bd_altar','英雄祭壇',RX(42)*F,212*F,false],['bd_rank','排行榜',RX(378)*F,300*F,false],['bd_rest','英雄休憩所',RX(120)*F,520*F,false],['bd_bless','英雄祝福',RX(BLESS.x)*F,(BLESS.y-48)*F,false],['bd_chief','村長家',RX(240)*F,52*F,false],['bd_smithy','鐵匠鋪',RX(SMITHY.x)*F,(SMITHY.y-74)*F,false],['bd_tailor','服飾店',RX(TAILOR.x)*F,(TAILOR.y-72)*F,false]);for(const n of CNPCS)if(n.wx!=null)items.push(['cn_'+n.id,n.name,n.wx,n.wy+3,false]);for(const r of RESTERS)items.push(['rh_'+r.id,r.name,r.x,r.y+8,true])}
+  stepOPS();opItems(items);const WW=wrap.clientWidth,WH=wrap.clientHeight;for(const[k,t,wx,wy,me]of items){const el=label(k,t,me),sx=(wx-camX)*CS+offX,sy=(wy-camY)*CS+offY,on=!(talk&&!me&&talk.n.id!==k)&&sx>-60&&sx<WW+60&&sy>-20&&sy<WH+40;
+    const dsp=on?'':'none';if(el._d!==dsp){el.style.display=dsp;el._d=dsp}if(on){const L=sx.toFixed(1)+'px',T=sy.toFixed(1)+'px';if(el._l!==L){el.style.left=L;el._l=L}if(el._t!==T){el.style.top=T;el._t=T}}}}
 function drawFire(X,Y,w){const t=Math.floor(time*12);for(let y=0;y<11;y++){const half=Math.max(0,Math.round((w/2)*(1-y/11)*(1+.25*Math.sin(t*1.3+y))));const sway=Math.round(Math.sin(t*.9+y*.7)*(y/6));
   for(let x=-half;x<=half;x++){const e=Math.abs(x)/(half+.01);if(hash(x+t*3,y,t)<.12*(y/4))continue;ctx.fillStyle=e<.35&&y<6?'#fff0b0':e<.7&&y<9?'#f8b040':'#d85a1c';ctx.fillRect(X+x+sway,Y-1-y,1,1)}}
   if(Math.random()<.08)parts.push({x:X+camX+(Math.random()-.5)*4,y:Y+camY-8,vx:(Math.random()-.5)*10,vy:-30-Math.random()*20,life:.6,col:'#ffc060'})}
@@ -561,7 +561,7 @@ function render(){
   drawCoins();drawMats();ctx.globalAlpha=1;lighting();drawWeather();drawBlind();
   for(const f of flies){const x=Math.round(f.x+Math.sin(time*.7+f.ph)*12)-camX,y=Math.round(f.y+Math.cos(time*.5+f.ph)*8)-camY;if(Math.sin(time*3+f.ph)>-.3){ctx.fillStyle='#b8ffe8';ctx.fillRect(x,y,1,1)}}
   for(const d of dust){d.x+=d.vx;d.y+=d.vy;if(d.x>VW+2)d.x=-2;if(d.y<-2)d.y=VH+2;const a=(Math.sin(time*1.7+d.ph)+1)/2;if(a<.25)continue;ctx.globalAlpha=a*.85;ctx.fillStyle=d.c;ctx.fillRect(Math.round(d.x),Math.round(d.y),1,1)}ctx.globalAlpha=1;
-  drawFX();drawHazards();drawShots();drawHearts(1/60);drawYT(1/60);drawSplash(1/60);for(const a of allies){if(!a.chg)continue;const c=a.chg,k=Math.min(1,c.t/c.dur),X=Math.round(a.x)-camX,Y=Math.round(a.y)-camY;ctx.fillStyle=c.col;for(let an=0;an<k*PI*2;an+=.09)ctx.fillRect(Math.round(X+Math.sin(an)*16),Math.round(Y+2-Math.cos(an)*6),1,1);ctx.globalAlpha=.25+k*.3;ctx.beginPath();ctx.ellipse(X,Y+2,10+k*6,4+k*2,0,0,7);ctx.fill();ctx.globalAlpha=1}drawNose();drawArrows();drawStun();drawHealFx(RDT);drawPops(RDT);for(const a of allies)if(a.ko<=0)hpBar(a.x,a.y,20,a.hp/a.max,a.ghost/a.max,true);
+  drawFX();drawHazards();drawShots();drawHearts(RDT);drawYT(RDT);drawSplash(RDT);for(const a of allies){if(!a.chg)continue;const c=a.chg,k=Math.min(1,c.t/c.dur),X=Math.round(a.x)-camX,Y=Math.round(a.y)-camY;ctx.fillStyle=c.col;for(let an=0;an<k*PI*2;an+=.09)ctx.fillRect(Math.round(X+Math.sin(an)*16),Math.round(Y+2-Math.cos(an)*6),1,1);ctx.globalAlpha=.25+k*.3;ctx.beginPath();ctx.ellipse(X,Y+2,10+k*6,4+k*2,0,0,7);ctx.fill();ctx.globalAlpha=1}drawNose();drawArrows();drawStun();drawHealFx(RDT);drawPops(RDT);for(const a of allies)if(a.ko<=0)hpBar(a.x,a.y,20,a.hp/a.max,a.ghost/a.max,true);
   hpBar(pl.x,pl.y,24,pl.hp/pl.max,pl.ghost/pl.max,true);
   for(const s of slimes)if(s.kind!=='boss'&&(s.hp<s.max||s.ghost>s.hp+.01))hpBar(s.x,s.y,22,s.hp/s.max,s.ghost/s.max,false);
   placeLabels();updateHud();
@@ -593,7 +593,11 @@ function drawMini(){miniT-=RDT||.016;if(miniT>0)return;miniT=.1;const W=mini.wid
   for(const a of allies)if(a.ko<=0)dot(a.x,a.y,3.4,'#7ab8ff');
   miniPOI(vx,vy,sc,W,H);
   dot(pl.x,pl.y,5.5,'#ffffff');mctx.strokeStyle='#202030';mctx.lineWidth=1.5;mctx.beginPath();mctx.arc(ox+(pl.x-vx)*sc,oy+(pl.y-vy)*sc,5.5,0,7);mctx.stroke()}
-function loop(t){if(last&&t-last<14){requestAnimationFrame(loop);return}const d=Math.min(.05,(t-last)/1000||0);last=t;const paused=menuOpen;RDT=paused?0:d;if(!paused){update(d);updateRest(d)}render();drawMini();requestAnimationFrame(loop)}
+/* 省電：手機預設 30fps（設定可改 60fps）；開選單或死亡畫面時背景只補畫兩幀就停，不再每秒重畫 60 次 */
+let pausedDraws=0,RCNT=0;const frameGap=()=>SET.hfps?14:30;
+function loop(t){if(last&&t-last<frameGap()){requestAnimationFrame(loop);return}const d=Math.min(.05,(t-last)/1000||0);last=t;const paused=menuOpen;RDT=paused?0:d;if(!paused){update(d);updateRest(d)}
+  if(!paused||pausedDraws<2||RENDER_ONCE){render();drawMini();RCNT++;pausedDraws=paused?pausedDraws+1:0;RENDER_ONCE=false}requestAnimationFrame(loop)}
+let RENDER_ONCE=false;const redraw=()=>{RENDER_ONCE=true};
 
 /* ================= 設定稿 ================= */
 
@@ -831,9 +835,10 @@ function drawPops(dt){ctx.font='bold 9px ui-monospace,Menlo,monospace';ctx.textA
 
 /* ===== 設定與音效 ===== */
 const SET=Object.assign({joy:'any',atkSide:'right',dof:1,bloom:1,fx:1,bright:100,names:1,shake:1,master:70,sfx:80,music:50},(()=>{try{return JSON.parse(localStorage.getItem('arpg-settings')||'{}')}catch(e){return{}}})());
+if(SET.hfps===undefined)SET.hfps=matchMedia('(pointer:coarse)').matches?0:1;if(SET.lite===undefined)SET.lite=matchMedia('(pointer:coarse)').matches?1:0;
 if(matchMedia('(pointer:coarse)').matches&&!SET.pv){SET.dof=0;SET.bloom=0;SET.pv=1;try{localStorage.setItem('arpg-settings',JSON.stringify(SET))}catch(e){}}
 function saveSet(){try{localStorage.setItem('arpg-settings',JSON.stringify(SET))}catch(e){}applySet()}
-function applySet(){const $=id=>document.getElementById(id),b=SET.bright/100;$('fxBlur').style.display=SET.dof?'':'none';$('fxBloom').style.display=SET.bloom?'':'none';for(const id of['grade','shafts','vig'])$(id).style.display=SET.fx?'':'none';
+function applySet(){const $=id=>document.getElementById(id),b=SET.bright/100;document.body.classList.toggle('hudlite',!!SET.lite);$('fxBlur').style.display=SET.dof?'':'none';$('fxBloom').style.display=SET.bloom?'':'none';for(const id of['grade','shafts','vig'])$(id).style.display=SET.fx?'':'none';
   cvs.style.filter=b===1?'':'brightness('+b+')';$('fxBlur').style.filter=b===1?'':'blur(2.4px) saturate(1.08) brightness('+b+')';labelsEl.style.display=SET.names?'':'none';document.querySelector('.pad').classList.toggle('left',SET.atkSide==='left')}
 let AC=null,NB=null;
 function sfx(type){const v=SET.master/100*SET.sfx/100*.32;if(v<=0)return;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*.5;NB=AC.createBuffer(1,n,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(AC.state==='suspended')AC.resume()}catch(e){return}
@@ -924,7 +929,7 @@ const sl=(k,l,mn,mx,d,dis)=>`<label class="sl"><span><b>${l}</b><output>${SET[k]
 const seg=(k,l,opts)=>`<div class="seg"><b>${l}</b><div>${opts.map(([v,t])=>`<button data-act="set" data-v="${k}:${v}" aria-pressed="${SET[k]===v}">${t}</button>`).join('')}</div></div>`;
 function rCtl(){return seg('joy','搖桿位置',[['any','畫面任意處'],['left','只在左半邊']])+seg('atkSide','攻擊鍵位置',[['right','右下'],['left','左下']])+
   `<h4>鍵盤</h4><table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵</td></tr><tr><td>攻擊／交談</td><td><kbd>J</kbd> 或 <kbd>空白</kbd></td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友欄切成「手動」時）</td></tr><tr><td>角色／背包／裝備／技能／隊伍／寵物</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>E</kbd>／<kbd>H</kbd>／<kbd>G</kbd>／<kbd>Y</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定／關閉選單</td><td><kbd>Esc</kbd></td></tr></table>`}
-function rVid(){return tg('dof','景深模糊','畫面上下兩端的移軸模糊')+tg('bloom','泛光','燈火與亮處的柔光')+tg('fx','光束與暗角','斜向光束、色調與四角暗角')+sl('bright','畫面亮度',70,140,'100 為預設')+tg('names','顯示名牌','角色頭上與腳下的名字')+tg('shake','畫面震動','受傷與命中時')}
+function rVid(){return tg('lite','精簡戰鬥畫面','少用的按鈕收進「☰」、隊友只顯示血條、聊天預設收成一行')+tg('hfps','流暢 60fps','關閉＝省電 30fps，手機比較不會發熱、也比較省電')+tg('dof','景深模糊','畫面上下兩端的移軸模糊')+tg('bloom','泛光','燈火與亮處的柔光')+tg('fx','光束與暗角','斜向光束、色調與四角暗角')+sl('bright','畫面亮度',70,140,'100 為預設')+tg('names','顯示名牌','角色頭上與腳下的名字')+tg('shake','畫面震動','受傷與命中時')}
 function rAud(){return sl('master','主音量',0,100)+sl('sfx','音效',0,100,'揮劍、命中、技能、升級')+sl('music','音樂',0,100,'村莊與地下城的背景音樂')+`<div class="acts"><button data-act="test">試聽音效</button></div>`}
 function rEtc(){return `<div class="list"><button data-act="tutorial"><b>遊戲說明</b><small>操作方式與遊玩方向</small></button>${document.getElementById('fs').hidden?'':`<button data-act="fs"><b>全螢幕</b><small>切換全螢幕顯示</small></button>`}</div>`}
 mTabs.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){menuTab=+b.dataset.v;sfx('ui');renderMenu()}});
@@ -999,7 +1004,7 @@ const FLOORS={
   map:{slime:'rat',gslime:'frog',bat:'spider',skel:'beetle',mush:'plant',ghost:'frog'},boss:{bk:2,hp:1800,dmg:28,exp:450,name:'織網女王 茵娜'},chest:'a4',reward:['w5','c6']},
  3:{name:'熔岩遺跡',mx:1,my:1,pal:{fl:[[86,64,58],[96,72,64],[78,56,50]],wf:[[78,56,50],[88,64,56],[68,48,44]],wt:[[34,18,14],[24,12,10]],line:'#24140e',moss:[150,60,20],top:'#8a6a5a',tint:'rgba(160,40,10,.2)',lava:1},
   map:{slime:'imp',gslime:'lizard',bat:'wisp',skel:'golem',mush:'lich',ghost:'imp'},boss:{bk:3,hp:2800,dmg:34,exp:800,name:'熔岩魔像 布隆'},chest:'a5',reward:['w6','c7']}};
-const cleared={1:false,2:false,3:false},DGS={};let curFloor=1;
+const cleared={1:false,2:false,3:false},DGS={},DGS_ORD=[];let curFloor=1;
 let curCh=1,floorCh=1;const cleared2={},CHN={1:'第一章',2:'第二章'},CHT={1:'灰燼地城',2:'星墟迷宮'},CH2_OPEN=10;
 const CH2F={1:['苔光古道','苔甲巨蝸 莫斯'],2:['沉鐘水殿','沉鐘魚后 瑟蓮'],3:['鏽蝕機庫','鏽鐵機兵 K-9'],4:['霜語冰窟','霜語雪女 雪奈'],5:['腐根森窟','腐根樹妖 根伯'],6:['亡者鐘樓','鐘樓亡靈 洛克'],7:['星砂礦脈','星砂蠍王 塞爾'],8:['虛月迴廊','虛月魔導 露娜'],9:['赤焰熔爐','赤焰獸王 炎牙'],10:['星墟王座','第二章魔王 阿稭']};
 const flName=(f,ch)=>ch===4?CH4F[f][0]:ch===3?CH3F[f][0]:ch>1?CH2F[f][0]:FLOORS[f].name,bossNm=(f,ch)=>ch===4?CH4F[f][1]:ch===3?CH3F[f][1]:ch>1?CH2F[f][1]:FLOORS[f].boss.name;const clr=()=>curCh===1?cleared:curCh===2?cleared2:curCh===3?cleared3:cleared4;const totalCleared=()=>Object.values(cleared).filter(Boolean).length+Object.values(cleared2).filter(Boolean).length+Object.values(cleared3).filter(Boolean).length+Object.values(cleared4).filter(Boolean).length;
@@ -1559,7 +1564,7 @@ function fade(cb){if(fading)return;fading=true;fadeEl.style.opacity=1;setTimeout
 function freeSpot(x,y,avoidBoss){const ok=(X,Y)=>!blocked(X,Y,10,6)&&!(scene==='dungeon'&&DG&&DG.solidAt&&(DG.solidAt(X,Y-10)||DG.solidAt(X,Y+6)))&&!(avoidBoss&&scene==='dungeon'&&typeof inBossRoom==='function'&&inBossRoom(X,Y));if(ok(x,y))return[x,y];for(let r=4;r<=140;r+=4){const n=Math.max(8,Math.round(r/3));for(let k=0;k<n;k++){const a=k/n*PI*2,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(ok(X,Y))return[X,Y]}}return[x,y]}
 function placeParty(){trail.length=0;const b=BASE[pl.dir];allies.forEach((a,i)=>{const[X,Y]=freeSpot(pl.x-Math.cos(b)*(26+i*16),pl.y-Math.sin(b)*(26+i*16));a.x=X;a.y=Y;a.combat=0;a.target=null})}
 function bark(id,t){const a=allies.find(q=>q.id===id);if(a)pops.push({x:a.x,y:a.y-62,t,c:'#fff4d0',life:2.2})}
-function enterDungeon(f,ch){STA.dgIn=(STA.dgIn||0)+1;f=f||1;ch=ch||1;fade(()=>{curCh=ch;if(scene==='village')VSTATE={ground,objs:objs.slice(),lights:lights.slice(),MW,MH,slimes:slimes.slice()};curFloor=f;const RF=MOD&&MOD.kind==='rift',dk=(RF?'R':'')+ch+'-'+f;if(!DGS[dk]||RF)DGS[dk]=buildDungeon(f,ch);DG=DGS[dk];/* 無盡裂隙每層都重新建立：不共用一般樓層的地圖，也不會一進來就有樓梯 */scene='dungeon';DG.door=false;hazards.length=0;waves.length=0;bossBar(false);document.getElementById('shafts').style.opacity=0;
+function enterDungeon(f,ch){STA.dgIn=(STA.dgIn||0)+1;f=f||1;ch=ch||1;fade(()=>{curCh=ch;if(scene==='village')VSTATE={ground,objs:objs.slice(),lights:lights.slice(),MW,MH,slimes:slimes.slice()};curFloor=f;const RF=MOD&&MOD.kind==='rift',dk=(RF?'R':'')+ch+'-'+f;if(!DGS[dk]||RF)DGS[dk]=buildDungeon(f,ch);DG=DGS[dk];/* 每層地城背景是一張很大的圖：只保留最近 3 層，避免越打越吃記憶體 */{const i=DGS_ORD.indexOf(dk);if(i>=0)DGS_ORD.splice(i,1)}DGS_ORD.push(dk);while(DGS_ORD.length>3){const old=DGS_ORD.shift();delete DGS[old]}/* 無盡裂隙每層都重新建立：不共用一般樓層的地圖，也不會一進來就有樓梯 */scene='dungeon';DG.door=false;hazards.length=0;waves.length=0;bossBar(false);document.getElementById('shafts').style.opacity=0;
   ground=DG.ground;objs.length=0;objs.push(...DG.objs);lights.length=0;lights.push(...DG.lights);/* 重刷同一層：王房的寶箱和樓梯回到沒打過的樣子，打倒魔王才會再出現 */{const bc=DG.chests&&DG.chests[1];if(bc){bc.hidden=true;bc.open=false}DG.exitB.hidden=true;DG.exitB.obj=null}MW=DG.W;MH=DG.H;spawnDungeonMobs();pl.x=DG.start.x;pl.y=DG.start.y;pl.dir='right';pl.slow=0;pl.burnP=0;placeParty();
   say(CHN[ch]+'・地下 '+f+' 層・'+flName(f,ch)+(clr()[f]?'（已通關）':''));const B=[['ayu','好暗……大家跟緊！'],['hui','受傷了要跟我說喔。'],['aya','我先瞄準一下。'],['yun','老公～小心腳下喔。'],['yang','喂～立偉，你走前面啦。'],['song','我先開個 YT，邊上班邊打。'],['shui','水啦！準備好了！'],['tian','等我抽完這根……']];let k=0;for(const[id,t]of B)if(pl.party.includes(id))setTimeout(()=>bark(id,t),900+(k++)*1300)})}
 function exitDungeon(dead){MOD=null;fade(()=>{scene='village';document.getElementById('shafts').style.opacity='';ground=VSTATE.ground;objs.length=0;objs.push(...VSTATE.objs);lights.length=0;lights.push(...VSTATE.lights);MW=VSTATE.MW;MH=VSTATE.MH;slimes.length=0;slimes.push(...VSTATE.slimes.filter(s=>s.hp>0));while(slimes.length<7)spawnSlime();
@@ -2864,6 +2869,18 @@ function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.h
  document.addEventListener('focusout',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))setTimeout(()=>{chatEl.style.marginBottom='';kbFix()},60)});
  const canScroll=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el);if(/(auto|scroll)/.test(o.overflowY+o.overflowX)&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1))return true}return false};
  document.addEventListener('touchmove',e=>{if(!canScroll(e.target))e.preventDefault()},{passive:false});}
+
+/* ===== 精簡戰鬥畫面：☰ 更多功能、聊天收成一行 ===== */
+{const more=document.getElementById('bMore'),mp=document.getElementById('moreP'),chat=document.getElementById('chat'),last=document.getElementById('chatLast'),cl=document.getElementById('chatL');
+ const setMore=on=>{mp.hidden=!on;more.setAttribute('aria-expanded',on?'true':'false');more.classList.toggle('on',on)};
+ more.addEventListener('click',e=>{e.stopPropagation();setMore(mp.hidden)});
+ mp.addEventListener('click',e=>{const b=e.target.closest('button[data-to]');if(!b)return;e.stopPropagation();setMore(false);const t=document.getElementById(b.dataset.to);if(t)t.click()});
+ document.addEventListener('pointerdown',e=>{if(!mp.hidden&&!mp.contains(e.target)&&e.target!==more)setMore(false)},true);
+ /* 收進 ☰ 的按鈕有紅點時，☰ 也亮紅點 */
+ setInterval(()=>{let d=false;for(const b of mp.querySelectorAll('button[data-to]')){const o=document.getElementById(b.dataset.to),on=!!(o&&o.classList.contains('dot'));b.classList.toggle('dot',on);d=d||on}more.classList.toggle('dot',d)},700);
+ /* 聊天收合時顯示最新一行；點標題列展開／收合 */
+ const syncLast=()=>{const m=cl.lastElementChild;last.textContent=m?m.textContent:''};new MutationObserver(syncLast).observe(cl,{childList:true});syncLast();
+ chat.querySelector('.ct').addEventListener('click',e=>{if(e.target.closest('button'))return;if(document.body.classList.contains('hudlite'))chat.classList.toggle('open')});}
 /* ===== 破關後內容：困難模式、今日挑戰、無盡裂隙 =====
    MOD 是這一趟地下城的難度／獎勵倍率；floorTune() 套用血量與傷害，dropGold／gainExp 套用金幣與經驗。 */
 let MOD=null,hardOn=false;
@@ -2998,6 +3015,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v11.5','2026/12/07',['手機發熱改善：打開選單或死亡畫面時，背景停止重畫（原本每秒重畫 60 次）','新增「流暢 60fps」設定：手機預設省電 30fps，比較不會發熱、也比較省電；想要更順可以到 設定 → 畫面 打開','地城背景只保留最近 3 層，連打很多層不會越來越吃記憶體','名牌只在位置有變化時才更新，減少手機負擔','精簡戰鬥畫面（手機預設開啟，設定 → 畫面 可關閉）：角色、技能、隊伍、寵物、存檔、設定收進右上「☰」；隊友只顯示頭像與血／魔條；聊天預設收成一行，點一下展開；直式時魔王血條不再壓到隊友']],
  ['v11.4','2026/12/07',['修正：貼在魔王身上時，身體碰撞的無敵時間會把魔王的招式擋掉，看起來像魔王不攻擊；現在貼身一樣會吃到魔王的招式']],
  ['v11.3','2026/12/06',['升星需求調降（裝備與寵物都一樣）：升 1 星要 1 件／隻，2 星 2、3 星 3、4 星 4、5 星 5，從 0 升到滿星總共 15（原本是 31）']],
  ['v11.2','2026/12/06',['角色面板的攻擊力、魔法攻擊、移動速度會算進寵物加成並標示 🐾，防禦力旁顯示寵物減傷']],
@@ -3484,5 +3502,5 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
   get boss(){return boss},get scene(){return scene},get DG(){return DG},get WBE(){return WBE},get WBS(){return WBS},get MOD(){return MOD},
-  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,get hazards(){return hazards},STAR_NEED,EQ_STAR_NEED,fourMat:()=>fourMat(),petP:k=>petP(k),get matDrops(){return matDrops},itemTag:i=>itemTag(i),wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
+  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,get RCNT(){return RCNT},DGS,frameGap:()=>frameGap(),SPR,MOBIMG,get ground(){return ground},get objs(){return objs},get lights(){return lights},TS,get hazards(){return hazards},STAR_NEED,EQ_STAR_NEED,fourMat:()=>fourMat(),petP:k=>petP(k),get matDrops(){return matDrops},itemTag:i=>itemTag(i),wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
 }

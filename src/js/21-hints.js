@@ -32,3 +32,15 @@ function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.h
  document.addEventListener('focusout',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))setTimeout(()=>{chatEl.style.marginBottom='';kbFix()},60)});
  const canScroll=el=>{for(;el&&el!==document.body;el=el.parentElement){const o=getComputedStyle(el);if(/(auto|scroll)/.test(o.overflowY+o.overflowX)&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1))return true}return false};
  document.addEventListener('touchmove',e=>{if(!canScroll(e.target))e.preventDefault()},{passive:false});}
+
+/* ===== 精簡戰鬥畫面：☰ 更多功能、聊天收成一行 ===== */
+{const more=document.getElementById('bMore'),mp=document.getElementById('moreP'),chat=document.getElementById('chat'),last=document.getElementById('chatLast'),cl=document.getElementById('chatL');
+ const setMore=on=>{mp.hidden=!on;more.setAttribute('aria-expanded',on?'true':'false');more.classList.toggle('on',on)};
+ more.addEventListener('click',e=>{e.stopPropagation();setMore(mp.hidden)});
+ mp.addEventListener('click',e=>{const b=e.target.closest('button[data-to]');if(!b)return;e.stopPropagation();setMore(false);const t=document.getElementById(b.dataset.to);if(t)t.click()});
+ document.addEventListener('pointerdown',e=>{if(!mp.hidden&&!mp.contains(e.target)&&e.target!==more)setMore(false)},true);
+ /* 收進 ☰ 的按鈕有紅點時，☰ 也亮紅點 */
+ setInterval(()=>{let d=false;for(const b of mp.querySelectorAll('button[data-to]')){const o=document.getElementById(b.dataset.to),on=!!(o&&o.classList.contains('dot'));b.classList.toggle('dot',on);d=d||on}more.classList.toggle('dot',d)},700);
+ /* 聊天收合時顯示最新一行；點標題列展開／收合 */
+ const syncLast=()=>{const m=cl.lastElementChild;last.textContent=m?m.textContent:''};new MutationObserver(syncLast).observe(cl,{childList:true});syncLast();
+ chat.querySelector('.ct').addEventListener('click',e=>{if(e.target.closest('button'))return;if(document.body.classList.contains('hudlite'))chat.classList.toggle('open')});}

@@ -40,7 +40,7 @@ const FLOORS={
   map:{slime:'rat',gslime:'frog',bat:'spider',skel:'beetle',mush:'plant',ghost:'frog'},boss:{bk:2,hp:1800,dmg:28,exp:450,name:'織網女王 茵娜'},chest:'a4',reward:['w5','c6']},
  3:{name:'熔岩遺跡',mx:1,my:1,pal:{fl:[[86,64,58],[96,72,64],[78,56,50]],wf:[[78,56,50],[88,64,56],[68,48,44]],wt:[[34,18,14],[24,12,10]],line:'#24140e',moss:[150,60,20],top:'#8a6a5a',tint:'rgba(160,40,10,.2)',lava:1},
   map:{slime:'imp',gslime:'lizard',bat:'wisp',skel:'golem',mush:'lich',ghost:'imp'},boss:{bk:3,hp:2800,dmg:34,exp:800,name:'熔岩魔像 布隆'},chest:'a5',reward:['w6','c7']}};
-const cleared={1:false,2:false,3:false},DGS={};let curFloor=1;
+const cleared={1:false,2:false,3:false},DGS={},DGS_ORD=[];let curFloor=1;
 let curCh=1,floorCh=1;const cleared2={},CHN={1:'第一章',2:'第二章'},CHT={1:'灰燼地城',2:'星墟迷宮'},CH2_OPEN=10;
 const CH2F={1:['苔光古道','苔甲巨蝸 莫斯'],2:['沉鐘水殿','沉鐘魚后 瑟蓮'],3:['鏽蝕機庫','鏽鐵機兵 K-9'],4:['霜語冰窟','霜語雪女 雪奈'],5:['腐根森窟','腐根樹妖 根伯'],6:['亡者鐘樓','鐘樓亡靈 洛克'],7:['星砂礦脈','星砂蠍王 塞爾'],8:['虛月迴廊','虛月魔導 露娜'],9:['赤焰熔爐','赤焰獸王 炎牙'],10:['星墟王座','第二章魔王 阿稭']};
 const flName=(f,ch)=>ch===4?CH4F[f][0]:ch===3?CH3F[f][0]:ch>1?CH2F[f][0]:FLOORS[f].name,bossNm=(f,ch)=>ch===4?CH4F[f][1]:ch===3?CH3F[f][1]:ch>1?CH2F[f][1]:FLOORS[f].boss.name;const clr=()=>curCh===1?cleared:curCh===2?cleared2:curCh===3?cleared3:cleared4;const totalCleared=()=>Object.values(cleared).filter(Boolean).length+Object.values(cleared2).filter(Boolean).length+Object.values(cleared3).filter(Boolean).length+Object.values(cleared4).filter(Boolean).length;

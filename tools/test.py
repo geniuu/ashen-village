@@ -46,6 +46,7 @@ async def menus(b,vw,vh):
     check(r[1]==True,f'魔王卡牆會回到中心（擊退={r[0]}）（{r}）')
     await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2000)
     check(await pg.evaluate("__t.scene")=='village','退出地下城回到村莊')
+    if vw==1280:check(await pg.evaluate("[document.body.classList.contains('hudlite'),getComputedStyle(document.getElementById('bChar')).display!=='none']")==[False,True],'電腦版維持完整按鈕')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
 async def trade(b):
     print('[雙帳號交易]');ctx=await b.new_context(viewport={'width':1280,'height':720})
@@ -139,6 +140,13 @@ async def endgame(b):
     tv=await pg.evaluate("(()=>{clearInterval(window.__bt);const t=__t;return [t.pl.hp<1e7,(t.pl.inv||0)<=.25||t.pl.hp<1e7-3e3]})()")
     check(tv==[True,True],f'貼身時魔王碰撞傷害不會長時間無敵擋掉招式（{tv}）')
     await pg.evaluate("__t.pl.hp=__t.pl.max");await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
+    # 發熱：開選單時背景只補畫兩幀；地城背景只留最近 3 層
+    await pg.evaluate("__t.openMenu('char')");await pg.wait_for_timeout(300);r0=await pg.evaluate("__t.RCNT");await pg.wait_for_timeout(1200);r1=await pg.evaluate("__t.RCNT")
+    await pg.evaluate("__t.closeMenu()");await pg.wait_for_timeout(1000);r2=await pg.evaluate("__t.RCNT")
+    check(r1-r0<=2 and r2-r1>=15,f'開選單時停止重畫背景，關閉後恢復（選單中 {r1-r0} 幀、關閉後 {r2-r1} 幀）')
+    for f in [2,3,4,5]:
+        await pg.evaluate(f"__t.enterDungeon({f},1)");await pg.wait_for_timeout(2200);await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2200)
+    n=await pg.evaluate("Object.keys(__t.DGS).length");check(n<=3,f'地城背景快取最多 3 層（{n}）')
     fm=await pg.evaluate("(()=>{const s=new Set();for(let i=0;i<200;i++)s.add(__t.fourMat());return s.size})()")
     check(fm==4,f'困難模式額外素材在四章最終魔王素材中隨機（{fm} 種）')
     m=await pg.evaluate("(()=>{const t=__t,id=Object.keys(t.ITEMS)[2];t.STA.enh=t.STA.enh||{};t.STA.eqst=t.STA.eqst||{};t.STA.enh[id]={lv:5,af:null};t.STA.eqst[id]=5;const h=t.itemTag(id);t.STA.eqst[id]=4;const h2=t.itemTag(id);return [h.includes('MAX'),h.includes('emax'),h.includes('★'),h.includes('<em>+5'),h2.includes('MAX')]})()")
@@ -162,12 +170,24 @@ async def endgame(b):
     a=await pg.evaluate("(()=>{__t.openMenu('achv',3);return [__t.MENUS.achv.tabs.length,document.querySelectorAll('#mB .achi').length]})()")
     check(a[0]==5 and a[1]>10,f'成就分頁（{a}）');await pg.keyboard.press('Escape')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
+async def mobilehud(b):
+    print('[手機精簡戰鬥畫面]')
+    for vw,vh in [(390,844),(844,390)]:
+        ctx=await b.new_context(viewport={'width':vw,'height':vh},has_touch=True,is_mobile=True)
+        pg,errs,_=await newpage(b,'mh'+str(vw),'測',ctx=ctx);await pg.add_style_tag(content='#evNote,#wbNote,#ann{display:none!important}');await pg.wait_for_timeout(800);await dismiss(pg)
+        st=await pg.evaluate("(()=>{const v=id=>getComputedStyle(document.getElementById(id)).display!=='none';return [document.body.classList.contains('hudlite'),v('bChar'),v('bSet'),v('bBag'),v('bEq'),v('bMore'),__t.frameGap()]})()")
+        check(st==[True,False,False,True,True,True,30],f'{vw}×{vh}：手機預設精簡畫面＋省電 30fps（{st}）')
+        await pg.click('#bMore');ok=await pg.evaluate("!document.getElementById('moreP').hidden");await pg.click('#moreP button[data-to=bChar]');await pg.wait_for_timeout(300)
+        m=await pg.evaluate("[document.getElementById('menu').hidden,document.getElementById('moreP').hidden]");check(ok and m==[False,True],f'☰ 打開更多功能，點「角色」開啟角色視窗（{ok},{m}）');await pg.keyboard.press('Escape');await pg.evaluate("__t.closeMenu()")
+        c0=await pg.evaluate("getComputedStyle(document.querySelector('#chat .cl')).display");await pg.locator('#chat .ct').click(position={'x':30,'y':10},force=True);c1=await pg.evaluate("getComputedStyle(document.querySelector('#chat .cl')).display")
+        check(c0=='none' and c1!='none',f'聊天預設收成一行，點一下展開（{c0}→{c1}）')
+        check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
 async def main():
     httpd=serve()
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CHROME if os.path.exists(CHROME) else None)
         for vw,vh in [(1280,720),(844,390)]:await menus(b,vw,vh)
-        await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
+        await mobilehud(b);await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
     httpd.shutdown()
     print('\n全部通過 ✔' if not FAIL else f'\n{len(FAIL)} 項失敗 ✘');sys.exit(1 if FAIL else 0)
 if __name__=="__main__":asyncio.run(main())

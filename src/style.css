@@ -811,3 +811,11 @@ body.hudlite.chatmin{--chh:38px}
  body.hudlite #dmeter{font-size:8.5px!important}
 }
 @media (pointer:coarse){body.hudlite #mapw .evc{font-size:9px!important;padding:0 5px!important;margin:1px 0 0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}}
+/* v11.7 裝備清單：窄螢幕改成兩行（名稱與屬性一行、數值比較與按鈕一行），不再把名稱擠成直排 */
+.aeI{grid-template-columns:minmax(0,1fr) auto 64px}.aeIn{min-width:0}.aqd{flex-wrap:wrap}
+@media (max-width:600px){.aeI{grid-template-columns:minmax(0,1fr) 72px!important;row-gap:4px!important}.aeIn{grid-column:1/-1}.aqd{grid-column:1;align-self:center}.aeI>button{grid-column:2;grid-row:2;min-height:36px}}
+/* v11.7 窄螢幕：賣素材／祝福繳交的列改成兩行（名稱一行、按鈕一行），總計列的按鈕不再互相擠壓 */
+@media (max-width:600px){
+ .sr{flex-wrap:wrap;row-gap:6px}.sr .i{flex:1 1 100%}.sr .i b{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.sr>button{flex:1 1 0;min-height:38px}
+ .sellall{flex-wrap:wrap!important;row-gap:8px}.sellall>span{flex:1 1 100%}.sellall>button{flex:1 1 0;min-width:0;white-space:normal!important;min-height:40px}
+}

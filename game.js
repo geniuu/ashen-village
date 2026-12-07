@@ -2881,6 +2881,9 @@ function showHelp(k){STA.help=STA.help||{};if(STA.help[k]||!HELP[k])return;STA.h
  /* 聊天收合時顯示最新一行；點標題列展開／收合 */
  const syncLast=()=>{const m=cl.lastElementChild;last.textContent=m?m.textContent:''};new MutationObserver(syncLast).observe(cl,{childList:true});syncLast();
  chat.querySelector('.ct').addEventListener('click',e=>{if(e.target.closest('button'))return;if(document.body.classList.contains('hudlite'))chat.classList.toggle('open')});}
+/* 聊天收成一行時加上 chatmin，讓攻擊／技能鍵往下貼齊聊天列 */
+{const chat=document.getElementById('chat'),sync=()=>document.body.classList.toggle('chatmin',document.body.classList.contains('hudlite')&&!chat.classList.contains('open')&&!chat.classList.contains('typing'));
+ new MutationObserver(sync).observe(chat,{attributes:true,attributeFilter:['class']});new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});sync()}
 /* ===== 破關後內容：困難模式、今日挑戰、無盡裂隙 =====
    MOD 是這一趟地下城的難度／獎勵倍率；floorTune() 套用血量與傷害，dropGold／gainExp 套用金幣與經驗。 */
 let MOD=null,hardOn=false;
@@ -3015,6 +3018,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v11.6','2026/12/07',['手機：聊天收成一行時，攻擊與技能鍵往下移，貼齊聊天列','手機：小地圖與右側資訊縮小']],
  ['v11.5','2026/12/07',['手機發熱改善：打開選單或死亡畫面時，背景停止重畫（原本每秒重畫 60 次）','新增「流暢 60fps」設定：手機預設省電 30fps，比較不會發熱、也比較省電；想要更順可以到 設定 → 畫面 打開','地城背景只保留最近 3 層，連打很多層不會越來越吃記憶體','名牌只在位置有變化時才更新，減少手機負擔','精簡戰鬥畫面（手機預設開啟，設定 → 畫面 可關閉）：角色、技能、隊伍、寵物、存檔、設定收進右上「☰」；隊友只顯示頭像與血／魔條；聊天預設收成一行，點一下展開；直式時魔王血條不再壓到隊友']],
  ['v11.4','2026/12/07',['修正：貼在魔王身上時，身體碰撞的無敵時間會把魔王的招式擋掉，看起來像魔王不攻擊；現在貼身一樣會吃到魔王的招式']],
  ['v11.3','2026/12/06',['升星需求調降（裝備與寵物都一樣）：升 1 星要 1 件／隻，2 星 2、3 星 3、4 星 4、5 星 5，從 0 升到滿星總共 15（原本是 31）']],

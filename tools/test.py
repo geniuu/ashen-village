@@ -179,7 +179,9 @@ async def mobilehud(b):
         check(st==[True,False,False,True,True,True,30],f'{vw}×{vh}：手機預設精簡畫面＋省電 30fps（{st}）')
         await pg.click('#bMore');ok=await pg.evaluate("!document.getElementById('moreP').hidden");await pg.click('#moreP button[data-to=bChar]');await pg.wait_for_timeout(300)
         m=await pg.evaluate("[document.getElementById('menu').hidden,document.getElementById('moreP').hidden]");check(ok and m==[False,True],f'☰ 打開更多功能，點「角色」開啟角色視窗（{ok},{m}）');await pg.keyboard.press('Escape');await pg.evaluate("__t.closeMenu()")
+        gap=await pg.evaluate("(()=>{const a=document.getElementById('atk').getBoundingClientRect(),c=document.querySelector('#chat .ct').getBoundingClientRect();return Math.round(c.top-a.bottom)})()");check(0<=gap<=60,f'攻擊鍵貼齊收合後的聊天列（間距 {gap}px）')
         c0=await pg.evaluate("getComputedStyle(document.querySelector('#chat .cl')).display");await pg.locator('#chat .ct').click(position={'x':30,'y':10},force=True);c1=await pg.evaluate("getComputedStyle(document.querySelector('#chat .cl')).display")
+        g=await pg.evaluate("(()=>{const a=document.getElementById('atk').getBoundingClientRect(),c=document.querySelector('#chat .ct').getBoundingClientRect();return Math.round(c.top-a.bottom)})()")
         check(c0=='none' and c1!='none',f'聊天預設收成一行，點一下展開（{c0}→{c1}）')
         check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
 async def main():

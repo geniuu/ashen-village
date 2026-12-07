@@ -796,3 +796,18 @@ body.hudlite #chat.open .ct::before{content:'▾';color:#c8b890;font-size:11px}
 /* 直式：魔王血條放到隊友右邊，不再壓到隊友 */
 @media (orientation:portrait){body.hudlite #bossbar{left:calc(12px + min(108px,30vw) + 8px)!important;right:132px!important;width:auto!important;transform:none!important;top:calc(max(10px,env(safe-area-inset-top)) + 64px)!important}body.hudlite #bossbar b{font-size:13px!important;letter-spacing:.02em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (orientation:landscape){body.hudlite #bossbar{left:auto!important;right:270px!important;transform:none!important;width:min(330px,38vw)!important}}
+/* v11.6：聊天收成一行時，攻擊／技能鍵往下貼齊聊天列 */
+body.hudlite.chatmin{--chh:38px}
+@media (pointer:coarse) and (max-height:500px){body.hudlite.chatmin{--chh:34px}}
+/* v11.6：手機小地圖縮小 */
+@media (pointer:coarse){
+ body.hudlite #mapw{width:88px!important}
+ body.hudlite #mini{width:88px!important;height:66px!important}
+ body.hudlite #mapw #info{font-size:8.5px!important;padding:2px 3px!important;line-height:1.25!important}
+ body.hudlite #mapw #info .wx{font-size:9.5px!important}
+ body.hudlite #mapw #info *{max-width:100%}
+ body.hudlite #onl{font-size:9px!important;padding:2px 4px!important}
+ body.hudlite #onlL{font-size:8.5px!important}
+ body.hudlite #dmeter{font-size:8.5px!important}
+}
+@media (pointer:coarse){body.hudlite #mapw .evc{font-size:9px!important;padding:0 5px!important;margin:1px 0 0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}}

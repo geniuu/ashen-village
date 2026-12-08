@@ -636,8 +636,10 @@ function drawMini(){miniT-=RDT||.016;if(miniT>0)return;miniT=.1;const W=mini.wid
 /* 省電：手機預設 30fps（設定可改 60fps）；開選單或死亡畫面時背景只補畫兩幀就停，不再每秒重畫 60 次 */
 let pausedDraws=0,RCNT=0;
 /* 效能量測（只有網址加 ?prof 才記錄）：各段耗時累計在 window.__pft */let PROF=/[?&]prof/.test(location.search);const PFT=window.__pft={};const pfa=(k,t)=>{PFT[k]=(PFT[k]||0)+performance.now()-t};const frameGap=()=>SET.hfps?14:30;
-function loop(t){if(last&&t-last<frameGap()){requestAnimationFrame(loop);return}const d=Math.min(.05,(t-last)/1000||0);last=t;const paused=menuOpen;RDT=paused?0:d;let t0=PROF?performance.now():0;if(!paused){update(d);updateRest(d)}if(PROF){pfa('update',t0);t0=performance.now()}
-  if(!paused||pausedDraws<2||RENDER_ONCE||paused==='cut'){/* 過場時鏡頭還會移動，所以照常畫 */render();if(PROF){pfa('render',t0);t0=performance.now()}if(HD.on){hdPost();if(PROF){pfa('hd',t0);t0=performance.now()}}drawMini();if(PROF){pfa('mini',t0);PFT.frames=(PFT.frames||0)+1}RCNT++;pausedDraws=paused?pausedDraws+1:0;RENDER_ONCE=false}requestAnimationFrame(loop)}
+/* 必殺技停格（v14.8）：HITSTOP 秒內戰鬥整個暫停（不跑 update），畫面照畫，讓立繪演出時怪物、子彈都定住 */
+let HITSTOP=0;
+function loop(t){if(last&&t-last<frameGap()){requestAnimationFrame(loop);return}const d=Math.min(.05,(t-last)/1000||0);last=t;const frz=!menuOpen&&HITSTOP>0;if(HITSTOP>0)HITSTOP=Math.max(0,HITSTOP-d);const paused=menuOpen||(frz?'frz':null);RDT=paused?0:d;let t0=PROF?performance.now():0;if(!paused){update(d);updateRest(d)}if(PROF){pfa('update',t0);t0=performance.now()}
+  if(!paused||pausedDraws<2||RENDER_ONCE||paused==='cut'||paused==='frz'){/* 過場時鏡頭還會移動，所以照常畫 */render();if(PROF){pfa('render',t0);t0=performance.now()}if(HD.on){hdPost();if(PROF){pfa('hd',t0);t0=performance.now()}}drawMini();if(PROF){pfa('mini',t0);PFT.frames=(PFT.frames||0)+1}RCNT++;pausedDraws=paused?pausedDraws+1:0;RENDER_ONCE=false}requestAnimationFrame(loop)}
 let RENDER_ONCE=false;const redraw=()=>{RENDER_ONCE=true};
 
 /* ================= 設定稿 ================= */
@@ -880,7 +882,7 @@ function drawPops(dt){ctx.font='bold 9px ui-monospace,Menlo,monospace';ctx.textA
 
 /* ===== 設定與音效 ===== */
 const SET=Object.assign({joy:'any',atkSide:'right',dof:1,bloom:1,fx:1,bright:100,names:1,shake:1,master:70,sfx:80,music:50},(()=>{try{return JSON.parse(localStorage.getItem('arpg-settings')||'{}')}catch(e){return{}}})());
-if(SET.hfps===undefined)SET.hfps=matchMedia('(pointer:coarse)').matches?0:1;if(SET.d25===undefined)SET.d25=1;if(SET.hd2d===undefined)SET.hd2d=1;if(SET.lite===undefined)SET.lite=matchMedia('(pointer:coarse)').matches?1:0;
+if(SET.hfps===undefined)SET.hfps=matchMedia('(pointer:coarse)').matches?0:1;if(SET.d25===undefined)SET.d25=1;if(SET.hd2d===undefined)SET.hd2d=1;if(SET.ultStop===undefined)SET.ultStop=1;if(SET.lite===undefined)SET.lite=matchMedia('(pointer:coarse)').matches?1:0;
 if(matchMedia('(pointer:coarse)').matches&&!SET.pv){SET.dof=0;SET.bloom=0;SET.pv=1;try{localStorage.setItem('arpg-settings',JSON.stringify(SET))}catch(e){}}
 function saveSet(){try{localStorage.setItem('arpg-settings',JSON.stringify(SET))}catch(e){}applySet()}
 function applySet(){const $=id=>document.getElementById(id),b=SET.bright/100;document.body.classList.toggle('hudlite',!!SET.lite);$('fxBlur').style.display=SET.dof?'':'none';$('fxBloom').style.display=SET.bloom?'':'none';if(typeof hdApply==='function')setTimeout(hdApply,0);for(const id of['grade','shafts','vig'])$(id).style.display=SET.fx?'':'none';
@@ -975,7 +977,7 @@ const sl=(k,l,mn,mx,d,dis)=>`<label class="sl"><span><b>${l}</b><output>${SET[k]
 const seg=(k,l,opts)=>`<div class="seg"><b>${l}</b><div>${opts.map(([v,t])=>`<button data-act="set" data-v="${k}:${v}" aria-pressed="${SET[k]===v}">${t}</button>`).join('')}</div></div>`;
 function rCtl(){return seg('joy','搖桿位置',[['any','畫面任意處'],['left','只在左半邊']])+seg('atkSide','攻擊鍵位置',[['right','右下'],['left','左下']])+
   `<h4>鍵盤</h4><table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵</td></tr><tr><td>攻擊／交談</td><td><kbd>J</kbd> 或 <kbd>空白</kbd></td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友欄切成「手動」時）</td></tr><tr><td>角色／背包／裝備／技能／隊伍／寵物</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>E</kbd>／<kbd>H</kbd>／<kbd>G</kbd>／<kbd>Y</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定／關閉選單</td><td><kbd>Esc</kbd></td></tr></table>`}
-function rVid(){return tg('hd2d','HD-2D 畫面','鏡頭往後傾斜的立體透視、遠近景深模糊、燈火泛光（關閉＝經典 2D）')+tg('d25','2.5D 立體效果','建築和樹會投出隨時間變化的影子、跟著鏡頭微微透視；走到後面會顯示人物輪廓')+tg('lite','精簡戰鬥畫面','少用的按鈕收進「☰」、隊友只顯示血條、聊天預設收成一行')+tg('hfps','流暢 60fps','關閉＝省電 30fps，手機比較不會發熱、也比較省電')+tg('dof','景深模糊（經典 2D）','畫面上下兩端的移軸模糊；HD-2D 開啟時由 HD-2D 處理')+tg('bloom','泛光（經典 2D）','燈火與亮處的柔光；HD-2D 開啟時由 HD-2D 處理')+tg('fx','光束與暗角','斜向光束、色調與四角暗角')+sl('bright','畫面亮度',70,140,'100 為預設')+tg('names','顯示名牌','角色頭上與腳下的名字')+tg('shake','畫面震動','受傷與命中時')}
+function rVid(){return tg('ultStop','必殺技停格','必殺技立繪演出時戰鬥暫停約 1 秒，演完再繼續')+tg('hd2d','HD-2D 畫面','鏡頭往後傾斜的立體透視、遠近景深模糊、燈火泛光（關閉＝經典 2D）')+tg('d25','2.5D 立體效果','建築和樹會投出隨時間變化的影子、跟著鏡頭微微透視；走到後面會顯示人物輪廓')+tg('lite','精簡戰鬥畫面','少用的按鈕收進「☰」、隊友只顯示血條、聊天預設收成一行')+tg('hfps','流暢 60fps','關閉＝省電 30fps，手機比較不會發熱、也比較省電')+tg('dof','景深模糊（經典 2D）','畫面上下兩端的移軸模糊；HD-2D 開啟時由 HD-2D 處理')+tg('bloom','泛光（經典 2D）','燈火與亮處的柔光；HD-2D 開啟時由 HD-2D 處理')+tg('fx','光束與暗角','斜向光束、色調與四角暗角')+sl('bright','畫面亮度',70,140,'100 為預設')+tg('names','顯示名牌','角色頭上與腳下的名字')+tg('shake','畫面震動','受傷與命中時')}
 function rAud(){return sl('master','主音量',0,100)+sl('sfx','音效',0,100,'揮劍、命中、技能、升級')+sl('music','音樂',0,100,'村莊與地下城的背景音樂')+`<div class="acts"><button data-act="test">試聽音效</button></div>`}
 function rEtc(){return `<div class="list"><button data-act="tutorial"><b>遊戲說明</b><small>操作方式與遊玩方向</small></button>${document.getElementById('fs').hidden?'':`<button data-act="fs"><b>全螢幕</b><small>切換全螢幕顯示</small></button>`}</div>`}
 mTabs.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){menuTab=+b.dataset.v;sfx('ui');renderMenu()}});
@@ -2001,7 +2003,7 @@ const ULT={
 for(const k in ULT)if(ALLY_DEF[k]){ALLY_DEF[k].skill3=ULT[k].n;ALLY_DEF[k].desc3=ULT[k].d}
 const onScr=()=>slimes.filter(s=>s.hp>0&&s.x>camX-140&&s.x<camX+VW+140&&s.y>camY-140&&s.y<camY+VH+160);
 const cutEl=document.getElementById('cutin');let cutT=0;
-function cutIn(face,who,name,col,body){/* v14.7：必殺技立繪橫幅（全身像素立繪＋表情頭像＋集中線） */cutEl.innerHTML=`<div class="cbg" style="--c:${col}"></div><div class="cb" style="--c:${col}">${body?`<img class="cbody" src="${body}" alt="">`:''}<img class="cface" src="${face}" alt=""><div class="ctx"><small>${escH(who)}・必殺技</small><b>${escH(name)}</b></div></div><i class="cfl"></i>`;cutEl.hidden=false;cutEl.classList.remove('go');void cutEl.offsetWidth;cutEl.classList.add('go');clearTimeout(cutT);cutT=setTimeout(()=>cutEl.hidden=true,1700)}
+function cutIn(face,who,name,col,body){/* v14.7：必殺技立繪橫幅（全身像素立繪＋表情頭像＋集中線） */cutEl.innerHTML=`<div class="cbg" style="--c:${col}"></div><div class="cb" style="--c:${col}">${body?`<img class="cbody" src="${body}" alt="">`:''}<img class="cface" src="${face}" alt=""><div class="ctx"><small>${escH(who)}・必殺技</small><b>${escH(name)}</b></div></div><i class="cfl"></i>`;cutEl.hidden=false;cutEl.classList.remove('go');void cutEl.offsetWidth;cutEl.classList.add('go');clearTimeout(cutT);cutT=setTimeout(()=>cutEl.hidden=true,1700);if(SET.ultStop&&(scene==='dungeon'||inCombatZone()))HITSTOP=1.1}
 const fxFlash=(col,dur)=>FX.push({k:'flash',col,dur:dur||.5,t:0,x:0,y:0});
 const fxProj=(sx,sy,T,col,size,dur,h,hit,delay)=>FX.push({k:'proj',sx,sy,T,tx:T.x,ty:T.y,col,size,dur,h,hit,t:-(delay||0),x:0,y:0});
 const fxWeed=(x,y,dur)=>FX.push({k:'weed',x,y,dur,t:0,ph:Math.random()*9});
@@ -3089,6 +3091,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v14.8','2026/12/09',['⏸ 必殺技停格：主角或隊友發動必殺技、立繪演出的約 1 秒內戰鬥會整個暫停（魔物、子彈、招式都定住），演完再繼續；一般技能不會停','可以在 設定 → 畫面 → 必殺技停格 關閉']],
  ['v14.7','2026/12/09',['修正：部分魔王招牌技（例如星座連線）的光束、範圍特效在地城裡消失的問題（世界王沒開時會把地城魔王的特效一起清掉）','必殺技改成「立繪」演出：斜切大橫幅＋放大的全身像素立繪＋表情頭像＋集中線與白閃','主角與隊友施放技能時腳下會出現光圈、光柱與火花，更有打擊感','技能名稱提示字往上移，不會再蓋住頭頂和名字','暴擊更強烈：大字放大彈跳的金色傷害數字、白色十字閃光、放射光線、火花與畫面震動']],
  ['v14.6','2026/12/08',['🏰 魔物攻城加入阿瓈的「每週日程」（一、三、五、日 16:00），攻城日登入時會跳出攻城公告與倒數','🏆 排行榜新增「競技場」分頁（積分、勝場）；影子競技場裡也有「排行」按鈕','✦✦ MAX 裝備（+5 且 5 星）可以在鐵匠鋪打造「第二詞條」，不會和第一個詞條重複，兩個詞條同時生效','登入畫面改版：標題逐字落下並閃著火光、背景緩慢推移、飄起火星與霧氣、登入框與按鈕的光效，登入後黑幕淡出進入遊戲']],
  ['v14.5','2026/12/08',['效能與發熱檢查：左上角狀態框拿掉背景模糊（它每一幀都要重新模糊後面的畫面，是手機發熱來源之一）','魔物攻城的紅光改成只變透明度的動畫，不再每幀重繪整個畫面；手機上攻城時的畫面更順（約 24 → 30 fps）','影子競技場在省電模式也維持 30fps，背景不再做模糊','HD-2D 每幀少做幾次重複計算','整理程式碼：移除沒用到的函式與樣式']],
@@ -4150,4 +4153,6 @@ if(window.__t)Object.assign(window.__t,{updClock:d=>updateClock(d),updateInfo:()
 if(window.__t)Object.assign(window.__t,{AF:k=>AF(k),enhAf2:i=>enhAf2(i),isMax:i=>isMax(i),afTxt:i=>afTxt(i),RKS,openRank:t=>openRank(t),boardEntry:()=>boardEntry(),sgShowNotice:()=>sgShowNotice(),sgNoticeOk:n=>sgNoticeOk(n),rLiWeek:()=>rLiWeek()});
 if(window.__t)Object.assign(window.__t,{critFx:(s,d)=>critFx(s,d),skillFlare:(x,y,c,b)=>skillFlare(x,y,c,b),cutIn:(a,b,c,d,e)=>cutIn(a,b,c,d,e),ultFace:i=>ultFace(i),ultBody:i=>ultBody(i),SIGE,sgBeam:(...a)=>sgBeam(...a)});
 if(window.__t)Object.assign(window.__t,{pops,pop:(x,y,t,c)=>pop(x,y,t,c),FX});
+if(window.__t)Object.defineProperty(window.__t,'HITSTOP',{get:()=>HITSTOP,set:v=>{HITSTOP=v}});
+if(window.__t&&!Object.getOwnPropertyDescriptor(window.__t,'time'))Object.defineProperty(window.__t,'time',{get:()=>time});
 }

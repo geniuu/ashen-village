@@ -8,7 +8,7 @@ function liHasReward(){if(!cleared[10])return false;const D=dailyInit();return D
   for(const k in B){const b=document.getElementById(B[k]);if(b)b.classList.toggle('dot',!!st[k])}try{const li=CNPCS.find(n=>n.id==='li');if(li)li.excl=liHasReward()}catch(e){}},600)}
 function drawExcl(n){if(!n.excl)return;const X=Math.round(n.wx)-camX,Y=Math.round(n.wy)-camY-62+Math.sin(time*5)*2;ctx.save();ctx.fillStyle='#ffd040';ctx.strokeStyle='#3a2208';ctx.lineWidth=3;ctx.font='900 18px sans-serif';ctx.textAlign='center';ctx.strokeText('!',X,Y);ctx.fillText('!',X,Y);ctx.restore()}
 /* 第一次打開新系統時的簡短說明 */
-const HELP={smith:['鐵匠鋪怎麼用？',['左邊選一件裝備（標「裝備中」的是正在穿的）','強化：用各章魔王素材＋金幣，最多 +5，每級能力 +15%','詞條：花錢隨機打造一種特殊效果，一件裝備只能有一個，只有阿祥穿著時生效']],
+const HELP={smith:['鐵匠鋪怎麼用？',['左邊選一件裝備（標「裝備中」的是正在穿的）','強化：用各章魔王素材＋金幣，最多 +5，每級能力 +15%','詞條：花錢隨機打造一種特殊效果，只有主角穿著時生效','MAX 裝備（+5 且 5 星）還能再打造第二詞條，兩個詞條同時生效']],
   tailor:['服飾店怎麼用？',['上方切換帽子、上衣、褲子','點衣服的圖可以先免費試穿，右邊會看到四個方向的樣子','買下後隨時可以回來換穿或脫下，其他玩家也看得到你的打扮']],
   trade:['玩家交易怎麼用？',['下方選擇要給出的裝備、素材或金幣','雙方都按「確認交易」才會交換；任何一方修改內容都要重新確認','穿在身上或隊友身上的裝備不能交易，交易得到的金幣不計入排行榜']],
   gear:['裝備怎麼換？',['左邊點選阿祥或隊友','右邊切換武器／防具／飾品，清單會顯示換上後的數值變化','別人正在用的裝備換過來時，會自動從對方身上脫下']],

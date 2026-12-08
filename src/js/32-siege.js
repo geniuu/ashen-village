@@ -57,7 +57,7 @@ function sgBar(ph){let el=SG.bar;if(!el){el=SG.bar=document.createElement('div')
 let sgShown=false;
 function sgNoticeOk(now=Date.now()){if(SG_FORCE!==null)return SG_FORCE==='pre'||SG_FORCE==='live'||SG_FORCE==='notice';if(EVCFG&&EVCFG.siegeOff)return false;return sgDayOk(now)&&now<sgStart(now)+SG_LEN}
 function sgShowNotice(){sgShown=true;const el=document.getElementById('sgNote')||Object.assign(document.createElement('div'),{id:'sgNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
-  const now=Date.now(),s=sgStart(now),live=now>=s,left=Math.max(0,s-now),hh=Math.floor(left/36e5),mm=Math.ceil(left%36e5/6e4);
+  const now=Date.now(),s=sgStart(now),live=now>=s&&now<s+SG_LEN,left=Math.max(0,s-now),hh=Math.floor(left/36e5),mm=Math.ceil(left%36e5/6e4);
   const when=live?'<b class="sgLive">🔥 正在攻城中！快回村防守</b>':`距離開始還有 <b>${hh?hh+' 小時 ':''}${mm} 分鐘</b>`;
   el.innerHTML=`<div class="sgN0"><div class="sgRib">🏰 魔物攻城・今天 ${SG_H}:00</div><div class="sgNb">
     <p class="sgLead">魔物大軍將從<b>東邊石門</b>沿著大路攻向<b>噴水池廣場</b>！所有在村莊的冒險者一起守住城門 15 分鐘。</p>

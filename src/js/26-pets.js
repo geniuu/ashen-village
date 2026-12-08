@@ -21,7 +21,7 @@ function PST(){const P=STA.pet=STA.pet||{};P.eggs=P.eggs||{};P.ek=P.ek||{};if(!P
 const petGet=u=>{const P=STA.pet;return P&&P.list?P.list.find(o=>o.u===u):null};
 const petCur=()=>{const P=STA.pet;return P&&P.carry&&P.carry[0]!=='e'?petGet(P.carry):null};
 const petVal=o=>o?(o.lv||1)+(o.st||0):0;
-function petP(k){const o=petCur();return o&&o.pas===k?petVal(o)/100:0}
+function petP(k){const o=petCur();return(o&&o.pas===k?petVal(o)/100:0)+riftB(k)}
 function petTag(){const o=petCur();return o?o.id+'.'+(o.st||0):''}
 const petName=o=>o&&(o.nm||PET_DEF[o.id].n)||'';
 const pasTxt=o=>o.pas==='regen'?`每 30 秒回復 ${petVal(o)}% HP／MP`:`${PAS[o.pas]} +${petVal(o)}%`;

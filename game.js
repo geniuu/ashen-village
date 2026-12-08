@@ -459,7 +459,7 @@ function update(dtm){
   const sp=pl.spd*(1+petP('spd'))*(1+.12*AF('spd'))*(TB.agi>0?1+(TB.agiP||.25):1)*(pl.atk>0?.25:charge?.55:1)*(pl.slow>0?.5:1),nx=pl.x+(pl.moving?ix*sp:0)*dtm+pl.kx*dtm,ny=pl.y+(pl.moving?iy*sp:0)*dtm+pl.ky*dtm;
   pl.cd=Math.max(0,pl.cd-dtm);updateNose(dtm);updateAllies(dtm);sepAllies(dtm);if(pl.spin>0)pl.spin-=dtm;if(pl.dash>0){pl.dash-=dtm;const b=BASE[pl.dir],dx=Math.cos(b)*420*dtm,dy=Math.sin(b)*420*dtm;if(!blocked(pl.x+dx,pl.y,8,4))pl.x+=dx;if(!blocked(pl.x,pl.y+dy,8,4))pl.y+=dy;if(Math.random()<.6)parts.push({x:pl.x+(Math.random()-.5)*14,y:pl.y-Math.random()*40,vx:-Math.cos(b)*40,vy:-10,life:.3,col:'#cfe6ff'})}
   const stuck=blocked(pl.x,pl.y,8,4);if(stuck||!blocked(nx,pl.y,8,4))pl.x=nx;if(stuck||!blocked(pl.x,ny,8,4))pl.y=ny;pl.kx*=fr;pl.ky*=fr;
-  pl.walk=pl.moving?pl.walk+dtm:0;pl.inv=Math.max(0,pl.inv-dtm);pl.calm+=dtm;pl.mp=Math.min(pl.maxMp,pl.mp+dtm*(scene==='village'&&pl.x<RX(450)*F?4:.2)*(1+AF('mpreg')));for(const k in pl.cds)pl.cds[k]=Math.max(0,pl.cds[k]-dtm*(1+.25*AF('cdr')));updCdBtns();if(pl.calm>3&&pl.hp<pl.max)pl.hp=Math.min(pl.max,pl.hp+dtm*(scene==='village'&&pl.x<RX(450)*F?16:2));pl.ghost=pl.ghost>pl.hp?Math.max(pl.hp,pl.ghost-dtm*40):pl.hp;for(const s of slimes)s.ghost=s.ghost>s.hp?Math.max(s.hp,s.ghost-dtm*25):s.hp;
+  pl.walk=pl.moving?pl.walk+dtm:0;pl.inv=Math.max(0,pl.inv-dtm);pl.calm+=dtm;pl.mp=Math.min(pl.maxMp,pl.mp+dtm*(scene==='village'&&pl.x<RX(450)*F?4:.2)*(1+AF('mpreg')));for(const k in pl.cds)pl.cds[k]=Math.max(0,pl.cds[k]-dtm*(1+.25*AF('cdr'))*(1+riftB('cd')));updCdBtns();if(pl.calm>3&&pl.hp<pl.max)pl.hp=Math.min(pl.max,pl.hp+dtm*(scene==='village'&&pl.x<RX(450)*F?16:2));pl.ghost=pl.ghost>pl.hp?Math.max(pl.hp,pl.ghost-dtm*40):pl.hp;for(const s of slimes)s.ghost=s.ghost>s.hp?Math.max(s.hp,s.ghost-dtm*25):s.hp;
   near=null;let best=40;sceneInteract();if(scene==='village')for(const n of NPCS){const d=Math.hypot(n.x-pl.x,n.y-pl.y);if(d<best){best=d;near=n}}
   ab.textContent=near?'談':nearAct?nearAct.l:'攻';ab.classList.toggle('talk',!!(near||nearAct));
   if(SET.autoAtk&&(scene==='dungeon'||WBE)&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&time>=(pl.autoT||0)&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false;pl.autoT=time+.333}
@@ -521,7 +521,7 @@ function lighting(){const LW=Math.ceil(VW/2),LH=Math.ceil(VH/2);
   lg.globalCompositeOperation='source-over';lg.globalAlpha=1;lg.clearRect(0,0,LW,LH);lg.fillStyle=scene==='dungeon'?'rgba(10,6,18,.42)':ambientFill();lg.fillRect(0,0,LW,LH);
   lg.globalCompositeOperation='destination-out';lg.fillStyle='#000';const nf=scene==='village'?nightF():1;
   const mobL=scene==='dungeon'?slimes.filter(m=>m.hp>0&&m.x>camX-120&&m.x<camX+VW+120&&m.y>camY-120&&m.y<camY+VH+140).map(m=>({x:m.x,y:m.y-12-(m.z||0),r:m.kind==='boss'?90:34,f:0})):[];
-  const all=lights.concat([{x:pl.x,y:pl.y-24,r:scene==='dungeon'?190:150,f:-1}],mobL,allies.filter(a=>a.ko<=0).map(a=>({x:a.x,y:a.y-20,r:60,f:0})),(scene==='village'&&nf>.05?flies:[]).map(f=>({x:f.x+Math.sin(time*.7+f.ph)*12,y:f.y+Math.cos(time*.5+f.ph)*8,r:7,f:3})));
+  const all=lights.concat([{x:pl.x,y:pl.y-24,r:(scene==='dungeon'?190:150)*riftDark(),f:-1}],mobL,allies.filter(a=>a.ko<=0).map(a=>({x:a.x,y:a.y-20,r:60,f:0})),(scene==='village'&&nf>.05?flies:[]).map(f=>({x:f.x+Math.sin(time*.7+f.ph)*12,y:f.y+Math.cos(time*.5+f.ph)*8,r:7,f:3})));
   const vis=[];
   for(const L of all){const x=Math.round(L.x-camX),y=Math.round(L.y-camY);if(x<-L.r||y<-L.r||x>VW+L.r||y>VH+L.r)continue;
     const fl=L.f===1?Math.round(Math.sin(time*13+L.x)*1.2+Math.sin(time*7.3+L.y)):L.f===3?Math.round(Math.sin(time*2+L.x)*1.5):L.f===4?Math.round(Math.sin(time*5.1+L.x*.7)*1.1+Math.sin(time*11.3+L.y)*.7+(Math.sin(time*.9+L.x)>.93?-2:0)):0;vis.push([L,x,y,fl]);
@@ -747,7 +747,7 @@ function checkAch(){if(typeof ONLINE==='undefined'||!ONLINE)return;const done=ac
 
 const infoEl=document.getElementById('info');let infoK='';
 function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=nightF()>.6,W=WEATHERS[weather],ic=night&&weather==='sun'?'☾':W.i;const k=gDay+'|'+h+'|'+m+'|'+weather+'|'+pl.gold+'|'+scene+curFloor+curCh+'|'+twDow()+'|'+(MOD&&MOD.n||0);if(k===infoK)return;infoK=k;
-  infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?(MOD&&MOD.kind==='rift'?'🌀 無盡裂隙 第 '+MOD.n+' 層':CHN[curCh]+'・地下 '+curFloor+' 層'):String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>${evChip()}`;
+  infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?(MOD&&MOD.kind==='rift'?'🌀 無盡裂隙 第 '+MOD.n+' 層'+(MOD.run&&MOD.run.c?' '+RCURSE[MOD.run.c].ic:''):CHN[curCh]+'・地下 '+curFloor+' 層'):String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>${evChip()}`;
   const sh=document.getElementById('shafts');if(scene==='village')sh.style.opacity=String(Math.max(0,(1-nightF())*(1-cloudP*.8-fogP*.5)).toFixed(2))}
 
 function syncParty(){setTimeout(()=>allies.sort((a,b)=>pl.party.indexOf(a.id)-pl.party.indexOf(b.id)),0);for(const id of pl.party)if(id&&!allies.find(a=>a.id===id)&&ALLY_C[id])allies.push(makeAlly(id));for(let i=allies.length-1;i>=0;i--)if(!pl.party.includes(allies[i].id))allies.splice(i,1);try{const A=aeqArr();for(let i=0;i<3;i++)if(!pl.party[i]&&Object.values(A[i]).some(Boolean)){A[i]={};say('隊友離隊，裝備已卸下放回背包')}for(const a of allies)if(a.max)allyStats(a,false)}catch(_){}updateAllyHud()}
@@ -815,12 +815,12 @@ const STATD={str:'提升攻擊力（每點 +2）',vit:'提升生命上限與防�
 const SKILLS={nose:{name:'彈鼻屎',mp:6,cd:3,range:256,lv:5,el:'毒',desc:'單體毒屬性魔法攻擊：按住先挖鼻孔蓄力（至少 0.4 秒），放開後用手指把鼻屎彈向鎖定的敵人。蓄力越久傷害越高（90%～200% 魔法攻擊力），並有 30%～70% 機率讓敵人中毒 4 秒，每秒受到傷害。傷害隨「智力」提升。'}};
 Object.assign(pl,{base:{str:5,vit:5,int:5,agi:5},pts:5,eq:{weapon:'w1',armor:'a1',acc:null},bag:Object.keys(ITEMS),slot:['nose',null],kills:0,spin:0,dash:0,cd:0,atkP:10,defP:2,spd:100});
 function totals(){const t={...pl.base,atk:0,def:0,mp:0};{const bb=blessStats();for(const k in bb)t[k]+=bb[k]}for(const id of Object.values(pl.eq)){if(!id)continue;for(const k of['str','vit','int','agi','atk','def','mp'])t[k]+=itemStat(id,k)}return t}
-function derive(t){return{max:60+t.vit*8+pl.lv*10,maxMp:20+t.int*4+t.mp+pl.lv*2,atk:4+t.str*2+t.atk,matk:Math.round(4+t.int*2.5)+pl.lv,def:Math.floor(t.vit/2)+t.def,spd:Math.round(100+36*(1-Math.exp(-t.agi/30)))}}
+function derive(t){return{max:Math.round((60+t.vit*8+pl.lv*10)*(1+riftB('hp'))),maxMp:20+t.int*4+t.mp+pl.lv*2,atk:4+t.str*2+t.atk,matk:Math.round(4+t.int*2.5)+pl.lv,def:Math.floor(t.vit/2)+t.def,spd:Math.round(100+36*(1-Math.exp(-t.agi/30)))}}
 function recalc(full){const d=derive(totals()),hr=pl.max?pl.hp/pl.max:1;pl.max=d.max;pl.maxMp=d.maxMp;pl.atkP=d.atk;pl.matkP=d.matk;pl.defP=d.def;pl.spd=d.spd;
   if(full){pl.hp=pl.max;pl.mp=pl.maxMp}else{pl.hp=Math.max(1,Math.min(pl.max,Math.round(pl.max*hr)));pl.mp=Math.min(pl.mp,pl.maxMp)}pl.ghost=Math.min(Math.max(pl.ghost,pl.hp),pl.max)}
 recalc(true);
 const pops=[];function pop(x,y,t,c){pops.push({x,y,t:typeof t==='number'?String(Math.round(t)):String(t),c,life:.9})}
-function killSlime(s){if(s.kind==='wboss')return;if(AF('killheal')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*.03*AF('killheal'));dropGold(s);dropMat(s);dropHeart(s);STA.kills++;petOnKill(s);xmOnKill(s);STA.kk=STA.kk||{};const kn=s.kind||'slime';STA.kk[kn]=(STA.kk[kn]||0)+1;if(!s.kind||s.kind==='slime'||s.kind==='gslime'||s.kind==='magmaslime')STA.slimes++;if(s.kind==='boss'){STA.boss++;STA.bossSet[curCh+'-'+curFloor]=1}burst(s.x,s.y-10,['#7a3ab0','#d0a0ff','#4a1e78','#ffe070'],16,80);if(scene==='village'&&(!s.kind||s.kind==='slime'))setTimeout(()=>{if(scene==='village')spawnSlime()},4000);pl.kills++;sfx('kill');gainExp(s.kind==='boss'&&clr()[curFloor]?Math.round((s.exp||12)/2):(s.exp||12));if(s.kind==='boss')onBossDead(s)}
+function killSlime(s){if(s.kind==='wboss')return;if(riftB('vamp')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*riftB('vamp'));if(AF('killheal')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*.03*AF('killheal'));dropGold(s);dropMat(s);dropHeart(s);STA.kills++;petOnKill(s);xmOnKill(s);STA.kk=STA.kk||{};const kn=s.kind||'slime';STA.kk[kn]=(STA.kk[kn]||0)+1;if(!s.kind||s.kind==='slime'||s.kind==='gslime'||s.kind==='magmaslime')STA.slimes++;if(s.kind==='boss'){STA.boss++;STA.bossSet[curCh+'-'+curFloor]=1}burst(s.x,s.y-10,['#7a3ab0','#d0a0ff','#4a1e78','#ffe070'],16,80);if(scene==='village'&&(!s.kind||s.kind==='slime'))setTimeout(()=>{if(scene==='village')spawnSlime()},4000);pl.kills++;sfx('kill');gainExp(s.kind==='boss'&&clr()[curFloor]?Math.round((s.exp||12)/2):(s.exp||12));if(s.kind==='boss')onBossDead(s)}
 function hitSlime(s,mult,fromX,fromY,col,mag){mult*=1+petP('atk');if(!losOK(fromX??pl.x,fromY??pl.y,s.x,s.y))return;engage(s);if(AF('crit')&&Math.random()<.15*AF('crit')){mult*=2;pop(s.x,s.y-48,'暴擊!','#ffb040')}const dmg=bossGuard(s,Math.max(1,Math.round((mag?pl.matkP:pl.atkP)*mult*atM()*(.85+Math.random()*.3))),mag?'mag':'phys',pl);const was=s.hp;s.hp-=dmg;if(AF('leech')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+dmg*.05*AF('leech'));dmgRec('me',Math.min(dmg,Math.max(0,was)));s.hurt=.18;const dx=s.x-fromX,dy=s.y-fromY,k=Math.hypot(dx,dy)||1;s.kx=dx/k*150;s.ky=dy/k*150;if(SET.shake)shake=.12;
   burst(s.x,s.y-10,col?['#c8f060','#6a9a20']:['#ffffff','#d0a0ff'],6,50);pop(s.x,s.y-26,dmg,col||'#fff4d0');sfx('hit');if(was>0&&s.hp<=0)killSlime(s);return dmg}
 /* ===== 技能：彈鼻屎（單體・毒屬性魔法） ===== */
@@ -1671,7 +1671,7 @@ function sceneInteract(){nearAct=null;if(scene==='village'){if(ONLINE&&typeof OP
   else{if(Math.hypot(pl.x-DG.exitA.x,pl.y-DG.exitA.y)<48)nearAct={k:'exit',l:'出',t:'按 J 回到村莊'};if(!DG.exitB.hidden&&Math.hypot(pl.x-DG.exitB.x,pl.y-DG.exitB.y)<48)nearAct=MOD&&MOD.kind==='rift'?{k:'riftup',l:'上',t:`按 J 爬上樓梯，前往無盡裂隙第 ${MOD.n+1} 層`}:{k:'exit',l:'出',t:'按 J 回到村莊'};
     for(const ch of DG.chests)if(!ch.hidden&&!ch.open&&Math.hypot(pl.x-ch.x,pl.y-ch.y)<44)nearAct={k:'chest',l:'開',t:'按 J 打開寶箱',ch}}
   if(nearAct&&time-archMsg>3.5){archMsg=time;say(nearAct.t)}}
-function doInteract(){if(!nearAct)return false;if(nearAct.k==='enter')openMenu('floor');else if(nearAct.k==='altar')openMenu('altar');else if(nearAct.k==='rank')openRank();else if(nearAct.k==='bless'){blessMsg='';liMsg='';openMenu('bless')}else if(nearAct.k==='cn'){openCN(nearAct.n)}else if(nearAct.k==='trade'){tradeInvite(nearAct.o)}else if(nearAct.k==='rest'){restSel=nearAct.r.id;restLine=Math.random()*9|0;MENUS.rest.title=ALLY_DEF[restSel].name+'（休息中）';openMenu('rest')}else if(nearAct.k==='riftup'){const n=MOD.n+1;sfx('level');riftEnter(n)}else if(nearAct.k==='mail')openMail();else if(nearAct.k==='exit')exitDungeon(false);else if(nearAct.k==='chest')openChest(nearAct.ch);return true}
+function doInteract(){if(!nearAct)return false;if(nearAct.k==='enter')openMenu('floor');else if(nearAct.k==='altar')openMenu('altar');else if(nearAct.k==='rank')openRank();else if(nearAct.k==='bless'){blessMsg='';liMsg='';openMenu('bless')}else if(nearAct.k==='cn'){openCN(nearAct.n)}else if(nearAct.k==='trade'){tradeInvite(nearAct.o)}else if(nearAct.k==='rest'){restSel=nearAct.r.id;restLine=Math.random()*9|0;MENUS.rest.title=ALLY_DEF[restSel].name+'（休息中）';openMenu('rest')}else if(nearAct.k==='riftup'){sfx('ui');riftAsk(MOD.n)}else if(nearAct.k==='mail')openMail();else if(nearAct.k==='exit')exitDungeon(false);else if(nearAct.k==='chest')openChest(nearAct.ch);return true}
 
 const EXTRA_LINES={
  elder:{more:[['[思考]那扇石門是三百年前封住的。','[擔心]傳說底下住著一隻會吞掉燈火的大史萊姆……','[通常]阿祥，進去之前記得先跟隊友準備好。'],['[開心]阿瑜、阿惠、阿雅都是村裡最可靠的孩子。','[通常]有她們跟著你，我就放心多了。']],after:['[驚訝]你們……真的打倒了黏液之王？','[開心]哈哈哈！灰燼村有救了！','[思考]不過第二層的封印還在，休息夠了再出發吧。']},
@@ -2947,15 +2947,22 @@ function dailyPick(){const day=twDay();const K=STA.dailyPk;if(K&&K.day===day)ret
 function floorUnlocked(ch,f){const CL={1:cleared,2:cleared2,3:cleared3,4:cleared4}[ch];return chOpen(ch)&&(f===1||CL[f-1]||CL[f])}
 /* 無盡裂隙：全破後開放，一層比一層強（第四章地圖隨機），每週排名 */
 const RIFT_BOSS_HP=583200*1.05;/* 4-10 阿偉的血量；裂隙第 1 層魔王約是它的 1.2 倍，之後每層再加 */
-function riftEnter(n){const f=1+Math.random()*9|0;MOD={kind:'rift',n,hp:1.15+.16*(n-1),dmg:1.1+.08*(n-1),gold:1+.12*n,exp:1+.1*n};closeMenu();enterDungeon(f,4);setTimeout(()=>say(`🌀 無盡裂隙 第 ${n} 層：打倒這層的魔王就能繼續深入（敵人血量 ×${MOD.hp.toFixed(2)}、傷害 ×${MOD.dmg.toFixed(2)}）`),1400)}
+function riftEnter(n,run){const f=1+Math.random()*9|0;run=run||{b:{}};run.c=riftCurseRoll(n);MOD={kind:'rift',n,hp:1.15+.16*(n-1),dmg:1.1+.08*(n-1),gold:1+.12*n,exp:1+.1*n,run};
+  if(run.c==='flesh')MOD.hp*=1.35;if(run.c==='claw')MOD.dmg*=1.25;if(run.c)MOD.gold*=1.5;closeMenu();enterDungeon(f,4);
+  setTimeout(()=>{if(!MOD||MOD.kind!=='rift')return;say(`🌀 無盡裂隙 第 ${n} 層：打倒這層的魔王就能繼續深入（敵人血量 ×${MOD.hp.toFixed(2)}、傷害 ×${MOD.dmg.toFixed(2)}）`);if(run.c){const C=RCURSE[run.c];say(`☠ 這一層的詛咒：${C.ic} ${C.n}（${C.d}），金幣 +50%`)}},1400)}
 function riftBest(){const R=STA.rift||{};return{best:R.best||0,wb:R.w===twWeek()?R.wb||0:0}}
 function modBossDead(){if(!MOD)return;const M=MOD,key=curCh+'-'+curFloor;
   if(M.kind==='hard'){STA.hard=STA.hard||{};const first=!STA.hard[key];STA.hard[key]=1;const mt=fourMat();if(Math.random()<.5||first){pl.mats[mt]=(pl.mats[mt]||0)+1;logLoot('困難模式額外掉落：'+matN(mt))}say(`🔥 困難模式 ${key} ${first?'首次':''}通關！`)}
   else if(M.kind==='daily'){if(STA.dailyBoss!==M.day){STA.dailyBoss=M.day;STA.dailyN=(STA.dailyN||0)+1;const g=Math.round(30000*(1+pl.lv/25));pl.gold+=g;STA.goldTotal=(STA.goldTotal||0)+g;STA.scr=STA.scr||{s:0,l:0};STA.scr.l=(STA.scr.l||0)+2;const mt=fourMat();pl.mats[mt]=(pl.mats[mt]||0)+1;logLoot(`🏅 今日挑戰完成！獲得 ${g.toLocaleString()} G、祝福卷軸（大）×2、${matN(mt)}`);sfx('level')}else say('今天的挑戰獎勵已經領過了，明天再來！')}
   else if(M.kind==='rift'){const n=M.n,R=STA.rift=STA.rift||{};R.best=Math.max(R.best||0,n);if(R.w!==twWeek()){R.w=twWeek();R.wb=0}R.wb=Math.max(R.wb||0,n);const g=Math.round(4000*n*(1+pl.lv/50));pl.gold+=g;STA.goldTotal=(STA.goldTotal||0)+g;const got=[g.toLocaleString()+' G'];STA.scr=STA.scr||{s:0,l:0};
-    if(n%5===0){STA.scr.l=(STA.scr.l||0)+1;got.push('祝福卷軸（大）×1')}else{STA.scr.s=(STA.scr.s||0)+1;got.push('祝福卷軸（小）×1')}if(n%10===0){const mt=fourMat();pl.mats[mt]=(pl.mats[mt]||0)+1;got.push(matN(mt))}logLoot(`🌀 裂隙第 ${n} 層突破！獲得 ${got.join('、')}`);cloudSave();setTimeout(()=>{if(MOD&&MOD.kind==='rift')say(`🌀 樓梯出現了！走上樓梯前往第 ${n+1} 層，或按「退出」回村`)},1600)}}
-function riftAsk(n){if(scene!=='dungeon'||!MOD||MOD.kind!=='rift')return;const el=document.getElementById('exitDlg');menuOpen='exitdlg';el.innerHTML=`<div class="dbox"><h3>🌀 裂隙第 ${n} 層突破！</h3><p>本週最佳：第 ${riftBest().wb} 層・歷史最佳：第 ${riftBest().best} 層<br>繼續深入敵人會更強，倒下可以在魔王房門口重來。</p><div class="dbt"><button type="button" class="pri" id="rfGo">⬇ 前往第 ${n+1} 層</button><button type="button" id="rfBack">🏠 回村</button></div></div>`;el.hidden=false;
-  const close=()=>{el.hidden=true;if(menuOpen==='exitdlg')menuOpen=null};document.getElementById('rfGo').onclick=()=>{close();riftEnter(n+1)};document.getElementById('rfBack').onclick=()=>{close();exitDungeon(false)}}
+    if(n%5===0){STA.scr.l=(STA.scr.l||0)+1;got.push('祝福卷軸（大）×1')}else{STA.scr.s=(STA.scr.s||0)+1;got.push('祝福卷軸（小）×1')}if(n%10===0){const mt=fourMat();pl.mats[mt]=(pl.mats[mt]||0)+1;got.push(matN(mt))}logLoot(`🌀 裂隙第 ${n} 層突破！獲得 ${got.join('、')}`);cloudSave();setTimeout(()=>{if(MOD&&MOD.kind==='rift')say(`🌀 樓梯出現了！走上樓梯選一個祝福、前往第 ${n+1} 層，或按「退出」回村`)},1600)}}
+function riftAsk(n){if(scene!=='dungeon'||!MOD||MOD.kind!=='rift')return;const R=MOD.run=MOD.run||{b:{}},el=document.getElementById('exitDlg');menuOpen='exitdlg';const off=riftOffer(n);
+  el.innerHTML=`<div class="dbox rfBox"><h3>🌀 裂隙第 ${n} 層突破！</h3><p>本週最佳：第 ${riftBest().wb} 層・歷史最佳：第 ${riftBest().best} 層</p><p class="rfT">選一個祝福帶進第 ${n+1} 層（這趟冒險都有效，可以重複疊加）</p><div class="rfC">`+
+    off.map(k=>{const B=RBOON[k],v=R.b[k]||0;return `<button type="button" class="rfCard" data-k="${k}"><i>${B.ic}</i><b>${B.n}${v?` <small>Lv ${v}→${v+1}</small>`:''}</b><span>${B.d}</span></button>`}).join('')+
+    `</div><div class="rfHave"><small>目前的祝福</small>${riftBoonList(R)}</div><p class="hint2">第 2 層起每層會隨機附一個詛咒（那層金幣 +50%）。回村就結束這趟冒險，下次從第 1 層重新開始。</p><div class="dbt"><button type="button" id="rfBack">🏠 回村（結束冒險）</button></div></div>`;el.hidden=false;
+  const close=()=>{el.hidden=true;if(menuOpen==='exitdlg')menuOpen=null};
+  for(const b of el.querySelectorAll('.rfCard'))b.onclick=()=>{const k=b.dataset.k;R.b[k]=(R.b[k]||0)+1;delete R.off;close();sfx('level');logLoot(`🌀 獲得裂隙祝福：<b class="ac">${RBOON[k].ic} ${RBOON[k].n}</b>（${RBOON[k].d}）`);riftEnter(n+1,R)};
+  document.getElementById('rfBack').onclick=()=>{close();exitDungeon(false)}}
 /* 地城樓層選單上方的「挑戰」區 */
 function rChallenge(){const D=dailyPick(),dOk=floorUnlocked(D.ch,D.f),dDone=STA.dailyBoss===D.day,rb=riftBest(),full=fullClear(),C=floorCh,hOk=chDone(C);
   return `<div class="chl">
@@ -3067,6 +3074,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v13.3','2026/12/08',['無盡裂隙升級成 Roguelike 冒險：每突破一層，走上樓梯可以「三選一」裂隙祝福，整趟冒險都有效、可以重複疊加','9 種祝福：狂戰之心（攻擊）、鐵壁誓約（減傷）、生命之泉（最大 HP）、時之沙（冷卻）、嗜血（擊殺回血）、疾風步伐（移速）、貪婪（金幣）、求知（經驗）、尋寶直覺（素材）','第 2 層起每層隨機一個詛咒（血肉之軀、鋒利爪牙、黑暗、脆弱、泥沼、遲鈍），詛咒層金幣 +50%','回村就結束這趟冒險，下次從第 1 層、沒有祝福重新開始；每週排行規則不變']],
  ['v13.2','2026/12/08',['新增「英雄練功場」：英雄祝福東邊的空地會不斷生出魔物，沒帶上場的隊友會自己過去打怪練功','練功場依時間給經驗：線上每分鐘約 3% 升級經驗，落後主角越多練得越快（每落後 10 級多 1 倍，最多 5 倍），離線減半、最多累積 12 小時，下次登入會跳出離線報告','隊友最高練到主角的等級；練功場只給經驗，不會掉金幣、素材、裝備或寵物蛋','練功場的魔物只給隊友打，不會攻擊主角','和休憩所隊友聊天時可以看到練功資訊']],
  ['v13.1','2026/12/08',['✨ 大改版第三階段：畫面升級','魔王登場演出：進到魔王房時，上下黑邊滑入、魔王名稱大字橫幅登場（不暫停戰鬥）','地城牆下的陰影更深更柔和，房間更有高度感','地城裡飄著火光塵埃，白天村莊有細小光點','噴水池水面會閃爍反光','光影效果可在 設定 → 畫面 → 2.5D 立體效果 一起關閉']],
  ['v13.0','2026/12/08',['🔥 大改版第二階段：全新介面「餘燼玻璃」','所有選單換成暖炭色半透明面板、細金邊與餘燼火光標題','分頁改成膠囊式切換列，選到的項目、按鈕統一用餘燼橘標示','主角／隊友狀態、右上按鈕、小地圖、聊天列、對話框、說明提示全部換上同一套風格','功能、位置與操作方式完全不變']],
@@ -3369,7 +3377,7 @@ function PST(){const P=STA.pet=STA.pet||{};P.eggs=P.eggs||{};P.ek=P.ek||{};if(!P
 const petGet=u=>{const P=STA.pet;return P&&P.list?P.list.find(o=>o.u===u):null};
 const petCur=()=>{const P=STA.pet;return P&&P.carry&&P.carry[0]!=='e'?petGet(P.carry):null};
 const petVal=o=>o?(o.lv||1)+(o.st||0):0;
-function petP(k){const o=petCur();return o&&o.pas===k?petVal(o)/100:0}
+function petP(k){const o=petCur();return(o&&o.pas===k?petVal(o)/100:0)+riftB(k)}
 function petTag(){const o=petCur();return o?o.id+'.'+(o.st||0):''}
 const petName=o=>o&&(o.nm||PET_DEF[o.id].n)||'';
 const pasTxt=o=>o.pas==='regen'?`每 30 秒回復 ${petVal(o)}% HP／MP`:`${PAS[o.pas]} +${petVal(o)}%`;
@@ -3755,10 +3763,41 @@ function idleReport(s,rep){if(/[?&]autotest\b/.test(location.search)&&!window.__
   const h=Math.floor(s/3600),m=Math.floor(s%3600/60),dur=(h?h+' 小時 ':'')+m+' 分鐘';
   el.innerHTML=`<div class="dbox idleRep"><h3>⚔ 英雄練功場・離線報告</h3><p>你不在的這 <b>${dur}</b>，休憩所的隊友在練功場打怪練功：</p><div class="irl">`+rep.map(e=>`<div class="iri"><img src="${ALLY_SRC[e.id][2]}" alt=""><b>${ALLY_DEF[e.id].name}</b><span>${e.lv>e.lv0?`Lv ${e.lv0} → <em>Lv ${e.lv}</em>`:'Lv '+e.lv}</span><small>+${Math.round(e.g).toLocaleString()} EXP</small></div>`).join('')+`</div><p class="hint2">落後主角越多練得越快；離線時經驗減半，最多累積 12 小時；隊友最高練到主角等級。練功場只給經驗，不會有掉落物。</p><div class="row"><button id="irOk">太好了</button></div></div>`;
   el.hidden=false;menuOpen='exitdlg';document.getElementById('irOk').onclick=()=>{el.hidden=true;if(menuOpen==='exitdlg')menuOpen=null;sfx('ui')};sfx('level')}
+/* ===== 無盡裂隙 Roguelike（v13.3） =====
+   一趟裂隙 = 一次「冒險」：MOD.run = {b:{祝福id:層數}, c:這一層的詛咒id}
+   每突破一層 → 三選一祝福（可以重複疊加）；第 2 層起每層隨機一個詛咒（這層金幣 +50%）。
+   回村或倒下退出就結束，下次從第 1 層、沒有祝福重新開始。
+   祝福／詛咒透過 riftB(k) 接到既有的加成：攻擊、防禦、移速、金幣、經驗、素材、冷卻、最大 HP、擊殺回血、視野。 */
+const RBOON={
+  atk:{ic:'⚔',n:'狂戰之心',d:'全隊攻擊 +15%',v:.15},
+  def:{ic:'🛡',n:'鐵壁誓約',d:'全隊受到傷害 -10%',v:.10},
+  hp:{ic:'❤',n:'生命之泉',d:'最大 HP +15%',v:.15},
+  cd:{ic:'⏳',n:'時之沙',d:'技能冷卻快 20%',v:.20},
+  vamp:{ic:'🩸',n:'嗜血',d:'擊倒敵人回復 3% HP',v:.03},
+  spd:{ic:'💨',n:'疾風步伐',d:'全隊移動速度 +10%',v:.10},
+  gold:{ic:'💰',n:'貪婪',d:'金幣 +30%',v:.30},
+  exp:{ic:'✨',n:'求知',d:'經驗 +25%',v:.25},
+  mat:{ic:'💎',n:'尋寶直覺',d:'素材掉落 +20%',v:.20}};
+const RCURSE={
+  flesh:{ic:'🧟',n:'血肉之軀',d:'敵人血量 +35%'},
+  claw:{ic:'🐾',n:'鋒利爪牙',d:'敵人傷害 +25%'},
+  dark:{ic:'🌑',n:'黑暗',d:'視野變小'},
+  frail:{ic:'💔',n:'脆弱',d:'受到傷害 +20%'},
+  slow:{ic:'🐌',n:'泥沼',d:'移動速度 -15%'},
+  dull:{ic:'🌀',n:'遲鈍',d:'技能冷卻慢 25%'}};
+function riftRun(){try{return MOD&&MOD.kind==='rift'&&MOD.run?MOD.run:null}catch(_){return null}/* 載入初期 MOD 還沒宣告 */}
+function riftB(k){const R=riftRun();if(!R)return 0;let v=(R.b[k]||0)*(RBOON[k]?RBOON[k].v:0);const c=R.c;
+  if(c==='frail'&&k==='def')v-=.2;if(c==='slow'&&k==='spd')v-=.15;if(c==='dull'&&k==='cd')v-=.25;if(k==='def')v=Math.min(.6,v);return v}
+function riftDark(){const R=riftRun();return R&&R.c==='dark'?.55:1}
+/* 三個不重複的祝福選項（每層固定，重開對話框不會換） */
+function riftOffer(n){const R=riftRun();if(!R)return[];if(R.off&&R.offN===n)return R.off;const K=Object.keys(RBOON);for(let i=K.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[K[i],K[j]]=[K[j],K[i]]}R.off=K.slice(0,3);R.offN=n;return R.off}
+function riftCurseRoll(n){if(n<2)return null;const K=Object.keys(RCURSE);return K[Math.random()*K.length|0]}
+function riftBoonList(R){const e=Object.entries(R.b||{}).filter(([,v])=>v>0);return e.length?e.map(([k,v])=>`<span class="rbn">${RBOON[k].ic} ${RBOON[k].n}${v>1?' ×'+v:''}</span>`).join(''):'<span class="rbn none">還沒有祝福</span>'}
 /* ===== 自動測試用掛鉤：網址加上 ?autotest 才會把內部狀態掛到 window.__t（給 tools/test.py 用，正常遊玩不會啟用） ===== */
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
   get boss(){return boss},get scene(){return scene},get DG(){return DG},get WBE(){return WBE},get WBS(){return WBS},get MOD(){return MOD},
   get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,set PROF(v){PROF=v},setGMin:v=>{GMIN_FORCE=v},applyOutfit:()=>applyOutfit(),set XM_FORCE(v){XM_FORCE=v},xmDecoOn:()=>xmDecoOn(),XST:()=>XST(),xmOnKill:s=>xmOnKill(s),XM_OUT,get XQ(){return XQ},XM_Q,get EVCFG(){return EVCFG},set EVCFG(v){EVCFG=v},get RCNT(){return RCNT},DGS,frameGap:()=>frameGap(),SPR,MOBIMG,get ground(){return ground},get objs(){return objs},get lights(){return lights},TS,get hazards(){return hazards},STAR_NEED,EQ_STAR_NEED,fourMat:()=>fourMat(),petP:k=>petP(k),get matDrops(){return matDrops},itemTag:i=>itemTag(i),wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
 if(window.__t)Object.assign(window.__t,{TRN,RESTERS,TF,trnBox:()=>trnBox(),idleRun:n=>idleRun(n),idleIds:()=>idleIds(),need:l=>need(l),snap:()=>snap(),applySnap:d=>applySnap(d)});
+if(window.__t)Object.assign(window.__t,{riftEnter:(n,r)=>riftEnter(n,r),riftAsk:n=>riftAsk(n),riftB:k=>riftB(k),RBOON,RCURSE,derive:t=>derive(t),totals:()=>totals(),killSlime:s=>killSlime(s),exitDungeon:a=>exitDungeon(a)});
 }

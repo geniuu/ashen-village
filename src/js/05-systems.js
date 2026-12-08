@@ -141,7 +141,7 @@ function checkAch(){if(typeof ONLINE==='undefined'||!ONLINE)return;const done=ac
 
 const infoEl=document.getElementById('info');let infoK='';
 function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=nightF()>.6,W=WEATHERS[weather],ic=night&&weather==='sun'?'☾':W.i;const k=gDay+'|'+h+'|'+m+'|'+weather+'|'+pl.gold+'|'+scene+curFloor+curCh+'|'+twDow()+'|'+(MOD&&MOD.n||0);if(k===infoK)return;infoK=k;
-  infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?(MOD&&MOD.kind==='rift'?'🌀 無盡裂隙 第 '+MOD.n+' 層':CHN[curCh]+'・地下 '+curFloor+' 層'):String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>${evChip()}`;
+  infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?(MOD&&MOD.kind==='rift'?'🌀 無盡裂隙 第 '+MOD.n+' 層'+(MOD.run&&MOD.run.c?' '+RCURSE[MOD.run.c].ic:''):CHN[curCh]+'・地下 '+curFloor+' 層'):String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>${evChip()}`;
   const sh=document.getElementById('shafts');if(scene==='village')sh.style.opacity=String(Math.max(0,(1-nightF())*(1-cloudP*.8-fogP*.5)).toFixed(2))}
 
 function syncParty(){setTimeout(()=>allies.sort((a,b)=>pl.party.indexOf(a.id)-pl.party.indexOf(b.id)),0);for(const id of pl.party)if(id&&!allies.find(a=>a.id===id)&&ALLY_C[id])allies.push(makeAlly(id));for(let i=allies.length-1;i>=0;i--)if(!pl.party.includes(allies[i].id))allies.splice(i,1);try{const A=aeqArr();for(let i=0;i<3;i++)if(!pl.party[i]&&Object.values(A[i]).some(Boolean)){A[i]={};say('隊友離隊，裝備已卸下放回背包')}for(const a of allies)if(a.max)allyStats(a,false)}catch(_){}updateAllyHud()}

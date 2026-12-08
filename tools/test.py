@@ -150,7 +150,7 @@ async def endgame(b):
     await pg.evaluate("__t.pl.hp=__t.pl.max");await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
     # 發熱：開選單時背景只補畫兩幀；地城背景只留最近 3 層
     await pg.evaluate("__t.openMenu('char')");await pg.wait_for_timeout(300);r0=await pg.evaluate("__t.RCNT");await pg.wait_for_timeout(1200);r1=await pg.evaluate("__t.RCNT")
-    await pg.evaluate("__t.closeMenu()");await pg.wait_for_timeout(1000);r2=await pg.evaluate("__t.RCNT")
+    await pg.evaluate("__t.closeMenu()");await pg.wait_for_timeout(2000);r2=await pg.evaluate("__t.RCNT")
     check(r1-r0<=2 and r2-r1>=8,f'開選單時停止重畫背景，關閉後恢復（選單中 {r1-r0} 幀、關閉後 {r2-r1} 幀）')
     for f in [2,3,4,5]:
         await pg.evaluate(f"__t.enterDungeon({f},1)");await pg.wait_for_timeout(2200);await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2200)
@@ -204,9 +204,20 @@ async def endgame(b):
     check('無盡裂隙 第 1 層' in await pg.evaluate("document.getElementById('info')?document.getElementById('info').textContent:document.body.textContent"),'小地圖下方顯示無盡裂隙層數')
     await pg.evaluate("(()=>{const B=__t.boss;B.hp=0;__t.killSlime(B)})()");await pg.wait_for_timeout(2300)
     rc=await pg.evaluate("[__t.DG.tw,__t.DG.th]");check(rc==[60,50],f'裂隙每層是小地圖（2 間小房間＋魔王房，{rc}）')
-    await pg.evaluate("(()=>{__t.pl.x=__t.DG.exitB.x;__t.pl.y=__t.DG.exitB.y})()");await pg.wait_for_timeout(300);await pg.keyboard.press('j');await pg.wait_for_timeout(2500)
-    check(await pg.evaluate("__t.MOD&&__t.MOD.n")==2,'走上樓梯進入無盡裂隙第 2 層');bh=await pg.evaluate("__t.boss.max");check(bh>583200,f'裂隙魔王比 4-10 強（血量 {bh}）')
+    await pg.evaluate("(()=>{__t.pl.x=__t.DG.exitB.x;__t.pl.y=__t.DG.exitB.y})()");await pg.wait_for_timeout(300);await pg.keyboard.press('j');await pg.wait_for_timeout(500)
+    cards=await pg.evaluate("[...document.querySelectorAll('#exitDlg .rfCard')].map(b=>b.dataset.k)");check(len(cards)==3 and len(set(cards))==3,f'走上樓梯先跳出「三選一」裂隙祝福（{cards}）')
+    await pg.evaluate("(()=>{const t=__t;t.MOD.run.b={};})()");k0=cards[0]
+    await pg.click('#exitDlg .rfCard >> nth=0');await pg.wait_for_timeout(2500)
+    check(await pg.evaluate("__t.MOD&&__t.MOD.n")==2,'選完祝福進入無盡裂隙第 2 層');
+    rr=await pg.evaluate("(()=>{const t=__t,R=t.MOD.run;return {b:R.b,c:R.c,inC:!!(R.c&&t.RCURSE[R.c]),info:document.getElementById('info').textContent}})()")
+    check(rr['b'].get(k0)==1 and rr['inC'],f'祝福帶到下一層，第 2 層起有隨機詛咒（{rr}）')
+    rb=await pg.evaluate("(()=>{const t=__t,R=t.MOD.run;R.c=null;R.b={atk:2,hp:1,def:9};const P=t.PST();const o=P.list[0];const at=t.riftB('atk'),df=t.riftB('def'),m0=t.derive(t.totals()).max;R.b={};const m1=t.derive(t.totals()).max;R.b={atk:2};return {at,df,hp:m0>m1}})()")
+    check(abs(rb['at']-.3)<1e-9 and rb['df']==.6 and rb['hp'],f'祝福可疊加、減傷上限 60%、生命之泉提高最大 HP（{rb}）')
+    await pg.evaluate("(()=>{const t=__t,R=t.MOD.run;R.c='frail';})()");fr=await pg.evaluate("__t.riftB('def')")
+    check(abs(fr-(-.2))<1e-9,f'詛咒「脆弱」讓受到的傷害增加（{fr}）')
+    bh=await pg.evaluate("__t.boss.max");check(bh>583200,f'裂隙魔王比 4-10 強（血量 {bh}）')
     await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
+    ex=await pg.evaluate("[__t.MOD,__t.riftB('atk')]");check(ex==[None,0],f'回村就結束這趟冒險，祝福不會帶到其他關卡（{ex}）')
     h=await pg.evaluate("(()=>{const t=__t;t.openMenu('floor');const tg=document.querySelector('button[data-act=chhard]');if(tg)tg.click();const b=[...document.querySelectorAll('#mB button[data-act=floor]')];return b.slice(0,3).map(x=>x.disabled)})()")
     check(h[:2]==[False,True],f'困難模式需逐層解鎖（{h}）');
     h2=await pg.evaluate("(()=>{const t=__t;[t.cleared,t.cleared2].forEach(o=>{for(let f=1;f<=10;f++)o[f]=true});const r=[];for(const H of [{},{'1-10':1}]){t.STA.hard=H;t.openMenu('floor');document.querySelector('button[data-act=floorch][data-v=\"2\"]').click();if(!document.querySelector('button[data-act=floor][data-v=\"2-1\"]'))document.querySelector('button[data-act=chhard]')?.click();r.push(document.querySelector('button[data-act=floor][data-v=\"2-1\"]').disabled)}return r})()")

@@ -990,3 +990,15 @@ body.hudlite #hud .dia #buffs em{display:none}
 .idleRep .iri span{text-align:right;font-size:13px}.idleRep .iri em{font-style:normal;color:#ffd27a;font-weight:700}
 .idleRep .iri small{grid-column:2/4;color:#c8b8a0;font-size:11.5px}
 .idleRep .iri b,.idleRep .iri small{text-align:left}.idleRep .hint2{font-size:12px;opacity:.8}
+/* v13.3 裂隙祝福三選一 */
+.rfBox{max-width:560px}.rfBox .rfT{margin:6px 0 8px;color:#ffd27a;font-weight:700}
+.rfC{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rfCard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:12px;border:1px solid rgba(180,120,255,.45);background:linear-gradient(180deg,rgba(120,70,200,.28),rgba(40,20,70,.5));color:#f4e8ff;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.rfCard:hover,.rfCard:focus-visible{transform:translateY(-3px);box-shadow:0 6px 18px rgba(160,90,255,.45)}
+.rfCard i{font-style:normal;font-size:28px;line-height:1}.rfCard b{font-size:14px}.rfCard b small{color:#ffd27a;font-weight:600}.rfCard span{font-size:12px;color:#d8c8f0}
+.rfHave{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:10px 0 4px}.rfHave small{color:#b8a8c8;margin-right:2px}
+.rbn{font-size:11.5px;padding:2px 7px;border-radius:999px;background:rgba(180,120,255,.18);border:1px solid rgba(180,120,255,.35)}.rbn.none{opacity:.6}
+@media (max-width:520px),(max-height:440px){.rfC{gap:5px}.rfCard{padding:8px 4px}.rfCard i{font-size:22px}.rfCard b{font-size:12.5px}.rfCard span{font-size:11px}}
+.rfBox .rfCard{height:auto!important;min-height:0!important;max-height:none!important;white-space:normal;line-height:1.3}
+.rfBox{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}
+@media (max-height:440px){.rfBox{padding:10px 14px!important}.rfBox h3{margin:0 0 2px!important;font-size:17px!important}.rfBox p{margin:2px 0!important}.rfBox .hint2{display:none}.rfHave{margin:6px 0 2px}.rfCard{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:6px}.rfCard span{flex-basis:100%;text-align:center}}

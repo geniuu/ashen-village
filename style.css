@@ -891,3 +891,79 @@ body.hudlite #hud .dia #buffs em{display:none}
 #xmNote .xmhave{margin:8px 0 0;font-size:13px;text-align:center}#xmNote .xmhave b{color:#ff9aa8;font-size:16px}
 #xmNote .xmok{position:relative;margin-top:12px;min-height:46px;padding:0 26px;font-size:16px;font-weight:800;border-radius:999px;color:#7a1418;background:linear-gradient(180deg,#fff8ec,#f0dcc0);border:2px solid #d8202a}
 @media (max-width:440px){#xmNote .xmbody{grid-template-columns:minmax(0,32%) minmax(0,1fr)}#xmNote .xmcards{grid-template-columns:1fr}#xmNote .xmcards>div{grid-template-columns:30px 1fr;justify-items:start;text-align:left;padding:5px 8px;column-gap:6px}#xmNote .xmcards span{grid-row:span 2}}
+
+/* =====================================================================
+   v13 全新介面「餘燼玻璃」：統一的面板、分頁、按鈕、卡片、HUD
+   暖炭色半透明玻璃＋細金邊＋餘燼橘重點色；只換外觀，不改任何功能
+   ===================================================================== */
+:root{--e-glass:rgba(22,16,15,.9);--e-glass2:rgba(34,25,22,.86);--e-line:rgba(255,206,140,.22);--e-line2:rgba(255,206,140,.42);--e-ember:#ff9a3c;--e-ember2:#ff6a2a;--e-gold:#f2c66d;--e-ink:#f6ead8;--e-mute:#b9a690;--e-card:rgba(255,236,210,.045);--e-card2:rgba(255,236,210,.08);--e-r:14px}
+/* --- 選單面板 --- */
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mp{background:radial-gradient(130% 60% at 50% -10%,rgba(255,140,60,.16),transparent 60%),linear-gradient(180deg,rgba(30,22,20,.97),rgba(16,12,12,.97))!important;border:1px solid var(--e-line2)!important;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 18px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,190,.12)!important;border-radius:20px!important}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mp::before,#menu:where(:not([data-k=li]):not([data-k=xmas])) .mp::after{display:none!important}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mh{background:linear-gradient(180deg,rgba(255,150,70,.12),transparent)!important;border-bottom:1px solid var(--e-line)!important;padding:14px 16px 12px!important}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mh h3{font:800 21px/1.2 "Noto Serif TC",serif!important;color:var(--e-ink)!important;letter-spacing:.08em!important;text-shadow:0 2px 10px rgba(255,140,60,.35)!important}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mh h3::before{content:''!important;display:inline-block!important;width:10px;height:14px;margin-right:10px;vertical-align:1px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff2b0,#ff9a3c 45%,#e0401c 80%);box-shadow:0 0 10px rgba(255,140,50,.9);transform:rotate(0)}
+#mX{border-radius:50%!important;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;background:rgba(255,236,210,.06)!important;border:1px solid var(--e-line2)!important;color:var(--e-ink)!important;font-size:16px!important}
+#mX:hover,#mX:focus-visible{background:rgba(255,154,60,.2)!important;border-color:var(--e-ember)!important}
+/* 分頁：膠囊式切換列 */
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mtabs{gap:4px!important;padding:8px 12px!important;border-bottom:1px solid var(--e-line)!important;background:rgba(0,0,0,.18)!important;overflow-x:auto;scrollbar-width:none}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mtabs button{border-radius:999px!important;border:1px solid transparent!important;background:transparent!important;color:var(--e-mute)!important;padding:6px 14px!important;min-height:34px!important;font-weight:700!important;font-size:13.5px!important;box-shadow:none!important;white-space:nowrap}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mtabs button::after{display:none!important}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mtabs button[aria-selected=true]{background:linear-gradient(180deg,#ffb45c,#f07a2a)!important;color:#2a1206!important;border-color:rgba(255,220,170,.6)!important;box-shadow:0 2px 10px rgba(255,120,40,.35)!important}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mtabs button:not([aria-selected=true]):hover{color:var(--e-ink)!important;background:rgba(255,236,210,.06)!important}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mb{color:var(--e-ink)}
+/* 一般按鈕 */
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mb button:where(:not(.wdth):not(.smm):not([data-act=psp]):not([data-act=pins])){border-radius:11px!important;background:linear-gradient(180deg,rgba(255,236,210,.1),rgba(255,236,210,.04))!important;border:1px solid var(--e-line2)!important;color:var(--e-ink)!important;box-shadow:inset 0 1px 0 rgba(255,240,220,.1)!important}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mb button:not(:disabled):hover{border-color:var(--e-ember)!important}
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mb button:disabled{opacity:.42!important;filter:saturate(.4)}
+#menu .mb button.sub,#menu .mb .smbtn,#menu .mb button[data-act=smenh],#menu .mb button[data-act=smstar],#menu .mb button[data-act=wdbuy],#menu .mb button.go,#menu .mb .xmgo{background:linear-gradient(180deg,#ffb45c,#ef7426)!important;color:#2a1206!important;border-color:rgba(255,224,180,.7)!important;font-weight:800!important;box-shadow:0 3px 12px rgba(255,120,40,.3),inset 0 1px 0 rgba(255,255,255,.35)!important}
+#menu .mb button.sub:disabled,#menu .mb .smbtn:disabled{background:rgba(255,236,210,.06)!important;color:var(--e-mute)!important;box-shadow:none!important}
+/* 卡片與清單 */
+#menu:where(:not([data-k=li]):not([data-k=xmas])) .mb .card,#menu .mb .smaf,#menu .mb .derive,#menu .mb .stt,#menu .mb .wdsec,#menu .mb .pdet,#menu .mb .aeI,#menu .mb .sr,#menu .mb .sellall,#menu .mb .eqi{background:var(--e-card)!important;border:1px solid var(--e-line)!important;border-radius:var(--e-r)!important}
+#menu .mb .aeI:hover,#menu .mb .sr:hover{background:var(--e-card2)!important}
+#menu .mb h4,#menu .mb .sec,#menu .mb .sh{color:var(--e-gold)!important;letter-spacing:.06em}
+#menu .mb ::-webkit-scrollbar{width:8px}#menu .mb ::-webkit-scrollbar-thumb{background:rgba(255,200,140,.22);border-radius:8px}
+/* --- 主角 HUD --- */
+#hud{background:linear-gradient(180deg,rgba(30,22,20,.86),rgba(16,12,12,.82))!important;border:1px solid var(--e-line2)!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,230,190,.12)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#hud::before,#hud::after{display:none!important}
+#hud .dia{border-radius:14px!important;box-shadow:0 0 0 2px rgba(255,190,110,.65),0 0 14px rgba(255,140,50,.35)!important}
+#hud .nm span,#hud .nm #pnm{color:var(--e-ink)!important}#hud .nm em,#hud #lv{color:var(--e-gold)!important}
+#hud .stat .ln{height:6px!important;border-radius:6px!important;background:rgba(0,0,0,.55)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 0 0 1px rgba(255,220,170,.08)!important;overflow:hidden}
+#hud .stat .ln i{border-radius:6px!important}
+#smp .fl{background:linear-gradient(90deg,#3a7ad8,#7ec0ff)!important}#sxp .fl{background:linear-gradient(90deg,#d89a2a,#ffe08a)!important}
+#hud .stat label{color:var(--e-mute)!important;letter-spacing:.08em}
+/* 隊友 */
+.ahud{background:linear-gradient(90deg,rgba(28,20,18,.86),rgba(16,12,12,.55))!important;border:1px solid var(--e-line)!important;border-radius:14px!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
+.ahud canvas{border-radius:10px!important;box-shadow:0 0 0 1.5px rgba(255,190,110,.55)!important}
+.ahud .ln{border-radius:6px!important;background:rgba(0,0,0,.55)!important;overflow:hidden}.ahud .ln i{border-radius:6px!important}
+/* 右上按鈕 */
+.top button{background:linear-gradient(180deg,rgba(40,30,26,.9),rgba(20,15,14,.9))!important;border:1px solid var(--e-line2)!important;border-radius:14px!important;color:var(--e-ink)!important;box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,230,190,.14)!important;font-weight:700!important}
+.top button:hover,.top button:focus-visible{border-color:var(--e-ember)!important;box-shadow:0 0 0 2px rgba(255,150,60,.35),0 4px 14px rgba(0,0,0,.4)!important}
+.top button#bExit,.top button.exit{background:linear-gradient(180deg,rgba(120,34,24,.92),rgba(70,18,14,.92))!important;border-color:rgba(255,140,110,.6)!important}
+#bMore.on{background:linear-gradient(180deg,#ffb45c,#ef7426)!important;color:#2a1206!important}
+#moreP{background:linear-gradient(180deg,rgba(30,22,20,.97),rgba(16,12,12,.97))!important;border:1px solid var(--e-line2)!important;border-radius:16px!important}
+/* 小地圖面板 */
+#mapw{background:linear-gradient(180deg,rgba(28,20,18,.88),rgba(14,10,10,.86))!important;border:1px solid var(--e-line2)!important;border-radius:16px!important;box-shadow:0 8px 22px rgba(0,0,0,.45)!important;overflow:hidden}
+#mini{border-radius:12px 12px 0 0}
+/* 聊天列 */
+#chat .ct{background:linear-gradient(180deg,rgba(26,19,17,.9),rgba(14,10,10,.9))!important;border-top:1px solid var(--e-line)!important}
+#chat .cl{background:linear-gradient(180deg,rgba(14,10,10,.6),rgba(14,10,10,.86))!important}
+#chatB{border-radius:999px!important;border:1px solid var(--e-line2)!important;background:rgba(255,236,210,.06)!important;color:var(--e-ink)!important}
+/* 攻擊與技能鍵：餘燼外環 */
+#atk{box-shadow:0 0 0 2px rgba(255,190,110,.55),0 0 22px rgba(255,120,40,.35),inset 0 2px 0 rgba(255,240,220,.18)!important}
+.pad .sk{box-shadow:0 0 0 2px rgba(255,190,110,.35),0 6px 16px rgba(0,0,0,.45)!important}
+/* 對話框 */
+#dlg{background:linear-gradient(180deg,rgba(30,22,20,.95),rgba(16,12,12,.95))!important;border:1px solid var(--e-line2)!important;box-shadow:0 12px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,190,.12)!important}
+#dlg b{color:var(--e-gold)!important}
+/* 鍵盤焦點 */
+#menu button:focus-visible,.top button:focus-visible,#dlg button:focus-visible{outline:2px solid var(--e-ember)!important;outline-offset:2px}
+/* v13 選取狀態：統一用餘燼橘標示 */
+#menu .mb .seg button[aria-pressed=true],#menu .mb button.on:not(.smm),#menu .mb .aeT button.on,#menu .mb .s4m button.on,#menu .mb .wsdays button.on,#menu .mb .trpick nav button.on{background:linear-gradient(180deg,#ffb45c,#ef7426)!important;color:#2a1206!important;border-color:rgba(255,224,180,.75)!important;font-weight:800!important;box-shadow:0 2px 10px rgba(255,120,40,.3)!important}
+#menu .mb .smm.on{background:rgba(200,60,60,.28)!important;border-color:#ff8a8a!important}
+#menu .mb .smi.on,#menu .mb .eqi.on,#menu .mb .card.on,#menu .mb .aeA.on,#menu .mb .ptA.on,#menu .mb .chc.on,#menu .mb .gc.on,#menu .mb .pdx.on,#menu .mb .pin.on,#menu .mb .pdx.sel,#menu .mb .pin.sel,#menu .mb .wdi.on{border-color:var(--e-ember)!important;box-shadow:0 0 0 1px var(--e-ember),0 0 14px rgba(255,140,50,.28)!important;background:rgba(255,150,60,.1)!important}
+/* v13 資訊框與說明提示 */
+#menu .mb .cur{background:linear-gradient(135deg,rgba(255,170,80,.14),rgba(255,236,210,.04))!important;border:1px solid var(--e-line2)!important;border-radius:var(--e-r)!important}
+#menu .mb .cur small{color:var(--e-gold)!important}
+#helpTip{background:linear-gradient(180deg,rgba(40,28,22,.97),rgba(20,14,12,.97))!important;border:1px solid var(--e-line2)!important;border-radius:16px!important;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,190,.12)!important;color:var(--e-ink)!important}
+#helpTip b,#helpTip h4{color:var(--e-gold)!important}
+#helpTip button{background:linear-gradient(180deg,#ffb45c,#ef7426)!important;color:#2a1206!important;border:1px solid rgba(255,224,180,.7)!important;border-radius:10px!important;font-weight:800!important}

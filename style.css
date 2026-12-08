@@ -1027,3 +1027,17 @@ body.hudlite #sgBar{max-width:56vw;font-size:11px;padding:4px 10px;top:calc(env(
 .arStage{display:flex;flex-direction:column;gap:6px;width:min(96vw,calc((100vh - 110px)*16/9),1100px);width:min(96vw,calc((100dvh - 110px)*16/9),1100px)}
 .arStage canvas{width:100%;aspect-ratio:16/9;border-radius:10px;border:1px solid rgba(180,120,255,.4);image-rendering:pixelated;touch-action:none;background:#201828}
 .arBt{display:flex;gap:8px}
+/* v14.3 劇情過場 */
+#cut{position:absolute;inset:0;z-index:40;pointer-events:auto;cursor:pointer}#cut[hidden]{display:none}
+#cut .lb{position:absolute;left:0;right:0;height:13%;background:#000;transition:transform .6s cubic-bezier(.2,.8,.2,1)}#cut .lb.t{top:0;transform:translateY(-100%)}#cut .lb.b{bottom:0;transform:translateY(100%)}
+#cut.go .lb{transform:none}
+.cutSk{position:absolute;top:calc(2% + env(safe-area-inset-top,0px));right:16px;z-index:2;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.5);color:#eee;font:13px "Noto Serif TC",serif;cursor:pointer;opacity:0;transition:opacity .4s .4s}#cut.go .cutSk{opacity:1}
+.cutBox{position:absolute;left:50%;bottom:calc(13% + 10px);transform:translate(-50%,20px);width:min(760px,90vw);display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:linear-gradient(180deg,rgba(24,16,30,.92),rgba(12,8,16,.95));border:1px solid rgba(255,200,140,.35);box-shadow:0 8px 30px rgba(0,0,0,.6);color:#f4e8d0;font-family:"Noto Serif TC",serif;opacity:0;transition:opacity .4s,transform .4s}
+#cut.go .cutBox{opacity:1;transform:translate(-50%,0)}
+.cutBox img{width:54px;height:54px;border-radius:8px;object-fit:contain;object-position:top;background:rgba(255,255,255,.06);image-rendering:pixelated;flex:none}.cutBox img[hidden]{display:none}
+.cutBox>div{flex:1;min-height:54px}.cutBox b{display:block;color:#ffd27a;font-size:14px;margin-bottom:3px}.cutBox b:empty{display:none}.cutBox p{margin:0;font-size:15.5px;line-height:1.7}
+.cutBox.boss{border-color:rgba(200,110,255,.55)}.cutBox.boss b{color:#d8a0ff}.cutBox.nar{background:rgba(0,0,0,.55);border-color:transparent;box-shadow:none;text-align:center}.cutBox.nar p{font-style:italic;color:#e8dcc8}
+.cutBox em{position:absolute;right:12px;bottom:6px;font-style:normal;font-size:11px;color:#ffd27a;opacity:0}.cutBox.rd em{opacity:1;animation:cutBl 1s infinite}@keyframes cutBl{50%{opacity:.2}}
+#wrap>canvas{transition:transform 1.2s cubic-bezier(.3,.7,.2,1)}
+body.cutting .top,body.cutting #ahudC,body.cutting #mapw,body.cutting .pad,body.cutting #chat,body.cutting #sgBar,body.cutting #labels,body.cutting #joy,body.cutting #bossbar,body.cutting #info{visibility:hidden}
+@media (max-height:440px){.cutBox{padding:8px 12px;bottom:calc(13% + 4px)}.cutBox p{font-size:13.5px;line-height:1.55}.cutBox img{width:42px;height:42px}.cutBox>div{min-height:42px}}

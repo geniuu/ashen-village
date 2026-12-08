@@ -637,7 +637,7 @@ function drawMini(){miniT-=RDT||.016;if(miniT>0)return;miniT=.1;const W=mini.wid
 let pausedDraws=0,RCNT=0;
 /* 效能量測（只有網址加 ?prof 才記錄）：各段耗時累計在 window.__pft */let PROF=/[?&]prof/.test(location.search);const PFT=window.__pft={};const pfa=(k,t)=>{PFT[k]=(PFT[k]||0)+performance.now()-t};const frameGap=()=>SET.hfps?14:30;
 function loop(t){if(last&&t-last<frameGap()){requestAnimationFrame(loop);return}const d=Math.min(.05,(t-last)/1000||0);last=t;const paused=menuOpen;RDT=paused?0:d;let t0=PROF?performance.now():0;if(!paused){update(d);updateRest(d)}if(PROF){pfa('update',t0);t0=performance.now()}
-  if(!paused||pausedDraws<2||RENDER_ONCE){render();if(HD.on)hdPost();if(PROF){pfa('render',t0);t0=performance.now()}drawMini();if(PROF){pfa('mini',t0);PFT.frames=(PFT.frames||0)+1}RCNT++;pausedDraws=paused?pausedDraws+1:0;RENDER_ONCE=false}requestAnimationFrame(loop)}
+  if(!paused||pausedDraws<2||RENDER_ONCE||paused==='cut'){/* 過場時鏡頭還會移動，所以照常畫 */render();if(HD.on)hdPost();if(PROF){pfa('render',t0);t0=performance.now()}drawMini();if(PROF){pfa('mini',t0);PFT.frames=(PFT.frames||0)+1}RCNT++;pausedDraws=paused?pausedDraws+1:0;RENDER_ONCE=false}requestAnimationFrame(loop)}
 let RENDER_ONCE=false;const redraw=()=>{RENDER_ONCE=true};
 
 /* ================= 設定稿 ================= */
@@ -825,7 +825,7 @@ function recalc(full){const d=derive(totals()),hr=pl.max?pl.hp/pl.max:1;pl.max=d
   if(full){pl.hp=pl.max;pl.mp=pl.maxMp}else{pl.hp=Math.max(1,Math.min(pl.max,Math.round(pl.max*hr)));pl.mp=Math.min(pl.mp,pl.maxMp)}pl.ghost=Math.min(Math.max(pl.ghost,pl.hp),pl.max)}
 recalc(true);
 const pops=[];function pop(x,y,t,c){pops.push({x,y,t:typeof t==='number'?String(Math.round(t)):String(t),c,life:.9})}
-function killSlime(s){if(s.kind==='wboss')return;if(riftB('vamp')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*riftB('vamp'));if(AF('killheal')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*.03*AF('killheal'));if(s.siege)siegeKill(s);else{dropGold(s);dropMat(s)}dropHeart(s);STA.kills++;petOnKill(s);xmOnKill(s);STA.kk=STA.kk||{};const kn=s.kind||'slime';STA.kk[kn]=(STA.kk[kn]||0)+1;if(!s.kind||s.kind==='slime'||s.kind==='gslime'||s.kind==='magmaslime')STA.slimes++;if(s.kind==='boss'){STA.boss++;STA.bossSet[curCh+'-'+curFloor]=1}burst(s.x,s.y-10,['#7a3ab0','#d0a0ff','#4a1e78','#ffe070'],16,80);if(scene==='village'&&(!s.kind||s.kind==='slime'))setTimeout(()=>{if(scene==='village')spawnSlime()},4000);pl.kills++;sfx('kill');gainExp(s.kind==='boss'&&clr()[curFloor]?Math.round((s.exp||12)/2):(s.exp||12));if(s.kind==='boss')onBossDead(s)}
+function killSlime(s){if(s.kind==='wboss')return;if(riftB('vamp')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*riftB('vamp'));if(AF('killheal')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*.03*AF('killheal'));if(s.siege)siegeKill(s);else{dropGold(s);dropMat(s)}dropHeart(s);STA.kills++;petOnKill(s);xmOnKill(s);STA.kk=STA.kk||{};const kn=s.kind||'slime';STA.kk[kn]=(STA.kk[kn]||0)+1;if(!s.kind||s.kind==='slime'||s.kind==='gslime'||s.kind==='magmaslime')STA.slimes++;if(s.kind==='boss'){STA.boss++;STA.bossSet[curCh+'-'+curFloor]=1;if(scene==='dungeon'&&cutOk()&&!cutSeen(curCh,'post')){const c=curCh;setTimeout(()=>{if(scene==='dungeon'&&curCh===c)cutPlay(c,'post')},2400)}}burst(s.x,s.y-10,['#7a3ab0','#d0a0ff','#4a1e78','#ffe070'],16,80);if(scene==='village'&&(!s.kind||s.kind==='slime'))setTimeout(()=>{if(scene==='village')spawnSlime()},4000);pl.kills++;sfx('kill');gainExp(s.kind==='boss'&&clr()[curFloor]?Math.round((s.exp||12)/2):(s.exp||12));if(s.kind==='boss')onBossDead(s)}
 function hitSlime(s,mult,fromX,fromY,col,mag){mult*=1+petP('atk');if(!losOK(fromX??pl.x,fromY??pl.y,s.x,s.y))return;engage(s);if(AF('crit')&&Math.random()<.15*AF('crit')){mult*=2;pop(s.x,s.y-48,'暴擊!','#ffb040')}const dmg=bossGuard(s,Math.max(1,Math.round((mag?pl.matkP:pl.atkP)*mult*atM()*(.85+Math.random()*.3))),mag?'mag':'phys',pl);const was=s.hp;s.hp-=dmg;if(AF('leech')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+dmg*.05*AF('leech'));dmgRec('me',Math.min(dmg,Math.max(0,was)));s.hurt=.18;const dx=s.x-fromX,dy=s.y-fromY,k=Math.hypot(dx,dy)||1;s.kx=dx/k*150;s.ky=dy/k*150;if(SET.shake)shake=.12;
   burst(s.x,s.y-10,col?['#c8f060','#6a9a20']:['#ffffff','#d0a0ff'],6,50);pop(s.x,s.y-26,dmg,col||'#fff4d0');sfx('hit');if(was>0&&s.hp<=0)killSlime(s);return dmg}
 /* ===== 技能：彈鼻屎（單體・毒屬性魔法） ===== */
@@ -1633,7 +1633,7 @@ function updateMob0(s,dt){s.t+=dt;s.hurt=Math.max(0,s.hurt-dt);s.atkCd-=dt;const
   else if(s.kind==='ghost'){go(42,true);s.z=8+Math.sin(s.t*2)*4;if(d<18)hurtPlayer(s,s.dmg);for(const al of allies)if(al.ko<=0&&near2(s,al,18))hurtAlly(al,s.dmg,s)}
   else if(s.kind==='boss')updateBoss(s,dt,d);else updateMob2(s,dt,d)}
 function inBossRoom(x,y){const[bx,by,bw,bh]=DG.R.boss;return x>bx*TS&&x<(bx+bw)*TS&&y>by*TS&&y<(by+bh)*TS-8}
-function updateBoss(s,dt,d){if(DG.door)for(const a of allies)if(!inBossRoom(a.x,a.y)){burst(a.x,a.y-20,['#c8d8ff','#ffffff'],8,40);const k=allies.indexOf(a);a.x=pl.x+(k-1)*22;a.y=pl.y+18;if(DG.solidAt(a.x,a.y)){a.x=pl.x;a.y=pl.y}burst(a.x,a.y-20,['#c8d8ff','#ffffff'],10,50);a.target=null}if(!s.active){const[bx,by,bw,bh]=DG.R.boss;if(pl.x>(bx+2)*TS&&pl.x<(bx+bw-2)*TS&&pl.y>(by+2)*TS&&pl.y<(by+bh-2)*TS){s.active=true;s.aggro=true;DG.door=true;bbEl.querySelector('b').textContent=bossNm(curFloor,curCh);bossBar(true);sfx('level');bossIntro(bossNm(curFloor,curCh),curCh,curFloor);setTimeout(()=>bark('ayu','好大一隻！'),600);setTimeout(()=>bark('aya','來一發！'),1500)}else return}
+function updateBoss(s,dt,d){if(DG.door)for(const a of allies)if(!inBossRoom(a.x,a.y)){burst(a.x,a.y-20,['#c8d8ff','#ffffff'],8,40);const k=allies.indexOf(a);a.x=pl.x+(k-1)*22;a.y=pl.y+18;if(DG.solidAt(a.x,a.y)){a.x=pl.x;a.y=pl.y}burst(a.x,a.y-20,['#c8d8ff','#ffffff'],10,50);a.target=null}if(!s.active){const[bx,by,bw,bh]=DG.R.boss;if(pl.x>(bx+2)*TS&&pl.x<(bx+bw-2)*TS&&pl.y>(by+2)*TS&&pl.y<(by+bh-2)*TS){s.active=true;s.aggro=true;DG.door=true;bbEl.querySelector('b').textContent=bossNm(curFloor,curCh);bossBar(true);sfx('level');{const bc=curCh,bf=curFloor,bi=()=>bossIntro(bossNm(bf,bc),bc,bf);if(cutOk()&&!cutSeen(bc,'pre'))cutPlay(bc,'pre',bi);else bi()}setTimeout(()=>bark('ayu','好大一隻！'),600);setTimeout(()=>bark('aya','來一發！'),1500)}else return}
   if(!BIGB[s.bk]&&(s.state==='idle'||s.state==='rest'))s.st+=dt*.18;/* 1～9 層魔王：出招間隔拉長約 20% */
   bossBar(true);if(s.bk===30)return bossJie(s,dt,d);if(s.bk===50)return bossZhi(s,dt,d);if(s.bk===70)return bossWei(s,dt,d);if(s.bk>=4)return bossX(s,dt,d);if(s.bk===2)return bossSpider(s,dt,d);if(s.bk===3)return bossGolem(s,dt,d);const rage=s.hp<s.max*.3;s.st-=dt;
   if(s.state==='idle'||s.state==='rest'){s.z=0;if(s.st<=0){s.n++;if(s.n%4===0){s.state='summon';s.st=1.2;sfx('dig')}else if(rage&&s.n%3===0){s.state='spit';s.st=.9}else{s.state='hop';s.st=rage?.85:1.1;s.dur=s.st;s.fx=s.x;s.fy=s.y;s.tx=pl.x+(Math.random()-.5)*30;s.ty=pl.y+(Math.random()-.5)*20;
@@ -3079,6 +3079,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v14.3','2026/12/08',['🎬 四大魔王劇情：每章第 10 層的大魔王（阿鴻、阿稭、阿智、阿偉）第一次登場與第一次被打倒時，都有一段過場劇情','過場時上下黑邊滑入、鏡頭推近魔王、對話逐字顯示；點畫面或按 J 下一句，可以隨時「跳過」','帶著的隊友會加入對話；第四章結束後是「灰燼村 第一部・完」','劇情只會自動播一次；無盡裂隙與今日挑戰不會播放']],
  ['v14.2','2026/12/08',['⚔ 新增「影子競技場」：在排行榜南邊的紫色石碑進入，挑戰其他玩家的影子（主角＋上場隊友），雙方都由 AI 戰鬥','開戰前畫面分上下：上半部是對手的影子陣型，下半部可以用滑鼠或手指拖曳擺放自己的隊伍','你擺的陣型也會變成你的防守陣型；可以在競技場單獨調整防守陣型','依積分配對對手，沒有其他玩家時會有練習影子；贏了加積分、得金幣，每天首勝送祝福卷軸（小）','每天 10 場；戰鬥最長 60 秒，時間到依剩餘血量判定勝負；可以按「加速」']],
  ['v14.1','2026/12/08',['🏰 新活動「魔物攻城」：每週一、三、五、日 16:00～16:15（台灣時間），魔物從東邊石門沿著大路攻向噴水池廣場','所有在村莊的玩家一起守城：魔物攻進廣場會扣全村共用的城門耐久，15 分鐘後耐久還在就算守住','開始前 10 分鐘會預告；畫面上方顯示城門耐久、剩餘時間、擊退數與前三名','守住且擊退 10 隻以上：金幣、祝福卷軸（大）×2、四大魔王素材；沒守住也有參加獎','攻城魔物只給經驗、不掉金幣和素材；偶爾會出現體型較大的精英魔物（算 3 隻）','站著發呆 1 分鐘以上不會再生出魔物，不會拖累大家']],
  ['v14.0','2026/12/08',['🎬 HD-2D 畫面：鏡頭往後傾斜，整個世界有遠近透視（上面遠、下面近），主角那一列保持原比例不變形','遠景與近景自動景深模糊、燈火與魔法有泛光，夜晚的光更明顯','人物、怪物仍是原本的像素圖，所有玩法、判定都不變；名牌與滑鼠瞄準會跟著鏡頭換算','改用 WebGL 處理景深與泛光，比舊版的景深效果更省電','設定 → 畫面 → HD-2D 畫面 可以切回經典 2D；裝置不支援時會自動用經典 2D']],
@@ -4006,6 +4007,43 @@ function arDraw(){const g=AR.g,W=AR.W,H=AR.H;if(!g)return;const bg=g.createLinea
   const inf=document.getElementById('arInfo');if(inf&&AR.st==='fight')inf.textContent=`剩 ${Math.max(0,Math.ceil(AR_LEN-AR.t))} 秒${AR.fast?'・加速中':''}`;
   if(AR.st==='end'&&AR.res){const R=AR.res;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,H/2-46,W,92);g.textAlign='center';g.font='bold 30px "Noto Serif TC",serif';g.fillStyle=R.win?'#ffd27a':'#c8b0b0';g.fillText(R.win?'勝利！':'落敗……',W/2,H/2-6);
     g.font='14px "Noto Serif TC",serif';g.fillStyle='#f4e8d0';g.fillText(`積分 ${R.dp>0?'+':''}${R.dp}（目前 ${arSt().pts}）${R.got.length?'・'+R.got.join('、'):''}`,W/2,H/2+24)}}
+/* ===== 四大魔王劇情過場（v14.3） =====
+   每章第 10 層的大魔王：第一次走進魔王房播「登場劇情」，第一次打倒播「落幕劇情」（STA.cut 記錄看過了）。
+   過場時遊戲暫停：上下黑邊、鏡頭推近魔王、隱藏 HUD，對話框逐字顯示；點畫面／J／空白鍵下一句，Esc 或「跳過」直接結束。
+   台詞的說話者：boss＝該章魔王、me＝主角、nar＝旁白、其他＝隊友 id（沒帶這位隊友就略過那一句）。
+   在無盡裂隙、今日挑戰不會播放。 */
+const STORY={
+ 1:{ic:'🔥',pre:[['nar','灰燼地城的最深處，熔岩的光照亮了一個熟悉的身影。'],['boss','……終於來了啊。我等你很久了。'],['me','阿鴻？你怎麼會在這裡……你的眼睛怎麼了？'],['boss','這副眼鏡讓我看清楚了一切。灰燼之心說，只要守住這裡，村莊就永遠不會再被燒毀。'],['yun','老公小心！他身上的火焰不對勁！'],['ayu','站我後面，我先擋住他！'],['boss','想過去？先吃我一根香蕉再說！']],
+   post:[['boss','咳……這股熱……退了……'],['me','阿鴻！撐著點！'],['boss','抱歉……我被「灰燼之心」騙了。它說這是為了保護大家……'],['boss','聽好，地底更深處還有三個人，阿稭、阿智、阿偉……他們也被抓走了。'],['tian','看來事情沒那麼簡單。'],['nar','阿鴻遞出他那副破掉的眼鏡。鏡片上，映著一道通往星空的裂縫。']]},
+ 2:{ic:'✦',pre:[['nar','星墟迷宮的王座上，無數飛刀在星光中靜靜懸浮。'],['boss','站住。這裡是星辰的墓地，活人不該踏進來。'],['me','阿稭，是我們啊！阿鴻已經沒事了，跟我們回村吧！'],['boss','回村？在這裡，我能看見每一顆星星的軌跡……也看得見你們每一個破綻。'],['aya','他的刀……每一把都在瞄準我們。'],['song','別緊張，看清楚刀飛的路線就躲得掉。'],['boss','那就試試看吧——星墜・千刃！']],
+   post:[['boss','……刀……全都落下來了。'],['boss','我好像做了一場很長的夢。夢裡星星一直在說話，叫我把所有人擋在外面。'],['me','現在醒了就好。'],['boss','阿智在「時之裂隙」裡。他帶著兩個孩子……時間在那裡是會倒流的，千萬小心。'],['hui','時間倒流？那我們打過的傷會不會也……'],['nar','飛刀一把一把落進星砂裡。迷宮深處，有座時鐘開始逆著轉動。']]},
+ 3:{ic:'⌛',pre:[['nar','時之王座四周，碎裂的時鐘指針在空中倒轉。'],['boss','你們不該來的。這裡的每一秒，我都已經看過一千次了。'],['me','阿智！你的孩子們還好嗎？'],['boss','他們很好。在這裡，他們永遠不會長大、不會受傷、不會離開我。'],['yun','可是……那樣他們也永遠沒辦法長大啊。'],['boss','……閉嘴！聖典上寫得很清楚，你們會在這裡輸掉——第一千零一次。'],['shui','那就讓我們寫第一千零二次的結局吧。']],
+   post:[['boss','聖典上的字……消失了。'],['boss','孩子們剛剛叫我「爸爸，該回家了」。我竟然忘了，時間本來就該往前走。'],['me','一起回去吧。村子裡大家都在等。'],['boss','最後一個是阿偉……他在世界的盡頭，「終焉神域」。灰燼之心就是他心裡的那團火。'],['yang','所以最後的敵人……其實是我們的朋友。'],['nar','倒轉的時鐘停了下來，然後——第一次，往前走了一格。']]},
+ 4:{ic:'✟',pre:[['nar','世界的盡頭。灰燼像雪一樣落下，聖十字在王座後方發出冰冷的光。'],['boss','你們把他們三個都帶回去了啊。'],['me','阿偉，夠了。大家都在等你回來。'],['boss','回來？回到那個會被燒成灰的村子？我只是想讓一切停在最美好的時候。'],['ayu','阿偉，我們不需要永遠。我們只需要明天。'],['tian','而且你不在，打牌都湊不齊人。'],['boss','……說得真輕鬆。那就用你們的力量證明給我看——明天，值得走下去！'],['nar','灰燼之心在他胸口燃起。最後的戰鬥開始了。']],
+   post:[['boss','……好溫暖。這不是灰燼的火。'],['me','是大家的。'],['boss','我一直以為，只有我在守護這個村子。原來我一直都不是一個人。'],['yun','回家吧，晚餐要涼了。'],['boss','嗯……回家吧。'],['nar','灰燼之心碎成點點星光，飄回地面。那天晚上，灰燼村的天空，第一次看得見滿天的星星。'],['nar','—— 灰燼村 第一部・完 ——']]}};
+const CUT={on:false,L:null,i:0,ch:0,k:'',el:null,typ:0,txt:'',done:null};
+function cutSeen(ch,k){return !!(STA.cut&&STA.cut[ch+k])}
+function cutLines(ch,k){const S=STORY[ch];if(!S)return[];return S[k].filter(([w])=>w==='nar'||w==='boss'||w==='me'||pl.party.includes(w))}
+/* 播放：k='pre'（登場）或 'post'（落幕）；done 在結束後呼叫 */
+function cutPlay(ch,k,done){if(CUT.on||!STORY[ch]){done&&done();return}const L=cutLines(ch,k);if(!L.length){done&&done();return}
+  STA.cut=STA.cut||{};STA.cut[ch+k]=1;Object.assign(CUT,{on:true,L,i:-1,ch,k,done});if(menuOpen)closeMenu();menuOpen='cut';
+  let el=CUT.el;if(!el){el=CUT.el=document.createElement('div');el.id='cut';el.innerHTML='<i class="lb t"></i><i class="lb b"></i><button class="cutSk" type="button">跳過 ⏭</button><div class="cutBox"><img alt=""><div><b></b><p></p></div><em>▼</em></div>';document.getElementById('wrap').appendChild(el);
+    el.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(e.target.closest('.cutSk'))cutEnd();else cutNext()})}
+  el.hidden=false;document.body.classList.add('cutting');requestAnimationFrame(()=>el.classList.add('go'));setTimeout(()=>{if(CUT.on)cutCam(true)},700);setTimeout(cutNext,900)}
+function cutWho(w){const b=bossNm(10,CUT.ch);if(w==='boss')return[b.replace(/^.*魔王\s*/,''),''];if(w==='me')return[PNAME,rankAv(myOutfit())];if(w==='nar')return['',''];return[ALLY_DEF[w]?ALLY_DEF[w].name:w,ALLY_SRC[w]?ALLY_SRC[w][2]:'']}
+function cutNext(){if(!CUT.on)return;const box=CUT.el.querySelector('.cutBox'),p=box.querySelector('p');if(CUT.typ){clearInterval(CUT.typ);CUT.typ=0;p.textContent=CUT.txt;box.classList.add('rd');return}
+  CUT.i++;if(CUT.i>=CUT.L.length){cutEnd();return}const[w,t]=CUT.L[CUT.i],[nm,img]=cutWho(w),im=box.querySelector('img');box.className='cutBox '+(w==='nar'?'nar':w==='boss'?'boss':'');
+  box.querySelector('b').textContent=w==='boss'?STORY[CUT.ch].ic+' '+nm:nm;if(img){im.src=img;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}CUT.txt=t;p.textContent='';let n=0;sfx('talk');
+  CUT.typ=setInterval(()=>{n+=2;p.textContent=t.slice(0,n);if(n>=t.length){clearInterval(CUT.typ);CUT.typ=0;box.classList.add('rd')}},28)}
+function cutEnd(){if(!CUT.on)return;clearInterval(CUT.typ);CUT.typ=0;CUT.on=false;const el=CUT.el;el.classList.remove('go');cutCam(false);document.body.classList.remove('cutting');if(menuOpen==='cut')menuOpen=null;
+  setTimeout(()=>{if(!CUT.on)el.hidden=true},500);const d=CUT.done;CUT.done=null;if(d)setTimeout(d,350)}
+/* 鏡頭推近：把顯示中的畫布放大，原點對準魔王 */
+function cutCam(on){const c=HD.on&&HD.cv?HD.cv:cvs;if(!on){c.style.transform='';setTimeout(()=>{if(!CUT.on)c.style.transformOrigin=''},1300);return}
+  const B=typeof boss!=='undefined'&&boss&&boss.hp>0?boss:pl,[sx,sy]=scrXY(B.x,B.y-40),r=c.getBoundingClientRect(),w=wrap.getBoundingClientRect();
+  c.style.transformOrigin=(sx-(r.left-w.left))+'px '+(sy-(r.top-w.top))+'px';c.style.transform='translate(-50%,-50%) scale(1.22)'}
+addEventListener('keydown',e=>{if(!CUT.on)return;const k=e.key;if(k==='Escape'){cutEnd();e.preventDefault();e.stopImmediatePropagation()}else if(k===' '||k==='Enter'||k==='j'||k==='J'){cutNext();e.preventDefault();e.stopImmediatePropagation()}},true);
+/* 判斷要不要播：一般模式（含困難模式）的第 10 層大魔王 */
+function cutOk(){if(/[?&]autotest\b/.test(location.search)&&!window.__cutForce)return false;/* 自動測試裡只有劇情測試會播 */return curFloor===10&&(!MOD||MOD.kind==='hard')}
 /* ===== 自動測試用掛鉤：網址加上 ?autotest 才會把內部狀態掛到 window.__t（給 tools/test.py 用，正常遊玩不會啟用） ===== */
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
@@ -4019,4 +4057,5 @@ if(window.__t){Object.assign(window.__t,{SG,sgPhase:n=>sgPhase(n),sgHP:()=>sgHP(
 if(window.__t)Object.assign(window.__t,{recalc:f=>recalc(f)});
 if(window.__t)Object.assign(window.__t,{AR,arOpen:()=>arOpen(),arSetup:s=>arSetup(s),arStep:d=>arStep(d),arMine:()=>arMine(),arBot:i=>arBot(i),arSt:()=>arSt(),arClose:()=>arClose(),ARP});
 if(window.__t&&!Object.getOwnPropertyDescriptor(window.__t,'menuOpen'))Object.defineProperty(window.__t,'menuOpen',{get:()=>menuOpen});
+if(window.__t)Object.assign(window.__t,{STORY,CUT,cutPlay:(c,k,d)=>cutPlay(c,k,d),cutSeen:(c,k)=>cutSeen(c,k),cutEnd:()=>cutEnd(),cutNext:()=>cutNext()});
 }

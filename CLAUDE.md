@@ -16,3 +16,9 @@
 ## 回報
 
 測試結果、需要使用者手動做的步驟（例如發布規則、重新設定）都要明確告知。
+
+## 自動測試的固定狀態（v14.x）
+
+- `?autotest` 時天氣固定「冬・晴」、不播魔王劇情、不跳離線報告；要測這些功能時在該測試裡設 `window.__wxReal=1`、`window.__cutForce=1`、`window.__idleShow=1`。
+- 新的共用節點：`siege/{日期}/{帳號}`（每人只寫自己那格）、`arena/{帳號}`（影子資料）。改這兩個節點的格式時要同步改 `database.rules.json` 的 validate。
+- 加成統一走 `petP(k)` = 寵物 `petOwn` + 裂隙祝福 `riftB` + 天氣季節 `wxB`；角色面板的 🐾 只顯示 `petOwn`。

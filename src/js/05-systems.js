@@ -23,9 +23,10 @@ function drawMini(){miniT-=RDT||.016;if(miniT>0)return;miniT=.1;const W=mini.wid
   miniPOI(vx,vy,sc,W,H);
   dot(pl.x,pl.y,5.5,'#ffffff');mctx.strokeStyle='#202030';mctx.lineWidth=1.5;mctx.beginPath();mctx.arc(ox+(pl.x-vx)*sc,oy+(pl.y-vy)*sc,5.5,0,7);mctx.stroke()}
 /* 省電：手機預設 30fps（設定可改 60fps）；開選單或死亡畫面時背景只補畫兩幀就停，不再每秒重畫 60 次 */
-let pausedDraws=0,RCNT=0;const frameGap=()=>SET.hfps?14:30;
-function loop(t){if(last&&t-last<frameGap()){requestAnimationFrame(loop);return}const d=Math.min(.05,(t-last)/1000||0);last=t;const paused=menuOpen;RDT=paused?0:d;if(!paused){update(d);updateRest(d)}
-  if(!paused||pausedDraws<2||RENDER_ONCE){render();drawMini();RCNT++;pausedDraws=paused?pausedDraws+1:0;RENDER_ONCE=false}requestAnimationFrame(loop)}
+let pausedDraws=0,RCNT=0;
+/* 效能量測（只有網址加 ?prof 才記錄）：各段耗時累計在 window.__pft */let PROF=/[?&]prof/.test(location.search);const PFT=window.__pft={};const pfa=(k,t)=>{PFT[k]=(PFT[k]||0)+performance.now()-t};const frameGap=()=>SET.hfps?14:30;
+function loop(t){if(last&&t-last<frameGap()){requestAnimationFrame(loop);return}const d=Math.min(.05,(t-last)/1000||0);last=t;const paused=menuOpen;RDT=paused?0:d;let t0=PROF?performance.now():0;if(!paused){update(d);updateRest(d)}if(PROF){pfa('update',t0);t0=performance.now()}
+  if(!paused||pausedDraws<2||RENDER_ONCE){render();if(PROF){pfa('render',t0);t0=performance.now()}drawMini();if(PROF){pfa('mini',t0);PFT.frames=(PFT.frames||0)+1}RCNT++;pausedDraws=paused?pausedDraws+1:0;RENDER_ONCE=false}requestAnimationFrame(loop)}
 let RENDER_ONCE=false;const redraw=()=>{RENDER_ONCE=true};
 
 /* ================= 設定稿 ================= */

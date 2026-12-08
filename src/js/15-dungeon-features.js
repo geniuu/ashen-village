@@ -48,7 +48,7 @@ const RTALK={ayu:['瑜祥拳練好了，下次換我上場吧！','小陳又在�
 let restSel=null,restLine=0;
 function rRest(){const id=restSel,D=ALLY_DEF[id];if(!D)return '';const lv=ALLY_LV[id].lv,L=RTALK[id]||['……'],q=L[restLine%L.length];
   const c=(n,d,need,tag)=>`<div class="card${lv>=need?'':' off'}"><div class="ch"><b>${tag} ${n}</b><span>${lv>=need?'已習得':'Lv '+need+' 解鎖'}</span></div><p>${d}</p></div>`;
-  return `<div class="rtk"><img src="${ALLY_SRC[id][2]}" alt=""><div><b>${D.name}</b><small>${{atk:'近戰',heal:'治療',range:'遠程',mana:'補魔',magic:D.el==='fire'?'火魔法':'水魔法'}[D.role]}・Lv ${lv}</small><p>「${q}」</p></div></div>
+  return `<p class="trnInfo">⚔ 沒上場時會在<b>英雄練功場</b>打怪練功：每分鐘約 3% 升級經驗，落後主角越多練越快（離線減半、最多 12 小時），最高練到主角等級 Lv ${pl.lv}${lv>=pl.lv?'，<b>已經追上主角了</b>':''}。只給經驗，沒有掉落物。</p><div class="rtk"><img src="${ALLY_SRC[id][2]}" alt=""><div><b>${D.name}</b><small>${{atk:'近戰',heal:'治療',range:'遠程',mana:'補魔',magic:D.el==='fire'?'火魔法':'水魔法'}[D.role]}・Lv ${lv}</small><p>「${q}」</p></div></div>
   <div class="svrow"><button data-act="restnext">再聊一句</button></div>`+c(D.skill,D.desc,5,'技能一')+c(D.skill2,D.desc2,30,'技能二')+(D.skill3?c(D.skill3,D.desc3,60,'★ 必殺'):'')}
 MENUS.rest={title:'英雄休憩所',tabs:['聊天'],r:[rRest]};
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act="restnext"]');if(!b)return;restLine++;sfx('talk');renderMenu()});

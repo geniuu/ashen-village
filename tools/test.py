@@ -236,12 +236,37 @@ async def mobilehud(b):
         check(c0=='none' and c1!='none',f'聊天預設收成一行，點一下展開（{c0}→{c1}）')
         await pg.wait_for_timeout(200);sc=await pg.evaluate("(()=>{const c=document.getElementById('chatL');return Math.round(c.scrollHeight-c.scrollTop-c.clientHeight)})()");check(sc<=4,f'展開聊天時直接顯示最新訊息（離底部 {sc}px）')
         check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
+async def train(b):
+    print('[英雄練功場]')
+    pg,errs,_=await newpage(b,'trn','練');await pg.add_style_tag(content='#evNote,#xmNote,#wbNote,#ann,#exitDlg{display:none!important}');await dismiss(pg)
+    await pg.evaluate("(()=>{const t=__t;t.XM_FORCE=false;t.pl.lv=20;t.pl.owned=Object.keys(t.ALLY_LV);t.pl.party=['ayu',null,null];t.syncParty();for(const k in t.ALLY_LV)t.ALLY_LV[k]={lv:1,exp:0};t.pl.x=t.RX(370)*t.F;t.pl.y=610*t.F})()")
+    await pg.wait_for_timeout(9000)
+    r=await pg.evaluate("""(()=>{const t=__t,B=t.trnBox(),TF=t.TF,inF=o=>{const lx=o.x/t.F,ly=o.y/t.F;return o.x>t.RX(TF.x0+20)*t.F&&o.x<t.RX(TF.x1-10)*t.F&&ly>TF.y0+6&&ly<TF.y1-6};
+      return {trees:t.objs.filter(o=>(o.sh==='tree'||o.sh==='dead'||o.sh==='rock'||o.sh==='bush')&&inF(o)).length,mobs:t.TRN.length,inSl:t.TRN.some(m=>t.slimes.includes(m)),rest:t.RESTERS.length,fight:t.RESTERS.filter(r=>r.T).length}})()""")
+    check(r['trees']==0 and r['mobs']>=10 and not r['inSl'],f"練功場內沒有樹石、生出大量魔物，且魔物不在主角的戰鬥清單裡（{r}）")
+    check(r['rest']>=3 and r['fight']>=3,f"休憩所的隊友會自己去練功場打怪（{r}）")
+    x=await pg.evaluate("""(()=>{const t=__t,now=Date.now(),g0=t.pl.gold,m0=JSON.stringify(t.pl.mats),b0=t.pl.bag.length,P=t.ALLY_LV.ayu.lv;t.STA.idleAt=now-2*3600e3;const R=t.idleRun(now);
+      const lv=t.idleIds().map(id=>t.ALLY_LV[id].lv);return {off:R.off,n:R.rep.length,up:lv.every(v=>v>1),cap:lv.every(v=>v<=t.pl.lv),gold:t.pl.gold===g0,mats:JSON.stringify(t.pl.mats)===m0,bag:t.pl.bag.length===b0,party:t.ALLY_LV.ayu.lv===P}})()""")
+    check(x['off'] and x['n']>=3 and x['up'] and x['cap'],f"離線 2 小時：休憩所隊友都升級，且不超過主角等級（{x}）")
+    check(x['gold'] and x['mats'] and x['bag'],f"練功場只給經驗：金幣、素材、背包都沒變（{x}）")
+    check(x['party'],f"帶上場的隊友不會拿到練功經驗（{x}）")
+    y=await pg.evaluate("""(()=>{const t=__t,now=Date.now();for(const k in t.ALLY_LV)if(k!=='ayu')t.ALLY_LV[k]={lv:15,exp:0};t.STA.idleAt=now-48*3600e3;t.idleRun(now);const a=t.idleIds().map(id=>t.ALLY_LV[id].lv);
+      t.pl.lv=99;for(const k in t.ALLY_LV)if(k!=='ayu')t.ALLY_LV[k]={lv:1,exp:0};t.STA.idleAt=now-48*3600e3;t.idleRun(now);const lv12=t.ALLY_LV[t.idleIds()[0]].lv;
+      for(const k in t.ALLY_LV)if(k!=='ayu')t.ALLY_LV[k]={lv:1,exp:0};t.STA.idleAt=now-12*3600e3;t.idleRun(now);const lv12b=t.ALLY_LV[t.idleIds()[0]].lv;
+      const S=t.snap();t.applySnap(S);const l0=t.ALLY_LV[t.idleIds()[0]].lv,e0=t.ALLY_LV[t.idleIds()[0]].exp;t.idleRun(now);const same=t.ALLY_LV[t.idleIds()[0]].lv===l0&&t.ALLY_LV[t.idleIds()[0]].exp===e0;
+      return {capped:a.every(v=>v===20),c48:lv12,c12:lv12b,same,saved:S.sta&&S.sta.idleAt===now}})()""")
+    check(y['capped'],f"練到主角等級就停（{y}）")
+    check(y['c48']==y['c12'],f"離線最多只算 12 小時（48h Lv {y['c48']}／12h Lv {y['c12']}）")
+    check(y['same'] and y['saved'],f"存檔讀檔後不會重複領離線經驗（{y}）")
+    hp0=await pg.evaluate("(()=>{const t=__t;t.pl.hp=t.pl.max;return t.pl.hp})()");await pg.wait_for_timeout(2500);hp1=await pg.evaluate("__t.pl.hp")
+    check(hp1>=hp0,f"站在練功場裡不會被練功魔物攻擊（HP {hp0}→{hp1}）")
+    check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])))
 async def main():
     httpd=serve()
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CHROME if os.path.exists(CHROME) else None)
         for vw,vh in [(1280,720),(844,390)]:await menus(b,vw,vh)
-        await mobilehud(b);await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
+        await mobilehud(b);await train(b);await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
     httpd.shutdown()
     print('\n全部通過 ✔' if not FAIL else f'\n{len(FAIL)} 項失敗 ✘');sys.exit(1 if FAIL else 0)
 if __name__=="__main__":asyncio.run(main())

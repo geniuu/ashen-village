@@ -22,6 +22,7 @@
    網路層在 net.js（Firebase 或本機測試模式），Firebase 設定在 firebase-config.js。
    ========================================================================== */
 /* ===== 基礎工具：村莊座標轉換、亂數與雜訊、像素圖繪製 ===== */
+const TF={x0:300,x1:440,y0:556,y1:668};/* 英雄練功場（村莊座標） */
 const GX=840,RX=x=>x<=450?x*1.35:x<=560?607.5+(x-450):717.5+(x-560)*.55,IRX=X=>X<=607.5?X/1.35:X<=717.5?450+(X-607.5):560+(X-717.5)/.55;/* 村莊橫向放大、野外壓縮 */
 const PI=Math.PI,F=2.5;const ALTAR_ROWS=["...........kk.............", "..........kPPk............", "..kk.....kPLLPk.....kk....", ".kYYk....kPLPPk....kYYk...", ".kYYk...kPPPPPPk...kYYk...", ".kSSk...kPPPPPPk...kSSk...", ".kSSk....kPPPPk....kSSk...", ".kSDk.....kPPk.....kSDk...", ".kSDk......kk......kSDk...", ".kSDk...kkkkkkkk...kSDk...", ".kSDk..kYYYYYYYYk..kSDk...", ".kSDk..kSSSSSSSSk..kSDk...", ".kSDk..kSDDSSDDSk..kSDk...", ".kSDk..kSSSSSSSSk..kSDk...", ".kSDk..kSDDSSDDSk..kSDk...", ".kSDk..kSSSSSSSSk..kSDk...", "kSSSSkkkkkkkkkkkkkkSSSSk..", "kkkkkkSSSSSSSSSSSSkkkkkk..", "kSSSSSSSSSSSSSSSSSSSSSSk..", "kDDDDDDDDDDDDDDDDDDDDDDk..", "kSSSSSSSSSSSSSSSSSSSSSSSk.", "kkkkkkkkkkkkkkkkkkkkkkkkk."],ALTAR_PAL={"k": "#1a1420", "Y": "#e8c060", "S": "#b8b0a8", "D": "#7a7270", "P": "#b060ff", "L": "#f0d0ff"};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -271,6 +272,8 @@ const SC={L:rgb('#a8a456'),D:G[0],M:G[3],W:rgb('#f0ead8'),Y:rgb('#e8c040'),R:rgb
 const TUFTS=[["L..L",".LL.",".DD."],[".L.","LML","D.D"],["L.L.L","DLDLD"],["..L","LL.","DD."]];
 const FLOWER=[".P.","PYP",".P.",".S."];
 let ground,shimmer=[];
+/* 練功場的地面範圍（世界座標）：<1 在場內 */
+function trainE(x,y){const lx=IRX(x/F),ly=y/F,cx=(TF.x0+TF.x1)/2,cy=(TF.y0+TF.y1)/2,dx=Math.abs(lx-cx)/((TF.x1-TF.x0)/2),dy=Math.abs(ly-cy)/((TF.y1-TF.y0)/2);return Math.pow(dx**4+dy**4,.25)}
 function buildGround(){
   ground=cv(MW,MH);const g=ground.getContext('2d'),id=g.createImageData(MW,MH),gd=id.data,T=new Uint8Array(MW*MH);
   const put=(x,y,c)=>{const i=(y*MW+x)*4;gd[i]=c[0];gd[i+1]=c[1];gd[i+2]=c[2];gd[i+3]=255};
@@ -282,6 +285,7 @@ function buildGround(){
     else{const e=pondE(x,y);
       if(e<1){t=2;if(e>.94)c=e>.975?SAND[1]:FOAM;else{const q=e+(b-.5)*.12;c=q<.42?WA[0]:q<.78?WA[1]:WA[2]}}
       else if(e<1.1+(b-.5)*.05){t=3;c=hash(x,y,5)<.15?SAND[1]:SAND[0]}
+      else if(trainE(x,y)+(vnoise(x/18,y/18,9)-.5)*.14<1){t=1;const te=trainE(x,y),q=vnoise(x/9,y/9,13)+(b-.5)*.3;c=te>.93?D[0]:q>.66?D[2]:D[1];if(hash(x,y,6)<.01)c=PEB[0];else if(hash(x,y,7)<.008)c=PEB[1]}
       else{const rd=roadD(x,y)-vnoise(x/30,y/30,3)*3;
         if(rd<0){t=1;if(rd>-1.6)c=D[0];else{const q=vnoise(x/7,y/7,4)+(b-.5)*.3;c=q>.68?D[2]:D[1];if(hash(x,y,6)<.014)c=PEB[0];else if(hash(x,y,7)<.012)c=PEB[1]}}
         else{const n=vnoise(x/48,y/48,1)*.7+vnoise(x/14,y/14,2)*.3,grave=Math.hypot(IRX(x/F)-480,y/F-110)<70,east=(IRX(x/F)-560)/300;let q=n+(b-.5)*.14-(grave?.25:0)-Math.max(0,east)*.15;c=q<.36?G[0]:q<.6?G[1]:G[2];if(rd<1.3&&b<.5)c=G[0]}}}
@@ -339,6 +343,11 @@ function placeAll(){
   {const H=makeHouse(58,ROOFS[0],12);putObj(H.img,TAILOR.x,TAILOR.y,-(H.w>>1),-H.h+1,[-(H.w>>1)+1,-30,H.w-2,30],null,0,H.w/2);for(const[wx,wy]of H.wins)lights.push({x:TAILOR.x-(H.w>>1)+wx,y:TAILOR.y-H.h+1+wy,r:20,col:'#ffb050',f:4});
    putObj(MANNEQ,TAILOR.x+36,TAILOR.y+6,-6,-24,[-4,-3,8,3],null,0,6);putObj(SIGN_TAILOR,TAILOR.x-34,TAILOR.y+6,-6,-24,[-2,-2,4,2],null,0,4)}
   putObj(QBOARD,LIPOS.x+18,LIPOS.y-6,-10,-26,[-9,-3,18,3],null,0,10);lights.push({x:LIPOS.x+24,y:LIPOS.y-24,r:30,col:'#ffd070',f:1});
+  {/* 英雄練功場：清掉場內的樹和石頭，上下加圍欄（西邊開口對著英雄祝福） */const inF=(x,y)=>x>TF.x0-14&&x<TF.x1+14&&y>TF.y0-30&&y<TF.y1+40;
+   for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(!o.npc&&inF(IRX(o.x/F),o.y/F))objs.splice(i,1)}for(let i=lights.length-1;i>=0;i--)if(inF(lights[i].x,lights[i].y))lights.splice(i,1);
+   for(let x=TF.x0+18;x<TF.x1-8;x+=16){putObj(FENCE,x,TF.y0-4,0,-11,[0,-3,16,3],null,0,6);putObj(FENCE,x,TF.y1+6,0,-11,[0,-3,16,3],null,0,6)}
+   for(const[x,y]of[[TF.x0+14,TF.y0-4],[TF.x0+14,TF.y1+6]])putObj(POST,x,y,0,-11,[0,-3,4,3]);
+   putObj(LAMP,TF.x0+6,TF.y0+14,-4,-27,[-2,-2,4,2],null,0,4);putObj(LAMP,TF.x0+6,TF.y1-10,-4,-27,[-2,-2,4,2],null,0,4);lights.push({x:TF.x0+6,y:TF.y0-10,r:46,col:'#ffb050',f:1},{x:TF.x0+6,y:TF.y1-34,r:46,col:'#ffb050',f:1})}
   for(const n of NPCS)n.obj=add({npc:n,x:n.x,y:n.y,box:[-8,-4,16,5],r:12});
   for(const L of lights){L.x=RX(L.x)*F;L.y*=F;L.r*=1.6}
 }
@@ -528,7 +537,7 @@ function hpBar(wx,wy,w,f,gf,me){const x=Math.round(wx)-camX-(w>>1),y=Math.round(
   ctx.fillStyle=col[0];ctx.fillRect(x,y,fw,ih);ctx.fillStyle=col[1];ctx.fillRect(x,y,fw,1);}
 const labelsEl=document.getElementById('labels'),LBL=new Map();
 function label(key,text,me){let el=LBL.get(key);if(!el){el=document.createElement('span');el.textContent=text;el.className=me?'me':'npc';labelsEl.appendChild(el);LBL.set(key,el)}return el}
-function placeLabels(){if(scene!=='village')for(const n of NPCS){const el=LBL.get(n.id);if(el){el.style.display='none';el._d='none'}}for(const[k,el]of LBL)if(k.startsWith('al_')&&!allies.find(a=>'al_'+a.id===k)){el.style.display='none';el._d='none'}const items=(scene==='village'?NPCS:[]).map(n=>[n.id,n.name,n.x,n.y+3,false]);for(const a of allies)items.push(['al_'+a.id,a.name,a.x,a.y+8,true]);items.push(['me',PNAME,pl.x,pl.y+8,true]);for(const[k,el]of LBL)if((k.startsWith('bd_')||k.startsWith('rh_'))&&(scene!=='village'||(k.startsWith('rh_')&&!RESTERS.find(r=>'rh_'+r.id===k)))){el.style.display='none';el._d='none'}if(scene==='village'){items.push(['bd_altar','英雄祭壇',RX(42)*F,212*F,false],['bd_rank','排行榜',RX(378)*F,300*F,false],['bd_rest','英雄休憩所',RX(120)*F,520*F,false],['bd_bless','英雄祝福',RX(BLESS.x)*F,(BLESS.y-48)*F,false],['bd_chief','村長家',RX(240)*F,52*F,false],['bd_smithy','鐵匠鋪',RX(SMITHY.x)*F,(SMITHY.y-74)*F,false],['bd_tailor','服飾店',RX(TAILOR.x)*F,(TAILOR.y-72)*F,false]);for(const n of CNPCS)if(n.wx!=null)items.push(['cn_'+n.id,n.name,n.wx,n.wy+3,false]);for(const r of RESTERS)items.push(['rh_'+r.id,r.name,r.x,r.y+8,true])}
+function placeLabels(){if(scene!=='village')for(const n of NPCS){const el=LBL.get(n.id);if(el){el.style.display='none';el._d='none'}}for(const[k,el]of LBL)if(k.startsWith('al_')&&!allies.find(a=>'al_'+a.id===k)){el.style.display='none';el._d='none'}const items=(scene==='village'?NPCS:[]).map(n=>[n.id,n.name,n.x,n.y+3,false]);for(const a of allies)items.push(['al_'+a.id,a.name,a.x,a.y+8,true]);items.push(['me',PNAME,pl.x,pl.y+8,true]);for(const[k,el]of LBL)if((k.startsWith('bd_')||k.startsWith('rh_'))&&(scene!=='village'||(k.startsWith('rh_')&&!RESTERS.find(r=>'rh_'+r.id===k)))){el.style.display='none';el._d='none'}if(scene==='village'){items.push(['bd_altar','英雄祭壇',RX(42)*F,212*F,false],['bd_rank','排行榜',RX(378)*F,300*F,false],['bd_rest','英雄休憩所',RX(120)*F,520*F,false],['bd_bless','英雄祝福',RX(BLESS.x)*F,(BLESS.y-48)*F,false],['bd_train','英雄練功場',RX((TF.x0+TF.x1)/2)*F,(TF.y0-26)*F,false],['bd_chief','村長家',RX(240)*F,52*F,false],['bd_smithy','鐵匠鋪',RX(SMITHY.x)*F,(SMITHY.y-74)*F,false],['bd_tailor','服飾店',RX(TAILOR.x)*F,(TAILOR.y-72)*F,false]);for(const n of CNPCS)if(n.wx!=null)items.push(['cn_'+n.id,n.name,n.wx,n.wy+3,false]);for(const r of RESTERS)items.push(['rh_'+r.id,r.name,r.x,r.y+8,true])}
   stepOPS();opItems(items);const WW=wrap.clientWidth,WH=wrap.clientHeight;for(const[k,t,wx,wy,me]of items){const el=label(k,t,me),sx=(wx-camX)*CS+offX,sy=(wy-camY)*CS+offY,on=!(talk&&!me&&talk.n.id!==k)&&sx>-60&&sx<WW+60&&sy>-20&&sy<WH+40;
     const dsp=on?'':'none';if(el._d!==dsp){el.style.display=dsp;el._d=dsp}if(on){const L=sx.toFixed(1)+'px',T=sy.toFixed(1)+'px';if(el._l!==L){el.style.left=L;el._l=L}if(el._t!==T){el.style.top=T;el._t=T}}}}
 function drawFire(X,Y,w){const t=Math.floor(time*12);for(let y=0;y<11;y++){const half=Math.max(0,Math.round((w/2)*(1-y/11)*(1+.25*Math.sin(t*1.3+y))));const sway=Math.round(Math.sin(t*.9+y*.7)*(y/6));
@@ -564,7 +573,7 @@ function render(){const R0=PROF?performance.now():0;
     :()=>ctx.drawImage(o.img,o.x-camX+o.ox,o.y-camY+o.oy)}));
   const inV=(x,y,m=60)=>x>camX-m&&x<camX+VW+m&&y>camY-m&&y<camY+VH+m*2;
   for(const s of slimes)if(inV(s.x,s.y,90))list.push({y:s.y,f:s.kind&&s.kind!=='slime'&&s.kind!=='gslime'?()=>drawMob(s):()=>{const bob=s.hop<=0&&Math.sin(time*7+s.x)>.3?1:0;ctx.drawImage(s.hurt>0?up2c(SLIME_W):s.poison?SLIME_P:s.kind==='gslime'?MOBIMG.gslime:up2c(SLIME),Math.round(s.x)-camX-12,Math.round(s.y-s.z)-camY-19+bob)}});
-  list.push({y:pl.y,f:drawPlayer});for(const a of allies)list.push({y:a.y,f:()=>drawAlly(a)});if(scene==='village')for(const r of RESTERS)if(inV(r.x,r.y))list.push({y:r.y,f:()=>{const X=Math.round(r.x)-camX,Y=Math.round(r.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);drawCustom(r.custom,X,Y,r.dir,r.moving,r.walk,0,r)}});if(zkids.length&&(!boss||boss.hp<=0||scene!=='dungeon'))zkids.length=0;for(const k of zkids)list.push({y:k.y,f:()=>drawKid(k)});
+  list.push({y:pl.y,f:drawPlayer});for(const a of allies)list.push({y:a.y,f:()=>drawAlly(a)});if(scene==='village')for(const r of RESTERS)if(inV(r.x,r.y))list.push({y:r.y,f:()=>{const X=Math.round(r.x)-camX,Y=Math.round(r.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);const b=BASE[r.dir],lx=r.punch>0?Math.round(Math.cos(b)*3):0,ly=r.punch>0?Math.round(Math.sin(b)*3):0;drawCustom(r.custom,X+lx,Y+ly,r.dir,r.moving,r.walk,0,r)}});if(scene==="village")for(const m of TRN)if(inV(m.x,m.y))list.push({y:m.y,f:()=>trnDraw(m)});if(zkids.length&&(!boss||boss.hp<=0||scene!=='dungeon'))zkids.length=0;for(const k of zkids)list.push({y:k.y,f:()=>drawKid(k)});
   petDrawItems(list);
   if(scene==='village'){for(const o of OPS.values())if(inV(o.x,o.y))list.push({y:o.y,f:()=>drawOP(o)});for(const n of CNPCS)if(n.wx!=null)list.push({y:n.wy,f:()=>drawCN(n)})}const RS=PROF?performance.now():0;if(PROF)pfa('r.pre',R0);list.sort((a,b)=>a.y-b.y);for(const it of list)it.f();if(PROF){pfa('r.draw',RS);pfa('r.world',R0);PFT.items=(PFT.items||0)+list.length}const R1=PROF?performance.now():0;
   /* 2.5D：主角或隊友走到建築、樹後面時，淡淡顯示人物 */
@@ -575,7 +584,7 @@ function render(){const R0=PROF?performance.now():0;
   drawCoins();drawMats();ctx.globalAlpha=1;const RL=PROF?performance.now():0;lighting();if(PROF)pfa('r.light',RL);drawMotes();drawWeather();xmSnow();drawBlind();
   for(const f of flies){const x=Math.round(f.x+Math.sin(time*.7+f.ph)*12)-camX,y=Math.round(f.y+Math.cos(time*.5+f.ph)*8)-camY;if(Math.sin(time*3+f.ph)>-.3){ctx.fillStyle='#b8ffe8';ctx.fillRect(x,y,1,1)}}
   for(const d of dust){d.x+=d.vx;d.y+=d.vy;if(d.x>VW+2)d.x=-2;if(d.y<-2)d.y=VH+2;const a=(Math.sin(time*1.7+d.ph)+1)/2;if(a<.25)continue;ctx.globalAlpha=a*.85;ctx.fillStyle=d.c;ctx.fillRect(Math.round(d.x),Math.round(d.y),1,1)}ctx.globalAlpha=1;
-  drawFX();drawHazards();drawShots();drawHearts(RDT);drawYT(RDT);drawSplash(RDT);for(const a of allies){if(!a.chg)continue;const c=a.chg,k=Math.min(1,c.t/c.dur),X=Math.round(a.x)-camX,Y=Math.round(a.y)-camY;ctx.fillStyle=c.col;for(let an=0;an<k*PI*2;an+=.09)ctx.fillRect(Math.round(X+Math.sin(an)*16),Math.round(Y+2-Math.cos(an)*6),1,1);ctx.globalAlpha=.25+k*.3;ctx.beginPath();ctx.ellipse(X,Y+2,10+k*6,4+k*2,0,0,7);ctx.fill();ctx.globalAlpha=1}drawNose();drawArrows();drawStun();drawHealFx(RDT);drawPops(RDT);for(const a of allies)if(a.ko<=0)hpBar(a.x,a.y,20,a.hp/a.max,a.ghost/a.max,true);
+  drawFX();if(scene==='village')drawTShots();drawHazards();drawShots();drawHearts(RDT);drawYT(RDT);drawSplash(RDT);for(const a of allies){if(!a.chg)continue;const c=a.chg,k=Math.min(1,c.t/c.dur),X=Math.round(a.x)-camX,Y=Math.round(a.y)-camY;ctx.fillStyle=c.col;for(let an=0;an<k*PI*2;an+=.09)ctx.fillRect(Math.round(X+Math.sin(an)*16),Math.round(Y+2-Math.cos(an)*6),1,1);ctx.globalAlpha=.25+k*.3;ctx.beginPath();ctx.ellipse(X,Y+2,10+k*6,4+k*2,0,0,7);ctx.fill();ctx.globalAlpha=1}drawNose();drawArrows();drawStun();drawHealFx(RDT);drawPops(RDT);for(const a of allies)if(a.ko<=0)hpBar(a.x,a.y,20,a.hp/a.max,a.ghost/a.max,true);
   hpBar(pl.x,pl.y,24,pl.hp/pl.max,pl.ghost/pl.max,true);
   for(const s of slimes)if(s.kind!=='boss'&&(s.hp<s.max||s.ghost>s.hp+.01))hpBar(s.x,s.y,22,s.hp/s.max,s.ghost/s.max,false);
   placeLabels();updateHud();
@@ -910,7 +919,8 @@ function updateRest(dt){if(scene!=='village')return;const want=pl.owned.filter(i
   for(let i=RESTERS.length-1;i>=0;i--)if(!want.includes(RESTERS[i].id))RESTERS.splice(i,1);
   const rp=()=>[RX(REST.x0+Math.random()*(REST.x1-REST.x0))*F,(REST.y0+Math.random()*(REST.y1-REST.y0))*F];
   for(const id of want)if(!RESTERS.find(r=>r.id===id)){const[x,y]=rp();RESTERS.push({id,name:ALLY_DEF[id].name,custom:ALLY_C[id],x,y,dir:'down',moving:false,walk:0,t:Math.random()*3,tx:x,ty:y,blinkT:2+Math.random()*3})}
-  for(const r of RESTERS){r.t-=dt;r.blinkT-=dt;if(r.blinkT<0)r.blinkT=2+Math.random()*3;
+  trnUpdate(dt);
+  for(const r of RESTERS){r.t-=dt;r.blinkT-=dt;if(r.blinkT<0)r.blinkT=2+Math.random()*3;if(trnRester(r,dt))continue;
     if(r.moving){const dx=r.tx-r.x,dy=r.ty-r.y,d=Math.hypot(dx,dy);if(d<3){r.moving=false;r.t=1.5+Math.random()*3.5;r.dir='down'}else{const sp=36*dt;r.x+=dx/d*sp;r.y+=dy/d*sp;r.walk+=dt;r.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}}
     else if(r.t<=0){[r.tx,r.ty]=rp();r.moving=true}}}
 /* ===== 商人收購 ===== */
@@ -2091,7 +2101,7 @@ function drawCrowns(){if(!ONLINE)return;const H=DEFAULT_HERO?DEFAULT_HERO.h-DEFA
 
 /* --- 小地圖地標 --- */
 function miniPOI(vx,vy,sc,W,H){const P=[],pulse=1+.14*Math.sin(time*4);
-  if(scene==='village'){P.push([42,252,'英雄祭壇','✦','#b060ff'],[GX,300,'地下城','⛩','#ff7a40'],[120,560,'英雄休憩所','♨','#5ab0ff'],[BLESS.x,BLESS.y-10,'英雄祝福','✚','#ffd040'],[240,100,'村長家','⌂','#e0c090'],[378,284,'排行榜','♛','#ffd870'],[SMITHY.x,SMITHY.y-20,'鐵匠鋪','⚒','#ff8a40'],[TAILOR.x,TAILOR.y-20,'服飾店','👗','#ff7ab0'],[LIPOS.x,LIPOS.y,'阿瓈','★','#ffe060'],[330,402,'凱爾（成就）','✎','#a0d8ff']);if(['sched','live'].includes(wbPhase()))P.push([710,168,'龍之祭壇','🐉','#c070ff']);
+  if(scene==='village'){P.push([42,252,'英雄祭壇','✦','#b060ff'],[GX,300,'地下城','⛩','#ff7a40'],[120,560,'英雄休憩所','♨','#5ab0ff'],[BLESS.x,BLESS.y-10,'英雄祝福','✚','#ffd040'],[(TF.x0+TF.x1)/2,(TF.y0+TF.y1)/2,'練功場','⚔','#ff9a60'],[240,100,'村長家','⌂','#e0c090'],[378,284,'排行榜','♛','#ffd870'],[SMITHY.x,SMITHY.y-20,'鐵匠鋪','⚒','#ff8a40'],[TAILOR.x,TAILOR.y-20,'服飾店','👗','#ff7ab0'],[LIPOS.x,LIPOS.y,'阿瓈','★','#ffe060'],[330,402,'凱爾（成就）','✎','#a0d8ff']);if(['sched','live'].includes(wbPhase()))P.push([710,168,'龍之祭壇','🐉','#c070ff']);
     const mc=NPCS.find(n=>n.id==='merchant');if(mc&&mc.x!==undefined)P.push([IRX(mc.x/F),mc.y/F,'商人','$','#7ae080']);
     for(const o of OPS.values())P.push([IRX(o.x/F),o.y/F,o.n,'●','#60d0ff',1])}
   else if(DG){const seen=(x,y)=>DG.seen&&DG.seen[Math.floor(y/TS)*DG.tw+Math.floor(x/TS)];P.push([DG.exitA.x/F,DG.exitA.y/F,'出口','⇧','#9ad0ff']);if(!DG.exitB.hidden)P.push([DG.exitB.x/F,DG.exitB.y/F,'回村樓梯','⇧','#8ab8ff']);
@@ -2226,7 +2236,7 @@ const RTALK={ayu:['瑜祥拳練好了，下次換我上場吧！','小陳又在�
 let restSel=null,restLine=0;
 function rRest(){const id=restSel,D=ALLY_DEF[id];if(!D)return '';const lv=ALLY_LV[id].lv,L=RTALK[id]||['……'],q=L[restLine%L.length];
   const c=(n,d,need,tag)=>`<div class="card${lv>=need?'':' off'}"><div class="ch"><b>${tag} ${n}</b><span>${lv>=need?'已習得':'Lv '+need+' 解鎖'}</span></div><p>${d}</p></div>`;
-  return `<div class="rtk"><img src="${ALLY_SRC[id][2]}" alt=""><div><b>${D.name}</b><small>${{atk:'近戰',heal:'治療',range:'遠程',mana:'補魔',magic:D.el==='fire'?'火魔法':'水魔法'}[D.role]}・Lv ${lv}</small><p>「${q}」</p></div></div>
+  return `<p class="trnInfo">⚔ 沒上場時會在<b>英雄練功場</b>打怪練功：每分鐘約 3% 升級經驗，落後主角越多練越快（離線減半、最多 12 小時），最高練到主角等級 Lv ${pl.lv}${lv>=pl.lv?'，<b>已經追上主角了</b>':''}。只給經驗，沒有掉落物。</p><div class="rtk"><img src="${ALLY_SRC[id][2]}" alt=""><div><b>${D.name}</b><small>${{atk:'近戰',heal:'治療',range:'遠程',mana:'補魔',magic:D.el==='fire'?'火魔法':'水魔法'}[D.role]}・Lv ${lv}</small><p>「${q}」</p></div></div>
   <div class="svrow"><button data-act="restnext">再聊一句</button></div>`+c(D.skill,D.desc,5,'技能一')+c(D.skill2,D.desc2,30,'技能二')+(D.skill3?c(D.skill3,D.desc3,60,'★ 必殺'):'')}
 MENUS.rest={title:'英雄休憩所',tabs:['聊天'],r:[rRest]};
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act="restnext"]');if(!b)return;restLine++;sfx('talk');renderMenu()});
@@ -3057,6 +3067,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v13.2','2026/12/08',['新增「英雄練功場」：英雄祝福東邊的空地會不斷生出魔物，沒帶上場的隊友會自己過去打怪練功','練功場依時間給經驗：線上每分鐘約 3% 升級經驗，落後主角越多練得越快（每落後 10 級多 1 倍，最多 5 倍），離線減半、最多累積 12 小時，下次登入會跳出離線報告','隊友最高練到主角的等級；練功場只給經驗，不會掉金幣、素材、裝備或寵物蛋','練功場的魔物只給隊友打，不會攻擊主角','和休憩所隊友聊天時可以看到練功資訊']],
  ['v13.1','2026/12/08',['✨ 大改版第三階段：畫面升級','魔王登場演出：進到魔王房時，上下黑邊滑入、魔王名稱大字橫幅登場（不暫停戰鬥）','地城牆下的陰影更深更柔和，房間更有高度感','地城裡飄著火光塵埃，白天村莊有細小光點','噴水池水面會閃爍反光','光影效果可在 設定 → 畫面 → 2.5D 立體效果 一起關閉']],
  ['v13.0','2026/12/08',['🔥 大改版第二階段：全新介面「餘燼玻璃」','所有選單換成暖炭色半透明面板、細金邊與餘燼火光標題','分頁改成膠囊式切換列，選到的項目、按鈕統一用餘燼橘標示','主角／隊友狀態、右上按鈕、小地圖、聊天列、對話框、說明提示全部換上同一套風格','功能、位置與操作方式完全不變']],
  ['v12.4','2026/12/08',['⚙️ 大改版第一階段：引擎效能重寫（玩法完全不變）','光影改用一半解析度計算，耗時剩原本約 1/3，光暈邊緣也更柔和自然','畫面外的魔物、玩家、村民不再排進繪製清單；白天不計算螢火蟲光源','整體每幀繪圖時間約減少 40%，手機更涼、更省電']],
@@ -3693,9 +3704,61 @@ function xmShowNotice(){xmShown=true;const X=XST(),el=document.getElementById('x
    <button class="xmok" type="button">知道了，聖誕快樂！</button></div>`;
   el.hidden=false;el.querySelector('.xmok').onclick=()=>{el.hidden=true;sfx('ui')};el.onclick=e=>{if(e.target===el){el.hidden=true}}}
 setInterval(()=>{if(/autotest/.test(location.search)&&XM_FORCE===null)return;if(xmShown||!xmActive()||typeof evShown==='undefined'||!evShown)return;const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(menuOpen||talk||vis('gate')||vis('tut')||vis('evNote')||vis('death'))return;xmShowNotice()},700);
+/* ===== 英雄練功場（v13.2） =====
+   英雄祝福東邊的空地會一直生出練功用的魔物，沒帶上場的隊友（休憩所裡的）會自己過去打。
+   經驗是「依時間」給的：線上每分鐘約 3% 的升級經驗（落後主角每 10 級再多 1 倍），離線（或畫面關掉超過 90 秒）減半、最多算 12 小時。
+   隊友最多只會練到主角的等級。只給經驗：不會掉金幣、素材、裝備、寵物蛋。
+   練功魔物不在 slimes 裡：主角打不到、也不會攻擊主角。 */
+const TRN=[],TSHOT=[];let trnSpT=0;
+const TRN_MAX=18,IDLE_RATE=.03/60,IDLE_OFF=.5,IDLE_CAP=12*3600,IDLE_GAP=90;
+const TRN_K=['slime','slime','gslime','bat','mush','skel'];
+function trnBox(){return{x0:RX(TF.x0+16)*F,x1:RX(TF.x1-10)*F,y0:(TF.y0+16)*F,y1:(TF.y1-8)*F}}
+function trnSpawn(){const B=trnBox(),k=TRN_K[Math.random()*TRN_K.length|0];
+  const m={kind:k,x:B.x0+Math.random()*(B.x1-B.x0),y:B.y0+Math.random()*(B.y1-B.y0),hp:k==='skel'?4:3,hurt:0,t:Math.random()*3,mt:Math.random()*2,tx:0,ty:0,born:.5};m.max=m.hp;m.tx=m.x;m.ty=m.y;TRN.push(m);
+  if(inView(m.x,m.y))fxRing(m.x,m.y-6,'#c080ff',4,22,.45,2)}
+const inView=(x,y)=>x>camX-40&&x<camX+VW+40&&y>camY-40&&y<camY+VH+80;
+function trnUpdate(dt){if(scene!=='village')return;
+  const want=RESTERS.length?TRN_MAX:6;trnSpT-=dt;if(TRN.length<want&&trnSpT<=0){trnSpawn();trnSpT=TRN.length<want/2?.15:.7}
+  const B=trnBox();for(const m of TRN){m.t+=dt;m.hurt=Math.max(0,m.hurt-dt);m.born=Math.max(0,m.born-dt);m.mt-=dt;
+    if(m.mt<=0){m.mt=1.5+Math.random()*2.5;m.tx=Math.max(B.x0,Math.min(B.x1,m.x+(Math.random()-.5)*90));m.ty=Math.max(B.y0,Math.min(B.y1,m.y+(Math.random()-.5)*70))}
+    const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy);if(d>2&&m.hurt<=0){const sp=(m.kind==='bat'?40:16)*dt;m.x+=dx/d*Math.min(sp,d);m.y+=dy/d*Math.min(sp,d)}}
+  for(let i=TSHOT.length-1;i>=0;i--){const s=TSHOT[i],T=s.T;if(!T||T.hp<=0||!TRN.includes(T)){TSHOT.splice(i,1);continue}const dx=T.x-s.x,dy=T.y-14-s.y,d=Math.hypot(dx,dy),st=s.sp*dt;if(d<=st+4){TSHOT.splice(i,1);trnHit(s.r,T,s.dmg)}else{s.x+=dx/d*st;s.y+=dy/d*st}}}
+/* 休憩所隊友：找最近的練功魔物 → 走過去 → 打。回傳 true 表示這一幀已經處理過（不再閒晃） */
+function trnRester(r,dt){if(!TRN.length)return false;const role=ALLY_DEF[r.id].role,far=role!=='atk',rng=far?110:24;r.atkT=(r.atkT||Math.random())-dt;r.punch=Math.max(0,(r.punch||0)-dt);
+  if(!r.T||r.T.hp<=0||!TRN.includes(r.T)){let bd=1e9,bt=null;for(const m of TRN){if(m.born>0)continue;const n=RESTERS.filter(q=>q!==r&&q.T===m).length,d=Math.hypot(m.x-r.x,m.y-r.y)+n*80;if(d<bd){bd=d;bt=m}}r.T=bt;if(!bt)return false}
+  const T=r.T,dx=T.x-r.x,dy=T.y-r.y,d=Math.hypot(dx,dy);
+  if(d>rng){const sp=(d>200?95:62)*dt;r.x+=dx/d*sp;r.y+=dy/d*sp;r.moving=true;r.walk+=dt;r.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');return true}
+  r.moving=false;r.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+  if(r.atkT<=0){r.atkT=.85+Math.random()*.35;r.punch=.2;const col=role==='heal'?'#9effb0':role==='mana'?'#7ac8ff':role==='magic'?(ALLY_DEF[r.id].el==='fire'?'#ff9a40':'#7ad0ff'):role==='range'?'#e8e0c0':'#ffffff';
+    if(far)TSHOT.push({r,T,x:r.x,y:r.y-22,sp:role==='range'?380:260,col,dmg:1});else{if(inView(T.x,T.y))fxSlash(T.x,T.y-10,18,'#ffffff');trnHit(r,T,1.5)}}
+  return true}
+function trnHit(r,T,dmg){if(T.hp<=0)return;T.hp-=dmg;T.hurt=.12;if(!inView(T.x,T.y)){if(T.hp<=0)trnKill(r,T);return}burst(T.x,T.y-10,['#ffffff','#ffd080'],3,50);if(T.hp<=0)trnKill(r,T)}
+function trnKill(r,T){const i=TRN.indexOf(T);if(i>=0)TRN.splice(i,1);if(inView(T.x,T.y)){burst(T.x,T.y-8,T.kind==='gslime'?['#7aff8a','#d0ffd0']:T.kind==='skel'?['#e8e0d0','#a09880']:['#b0e0ff','#ffffff'],10,80);
+    if(r&&r.acc>=1){pop(r.x,r.y-56,'+'+Math.round(r.acc)+' EXP','#ffd27a');r.acc=0}}}
+const TRN_IMG=m=>{const H=m.hurt>0;if(m.kind==='slime')return H?up2c(SLIME_W):up2c(SLIME);if(m.kind==='bat')return(H?MOBW.bat:MOBIMG.bat)[Math.floor(m.t*10)%2];return H?MOBW[m.kind]:MOBIMG[m.kind]};
+function trnDraw(m){const img=TRN_IMG(m);if(!img)return;const X=Math.round(m.x)-camX,Y=Math.round(m.y)-camY,fly=m.kind==='bat'?14+Math.sin(m.t*5)*3:0,bob=!fly&&Math.sin(m.t*6+m.x)>.4?1:0;
+  ctx.globalAlpha=.5;ctx.drawImage(SH.sl,X-5,Y-2);ctx.globalAlpha=m.born>0?1-m.born/.5:1;ctx.drawImage(img,Math.round(X-img.width/2),Math.round(Y-img.height+2-fly+bob));ctx.globalAlpha=1}
+function drawTShots(){if(!TSHOT.length)return;ctx.save();ctx.globalCompositeOperation='lighter';for(const s of TSHOT){const X=s.x-camX,Y=s.y-camY;ctx.fillStyle=s.col;ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(X,Y,6,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillRect(X-2,Y-2,4,4)}ctx.restore()}
+
+/* ===== 依時間累積經驗（線上、離線都算） ===== */
+function idleIds(){return pl.owned.filter(id=>!pl.party.includes(id)&&ALLY_LV[id])}
+/* 給一位隊友 s 秒的練功經驗；回傳獲得的經驗（會跨等級，最多到主角等級） */
+function idleGive(id,s,mul){const L=ALLY_LV[id];STA.idleF=STA.idleF||{};let f=STA.idleF[id]||0,g=0;
+  while(s>0&&L.lv<pl.lv){const nd=need(L.lv),ps=nd*IDLE_RATE*mul*(1+Math.min(4,(pl.lv-L.lv)/10))/* 落後主角越多練越快，最多 5 倍 */,left=nd-L.exp-f;if(left<=ps*s){s-=left/ps;g+=left;L.lv++;L.exp=0;f=0}else{f+=ps*s;g+=ps*s;s=0}}
+  const w=Math.floor(f);L.exp+=w;f-=w;if(L.lv>=pl.lv)f=0;STA.idleF[id]=f;return g}
+function idleRun(now){const last=STA.idleAt;STA.idleAt=now;if(!last||now<=last)return null;let s=(now-last)/1000;const off=s>IDLE_GAP;if(off)s=Math.min(s,IDLE_CAP);
+  const rep=[];for(const id of idleIds()){const lv0=ALLY_LV[id].lv,g=idleGive(id,s,off?IDLE_OFF:1);if(g>0){rep.push({id,lv0,lv:ALLY_LV[id].lv,g});const r=RESTERS.find(q=>q.id===id);if(r){r.acc=(r.acc||0)+g;if(ALLY_LV[id].lv>lv0&&scene==='village'){pop(r.x,r.y-70,'Lv '+ALLY_LV[id].lv+'！','#ffd27a');burst(r.x,r.y-30,['#ffd27a','#ffffff'],14,90)}}}}
+  if(rep.some(e=>e.lv>e.lv0))ahudC._k='';
+  if(off&&s>=300&&rep.length)idleReport(s,rep);return{off,s,rep}}
+setInterval(()=>{if(ONLINE&&document.visibilityState==='visible')idleRun(Date.now())},5000);
+function idleReport(s,rep){if(/[?&]autotest\b/.test(location.search)&&!window.__idleShow)return;const el=document.getElementById('exitDlg');if(!el||menuOpen)return;
+  const h=Math.floor(s/3600),m=Math.floor(s%3600/60),dur=(h?h+' 小時 ':'')+m+' 分鐘';
+  el.innerHTML=`<div class="dbox idleRep"><h3>⚔ 英雄練功場・離線報告</h3><p>你不在的這 <b>${dur}</b>，休憩所的隊友在練功場打怪練功：</p><div class="irl">`+rep.map(e=>`<div class="iri"><img src="${ALLY_SRC[e.id][2]}" alt=""><b>${ALLY_DEF[e.id].name}</b><span>${e.lv>e.lv0?`Lv ${e.lv0} → <em>Lv ${e.lv}</em>`:'Lv '+e.lv}</span><small>+${Math.round(e.g).toLocaleString()} EXP</small></div>`).join('')+`</div><p class="hint2">落後主角越多練得越快；離線時經驗減半，最多累積 12 小時；隊友最高練到主角等級。練功場只給經驗，不會有掉落物。</p><div class="row"><button id="irOk">太好了</button></div></div>`;
+  el.hidden=false;menuOpen='exitdlg';document.getElementById('irOk').onclick=()=>{el.hidden=true;if(menuOpen==='exitdlg')menuOpen=null;sfx('ui')};sfx('level')}
 /* ===== 自動測試用掛鉤：網址加上 ?autotest 才會把內部狀態掛到 window.__t（給 tools/test.py 用，正常遊玩不會啟用） ===== */
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
   get boss(){return boss},get scene(){return scene},get DG(){return DG},get WBE(){return WBE},get WBS(){return WBS},get MOD(){return MOD},
   get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,set PROF(v){PROF=v},setGMin:v=>{GMIN_FORCE=v},applyOutfit:()=>applyOutfit(),set XM_FORCE(v){XM_FORCE=v},xmDecoOn:()=>xmDecoOn(),XST:()=>XST(),xmOnKill:s=>xmOnKill(s),XM_OUT,get XQ(){return XQ},XM_Q,get EVCFG(){return EVCFG},set EVCFG(v){EVCFG=v},get RCNT(){return RCNT},DGS,frameGap:()=>frameGap(),SPR,MOBIMG,get ground(){return ground},get objs(){return objs},get lights(){return lights},TS,get hazards(){return hazards},STAR_NEED,EQ_STAR_NEED,fourMat:()=>fourMat(),petP:k=>petP(k),get matDrops(){return matDrops},itemTag:i=>itemTag(i),wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
+if(window.__t)Object.assign(window.__t,{TRN,RESTERS,TF,trnBox:()=>trnBox(),idleRun:n=>idleRun(n),idleIds:()=>idleIds(),need:l=>need(l),snap:()=>snap(),applySnap:d=>applySnap(d)});
 }

@@ -47,7 +47,8 @@ function updateRest(dt){if(scene!=='village')return;const want=pl.owned.filter(i
   for(let i=RESTERS.length-1;i>=0;i--)if(!want.includes(RESTERS[i].id))RESTERS.splice(i,1);
   const rp=()=>[RX(REST.x0+Math.random()*(REST.x1-REST.x0))*F,(REST.y0+Math.random()*(REST.y1-REST.y0))*F];
   for(const id of want)if(!RESTERS.find(r=>r.id===id)){const[x,y]=rp();RESTERS.push({id,name:ALLY_DEF[id].name,custom:ALLY_C[id],x,y,dir:'down',moving:false,walk:0,t:Math.random()*3,tx:x,ty:y,blinkT:2+Math.random()*3})}
-  for(const r of RESTERS){r.t-=dt;r.blinkT-=dt;if(r.blinkT<0)r.blinkT=2+Math.random()*3;
+  trnUpdate(dt);
+  for(const r of RESTERS){r.t-=dt;r.blinkT-=dt;if(r.blinkT<0)r.blinkT=2+Math.random()*3;if(trnRester(r,dt))continue;
     if(r.moving){const dx=r.tx-r.x,dy=r.ty-r.y,d=Math.hypot(dx,dy);if(d<3){r.moving=false;r.t=1.5+Math.random()*3.5;r.dir='down'}else{const sp=36*dt;r.x+=dx/d*sp;r.y+=dy/d*sp;r.walk+=dt;r.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}}
     else if(r.t<=0){[r.tx,r.ty]=rp();r.moving=true}}}
 /* ===== 商人收購 ===== */

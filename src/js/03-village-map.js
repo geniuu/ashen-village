@@ -17,6 +17,8 @@ const SC={L:rgb('#a8a456'),D:G[0],M:G[3],W:rgb('#f0ead8'),Y:rgb('#e8c040'),R:rgb
 const TUFTS=[["L..L",".LL.",".DD."],[".L.","LML","D.D"],["L.L.L","DLDLD"],["..L","LL.","DD."]];
 const FLOWER=[".P.","PYP",".P.",".S."];
 let ground,shimmer=[];
+/* 練功場的地面範圍（世界座標）：<1 在場內 */
+function trainE(x,y){const lx=IRX(x/F),ly=y/F,cx=(TF.x0+TF.x1)/2,cy=(TF.y0+TF.y1)/2,dx=Math.abs(lx-cx)/((TF.x1-TF.x0)/2),dy=Math.abs(ly-cy)/((TF.y1-TF.y0)/2);return Math.pow(dx**4+dy**4,.25)}
 function buildGround(){
   ground=cv(MW,MH);const g=ground.getContext('2d'),id=g.createImageData(MW,MH),gd=id.data,T=new Uint8Array(MW*MH);
   const put=(x,y,c)=>{const i=(y*MW+x)*4;gd[i]=c[0];gd[i+1]=c[1];gd[i+2]=c[2];gd[i+3]=255};
@@ -28,6 +30,7 @@ function buildGround(){
     else{const e=pondE(x,y);
       if(e<1){t=2;if(e>.94)c=e>.975?SAND[1]:FOAM;else{const q=e+(b-.5)*.12;c=q<.42?WA[0]:q<.78?WA[1]:WA[2]}}
       else if(e<1.1+(b-.5)*.05){t=3;c=hash(x,y,5)<.15?SAND[1]:SAND[0]}
+      else if(trainE(x,y)+(vnoise(x/18,y/18,9)-.5)*.14<1){t=1;const te=trainE(x,y),q=vnoise(x/9,y/9,13)+(b-.5)*.3;c=te>.93?D[0]:q>.66?D[2]:D[1];if(hash(x,y,6)<.01)c=PEB[0];else if(hash(x,y,7)<.008)c=PEB[1]}
       else{const rd=roadD(x,y)-vnoise(x/30,y/30,3)*3;
         if(rd<0){t=1;if(rd>-1.6)c=D[0];else{const q=vnoise(x/7,y/7,4)+(b-.5)*.3;c=q>.68?D[2]:D[1];if(hash(x,y,6)<.014)c=PEB[0];else if(hash(x,y,7)<.012)c=PEB[1]}}
         else{const n=vnoise(x/48,y/48,1)*.7+vnoise(x/14,y/14,2)*.3,grave=Math.hypot(IRX(x/F)-480,y/F-110)<70,east=(IRX(x/F)-560)/300;let q=n+(b-.5)*.14-(grave?.25:0)-Math.max(0,east)*.15;c=q<.36?G[0]:q<.6?G[1]:G[2];if(rd<1.3&&b<.5)c=G[0]}}}
@@ -85,6 +88,11 @@ function placeAll(){
   {const H=makeHouse(58,ROOFS[0],12);putObj(H.img,TAILOR.x,TAILOR.y,-(H.w>>1),-H.h+1,[-(H.w>>1)+1,-30,H.w-2,30],null,0,H.w/2);for(const[wx,wy]of H.wins)lights.push({x:TAILOR.x-(H.w>>1)+wx,y:TAILOR.y-H.h+1+wy,r:20,col:'#ffb050',f:4});
    putObj(MANNEQ,TAILOR.x+36,TAILOR.y+6,-6,-24,[-4,-3,8,3],null,0,6);putObj(SIGN_TAILOR,TAILOR.x-34,TAILOR.y+6,-6,-24,[-2,-2,4,2],null,0,4)}
   putObj(QBOARD,LIPOS.x+18,LIPOS.y-6,-10,-26,[-9,-3,18,3],null,0,10);lights.push({x:LIPOS.x+24,y:LIPOS.y-24,r:30,col:'#ffd070',f:1});
+  {/* 英雄練功場：清掉場內的樹和石頭，上下加圍欄（西邊開口對著英雄祝福） */const inF=(x,y)=>x>TF.x0-14&&x<TF.x1+14&&y>TF.y0-30&&y<TF.y1+40;
+   for(let i=objs.length-1;i>=0;i--){const o=objs[i];if(!o.npc&&inF(IRX(o.x/F),o.y/F))objs.splice(i,1)}for(let i=lights.length-1;i>=0;i--)if(inF(lights[i].x,lights[i].y))lights.splice(i,1);
+   for(let x=TF.x0+18;x<TF.x1-8;x+=16){putObj(FENCE,x,TF.y0-4,0,-11,[0,-3,16,3],null,0,6);putObj(FENCE,x,TF.y1+6,0,-11,[0,-3,16,3],null,0,6)}
+   for(const[x,y]of[[TF.x0+14,TF.y0-4],[TF.x0+14,TF.y1+6]])putObj(POST,x,y,0,-11,[0,-3,4,3]);
+   putObj(LAMP,TF.x0+6,TF.y0+14,-4,-27,[-2,-2,4,2],null,0,4);putObj(LAMP,TF.x0+6,TF.y1-10,-4,-27,[-2,-2,4,2],null,0,4);lights.push({x:TF.x0+6,y:TF.y0-10,r:46,col:'#ffb050',f:1},{x:TF.x0+6,y:TF.y1-34,r:46,col:'#ffb050',f:1})}
   for(const n of NPCS)n.obj=add({npc:n,x:n.x,y:n.y,box:[-8,-4,16,5],r:12});
   for(const L of lights){L.x=RX(L.x)*F;L.y*=F;L.r*=1.6}
 }

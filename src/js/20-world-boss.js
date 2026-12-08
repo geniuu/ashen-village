@@ -27,7 +27,7 @@ function wbTick(dt){if(!ONLINE||!NET.me)return;if(!wbUn&&NET.kvOn)wbUn=NET.kvOn(
     if(scene==='village'){if(WBE&&WBE.wid!==id)wbRemove();if(!WBE)wbSpawn();else if(!slimes.includes(WBE))slimes.push(WBE)}else if(WBE)wbRemove()}
   else if(WBE&&ph!=='dead')wbRemove();
   if(WBE&&ph==='live')wbZoneTick(dt);
-  /* 世界王倒下或活動結束：清掉還沒落下的招式範圍與特效，不會留在地上 */else{if(WBZ.length)WBZ.length=0;if(SIGE.length)SIGE.length=0;if(typeof MFX!=='undefined'&&MFX.length)MFX.length=0}
+  /* 世界王倒下或活動結束：清掉還沒落下的招式範圍與特效，不會留在地上（只在村莊；地城魔王的招牌技也用 SIGE，不能清） */else if(scene==='village'){if(WBZ.length)WBZ.length=0;if(SIGE.length)SIGE.length=0;if(typeof MFX!=='undefined'&&MFX.length)MFX.length=0}
   if(WBE){const E=WBE;const delta=E.lastHp-E.hp;if(delta>0){wbPend+=delta;E.hurtT=.12}E.max=WBS.max||E.max;E.hp=Math.max(1,wbHpNow());E.lastHp=E.hp;E.x=WBX();E.y=WBY();E.kx=E.ky=0;E.stun=0;E.wet=0;
     if(ph==='dead'){if(E.st!=='death'){E.st='death';E.at=0;SIGE.length=0;sfx('boss')}E.at+=dt;if(E.at>3.2)wbRemove()}else wbAI(E,dt)}
   if((wbFlushT-=dt)<=0){wbFlushT=1.2;wbFlush()}

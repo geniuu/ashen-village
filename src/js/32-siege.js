@@ -26,8 +26,8 @@ function sgUpdate(dt){const ph=sgPhase();if(ph!==SG.lastPh){sgPhaseChange(SG.las
   if(ph==='off'){if(SG.bar)SG.bar.hidden=true;return}sgListen();sgBar(ph);if(ph!=='live')return;
   SG.sendT-=dt;if(SG.sendT<=0){SG.sendT=4;sgSend()}
   if(scene!=='village')return;if(Math.hypot(pad.x,pad.y)>.1||pl.moving||pl.atk>0)SG.act=time;
-  const mine=slimes.filter(s=>s.siege&&s.hp>0).length,cap=10+Math.min(10,Math.floor((Date.now()-sgStart())/90e3));SG.spT-=dt;
-  if(mine<cap&&SG.spT<=0&&time-SG.act<60){SG.spT=Math.max(.5,1.6-(Date.now()-sgStart())/SG_LEN);sgSpawn()}}
+  const el=Math.max(0,Math.min(SG_LEN,Date.now()-sgStart()))/* 開打後經過的時間（強制開啟時可能是負的，夾在 0～15 分） */,mine=slimes.filter(s=>s.siege&&s.hp>0).length,cap=10+Math.min(10,Math.floor(el/90e3));SG.spT-=dt;
+  if(mine<cap&&SG.spT<=0&&time-SG.act<60){SG.spT=Math.max(.5,1.6-el/SG_LEN);sgSpawn()}}
 function sgSpawn(){const k=SG_K[Math.random()*SG_K.length|0],m=mob(k,0,0),lv=pl.lv,el=Math.random()<.06;m.x=RX(GX-10+(Math.random()-.5)*30)*F;m.y=(300+(Math.random()-.5)*36)*F;
   m.max=m.hp=m.ghost=Math.round((40+lv*26)*(el?4:1));m.dmg=Math.round(8+lv*2.2);m.exp=Math.round((10+lv*3)*(el?3:1));m.siege=1;m.wp=0;m.aggro=false;if(el){m.elite=1;m.dmg=Math.round(m.dmg*1.5)}slimes.push(m);
   if(Math.abs(m.x-pl.x)<VW)fxRing(m.x,m.y-8,'#ff5040',4,24,.5,2)}

@@ -1085,3 +1085,23 @@ body.cutting .top,body.cutting #ahudC,body.cutting #mapw,body.cutting .pad,body.
 /* v14.6 第二詞條 */
 .smaf2{border-color:rgba(255,120,220,.45)!important;background:linear-gradient(135deg,rgba(255,90,200,.1),rgba(90,200,255,.1))!important}.smaf2.off{opacity:.6}
 .mxTag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;color:#fff;background:linear-gradient(90deg,#ff5a5a,#ffb84a,#7aff8a,#5ab8ff,#c070ff);vertical-align:1px}
+/* v14.7 必殺技立繪 */
+#cutin{top:0;bottom:0;height:auto}
+#cutin .cbg{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 30% 50%,transparent 0deg 5deg,rgba(255,255,255,.22) 5deg 5.6deg);-webkit-mask-image:radial-gradient(circle at 30% 50%,transparent 22%,#000 60%);mask-image:radial-gradient(circle at 30% 50%,transparent 22%,#000 60%);opacity:0}
+#cutin.go .cbg{animation:ultBg 1.7s ease-out forwards}
+@keyframes ultBg{0%{opacity:0;transform:scale(1.6)}12%{opacity:1}70%{opacity:.7}100%{opacity:0;transform:scale(1)}}
+#cutin .cb{top:50%;height:150px;margin-top:-75px;transform:skewY(-6deg);background:linear-gradient(90deg,transparent,rgba(0,0,0,.82) 12%,color-mix(in srgb,var(--c) 55%,#000) 50%,rgba(0,0,0,.82) 88%,transparent);border-top:3px solid var(--c);border-bottom:3px solid var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 70%,transparent);overflow:visible}
+#cutin.go .cb{animation:ultBand 1.7s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes ultBand{0%{transform:skewY(-6deg) scaleY(0);opacity:0}10%{transform:skewY(-6deg) scaleY(1.15);opacity:1}18%{transform:skewY(-6deg) scaleY(1)}82%{opacity:1;transform:skewY(-6deg)}100%{opacity:0;transform:skewY(-6deg) scaleY(.2)}}
+#cutin img.cbody{position:absolute;left:12%;bottom:-22px;height:260px;z-index:1;width:auto;border:0;border-radius:0;background:none;box-shadow:none;image-rendering:pixelated;filter:drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 2px #fff);transform:skewY(6deg)}
+#cutin.go img.cbody{animation:ultBody 1.7s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes ultBody{0%{opacity:1;transform:skewY(6deg) translateX(-120%) scale(.9)}16%{opacity:1;transform:skewY(6deg) translateX(6%) scale(1.05)}26%,80%{opacity:1;transform:skewY(6deg) translateX(0) scale(1)}100%{transform:skewY(6deg) translateX(30%);opacity:0}}
+#cutin img.cface{position:relative;z-index:2;width:104px;height:104px;margin-left:16%;border-radius:12px;border:3px solid var(--c);background:#000;object-fit:cover;object-position:top;transform:skewY(6deg) rotate(-4deg);box-shadow:0 0 18px var(--c)}
+#cutin .ctx{position:relative;z-index:2;transform:skewY(6deg)}#cutin .ctx b{font-size:40px}#cutin .ctx small{font-size:14px}
+#cutin.go .ctx{animation:ultTx 1.7s ease-out forwards}@keyframes ultTx{0%,8%{opacity:0;transform:skewY(6deg) translateX(60px)}22%,82%{opacity:1;transform:skewY(6deg) translateX(0)}100%{opacity:0;transform:skewY(6deg) translateX(-30px)}}
+#cutin .cfl{position:absolute;inset:0;background:#fff;opacity:0}#cutin.go .cfl{animation:ultFl .5s ease-out}@keyframes ultFl{0%{opacity:.7}100%{opacity:0}}
+@media (max-height:440px){#cutin .cb{height:104px;margin-top:-52px}#cutin img.cbody{height:170px;bottom:-30px;left:4%}#cutin img.cface{width:72px;height:72px;margin-left:20%}#cutin .ctx b{font-size:28px}#cutin .ctx small{font-size:12px}}
+@media (max-width:520px){#cutin img.cbody{left:-2%}#cutin img.cface{margin-left:26%}#cutin .ctx b{font-size:24px}}
+@media (prefers-reduced-motion:reduce){#cutin .cbg,#cutin .cfl{display:none}}
+#cutin .cb::before{content:'';position:absolute;left:4%;top:-40%;width:34%;height:180%;background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--c) 75%,#fff) 0%,color-mix(in srgb,var(--c) 40%,transparent) 38%,transparent 70%);z-index:0;opacity:.85}
+#cutin img.cbody{filter:brightness(1.18) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 14px var(--c))!important}

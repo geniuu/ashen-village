@@ -95,6 +95,13 @@
           ".validate": "newData.hasChildren(['k','b','t']) && newData.child('k').isNumber() && newData.child('b').isNumber() && newData.child('k').val() >= 0 && newData.child('k').val() < 100000 && newData.child('b').val() >= 0 && newData.child('b').val() < 100000"
         }
       }
+    },
+    "arena": {
+      ".read": "auth != null",
+      "$k": {
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['n','lv','h','pts','t']) && newData.child('pts').isNumber() && newData.child('lv').isNumber()"
+      }
     }
   }
 }

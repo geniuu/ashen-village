@@ -63,6 +63,7 @@ function placeAll(){
   {const H=makeHouse(70,ROOFS[1],7);const o=putObj(H.img,240,118,-(H.w>>1),-H.h+1,[-(H.w>>1)+1,-30,H.w-2,30],null,0,H.w/2);for(const[wx,wy]of H.wins)lights.push({x:240-(H.w>>1)+wx,y:118-H.h+1+wy,r:20,col:'#ffb050',f:4});putObj(BANNER,208,122,-1,-47,[0,-2,3,2],null,0,3);putObj(BANNER,270,122,-1,-47,[0,-2,3,2],null,0,3)}
   {const AL=spr(ALTAR_ROWS,ALTAR_PAL);putObj(AL,42,252,-13,-21,[-12,-6,24,6],null,0,14);lights.push({x:42,y:236,r:40,col:'#b060ff',f:1,purple:true})}
   {const H=makeHouse(74,ROOFS[0],8);putObj(H.img,120,588,-(H.w>>1),-H.h+1,[-(H.w>>1)+1,-30,H.w-2,30],null,0,H.w/2);for(const[wx,wy]of H.wins)lights.push({x:120-(H.w>>1)+wx,y:588-H.h+1+wy,r:20,col:'#ffb050',f:4});for(let x=40;x<200;x+=16)putObj(FENCE,x,664,0,-11,[0,-3,16,3],null,0,6);putObj(POST,200,664,0,-11,[0,-3,4,3]);putObj(LAMP,176,596,-4,-27,[-2,-2,4,2],null,0,4);lights.push({x:176,y:572,r:46,col:'#ffb050',f:1})}
+  {const o=putObj(PILLARS[2],ARP.x,ARP.y,-7,-PILLARS[2].height+1,[-6,-4,12,4],'pil',-3,9);o.arena=1;lights.push({x:ARP.x,y:ARP.y-40,r:34,col:'#b070ff',f:3,purple:true})}
   putObj(BLESS_IMG,BLESS.x,BLESS.y,-22,-45,[-21,-6,42,6],null,0,22);lights.push({x:BLESS.x,y:BLESS.y-30,r:44,col:'#ffd070',f:1},{x:BLESS.x,y:BLESS.y-14,r:18,col:'#7ad0ff',f:3});
   for(const[x,y]of[[452,90],[472,94],[494,90],[456,124],[478,128],[500,122],[520,104]])putObj(GRAVE,x,y,-5,-10,[-5,-3,10,3],null,0,6);
   putObj(DEADS[0],530,86,-15,-41,[-3,-3,6,3],'dead',-2,8);

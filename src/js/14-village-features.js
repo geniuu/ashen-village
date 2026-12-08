@@ -55,7 +55,7 @@ function drawCrowns(){if(!ONLINE)return;const H=DEFAULT_HERO?DEFAULT_HERO.h-DEFA
 
 /* --- 小地圖地標 --- */
 function miniPOI(vx,vy,sc,W,H){const P=[],pulse=1+.14*Math.sin(time*4);
-  if(scene==='village'){P.push([42,252,'英雄祭壇','✦','#b060ff'],[GX,300,'地下城','⛩','#ff7a40'],[120,560,'英雄休憩所','♨','#5ab0ff'],[BLESS.x,BLESS.y-10,'英雄祝福','✚','#ffd040'],[(TF.x0+TF.x1)/2,(TF.y0+TF.y1)/2,'練功場','⚔','#ff9a60'],[240,100,'村長家','⌂','#e0c090'],[378,284,'排行榜','♛','#ffd870'],[SMITHY.x,SMITHY.y-20,'鐵匠鋪','⚒','#ff8a40'],[TAILOR.x,TAILOR.y-20,'服飾店','👗','#ff7ab0'],[LIPOS.x,LIPOS.y,'阿瓈','★','#ffe060'],[330,402,'凱爾（成就）','✎','#a0d8ff']);if(['sched','live'].includes(wbPhase()))P.push([710,168,'龍之祭壇','🐉','#c070ff']);
+  if(scene==='village'){P.push([42,252,'英雄祭壇','✦','#b060ff'],[GX,300,'地下城','⛩','#ff7a40'],[120,560,'英雄休憩所','♨','#5ab0ff'],[BLESS.x,BLESS.y-10,'英雄祝福','✚','#ffd040'],[(TF.x0+TF.x1)/2,(TF.y0+TF.y1)/2,'練功場','⚔','#ff9a60'],[ARP.x,ARP.y-10,'競技場','⚔','#c080ff'],[240,100,'村長家','⌂','#e0c090'],[378,284,'排行榜','♛','#ffd870'],[SMITHY.x,SMITHY.y-20,'鐵匠鋪','⚒','#ff8a40'],[TAILOR.x,TAILOR.y-20,'服飾店','👗','#ff7ab0'],[LIPOS.x,LIPOS.y,'阿瓈','★','#ffe060'],[330,402,'凱爾（成就）','✎','#a0d8ff']);if(['sched','live'].includes(wbPhase()))P.push([710,168,'龍之祭壇','🐉','#c070ff']);
     const mc=NPCS.find(n=>n.id==='merchant');if(mc&&mc.x!==undefined)P.push([IRX(mc.x/F),mc.y/F,'商人','$','#7ae080']);
     for(const o of OPS.values())P.push([IRX(o.x/F),o.y/F,o.n,'●','#60d0ff',1])}
   else if(DG){const seen=(x,y)=>DG.seen&&DG.seen[Math.floor(y/TS)*DG.tw+Math.floor(x/TS)];P.push([DG.exitA.x/F,DG.exitA.y/F,'出口','⇧','#9ad0ff']);if(!DG.exitB.hidden)P.push([DG.exitB.x/F,DG.exitB.y/F,'回村樓梯','⇧','#8ab8ff']);

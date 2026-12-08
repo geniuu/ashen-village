@@ -81,7 +81,7 @@ function buildDungeon(f,ch){ch=ch||1;const FD=ch===4?FL4[f]:ch===3?FL3[f]:FLOORS
   const T=dgTiles(P),c=cv(W*TS,H*TS),gx=c.getContext('2d');const inB=(i,j)=>i>=R.boss[0]&&i<R.boss[0]+R.boss[2]&&j>=R.boss[1]&&j<R.boss[1]+R.boss[3];const pools=[];
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=i*TS,y=j*TS;if(fl(i,j)){gx.drawImage(T.FL[(hash(i,j,5+f)*4)|0],x,y);
       const boss=inB(i,j);if(boss){gx.fillStyle=P.tint;gx.fillRect(x,y,TS,TS)}
-      if(!fl(i,j-1)){for(let k=0;k<8;k++){gx.fillStyle=`rgba(0,0,0,${.45-k*.05})`;gx.fillRect(x,y+k,TS,1)}}if(!fl(i-1,j)){gx.fillStyle='rgba(0,0,0,.3)';gx.fillRect(x,y,4,TS)}if(!fl(i+1,j)){gx.fillStyle='rgba(0,0,0,.25)';gx.fillRect(x+TS-3,y,3,TS)}
+      if(!fl(i,j-1)){for(let k=0;k<18;k++){gx.fillStyle=`rgba(0,0,0,${(.55*Math.pow(1-k/18,1.6)).toFixed(3)})`;gx.fillRect(x,y+k,TS,1)}}if(!fl(i-1,j)){gx.fillStyle='rgba(0,0,0,.3)';gx.fillRect(x,y,4,TS)}if(!fl(i+1,j)){gx.fillStyle='rgba(0,0,0,.25)';gx.fillRect(x+TS-3,y,3,TS)}
       const h2=hash(i,j,91+f);
       if(P.puddle&&h2<.06&&!boss&&fl(i+1,j)&&fl(i,j+1)){gx.fillStyle='rgba(30,70,60,.7)';gx.beginPath();gx.ellipse(x+24,y+20,20,9,0,0,7);gx.fill();gx.fillStyle='rgba(140,200,180,.35)';gx.fillRect(x+12,y+16,10,1);gx.fillRect(x+28,y+22,6,1)}
       else if(P.lava&&h2<.05&&!boss&&fl(i+1,j)&&fl(i,j+1)){gx.fillStyle='#3a0a04';gx.beginPath();gx.ellipse(x+24,y+20,19,9,0,0,7);gx.fill();gx.fillStyle='#e0501a';gx.beginPath();gx.ellipse(x+24,y+20,16,7,0,0,7);gx.fill();gx.fillStyle='#ffb040';gx.fillRect(x+16,y+18,8,2);gx.fillRect(x+28,y+21,6,1);pools.push([x+24,y+20])}

@@ -967,3 +967,18 @@ body.hudlite #hud .dia #buffs em{display:none}
 #helpTip{background:linear-gradient(180deg,rgba(40,28,22,.97),rgba(20,14,12,.97))!important;border:1px solid var(--e-line2)!important;border-radius:16px!important;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,230,190,.12)!important;color:var(--e-ink)!important}
 #helpTip b,#helpTip h4{color:var(--e-gold)!important}
 #helpTip button{background:linear-gradient(180deg,#ffb45c,#ef7426)!important;color:#2a1206!important;border:1px solid rgba(255,224,180,.7)!important;border-radius:10px!important;font-weight:800!important}
+/* v13 魔王登場演出 */
+#bIntro{position:absolute;inset:0;pointer-events:none;display:none}
+#bIntro.go{display:block}
+#bIntro .lb{position:absolute;left:0;right:0;height:11%;background:#000;transform:scaleY(0);transition:none}
+#bIntro .lb.t{top:0;transform-origin:top}#bIntro .lb.b{bottom:0;transform-origin:bottom}
+#bIntro.go .lb{animation:biBar 2.9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes biBar{0%{transform:scaleY(0)}14%{transform:scaleY(1)}80%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+#bIntro .bn{position:absolute;left:0;right:0;top:34%;display:grid;justify-items:center;gap:4px;padding:14px 0;background:linear-gradient(90deg,transparent,rgba(10,4,4,.78) 18%,rgba(10,4,4,.78) 82%,transparent);opacity:0}
+#bIntro.go .bn{animation:biBn 2.9s ease forwards}
+@keyframes biBn{0%{opacity:0;transform:scaleX(.6)}14%{opacity:1;transform:scaleX(1)}78%{opacity:1}100%{opacity:0}}
+#bIntro .bn small{font:700 13px "Noto Sans TC",sans-serif;letter-spacing:.3em;color:#e8c58a;opacity:.9}
+#bIntro .bn b{font:900 clamp(26px,6vw,46px)/1.1 "Noto Serif TC",serif;letter-spacing:.12em;color:#fff1dc;text-shadow:0 0 18px rgba(255,90,40,.85),0 3px 0 #5a1208}
+#bIntro .bn em{display:block;height:2px;width:min(60%,420px);background:linear-gradient(90deg,transparent,#ff9a3c,transparent);animation:biLine 2.9s ease forwards}
+@keyframes biLine{0%{transform:scaleX(0)}20%{transform:scaleX(1)}100%{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){#bIntro.go .lb,#bIntro.go .bn,#bIntro .bn em{animation-duration:.01s}}

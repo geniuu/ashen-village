@@ -572,7 +572,7 @@ function render(){const R0=PROF?performance.now():0;
     ctx.save();ctx.globalAlpha=.42;if(behind(pl))drawPlayer();for(const a of allies)if(!a.dead&&behind(a))drawAlly(a);ctx.restore();ctx.globalAlpha=1}
   drawCrowns();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life*3);ctx.fillStyle=q.col;ctx.fillRect(Math.round(q.x)-camX,Math.round(q.y)-camY,1,1)}
-  drawCoins();drawMats();ctx.globalAlpha=1;const RL=PROF?performance.now():0;lighting();if(PROF)pfa('r.light',RL);drawWeather();xmSnow();drawBlind();
+  drawCoins();drawMats();ctx.globalAlpha=1;const RL=PROF?performance.now():0;lighting();if(PROF)pfa('r.light',RL);drawMotes();drawWeather();xmSnow();drawBlind();
   for(const f of flies){const x=Math.round(f.x+Math.sin(time*.7+f.ph)*12)-camX,y=Math.round(f.y+Math.cos(time*.5+f.ph)*8)-camY;if(Math.sin(time*3+f.ph)>-.3){ctx.fillStyle='#b8ffe8';ctx.fillRect(x,y,1,1)}}
   for(const d of dust){d.x+=d.vx;d.y+=d.vy;if(d.x>VW+2)d.x=-2;if(d.y<-2)d.y=VH+2;const a=(Math.sin(time*1.7+d.ph)+1)/2;if(a<.25)continue;ctx.globalAlpha=a*.85;ctx.fillStyle=d.c;ctx.fillRect(Math.round(d.x),Math.round(d.y),1,1)}ctx.globalAlpha=1;
   drawFX();drawHazards();drawShots();drawHearts(RDT);drawYT(RDT);drawSplash(RDT);for(const a of allies){if(!a.chg)continue;const c=a.chg,k=Math.min(1,c.t/c.dur),X=Math.round(a.x)-camX,Y=Math.round(a.y)-camY;ctx.fillStyle=c.col;for(let an=0;an<k*PI*2;an+=.09)ctx.fillRect(Math.round(X+Math.sin(an)*16),Math.round(Y+2-Math.cos(an)*6),1,1);ctx.globalAlpha=.25+k*.3;ctx.beginPath();ctx.ellipse(X,Y+2,10+k*6,4+k*2,0,0,7);ctx.fill();ctx.globalAlpha=1}drawNose();drawArrows();drawStun();drawHealFx(RDT);drawPops(RDT);for(const a of allies)if(a.ko<=0)hpBar(a.x,a.y,20,a.hp/a.max,a.ghost/a.max,true);
@@ -583,6 +583,18 @@ function render(){const R0=PROF?performance.now():0;
 }
 let sayT;function say(t){msg.textContent=t;msg.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>msg.style.opacity=0,2800)}
 let last=0,RDT=0;
+
+/* ===== v13 畫面升級 ===== */
+/* 魔王登場演出：上下黑邊滑入、魔王名稱大字橫幅，2.6 秒後淡出（只是畫面演出，不暫停、不影響戰鬥） */
+function bossIntro(name,ch,f){const w=document.getElementById('wrap');let el=document.getElementById('bIntro');if(!el){el=document.createElement('div');el.id='bIntro';const c0=w.querySelector('canvas');w.insertBefore(el,c0?c0.nextSibling:w.firstChild)}
+  const fl=typeof RF!=='undefined'&&RF?'無盡裂隙':`第 ${ch||1} 章・地下 ${f} 層`;el.innerHTML=`<i class="lb t"></i><i class="lb b"></i><div class="bn"><small>${fl}</small><b>${name}</b><em></em></div>`;
+  el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(bossIntro.t);bossIntro.t=setTimeout(()=>el.classList.remove('go'),2900)}
+/* 環境微粒：地城裡緩緩飄浮的火光塵埃、白天村莊的光點（螢幕空間，數量固定、很便宜） */
+const MOTES=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),s:.3+Math.random()*.7,p:Math.random()*6.28}));
+function drawMotes(){if(!SET.d25)return;const dun=scene==='dungeon',day=scene==='village'&&nightF()<.3;if(!dun&&!day)return;const dt=RDT||0;ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const m of MOTES){m.p+=dt*.8*m.s;m.y-=dt*.012*m.s;m.x+=Math.sin(m.p)*dt*.004;if(m.y<-.02){m.y=1.02;m.x=Math.random()}const X=((m.x-camX*.00025*m.s)%1+1)%1*VW,Y=m.y*VH,a=(.18+.22*Math.sin(m.p*1.7))*(dun?1:.7);if(a<=0)continue;
+    ctx.fillStyle=dun?`rgba(255,180,100,${a.toFixed(3)})`:`rgba(255,250,210,${(a*.8).toFixed(3)})`;ctx.fillRect(Math.round(X),Math.round(Y),m.s>.75?2:1,m.s>.75?2:1)}
+  ctx.restore()}
 /* ===== 小地圖 ===== */
 const mini=document.getElementById('mini'),mctx=mini.getContext('2d');let miniT=0;
 function miniReveal(D){const tw=D.tw,th=D.th;if(!D.seen){D.seen=new Uint8Array(tw*th);D.miniC=cv(tw,th);D.miniX=D.miniC.getContext('2d');D.miniI=D.miniX.createImageData(tw,th)}
@@ -1061,7 +1073,7 @@ function buildDungeon(f,ch){ch=ch||1;const FD=ch===4?FL4[f]:ch===3?FL3[f]:FLOORS
   const T=dgTiles(P),c=cv(W*TS,H*TS),gx=c.getContext('2d');const inB=(i,j)=>i>=R.boss[0]&&i<R.boss[0]+R.boss[2]&&j>=R.boss[1]&&j<R.boss[1]+R.boss[3];const pools=[];
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=i*TS,y=j*TS;if(fl(i,j)){gx.drawImage(T.FL[(hash(i,j,5+f)*4)|0],x,y);
       const boss=inB(i,j);if(boss){gx.fillStyle=P.tint;gx.fillRect(x,y,TS,TS)}
-      if(!fl(i,j-1)){for(let k=0;k<8;k++){gx.fillStyle=`rgba(0,0,0,${.45-k*.05})`;gx.fillRect(x,y+k,TS,1)}}if(!fl(i-1,j)){gx.fillStyle='rgba(0,0,0,.3)';gx.fillRect(x,y,4,TS)}if(!fl(i+1,j)){gx.fillStyle='rgba(0,0,0,.25)';gx.fillRect(x+TS-3,y,3,TS)}
+      if(!fl(i,j-1)){for(let k=0;k<18;k++){gx.fillStyle=`rgba(0,0,0,${(.55*Math.pow(1-k/18,1.6)).toFixed(3)})`;gx.fillRect(x,y+k,TS,1)}}if(!fl(i-1,j)){gx.fillStyle='rgba(0,0,0,.3)';gx.fillRect(x,y,4,TS)}if(!fl(i+1,j)){gx.fillStyle='rgba(0,0,0,.25)';gx.fillRect(x+TS-3,y,3,TS)}
       const h2=hash(i,j,91+f);
       if(P.puddle&&h2<.06&&!boss&&fl(i+1,j)&&fl(i,j+1)){gx.fillStyle='rgba(30,70,60,.7)';gx.beginPath();gx.ellipse(x+24,y+20,20,9,0,0,7);gx.fill();gx.fillStyle='rgba(140,200,180,.35)';gx.fillRect(x+12,y+16,10,1);gx.fillRect(x+28,y+22,6,1)}
       else if(P.lava&&h2<.05&&!boss&&fl(i+1,j)&&fl(i,j+1)){gx.fillStyle='#3a0a04';gx.beginPath();gx.ellipse(x+24,y+20,19,9,0,0,7);gx.fill();gx.fillStyle='#e0501a';gx.beginPath();gx.ellipse(x+24,y+20,16,7,0,0,7);gx.fill();gx.fillStyle='#ffb040';gx.fillRect(x+16,y+18,8,2);gx.fillRect(x+28,y+21,6,1);pools.push([x+24,y+20])}
@@ -1606,7 +1618,7 @@ function updateMob0(s,dt){s.t+=dt;s.hurt=Math.max(0,s.hurt-dt);s.atkCd-=dt;const
   else if(s.kind==='ghost'){go(42,true);s.z=8+Math.sin(s.t*2)*4;if(d<18)hurtPlayer(s,s.dmg);for(const al of allies)if(al.ko<=0&&near2(s,al,18))hurtAlly(al,s.dmg,s)}
   else if(s.kind==='boss')updateBoss(s,dt,d);else updateMob2(s,dt,d)}
 function inBossRoom(x,y){const[bx,by,bw,bh]=DG.R.boss;return x>bx*TS&&x<(bx+bw)*TS&&y>by*TS&&y<(by+bh)*TS-8}
-function updateBoss(s,dt,d){if(DG.door)for(const a of allies)if(!inBossRoom(a.x,a.y)){burst(a.x,a.y-20,['#c8d8ff','#ffffff'],8,40);const k=allies.indexOf(a);a.x=pl.x+(k-1)*22;a.y=pl.y+18;if(DG.solidAt(a.x,a.y)){a.x=pl.x;a.y=pl.y}burst(a.x,a.y-20,['#c8d8ff','#ffffff'],10,50);a.target=null}if(!s.active){const[bx,by,bw,bh]=DG.R.boss;if(pl.x>(bx+2)*TS&&pl.x<(bx+bw-2)*TS&&pl.y>(by+2)*TS&&pl.y<(by+bh-2)*TS){s.active=true;s.aggro=true;DG.door=true;bbEl.querySelector('b').textContent=bossNm(curFloor,curCh);bossBar(true);sfx('level');say(bossNm(curFloor,curCh)+' 出現了！');setTimeout(()=>bark('ayu','好大一隻！'),600);setTimeout(()=>bark('aya','來一發！'),1500)}else return}
+function updateBoss(s,dt,d){if(DG.door)for(const a of allies)if(!inBossRoom(a.x,a.y)){burst(a.x,a.y-20,['#c8d8ff','#ffffff'],8,40);const k=allies.indexOf(a);a.x=pl.x+(k-1)*22;a.y=pl.y+18;if(DG.solidAt(a.x,a.y)){a.x=pl.x;a.y=pl.y}burst(a.x,a.y-20,['#c8d8ff','#ffffff'],10,50);a.target=null}if(!s.active){const[bx,by,bw,bh]=DG.R.boss;if(pl.x>(bx+2)*TS&&pl.x<(bx+bw-2)*TS&&pl.y>(by+2)*TS&&pl.y<(by+bh-2)*TS){s.active=true;s.aggro=true;DG.door=true;bbEl.querySelector('b').textContent=bossNm(curFloor,curCh);bossBar(true);sfx('level');bossIntro(bossNm(curFloor,curCh),curCh,curFloor);setTimeout(()=>bark('ayu','好大一隻！'),600);setTimeout(()=>bark('aya','來一發！'),1500)}else return}
   if(!BIGB[s.bk]&&(s.state==='idle'||s.state==='rest'))s.st+=dt*.18;/* 1～9 層魔王：出招間隔拉長約 20% */
   bossBar(true);if(s.bk===30)return bossJie(s,dt,d);if(s.bk===50)return bossZhi(s,dt,d);if(s.bk===70)return bossWei(s,dt,d);if(s.bk>=4)return bossX(s,dt,d);if(s.bk===2)return bossSpider(s,dt,d);if(s.bk===3)return bossGolem(s,dt,d);const rage=s.hp<s.max*.3;s.st-=dt;
   if(s.state==='idle'||s.state==='rest'){s.z=0;if(s.st<=0){s.n++;if(s.n%4===0){s.state='summon';s.st=1.2;sfx('dig')}else if(rage&&s.n%3===0){s.state='spit';s.st=.9}else{s.state='hop';s.st=rage?.85:1.1;s.dur=s.st;s.fx=s.x;s.fy=s.y;s.tx=pl.x+(Math.random()-.5)*30;s.ty=pl.y+(Math.random()-.5)*20;
@@ -2108,7 +2120,7 @@ const FOUNT_IMG=(()=>{const W=64,H=46,c=cv(W,H),g=c.getContext('2d');g.imageSmoo
   E(32,12,11,4,'#1a1418');E(32,11,10,3,'#a8a2b2');E(32,11,8,2,'#2a6a9a');E(31,10,5,1,'#5ab0e0');
   R('#1a1418',30,2,4,9);R('#c8c2d0',31,3,2,8);R('#1a1418',29,1,6,2);R('#d8a830',30,1,4,1);
   return c})();
-function drawFount(o){const bx=o.x-camX+o.ox,by=o.y-camY+o.oy,S=3,T=time;ctx.drawImage(o.img,bx,by);const cx=bx+32*S,ty=by+2*S;
+function drawFount(o){const bx=o.x-camX+o.ox,by=o.y-camY+o.oy,S=3,T=time;ctx.drawImage(o.img,bx,by);if(SET.d25){/* v13 水面反光：池面隨機閃爍的白光 */const W=o.img.width;for(let k=0;k<7;k++){const ph=(time*1.3+k*1.618)%1,a=Math.sin(ph*Math.PI);if(a<.35)continue;const sx=bx+W*.22+((k*0.37+Math.floor(time*1.3+k*1.618)*.53)%1)*W*.56,sy=o.y-camY-8+((k*.61+Math.floor(time*1.3+k*1.618)*.29)%1)*14-7;ctx.fillStyle=`rgba(235,250,255,${(a*.85).toFixed(2)})`;ctx.fillRect(Math.round(sx),Math.round(sy),a>.8?3:2,1);if(a>.85){ctx.fillRect(Math.round(sx)+1,Math.round(sy)-1,1,3)}}}const cx=bx+32*S,ty=by+2*S;
   ctx.save();ctx.globalCompositeOperation='lighter';
   for(let k=0;k<6;k++){const p=(T*2.2+k/6)%1;ctx.globalAlpha=.9-p*.5;ctx.fillStyle=k%2?'#dff4ff':'#9ad8ff';ctx.fillRect(Math.round(cx-2+Math.sin(T*9+k)),Math.round(ty-p*9*S),4,4)}
   for(let i=0;i<6;i++){const a=(i/6)*Math.PI*2+T*.5,rx=Math.cos(a),sy=Math.sin(a);for(let k=0;k<9;k++){const p=((T*1.6+i*.17+k/9)%1),x=cx+rx*p*10*S,y=ty-9*S+(-Math.sin(p*Math.PI)*4+p*19)*S+sy*p*2*S;ctx.globalAlpha=(.95-p*.45)*(sy>-.2?1:.65);ctx.fillStyle=k%3?'#bfe8ff':'#ffffff';ctx.fillRect(Math.round(x)-1,Math.round(y)-1,3,3)}}
@@ -3045,6 +3057,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v13.1','2026/12/08',['✨ 大改版第三階段：畫面升級','魔王登場演出：進到魔王房時，上下黑邊滑入、魔王名稱大字橫幅登場（不暫停戰鬥）','地城牆下的陰影更深更柔和，房間更有高度感','地城裡飄著火光塵埃，白天村莊有細小光點','噴水池水面會閃爍反光','光影效果可在 設定 → 畫面 → 2.5D 立體效果 一起關閉']],
  ['v13.0','2026/12/08',['🔥 大改版第二階段：全新介面「餘燼玻璃」','所有選單換成暖炭色半透明面板、細金邊與餘燼火光標題','分頁改成膠囊式切換列，選到的項目、按鈕統一用餘燼橘標示','主角／隊友狀態、右上按鈕、小地圖、聊天列、對話框、說明提示全部換上同一套風格','功能、位置與操作方式完全不變']],
  ['v12.4','2026/12/08',['⚙️ 大改版第一階段：引擎效能重寫（玩法完全不變）','光影改用一半解析度計算，耗時剩原本約 1/3，光暈邊緣也更柔和自然','畫面外的魔物、玩家、村民不再排進繪製清單；白天不計算螢火蟲光源','整體每幀繪圖時間約減少 40%，手機更涼、更省電']],
  ['v12.3','2026/12/08',['🏠 2.5D 立體效果上線（設定 → 畫面 可關閉）：白天房子、樹、路燈會依照自己的形狀投出影子，影子方向跟著遊戲時間從早到晚移動','鏡頭移動時，房子和樹的上半部會跟著微微透視，更有立體感','走到房子或樹後面時，會淡淡顯示主角和隊友，不會整個被擋住','人物、場景的畫風完全不變']],

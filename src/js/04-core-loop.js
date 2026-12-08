@@ -224,7 +224,7 @@ function render(){const R0=PROF?performance.now():0;
     ctx.save();ctx.globalAlpha=.42;if(behind(pl))drawPlayer();for(const a of allies)if(!a.dead&&behind(a))drawAlly(a);ctx.restore();ctx.globalAlpha=1}
   drawCrowns();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life*3);ctx.fillStyle=q.col;ctx.fillRect(Math.round(q.x)-camX,Math.round(q.y)-camY,1,1)}
-  drawCoins();drawMats();ctx.globalAlpha=1;const RL=PROF?performance.now():0;lighting();if(PROF)pfa('r.light',RL);drawWeather();xmSnow();drawBlind();
+  drawCoins();drawMats();ctx.globalAlpha=1;const RL=PROF?performance.now():0;lighting();if(PROF)pfa('r.light',RL);drawMotes();drawWeather();xmSnow();drawBlind();
   for(const f of flies){const x=Math.round(f.x+Math.sin(time*.7+f.ph)*12)-camX,y=Math.round(f.y+Math.cos(time*.5+f.ph)*8)-camY;if(Math.sin(time*3+f.ph)>-.3){ctx.fillStyle='#b8ffe8';ctx.fillRect(x,y,1,1)}}
   for(const d of dust){d.x+=d.vx;d.y+=d.vy;if(d.x>VW+2)d.x=-2;if(d.y<-2)d.y=VH+2;const a=(Math.sin(time*1.7+d.ph)+1)/2;if(a<.25)continue;ctx.globalAlpha=a*.85;ctx.fillStyle=d.c;ctx.fillRect(Math.round(d.x),Math.round(d.y),1,1)}ctx.globalAlpha=1;
   drawFX();drawHazards();drawShots();drawHearts(RDT);drawYT(RDT);drawSplash(RDT);for(const a of allies){if(!a.chg)continue;const c=a.chg,k=Math.min(1,c.t/c.dur),X=Math.round(a.x)-camX,Y=Math.round(a.y)-camY;ctx.fillStyle=c.col;for(let an=0;an<k*PI*2;an+=.09)ctx.fillRect(Math.round(X+Math.sin(an)*16),Math.round(Y+2-Math.cos(an)*6),1,1);ctx.globalAlpha=.25+k*.3;ctx.beginPath();ctx.ellipse(X,Y+2,10+k*6,4+k*2,0,0,7);ctx.fill();ctx.globalAlpha=1}drawNose();drawArrows();drawStun();drawHealFx(RDT);drawPops(RDT);for(const a of allies)if(a.ko<=0)hpBar(a.x,a.y,20,a.hp/a.max,a.ghost/a.max,true);
@@ -235,3 +235,15 @@ function render(){const R0=PROF?performance.now():0;
 }
 let sayT;function say(t){msg.textContent=t;msg.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>msg.style.opacity=0,2800)}
 let last=0,RDT=0;
+
+/* ===== v13 畫面升級 ===== */
+/* 魔王登場演出：上下黑邊滑入、魔王名稱大字橫幅，2.6 秒後淡出（只是畫面演出，不暫停、不影響戰鬥） */
+function bossIntro(name,ch,f){const w=document.getElementById('wrap');let el=document.getElementById('bIntro');if(!el){el=document.createElement('div');el.id='bIntro';const c0=w.querySelector('canvas');w.insertBefore(el,c0?c0.nextSibling:w.firstChild)}
+  const fl=typeof RF!=='undefined'&&RF?'無盡裂隙':`第 ${ch||1} 章・地下 ${f} 層`;el.innerHTML=`<i class="lb t"></i><i class="lb b"></i><div class="bn"><small>${fl}</small><b>${name}</b><em></em></div>`;
+  el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(bossIntro.t);bossIntro.t=setTimeout(()=>el.classList.remove('go'),2900)}
+/* 環境微粒：地城裡緩緩飄浮的火光塵埃、白天村莊的光點（螢幕空間，數量固定、很便宜） */
+const MOTES=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),s:.3+Math.random()*.7,p:Math.random()*6.28}));
+function drawMotes(){if(!SET.d25)return;const dun=scene==='dungeon',day=scene==='village'&&nightF()<.3;if(!dun&&!day)return;const dt=RDT||0;ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const m of MOTES){m.p+=dt*.8*m.s;m.y-=dt*.012*m.s;m.x+=Math.sin(m.p)*dt*.004;if(m.y<-.02){m.y=1.02;m.x=Math.random()}const X=((m.x-camX*.00025*m.s)%1+1)%1*VW,Y=m.y*VH,a=(.18+.22*Math.sin(m.p*1.7))*(dun?1:.7);if(a<=0)continue;
+    ctx.fillStyle=dun?`rgba(255,180,100,${a.toFixed(3)})`:`rgba(255,250,210,${(a*.8).toFixed(3)})`;ctx.fillRect(Math.round(X),Math.round(Y),m.s>.75?2:1,m.s>.75?2:1)}
+  ctx.restore()}

@@ -142,6 +142,8 @@ async def endgame(b):
         await pg.click('#bExit');await pg.click('#exYes');await pg.wait_for_timeout(2300)
     # 貼在魔王身上：碰撞傷害只給很短的無敵時間，魔王的招式還打得到
     await pg.evaluate("__t.enterDungeon(7,4)");await pg.wait_for_timeout(2300)
+    await pg.evaluate("(()=>{const t=__t,R=t.DG.R.boss;t.pl.max=t.pl.hp=1e7;t.pl.x=(R[0]+R[2]/2)*t.TS;t.pl.y=(R[1]+R[3]-3)*t.TS})()");await pg.wait_for_timeout(500)
+    bi=await pg.evaluate("(()=>{const e=document.getElementById('bIntro');return !!e&&e.classList.contains('go')&&e.textContent.includes('阿斯翠')})()");check(bi,'走進魔王房會播放魔王登場演出')
     await pg.evaluate("(()=>{const t=__t,B=t.boss;t.pl.max=t.pl.hp=1e7;B.active=B.aggro=true;t.pl.inv=0;t.pl.tT=-9;window.__bt=setInterval(()=>{t.pl.x=B.x;t.pl.y=B.y},30)})()");await pg.wait_for_timeout(700)
     tv=await pg.evaluate("(()=>{clearInterval(window.__bt);const t=__t;return [t.pl.hp<1e7,(t.pl.inv||0)<=.25||t.pl.hp<1e7-3e3]})()")
     check(tv==[True,True],f'貼身時魔王碰撞傷害不會長時間無敵擋掉招式（{tv}）')

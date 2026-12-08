@@ -15,7 +15,7 @@ const RANKB=(()=>{const c=cv(28,30),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fil
   return c})();
 function rankProg(){const cs=[cleared,cleared2,cleared3,cleared4];let pr='尚未通關';for(let c=0;c<4;c++){const f=Object.keys(cs[c]).filter(k=>cs[c][k]).map(Number);if(f.length)pr=`第${'一二三四'[c]}章 ${c+1}-${Math.max(...f)}`}const H=Object.keys(STA.hard||{}).map(k=>k.split('-').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).pop();if(H)pr+=` ・困難 ${H[0]}-${H[1]}`;return pr}
 const rankProgN=()=>totalCleared()+Object.keys(STA.hard||{}).length;
-function boardEntry(){return{pt:petTag(),ptn:petCur()?petName(petCur()):'',rw:(STA.rift&&STA.rift.w)||'',rf:riftBest().wb,o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:rankProgN(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,wbk:(STA.wbKill||0)+(STA.mwbKill||0),wbj:STA.wbJoin||0,at:Date.now()}}
+function boardEntry(){return{ap:STA.arena&&STA.arena.pts||0,aw:STA.arena&&STA.arena.w||0,pt:petTag(),ptn:petCur()?petName(petCur()):'',rw:(STA.rift&&STA.rift.w)||'',rf:riftBest().wb,o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:rankProgN(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,wbk:(STA.wbKill||0)+(STA.mwbKill||0),wbj:STA.wbJoin||0,at:Date.now()}}
 let RANK=null,rankErr='';
 /* 多久沒上線：在線中→綠字；否則依排行資料最後存檔時間（在線時每 30 秒更新一次） */
 function rkSeen(e){if(e.k===NET.me||ONL.has(e.k))return '<small class="rkon">● 在線中</small>';if(!e.at)return '<small class="rkoff">很久沒上線</small>';const m=Math.max(0,(Date.now()-e.at)/6e4);
@@ -25,13 +25,14 @@ const RKS=[['lv','等級',e=>`<b>Lv ${e.lv||1}</b>${rkSeen(e)}`,(a,b)=>(b.lv||0)
   ['kills','擊殺魔物',e=>`<b>${(e.kills||0).toLocaleString()} 隻</b>`,(a,b)=>(b.kills||0)-(a.kills||0)],
   ['boss','擊殺魔王',e=>`<b>${(e.boss||0).toLocaleString()} 次</b>`,(a,b)=>(b.boss||0)-(a.boss||0)],
   ['wbk','世界王討伐',e=>`<b>${(e.wbk||0).toLocaleString()} 次</b><small>參加 ${e.wbj||0} 次</small>`,(a,b)=>(b.wbk||0)-(a.wbk||0)||(b.wbj||0)-(a.wbj||0)],
+  ['arena','競技場',e=>`<b>${e.ap||0} 分</b><small>${e.aw||0} 勝・Lv ${e.lv||1}</small>`,(a,b)=>(b.ap||0)-(a.ap||0)||(b.aw||0)-(a.aw||0)],
   ['rift','裂隙週排行',e=>`<b>第 ${e.rf||0} 層</b><small>Lv ${e.lv||1}</small>`,(a,b)=>(b.rf||0)-(a.rf||0)||(b.lv||0)-(a.lv||0)]];
 const RKAV=new Map();function rankAv(o){o=/^-?\d+\.-?\d+\.-?\d+$/.test(o||'')?o:'-1.-1.-1';if(RKAV.has(o))return RKAV.get(o);const im=outfitFrame(o,'down');if(!im)return '';const D=im.getContext('2d').getImageData(0,0,im.width,im.height).data;let y0=0;outer:for(;y0<im.height;y0++)for(let x=0;x<im.width;x++)if(D[(y0*im.width+x)*4+3]>20)break outer;y0=Math.max(0,y0-1);const h=im.height-y0,c=cv(im.width*3,h*3),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,y0,im.width,h,0,0,c.width,c.height);const u=c.toDataURL();RKAV.set(o,u);return u}
 function rRankT(i){const[,t,fmt,cmp]=RKS[i];if(!RANK)return `<p class="lead">${rankErr||'讀取排行榜中……'}</p>`;
-  const SRC=RKS[i][0]==='rift'?RANK.filter(e=>e.rw===twWeek()&&e.rf>0):RANK,L=SRC.slice().sort(cmp).slice(0,50),mi=SRC.slice().sort(cmp).findIndex(e=>e.k===NET.me);
+  const SRC=RKS[i][0]==='arena'?RANK.filter(e=>(e.ap||0)>0&&((e.aw||0)>0||e.ap!==1000)):RKS[i][0]==='rift'?RANK.filter(e=>e.rw===twWeek()&&e.rf>0):RANK,L=SRC.slice().sort(cmp).slice(0,50),mi=SRC.slice().sort(cmp).findIndex(e=>e.k===NET.me);
   return `<p class="lead">依「${t}」排名，前 50 名。${mi>=0?`你目前是第 <b style="color:#ffd870">${mi+1}</b> 名。`:''}</p><div class="rk">`+(L.length?L.map((e,j)=>`<div class="rr${e.k===NET.me?' me':''}"><span class="no n${j<3?j+1:0}">${j+1}</span><span class="nm">${i===0?`<img class="rkav${e.g?' gl':''}" src="${rankAv(e.o)}" alt="">${e.pt&&petIcon(e.pt)?`<span class="rkpw"><img class="rkpet" src="${petIcon(e.pt)}" alt="">${e.ptn?`<small>${escH(String(e.ptn).slice(0,8))}</small>`:''}</span>`:''}`:''}${escH(e.n||'無名')}</span><span class="v">${fmt(e)}</span></div>`).join(''):'<p class="hint2">還沒有任何紀錄</p>')+`</div>`}
 MENUS.rank={title:'灰燼村排行榜',tabs:RKS.map(r=>r[1]),r:RKS.map((r,i)=>()=>rRankT(i))};
-async function openRank(){RANK=null;rankErr='';openMenu('rank');try{await cloudSave();RANK=await NET.board()}catch(e){rankErr='❌ 排行榜讀取失敗：'+e.message}if(menuOpen==='rank')renderMenu()}
+async function openRank(tab){RANK=null;rankErr='';openMenu('rank',tab);try{await cloudSave();RANK=await NET.board()}catch(e){rankErr='❌ 排行榜讀取失敗：'+e.message}if(menuOpen==='rank')renderMenu()}
 /* --- 雲端存檔 --- */
 let lastCloud=0,cloudMsg='';
 async function cloudSave(){if(!ONLINE)return;try{await NET.save(snap(),boardEntry());lastCloud=Date.now()}catch(e){cloudMsg='❌ 雲端存檔失敗：'+e.message}}

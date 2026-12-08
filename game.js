@@ -1744,7 +1744,7 @@ const RANKB=(()=>{const c=cv(28,30),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fil
   return c})();
 function rankProg(){const cs=[cleared,cleared2,cleared3,cleared4];let pr='尚未通關';for(let c=0;c<4;c++){const f=Object.keys(cs[c]).filter(k=>cs[c][k]).map(Number);if(f.length)pr=`第${'一二三四'[c]}章 ${c+1}-${Math.max(...f)}`}const H=Object.keys(STA.hard||{}).map(k=>k.split('-').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).pop();if(H)pr+=` ・困難 ${H[0]}-${H[1]}`;return pr}
 const rankProgN=()=>totalCleared()+Object.keys(STA.hard||{}).length;
-function boardEntry(){return{pt:petTag(),ptn:petCur()?petName(petCur()):'',rw:(STA.rift&&STA.rift.w)||'',rf:riftBest().wb,o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:rankProgN(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,wbk:(STA.wbKill||0)+(STA.mwbKill||0),wbj:STA.wbJoin||0,at:Date.now()}}
+function boardEntry(){return{ap:STA.arena&&STA.arena.pts||0,aw:STA.arena&&STA.arena.w||0,pt:petTag(),ptn:petCur()?petName(petCur()):'',rw:(STA.rift&&STA.rift.w)||'',rf:riftBest().wb,o:myOutfit(),g:fullClear()?1:0,n:PNAME,lv:pl.lv,exp:pl.exp,prog:rankProgN(),pr:rankProg(),gold:STA.goldTotal||0,kills:STA.kills||0,boss:STA.boss||0,wbk:(STA.wbKill||0)+(STA.mwbKill||0),wbj:STA.wbJoin||0,at:Date.now()}}
 let RANK=null,rankErr='';
 /* 多久沒上線：在線中→綠字；否則依排行資料最後存檔時間（在線時每 30 秒更新一次） */
 function rkSeen(e){if(e.k===NET.me||ONL.has(e.k))return '<small class="rkon">● 在線中</small>';if(!e.at)return '<small class="rkoff">很久沒上線</small>';const m=Math.max(0,(Date.now()-e.at)/6e4);
@@ -1754,13 +1754,14 @@ const RKS=[['lv','等級',e=>`<b>Lv ${e.lv||1}</b>${rkSeen(e)}`,(a,b)=>(b.lv||0)
   ['kills','擊殺魔物',e=>`<b>${(e.kills||0).toLocaleString()} 隻</b>`,(a,b)=>(b.kills||0)-(a.kills||0)],
   ['boss','擊殺魔王',e=>`<b>${(e.boss||0).toLocaleString()} 次</b>`,(a,b)=>(b.boss||0)-(a.boss||0)],
   ['wbk','世界王討伐',e=>`<b>${(e.wbk||0).toLocaleString()} 次</b><small>參加 ${e.wbj||0} 次</small>`,(a,b)=>(b.wbk||0)-(a.wbk||0)||(b.wbj||0)-(a.wbj||0)],
+  ['arena','競技場',e=>`<b>${e.ap||0} 分</b><small>${e.aw||0} 勝・Lv ${e.lv||1}</small>`,(a,b)=>(b.ap||0)-(a.ap||0)||(b.aw||0)-(a.aw||0)],
   ['rift','裂隙週排行',e=>`<b>第 ${e.rf||0} 層</b><small>Lv ${e.lv||1}</small>`,(a,b)=>(b.rf||0)-(a.rf||0)||(b.lv||0)-(a.lv||0)]];
 const RKAV=new Map();function rankAv(o){o=/^-?\d+\.-?\d+\.-?\d+$/.test(o||'')?o:'-1.-1.-1';if(RKAV.has(o))return RKAV.get(o);const im=outfitFrame(o,'down');if(!im)return '';const D=im.getContext('2d').getImageData(0,0,im.width,im.height).data;let y0=0;outer:for(;y0<im.height;y0++)for(let x=0;x<im.width;x++)if(D[(y0*im.width+x)*4+3]>20)break outer;y0=Math.max(0,y0-1);const h=im.height-y0,c=cv(im.width*3,h*3),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,y0,im.width,h,0,0,c.width,c.height);const u=c.toDataURL();RKAV.set(o,u);return u}
 function rRankT(i){const[,t,fmt,cmp]=RKS[i];if(!RANK)return `<p class="lead">${rankErr||'讀取排行榜中……'}</p>`;
-  const SRC=RKS[i][0]==='rift'?RANK.filter(e=>e.rw===twWeek()&&e.rf>0):RANK,L=SRC.slice().sort(cmp).slice(0,50),mi=SRC.slice().sort(cmp).findIndex(e=>e.k===NET.me);
+  const SRC=RKS[i][0]==='arena'?RANK.filter(e=>(e.ap||0)>0&&((e.aw||0)>0||e.ap!==1000)):RKS[i][0]==='rift'?RANK.filter(e=>e.rw===twWeek()&&e.rf>0):RANK,L=SRC.slice().sort(cmp).slice(0,50),mi=SRC.slice().sort(cmp).findIndex(e=>e.k===NET.me);
   return `<p class="lead">依「${t}」排名，前 50 名。${mi>=0?`你目前是第 <b style="color:#ffd870">${mi+1}</b> 名。`:''}</p><div class="rk">`+(L.length?L.map((e,j)=>`<div class="rr${e.k===NET.me?' me':''}"><span class="no n${j<3?j+1:0}">${j+1}</span><span class="nm">${i===0?`<img class="rkav${e.g?' gl':''}" src="${rankAv(e.o)}" alt="">${e.pt&&petIcon(e.pt)?`<span class="rkpw"><img class="rkpet" src="${petIcon(e.pt)}" alt="">${e.ptn?`<small>${escH(String(e.ptn).slice(0,8))}</small>`:''}</span>`:''}`:''}${escH(e.n||'無名')}</span><span class="v">${fmt(e)}</span></div>`).join(''):'<p class="hint2">還沒有任何紀錄</p>')+`</div>`}
 MENUS.rank={title:'灰燼村排行榜',tabs:RKS.map(r=>r[1]),r:RKS.map((r,i)=>()=>rRankT(i))};
-async function openRank(){RANK=null;rankErr='';openMenu('rank');try{await cloudSave();RANK=await NET.board()}catch(e){rankErr='❌ 排行榜讀取失敗：'+e.message}if(menuOpen==='rank')renderMenu()}
+async function openRank(tab){RANK=null;rankErr='';openMenu('rank',tab);try{await cloudSave();RANK=await NET.board()}catch(e){rankErr='❌ 排行榜讀取失敗：'+e.message}if(menuOpen==='rank')renderMenu()}
 /* --- 雲端存檔 --- */
 let lastCloud=0,cloudMsg='';
 async function cloudSave(){if(!ONLINE)return;try{await NET.save(snap(),boardEntry());lastCloud=Date.now()}catch(e){cloudMsg='❌ 雲端存檔失敗：'+e.message}}
@@ -2348,7 +2349,9 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 
 /* --- 鐵匠 阿鋼：裝備強化（+1～+5）與詞條 --- */
 STA.enh=STA.enh||{};
-function enhE(id){try{return STA.enh&&STA.enh[id]||null}catch(e){return null}}function enhLv(id){const e=enhE(id);return e&&e.lv||0}function enhAf(id){const e=enhE(id);return e&&e.af||null}
+function enhE(id){try{return STA.enh&&STA.enh[id]||null}catch(e){return null}}function enhLv(id){const e=enhE(id);return e&&e.lv||0}function enhAf(id){const e=enhE(id);return e&&e.af||null}function enhAf2(id){const e=enhE(id);return e&&e.af2&&isMax(id)?e.af2:null}/* 第二詞條：+5 且 5 星（MAX）才有 */
+function isMax(id){return enhLv(id)>=5&&eqSt(id)>=5}
+function afTxt(id,sep){const a=enhAf(id),b=enhAf2(id);return[a,b].filter(Boolean).map(k=>'✦ '+AFX[k]).join(sep||'　')}
 /* 裝備星數：用重複取得的同件裝備升星（1/2/3/4/5 件），每星能力 +8% */
 const EQ_STAR_NEED=[1,2,3,4,5];function eqSt(id){return STA.eqst&&STA.eqst[id]||0}
 /* 重複取得的裝備是獨立的一件（編號「原本id#數字」），可以分別裝備、強化、升星；ITEMS 用不可列舉的別名指到同一筆資料 */
@@ -2360,7 +2363,7 @@ const eqUsedBy=id=>Object.values(pl.eq).includes(id)?'主角':allyUsing(id)>=0?(
 function itemStat(id,k){const it=ITEMS[id];if(!it||!it[k])return 0;return Math.round(it[k]*(1+.15*enhLv(id))*(1+.08*eqSt(id)))}
 const AFX={gold:'金幣獲取量 +50%',dbl:'一般攻擊變成兩連發',chain:'一般攻擊附帶連鎖閃電，額外電擊 2 名敵人',dodge:'10% 機率閃避攻擊',exp:'經驗值獲取量 +30%',leech:'造成傷害時吸血 5%',crit:'暴擊率 +15%（暴擊傷害 ×2）',cdr:'技能與必殺冷卻 -20%',
   ultmp:'必殺技耗魔 -30%',spd:'移動速度 +12%',tough:'受到的傷害 -10%',killheal:'擊殺魔物回復 3% 生命',mat:'素材掉落率 +30%',mpreg:'魔力自然回復 ×2',team:'隊友造成的傷害 +15%'};
-function AF(k){let n=0;for(const id of Object.values(pl.eq))if(id&&enhAf(id)===k)n++;return n}
+function AF(k){let n=0;for(const id of Object.values(pl.eq))if(id){if(enhAf(id)===k)n++;if(enhAf2(id)===k)n++}return n}
 const ENH_REQ=[null,{mats:Object.values(BOSSMAT).slice(0,9),g:1e4,nm:'第一章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT2).slice(0,9),g:2e4,nm:'第二章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT3).slice(0,9),g:3e4,nm:'第三章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT4).slice(0,9),g:4e4,nm:'第四章魔王素材（1～9 層）'},{mats:[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]],g:5e4,nm:'四大魔王素材（任一章第 10 層）'}];
 const AFX_COST=1e4,ENH_COL=['','#ffffff','#5cff7a','#4aa8ff','#c060ff','#ffc840'];
 function reqMat(req){let best=null,bc=0;for(const m of req.mats){const c=pl.mats[m]||0;if(c>bc){bc=c;best=m}}return[best,bc]}
@@ -2369,14 +2372,15 @@ function allMyItems(){const S=new Set(pl.bag);for(const id of Object.values(pl.e
 let smSel=null,smMsg='';
 let smMat=[];
 function rSmith(){const L=allMyItems().sort((a,b)=>enhLv(b)-enhLv(a)||itemVal(b)-itemVal(a));if(!smSel||!L.includes(smSel))smSel=L[0]||null;
-  const list=`<div class="smlist">`+(L.length?L.map(id=>`<button class="smi${id===smSel?' on':''}" data-act="smsel" data-v="${id}">${itemTag(id)}<span class="smtg">${enhAf(id)?'<i>詞</i>':''}${Object.values(pl.eq).includes(id)?'<u>裝備中</u>':allyUsing(id)>=0?`<u class="al">${ALLY_DEF[pl.party[allyUsing(id)]]?.name||'隊友'}</u>`:''}</span></button>`).join(''):'<p class="hint2">還沒有任何裝備</p>')+`</div>`;
+  const list=`<div class="smlist">`+(L.length?L.map(id=>`<button class="smi${id===smSel?' on':''}" data-act="smsel" data-v="${id}">${itemTag(id)}<span class="smtg">${enhAf(id)?'<i>詞</i>':''}${enhAf2(id)?'<i>詞</i>':''}${Object.values(pl.eq).includes(id)?'<u>裝備中</u>':allyUsing(id)>=0?`<u class="al">${ALLY_DEF[pl.party[allyUsing(id)]]?.name||'隊友'}</u>`:''}</span></button>`).join(''):'<p class="hint2">還沒有任何裝備</p>')+`</div>`;
   if(!smSel)return `<div class="smwrap">${list}<div class="smd"><p class="lead">把裝備交給我，我能讓它變得更強！</p></div></div>`;
   const it=ITEMS[smSel],lv=enhLv(smSel),nx=lv+1,req=ENH_REQ[nx],stats=['atk','def','str','vit','int','agi','mp'].filter(k=>it[k]).map(k=>{const cur=itemStat(smSel,k),nv=Math.round(it[k]*(1+.15*nx)*(1+.08*eqSt(smSel)));return `<span>${STN2[k]||k} ${cur}${nx<=5?` → <b>${nv}</b>`:''}</span>`}).join('');
   let enh='';if(nx>5)enh='<p class="smok">已強化到最高 +5！</p>';else{const[m,c]=reqMat(req),okM=c>0,okG=pl.gold>=req.g;enh=`<div class="smreq"><div class="${okM?'ok':'no'}">📦 ${req.nm}<small>${okM?`將使用：${matN(m)}（持有 ${c}）`:'持有 0'}</small></div><div class="${okG?'ok':'no'}">💰 ${req.g.toLocaleString()} G<small>持有 ${pl.gold.toLocaleString()} G</small></div></div><button class="smbtn" data-act="smenh" ${okM&&okG?'':'disabled'}>強化到 +${nx}</button>`}
   const af=enhAf(smSel);
   return `<div class="smwrap">${list}<div class="smd"><div class="smh">${itemTag(smSel)}<small>${{weapon:'武器',armor:'防具',acc:'飾品'}[it.slot]}</small></div><div class="smst">${stats}</div>${enh}
     ${(()=>{const st=eqSt(smSel),need=EQ_STAR_NEED[st],C=L.filter(x=>x!==smSel&&baseId(x)===baseId(smSel));smMat=smMat.filter(x=>C.includes(x));return `<div class="smaf smstar"><b>升星 <span class="eqs">${'★'.repeat(st)}${'☆'.repeat(5-st)}</span></b><p>${st>=5?'已經 5 星，能力 +40%！':`目前能力 +${st*8}%，升星後 +${(st+1)*8}%`}</p>${st<5?`<small>選 ${need} 件相同的裝備當材料（材料會消失，強化與星數不會轉移）：</small><div class="smmats">${C.length?C.map(x=>{const u=eqUsedBy(x),on=smMat.includes(x);return `<button class="smm${on?' on':''}" data-act="smmat" data-v="${x}" ${u?'disabled':''}>${itemTag(x)}${u?`<u>${u}使用中</u>`:on?'<em>✔ 材料</em>':''}</button>`}).join(''):'<small>還沒有第二件，打倒魔王再拿到同一件就能升星</small>'}</div><button class="smbtn sub" data-act="smstar" ${smMat.length===need?'':'disabled'}>升到 ${st+1} 星（已選 ${smMat.length} / ${need}）</button>`:''}</div>`})()}
-    <div class="smaf"><b>詞條</b><p>${af?`✦ ${AFX[af]}`:'尚未打造詞條'}</p><small>一件裝備只能有一個詞條，重新打造會覆蓋原本的詞條。詞條只在主角裝備時生效。</small><button class="smbtn sub" data-act="smafx" ${pl.gold>=AFX_COST?'':'disabled'}>${af?'重新打造':'打造詞條'}（${AFX_COST.toLocaleString()} G）</button></div>
+    <div class="smaf"><b>詞條</b><p>${af?`✦ ${AFX[af]}`:'尚未打造詞條'}</p><small>重新打造會覆蓋原本的詞條。詞條只在主角裝備時生效。</small><button class="smbtn sub" data-act="smafx" ${pl.gold>=AFX_COST?'':'disabled'}>${af?'重新打造':'打造詞條'}（${AFX_COST.toLocaleString()} G）</button></div>
+     ${(()=>{const mx=isMax(smSel),a2=enhAf2(smSel);return `<div class="smaf smaf2${mx?'':' off'}"><b>第二詞條 <span class="mxTag">MAX 限定</span></b><p>${!mx?'裝備強化到 +5 並升到 5 星（MAX）後解鎖':a2?`✦ ${AFX[a2]}`:'尚未打造第二詞條'}</p><small>${mx?'第二詞條不會和第一個詞條重複，兩個詞條同時生效。':'MAX 裝備可以多擁有一個詞條。'}</small>${mx?`<button class="smbtn sub" data-act="smafx2" ${pl.gold>=AFX_COST*2&&af?'':'disabled'}>${a2?'重新打造':'打造第二詞條'}（${(AFX_COST*2).toLocaleString()} G）</button>${af?'':'<small>要先打造第一個詞條</small>'}`:''}</div>`})()}
     ${smMsg?`<p class="smmsg">${smMsg}</p>`:''}</div></div>`}
 const STN2={atk:'攻擊',def:'防禦',str:'力量',vit:'體力',int:'智力',agi:'敏捷',mp:'魔力'};
 MENUS.smith={title:'鐵匠鋪',tabs:['強化與詞條'],r:[rSmith]};
@@ -2386,7 +2390,8 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   else if(a==='smmat'){const v=b.dataset.v;smMat.includes(v)?smMat.splice(smMat.indexOf(v),1):smMat.push(v);const need=EQ_STAR_NEED[eqSt(smSel)]||0;if(smMat.length>need)smMat.shift()}
   else if(a==='smstar'){const st=eqSt(smSel),need=EQ_STAR_NEED[st];if(st>=5||smMat.length!==need||smMat.some(x=>eqUsedBy(x)||baseId(x)!==baseId(smSel)||x===smSel))return;for(const x of smMat){const i=pl.bag.indexOf(x);if(i>=0)pl.bag.splice(i,1);if(STA.enh)delete STA.enh[x];if(STA.eqst)delete STA.eqst[x]}smMat=[];(STA.eqst=STA.eqst||{})[smSel]=st+1;recalc(false);if(typeof syncParty==='function')syncParty();smMsg=`★ ${ITEMS[smSel].name} 升到 ${st+1} 星！能力 +${(st+1)*8}%`;sfx('level');burst(pl.x,pl.y-20,['#ffd040','#ffffff'],30,110);fxPillar(pl.x,pl.y,'#ffd040',1.2)}
   else if(a==='smenh'){const lv=enhLv(smSel),nx=lv+1,req=ENH_REQ[nx];if(!req)return;const[m,c]=reqMat(req);if(c<=0||pl.gold<req.g)return;pl.gold-=req.g;pl.mats[m]--;if(!pl.mats[m])delete pl.mats[m];(STA.enh=STA.enh||{})[smSel]=Object.assign(STA.enh[smSel]||{},{lv:nx});STA.enhN=(STA.enhN||0)+1;recalc(false);if(typeof syncParty==='function')syncParty();smMsg=`✦ ${ITEMS[smSel].name} 強化成功！現在是 +${nx}`;sfx('level');burst(pl.x,pl.y-20,[ENH_COL[nx],'#ffffff'],30,110);fxPillar(pl.x,pl.y,ENH_COL[nx],1.2)}
-  else if(a==='smafx'){if(pl.gold<AFX_COST)return;pl.gold-=AFX_COST;const cur=enhAf(smSel),keys=Object.keys(AFX).filter(k=>k!==cur),k=keys[Math.random()*keys.length|0];(STA.enh=STA.enh||{})[smSel]=Object.assign(STA.enh[smSel]||{lv:0},{af:k});STA.afxN=(STA.afxN||0)+1;recalc(false);smMsg=`✦ 打造出詞條：${AFX[k]}`;sfx('level')}
+  else if(a==='smafx'){if(pl.gold<AFX_COST)return;pl.gold-=AFX_COST;const cur=enhAf(smSel),keys=Object.keys(AFX).filter(k=>k!==cur&&k!==enhAf2(smSel)),k=keys[Math.random()*keys.length|0];(STA.enh=STA.enh||{})[smSel]=Object.assign(STA.enh[smSel]||{lv:0},{af:k});STA.afxN=(STA.afxN||0)+1;recalc(false);smMsg=`✦ 打造出詞條：${AFX[k]}`;sfx('level')}
+  else if(a==='smafx2'){if(!smSel||!isMax(smSel)||!enhAf(smSel)||pl.gold<AFX_COST*2)return;pl.gold-=AFX_COST*2;const a1=enhAf(smSel),cur=enhAf2(smSel),keys=Object.keys(AFX).filter(k=>k!==a1&&k!==cur),k=keys[Math.random()*keys.length|0];STA.enh[smSel].af2=k;STA.afxN=(STA.afxN||0)+1;recalc(false);smMsg=`✦✦ 打造出第二詞條：${AFX[k]}`;sfx('level');burst(pl.x,pl.y-20,['#ff70d0','#70d0ff','#ffe070','#ffffff'],30,110)}
   else return;cloudSave();renderMenu()});
 /* 連鎖閃電與雙擊 */
 function chainLightning(src){let from=src;const hit=new Set([src]);for(let n=0;n<2;n++){let best=null,bd=110;for(const s of slimes){if(s.hp<=0||hit.has(s))continue;const d=Math.hypot(s.x-from.x,s.y-from.y);if(d<bd){bd=d;best=s}}if(!best)break;hit.add(best);
@@ -2516,15 +2521,15 @@ function trCheck(o){for(const[id]of o.items||[])if(!trTradeable(id))return '你�
 function trApply(d,S,O){const mine=d['o'+S]||trEmpty(),his=d['o'+O]||trEmpty(),err=trCheck(mine);if(err){trMsg='❌ '+err;NET.kvUpd('trades/'+TRD.sid,{okA:'',okB:''});return}TRD.applied=1;
   for(const[id]of mine.items||[]){const i=pl.bag.indexOf(id);if(i>=0)pl.bag.splice(i,1);if(STA.enh)delete STA.enh[id];if(STA.eqst)delete STA.eqst[id]}
   for(const[n,c]of mine.mats||[]){pl.mats[n]-=c;if(pl.mats[n]<=0)delete pl.mats[n]}pl.gold-=mine.gold||0;
-  const got=[];for(const[id0,e]of his.items||[]){itemAlias(id0);if(!ITEMS[id0])continue;const own=allMyItems(),id=own.includes(id0)||own.some(x=>baseId(x)===baseId(id0))?newCopy(baseId(id0)):id0;pl.bag.push(id);if(e&&(e.lv||e.af)){STA.enh=STA.enh||{};STA.enh[id]={lv:e.lv||0,af:e.af||null}}if(e&&e.st){(STA.eqst=STA.eqst||{})[id]=e.st}got.push(ITEMS[id].name+(e&&e.lv?' +'+e.lv:'')+(e&&e.st?' '+'★'.repeat(e.st):''))}
+  const got=[];for(const[id0,e]of his.items||[]){itemAlias(id0);if(!ITEMS[id0])continue;const own=allMyItems(),id=own.includes(id0)||own.some(x=>baseId(x)===baseId(id0))?newCopy(baseId(id0)):id0;pl.bag.push(id);if(e&&(e.lv||e.af)){STA.enh=STA.enh||{};STA.enh[id]={lv:e.lv||0,af:e.af||null};if(e.af2)STA.enh[id].af2=e.af2}if(e&&e.st){(STA.eqst=STA.eqst||{})[id]=e.st}got.push(ITEMS[id].name+(e&&e.lv?' +'+e.lv:'')+(e&&e.st?' '+'★'.repeat(e.st):''))}
   for(const[n,c]of his.mats||[])pl.mats[n]=(pl.mats[n]||0)+c;if(his.gold>0){pl.gold+=his.gold;got.push(his.gold.toLocaleString()+' G')}
   if(his.mats&&his.mats.length)got.push(his.mats.map(([n,c])=>n+' ×'+c).join('、'));recalc(false);cloudSave();logLoot('交易獲得：'+(got.join('、')||'（無）'));NET.kvUpd('trades/'+TRD.sid,{['d'+S]:1})}
-function trOfferHtml(o,mine){const it=(o.items||[]).map(([id,e])=>`<div class="tro">${ITEMS[id]?`<span class="itg e${e&&e.lv||0}">${itemIco(id)}<b>${ITEMS[id].name}${e&&e.lv?` <em>+${e.lv}</em>`:''}</b></span>${e&&e.af?`<i class="afx" title="${AFX[e.af]||''}">詞</i>`:''}`:id}${mine?`<button data-act="trrm" data-v="i:${id}">✕</button>`:''}</div>`).join('')+
+function trOfferHtml(o,mine){const it=(o.items||[]).map(([id,e])=>`<div class="tro">${ITEMS[id]?`<span class="itg e${e&&e.lv||0}">${itemIco(id)}<b>${ITEMS[id].name}${e&&e.lv?` <em>+${e.lv}</em>`:''}</b></span>${e&&e.af?`<i class="afx" title="${AFX[e.af]||''}">詞</i>`:''}${e&&e.af2?`<i class="afx" title="${AFX[e.af2]||''}">詞</i>`:''}`:id}${mine?`<button data-act="trrm" data-v="i:${id}">✕</button>`:''}</div>`).join('')+
   (o.mats||[]).map(([n,c])=>`<div class="tro"><span>${micImg(n)}${matN(n)} ×${c}</span>${mine?`<button data-act="trrm" data-v="m:${n}">✕</button>`:''}</div>`).join('')+(o.gold>0?`<div class="tro"><span>💰 ${o.gold.toLocaleString()} G</span>${mine?`<button data-act="trrm" data-v="g:">✕</button>`:''}</div>`:'');return it||'<p class="hint2">（還沒放東西）</p>'}
 function rTrade(){if(!TRD||!TRD.d)return '<p class="lead">交易連線中…</p>';const d=TRD.d,S=trSide(),O=trOther(S),mine=d['o'+S]||trEmpty(),his=d['o'+O]||trEmpty(),ver=trVer(d),okMe=d['ok'+S]===ver,okHe=d['ok'+O]===ver,hn=S==='A'?d.nb:d.na;
   const myIds=new Set((mine.items||[]).map(x=>x[0])),myM=new Map(mine.mats||[]);
   const bag=pl.bag.filter(id=>trTradeable(id)&&!myIds.has(id)).sort((a,b)=>itemVal(b)-itemVal(a)),mats=Object.entries(pl.mats).filter(([n,c])=>c-(myM.get(n)||0)>0);
-  const src=trPick===0?`<div class="trsrc">${bag.length?bag.map(id=>`<button data-act="tradd" data-v="${id}">${itemTag(id)}${enhAf(id)?'<i class="afx">詞</i>':''}</button>`).join(''):'<p class="hint2">沒有可交易的裝備（穿在身上或隊友身上的不能交易）</p>'}</div>`
+  const src=trPick===0?`<div class="trsrc">${bag.length?bag.map(id=>`<button data-act="tradd" data-v="${id}">${itemTag(id)}${enhAf(id)?'<i class="afx">詞</i>':''}${enhAf2(id)?'<i class="afx">詞</i>':''}</button>`).join(''):'<p class="hint2">沒有可交易的裝備（穿在身上或隊友身上的不能交易）</p>'}</div>`
    :trPick===1?`<div class="trsrc">${mats.length?mats.map(([n,c])=>`<div class="trm"><span>${micImg(n)}${matN(n)} <small>×${c-(myM.get(n)||0)}</small></span><button data-act="trmat" data-v="${n}" data-c="1">+1</button><button data-act="trmat" data-v="${n}" data-c="all">全部</button></div>`).join(''):'<p class="hint2">沒有素材</p>'}</div>`
    :`<div class="trgold"><p>持有 ${pl.gold.toLocaleString()} G</p><input id="trG" type="number" min="0" step="1000" value="${trGD??(mine.gold||0)}"><button data-act="trgold">設定金幣</button><small>透過交易得到的金幣不會計入金幣排行榜</small></div>`;
   return `<div class="trw"><div class="trc"><h4>我要給出 ${okMe?'<u>✔ 已確認</u>':''}</h4><div class="trl">${trOfferHtml(mine,1)}</div></div><div class="trc"><h4>${escH(hn||'對方')} 給出 ${okHe?'<u>✔ 已確認</u>':''}</h4><div class="trl">${trOfferHtml(his,0)}</div></div></div>
@@ -2536,7 +2541,7 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   if(a==='trx'){trCancel();return}
   if(a==='trok'){const err=trCheck(trMine());if(err){trMsg='❌ '+err;renderMenu();return}NET.kvUpd('trades/'+TRD.sid,{['ok'+trSide()]:trVer(TRD.d)});sfx('ui');return}
   const o=trMine();if((o.items||[]).length+(o.mats||[]).length>=TRM&&(a==='tradd'||a==='trmat')){trMsg='一次最多 '+TRM+' 樣';renderMenu();return}
-  if(a==='tradd'){if(!trTradeable(v))return;const E=enhE(v),S=eqSt(v);(o.items=o.items||[]).push([v,E||S?{lv:E&&E.lv||0,af:E&&E.af||null,st:S}:0])}
+  if(a==='tradd'){if(!trTradeable(v))return;const E=enhE(v),S=eqSt(v);(o.items=o.items||[]).push([v,E||S?{lv:E&&E.lv||0,af:E&&E.af||null,af2:E&&E.af2||null,st:S}:0])}
   else if(a==='trmat'){o.mats=o.mats||[];const cur=o.mats.find(x=>x[0]===v),have=pl.mats[v]||0;const add=b.dataset.c==='all'?have-(cur?cur[1]:0):1;if(add<=0)return;if(cur)cur[1]+=add;else o.mats.push([v,add])}
   else if(a==='trgold'){const g=Math.max(0,Math.min(pl.gold,Math.floor(+(trGD??0)||0)));o.gold=g;trGD=null}
   else if(a==='trrm'){const[t,x]=v.split(/:(.*)/s);if(t==='i')o.items=(o.items||[]).filter(q=>q[0]!==x);else if(t==='m')o.mats=(o.mats||[]).filter(q=>q[0]!==x);else o.gold=0}else return;trPut(o)});
@@ -2651,10 +2656,10 @@ function rGear(){if(gSel.i>=0&&!pl.party[gSel.i])gSel={i:-1,k:gSel.k};const{i:si
     return `<button class="aeA${i===si?' on':''}" data-act="gsel" data-v="${i}"><img src="${img}" alt=""><div class="aeAi"><b>${mName(i)} <small>Lv ${i<0?pl.lv:ALLY_LV[pl.party[i]].lv}</small></b><span>${sub}</span><span class="aeAe">${Object.keys(SLOTN).map(k=>E[k]&&ITEMS[E[k]]?itemIco(E[k]):`<i class="aeX">—</i>`).join('')}</span></div></button>`};
   const E=mEq(si),cur=E[sk];
   const tabs=`<div class="aeT">${Object.keys(SLOTN).map(k=>`<button class="${k===sk?'on':''}" data-act="gslot" data-v="${k}">${SLOTN[k]}</button>`).join('')}</div>`;
-  const now=`<div class="aeNow"><small>目前${SLOTN[sk]}</small>${cur&&ITEMS[cur]?`<div>${itemTag(cur)}<span>${stl(cur)}${enhAf(cur)?`　✦ ${AFX[enhAf(cur)]}`:''}</span></div><button data-act="goff">卸下</button>`:'<div><em>（未裝備）</em></div>'}</div>`;
+  const now=`<div class="aeNow"><small>目前${SLOTN[sk]}</small>${cur&&ITEMS[cur]?`<div>${itemTag(cur)}<span>${stl(cur)}${afTxt(cur)?'　'+afTxt(cur):''}</span></div><button data-act="goff">卸下</button>`:'<div><em>（未裝備）</em></div>'}</div>`;
   const L=pl.bag.filter(x=>ITEMS[x]&&ITEMS[x].slot===sk&&x!==cur).sort((x,y)=>itemVal(y)-itemVal(x));
   const list=`<div class="aeList">`+(L.length?L.map(x=>{const u=allyUsing(x),me=Object.values(pl.eq).includes(x),tag=me?PNAME+' 使用中':u>=0?(ALLY_DEF[pl.party[u]]?.name||'隊友')+' 使用中':'';
-    return `<div class="aeI"><div class="aeIn">${itemTag(x)}${tag?`<u>${tag}</u>`:''}<small>${stl(x)}${enhAf(x)?`　✦ ${AFX[enhAf(x)]}`:''}</small></div><div class="aqd">${si<0?heroDelta(sk,x):aeqDelta(si,sk,x)}</div><button data-act="gset" data-v="${x}">裝備</button></div>`}).join(''):`<p class="hint2">背包裡沒有其他${SLOTN[sk]}</p>`)+`</div>`;
+    return `<div class="aeI"><div class="aeIn">${itemTag(x)}${tag?`<u>${tag}</u>`:''}<small>${stl(x)}${afTxt(x)?'　'+afTxt(x):''}</small></div><div class="aqd">${si<0?heroDelta(sk,x):aeqDelta(si,sk,x)}</div><button data-act="gset" data-v="${x}">裝備</button></div>`}).join(''):`<p class="hint2">背包裡沒有其他${SLOTN[sk]}</p>`)+`</div>`;
   return `<div class="aeW">${'<div class="aeL">'+[-1,0,1,2].map(row).join('')+'</div>'}<div class="aeR"><div class="aeRh"><b>${mName(si)} 的裝備</b>${gMsg?`<span class="aeqm">${gMsg}</span>`:''}</div>${tabs}${now}${list}</div></div>`}
 MENUS.gear={title:'裝備',tabs:['隊伍裝備'],r:[rGear]};
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='gear')return;const a=b.dataset.act,v=b.dataset.v;
@@ -2829,7 +2834,7 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 const wbCountdown=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0,ss=s%60,p=n=>String(n).padStart(2,'0');return d?`${d} 天 ${h} 小時 ${p(m)} 分`:h?`${h}:${p(m)}:${p(ss)}`:`${p(m)}:${p(ss)}`};
 let wbNoticeId=null,wbRemind={},wbDlgT=null;
 function wbNotice(ph){const S=WBS;if(!S||(ph!=='sched'&&ph!=='live'))return;const left=S.start-Date.now();
-  const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(wbNoticeId!==S.id+ph&&!menuOpen&&!talk&&!vis('gate')&&!vis('tut')&&!vis('evNote')&&!vis('xmNote')&&evShown&&!vis('death')&&!vis('exitDlg')&&!vis('wbRes')){wbNoticeId=S.id+ph;wbShowNotice()}
+  const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};if(wbNoticeId!==S.id+ph&&!menuOpen&&!talk&&!vis('gate')&&!vis('tut')&&!vis('evNote')&&!vis('xmNote')&&!vis('sgNote')&&evShown&&!vis('death')&&!vis('exitDlg')&&!vis('wbRes')){wbNoticeId=S.id+ph;wbShowNotice()}
   if(ph==='sched')for(const[k,t,msg]of[['10',6e5,'10 分鐘'],['1',6e4,'1 分鐘']])if(left<=t&&left>t-5e3&&!wbRemind[S.id+k]){wbRemind[S.id+k]=1;showAnn((wbMini()?'小':'')+'世界王即將降臨',`${wbNm()} 再 ${msg}就要出現在龍之祭壇！快到村莊東北集合`);logLoot(`${wbMini()?'👾 小':'🐉 '}世界王「${wbNm()}」再 ${msg}降臨！`);sfx('judge')}}
 function wbShowNotice(){const S=WBS,el=document.getElementById('wbNote')||Object.assign(document.createElement('div'),{id:'wbNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
   const draw=()=>{const ph=wbPhase();if(ph!=='sched'&&ph!=='live'){close();return}const live=ph==='live';
@@ -3078,6 +3083,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v14.6','2026/12/08',['🏰 魔物攻城加入阿瓈的「每週日程」（一、三、五、日 16:00），攻城日登入時會跳出攻城公告與倒數','🏆 排行榜新增「競技場」分頁（積分、勝場）；影子競技場裡也有「排行」按鈕','✦✦ MAX 裝備（+5 且 5 星）可以在鐵匠鋪打造「第二詞條」，不會和第一個詞條重複，兩個詞條同時生效','登入畫面改版：標題逐字落下並閃著火光、背景緩慢推移、飄起火星與霧氣、登入框與按鈕的光效，登入後黑幕淡出進入遊戲']],
  ['v14.5','2026/12/08',['效能與發熱檢查：左上角狀態框拿掉背景模糊（它每一幀都要重新模糊後面的畫面，是手機發熱來源之一）','魔物攻城的紅光改成只變透明度的動畫，不再每幀重繪整個畫面；手機上攻城時的畫面更順（約 24 → 30 fps）','影子競技場在省電模式也維持 30fps，背景不再做模糊','HD-2D 每幀少做幾次重複計算','整理程式碼：移除沒用到的函式與樣式']],
  ['v14.4','2026/12/08',['🌦 天氣改成全服共用：每 20 分鐘依季節決定一次，所有玩家看到同一種天氣','天氣影響戰鬥（地城裡也有效）：晴＝火屬性 +20%、攻擊 +5%；陰＝經驗 +10%；雨＝水屬性 +20%、火屬性 -20%、移速 -5%；霧＝受到傷害 -10%','新天氣「雷雨」：每隔幾秒落雷劈中附近的敵人；「雪」（只有冬天）：敵人移動變慢 20%、火屬性 +10%','季節依台灣月份：春＝經驗 +10%；夏＝攻擊 +8%、受到傷害 +5%；秋＝金幣與素材 +15%；冬＝受到傷害 -8%','小地圖下方顯示天氣與季節圖示，滑鼠移上去可以看到目前的效果；天氣變化時也會提示']],
  ['v14.3','2026/12/08',['🎬 四大魔王劇情：每章第 10 層的大魔王（阿鴻、阿稭、阿智、阿偉）第一次登場與第一次被打倒時，都有一段過場劇情','過場時上下黑邊滑入、鏡頭推近魔王、對話逐字顯示；點畫面或按 J 下一句，可以隨時「跳過」','帶著的隊友會加入對話；第四章結束後是「灰燼村 第一部・完」','劇情只會自動播一次；無盡裂隙與今日挑戰不會播放']],
@@ -3314,11 +3320,12 @@ function rLiWeek(){const td=twDow(),mon=-((td+6)%7),S=WBS,ph=wbPhase(),now=Date.
     if(C.on&&(C.days||[]).includes(dw))for(const tm of wbTimes(C))ev.push({t:at(off,tm),wb:1,dur:(C.dur||15)*6e4});
     if(M.on&&(M.days||[]).includes(dw))for(const tm of wbTimes(M)){const t=at(off,tm);ev.push({t,mk:mwbKindAt(t),dur:(M.dur||10)*6e4})}
     if(S&&!S.auto&&(ph==='sched'||ph==='live')){const d0=at(off,'00:00');if(S.start>=d0&&S.start<d0+864e5&&!ev.some(e=>Math.abs(e.t-S.start)<6e4))ev.push({t:S.start,wb:!S.mk,mk:S.mk,dur:S.dur||9e5,extra:1})}
+    if(SG_DAYS.includes(dw)&&!(EVCFG&&EVCFG.siegeOff))ev.push({t:at(off,SG_H+':00'),sg:1,dur:SG_LEN});
     ev.sort((a,b)=>a.t-b.t);
-    const cells=ev.map(e=>{const st=now>e.t+e.dur?' done':now>=e.t?' live':'';if(e.wb)return `<div class="wkc wbc${st}"><i>${hm(e.t)}</i><img src="img/wb/icon.webp" alt=""><b>世界王${e.extra?'（加開）':''}</b><small>深淵魔龍</small>${st===' live'?'<em>討伐中</em>':''}</div>`;
+    const cells=ev.map(e=>{const st=now>e.t+e.dur?' done':now>=e.t?' live':'';if(e.sg)return `<div class="wkc sgc${st}"><i>${hm(e.t)}</i><span class="sgi">🏰</span><b>魔物攻城</b>${st===' live'?'<em>守城中</em>':''}</div>`;if(e.wb)return `<div class="wkc wbc${st}"><i>${hm(e.t)}</i><img src="img/wb/icon.webp" alt=""><b>世界王${e.extra?'（加開）':''}</b><small>深淵魔龍</small>${st===' live'?'<em>討伐中</em>':''}</div>`;
       const m=MWB[e.mk];return `<div class="wkc mwc${st}"><i>${hm(e.t)}</i><img src="${MWBICO[e.mk]}" alt=""><b>${m.n.split('・')[0]}${e.extra?'（加開）':''}</b>${st===' live'?'<em>討伐中</em>':''}</div>`}).join('');
     return `<div class="wkr2${off===0?' today':''}${off<0?' past':''}"><div class="wkd"><b>週${WDN[dw]}</b><small>${twMD(off)}</small>${off===0?'<em class="wktd">今天</em>':''}</div><div class="wkcs"><div class="wkev ${L.length===3?'all':L[0]}"><span>${L.length===3?'🎉':EV_DEF[L[0]].ic}</span><b>${L.length===3?'全部 ×1.5':EV_DEF[L[0]].n.replace('素材掉落率','素材').replace('經驗值','經驗')+' ×1.5'}</b></div>${cells||'<div class="wknone">沒有討伐活動</div>'}</div></div>`});
-  return `<div class="libox"><div class="wkhd"><img src="${CN_FACE.li}" alt=""><p>今天是週${WDN[td]}，<b>${evLabel(evToday())}</b>！每天第一格是加倍活動，後面依時間排出世界王與小世界王</p></div><div class="wkl2">${rows.join('')}</div></div>`}
+  return `<div class="libox"><div class="wkhd"><img src="${CN_FACE.li}" alt=""><p>今天是週${WDN[td]}，<b>${evLabel(evToday())}</b>！每天第一格是加倍活動，後面依時間排出世界王、小世界王與魔物攻城</p></div><div class="wkl2">${rows.join('')}</div></div>`}
 openLi=function(){if(!cleared[10]&&!isAdmin()){say('阿瓈：「等你打倒第一章的大魔王，我再來幫你安排每日任務和登入獎勵喔！」');return}liMsg='';wbsDraft=null;const M=MENUS.li,A=isAdmin();
   mwsDraft=null;M.tabs=['每週日程','登入獎勵','每日任務'].concat(A?['世界王排程','小世界王','發信獎勵','廣播系統','活動設定']:[]);M.r=[rLiWeek,rLiLogin,rLiDaily].concat(A?[rWbSched,rMwbAdmin,rMailAdmin,rMega,rXmAdmin]:[]);
   const D=dailyInit();openMenu('li',D.last!==twDay()?1:0)};
@@ -3913,6 +3920,19 @@ function sgBar(ph){let el=SG.bar;if(!el){el=SG.bar=document.createElement('div')
   const h=ph==='pre'?`<b>📯 魔物攻城</b><span>${mm(s-now)} 後開始・到東邊石門集合</span>`:ph==='live'?`<b>🏰 魔物攻城</b><i class="sgHp"><em style="width:${hp}%"></em><u>城門 ${hp}%</u></i><span>剩 ${mm(s+SG_LEN-now)}・你擊退 ${SG.me.k}・全村 ${T.k}</span>${top?`<small>${top}</small>`:''}`
     :`<b>🏰 攻城${hp>0?'守住了！':'失守了'}</b><span>全村擊退 ${T.k} 隻・你 ${SG.me.k} 隻</span>`;
   if(el._h!==h){el.innerHTML=h;el._h=h}el.classList.toggle('live',ph==='live')}
+/* ===== 登入時的攻城公告（攻城日、還沒結束才跳；接在聖誕公告後面、世界王公告前面） ===== */
+let sgShown=false;
+function sgNoticeOk(now=Date.now()){if(SG_FORCE!==null)return SG_FORCE==='pre'||SG_FORCE==='live'||SG_FORCE==='notice';if(EVCFG&&EVCFG.siegeOff)return false;return sgDayOk(now)&&now<sgStart(now)+SG_LEN}
+function sgShowNotice(){sgShown=true;const el=document.getElementById('sgNote')||Object.assign(document.createElement('div'),{id:'sgNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
+  const now=Date.now(),s=sgStart(now),live=now>=s,left=Math.max(0,s-now),hh=Math.floor(left/36e5),mm=Math.ceil(left%36e5/6e4);
+  const when=live?'<b class="sgLive">🔥 正在攻城中！快回村防守</b>':`距離開始還有 <b>${hh?hh+' 小時 ':''}${mm} 分鐘</b>`;
+  el.innerHTML=`<div class="sgN0"><div class="sgRib">🏰 魔物攻城・今天 ${SG_H}:00</div><div class="sgNb">
+    <p class="sgLead">魔物大軍將從<b>東邊石門</b>沿著大路攻向<b>噴水池廣場</b>！所有在村莊的冒險者一起守住城門 15 分鐘。</p>
+    <div class="sgCards"><div><span>⏰</span><b>${SG_H}:00～${SG_H}:15</b><em>每週一、三、五、日</em></div><div><span>🛡</span><b>守住城門</b><em>別讓魔物攻進廣場</em></div><div><span>🎁</span><b>守城獎勵</b><em>擊退 10 隻以上：祝福卷軸（大）×2＋魔王素材</em></div></div>
+    <p class="sgWhen">${when}</p></div><button class="sgOk" type="button">知道了，準備守城！</button></div>`;
+  el.hidden=false;el.querySelector('.sgOk').onclick=()=>{el.hidden=true;sfx('ui')};el.onclick=e=>{if(e.target===el)el.hidden=true}}
+setInterval(()=>{if(/autotest/.test(location.search)&&SG_FORCE===null)return;if(sgShown||!ONLINE||typeof evShown==='undefined'||!evShown)return;const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};
+  if(menuOpen||talk||vis('gate')||vis('tut')||vis('evNote')||vis('xmNote')||vis('wbNote')||vis('death'))return;if(typeof xmActive==='function'&&xmActive()&&!xmShown)return;if(!sgNoticeOk()){sgShown=true;return}sgShowNotice()},800);
 /* ===== 影子競技場（v14.2） =====
    非同步 PvP：每個玩家的「影子」（主角＋上場隊友的能力、陣型）存在 arena/{帳號}。
    挑戰時雙方都由 AI 控制；開戰前畫面分上下：上半部是對手的影子陣型，下半部可以用滑鼠／手指拖曳擺放自己的隊伍。
@@ -3942,13 +3962,13 @@ function arRender(){const A=arSt(),el=AR.el,left=AR_DAY-A.n;
   if(AR.st==='list'){const L=AR.list;el.innerHTML=`<div class="arBox"><div class="arHd"><b>⚔ 影子競技場</b><span>積分 <em>${A.pts}</em>・${A.w} 勝 ${A.l} 敗・今日剩 <em>${left}</em> 場</span><button class="arX" data-ar="close">✕</button></div>
     <p class="arTip">挑戰其他玩家的「影子」：雙方都由 AI 戰鬥。開戰前可以拖曳擺放自己的隊伍，這個陣型也會成為你的防守陣型。</p>
     <div class="arL">${L?L.map((o,i)=>`<button class="arO" data-ar="pick" data-i="${i}" ${left>0?'':'disabled'}><img src="${rankAv(o.o)}" alt=""><span><b>${esc(o.n)}${o.bot?' <small>練習</small>':''}</b><small>Lv ${o.lv}・積分 ${o.pts}</small><i>${o.al.map(a=>ALLY_DEF[a.id]?ALLY_DEF[a.id].name:'').join('・')||'單獨作戰'}</i></span><em>挑戰</em></button>`).join(''):'<p class="arTip">尋找對手中……</p>'}</div>
-    <div class="arF"><button data-ar="refresh">🔄 換一批對手</button><button data-ar="form">🛡 調整防守陣型</button></div></div>`;return}
+    <div class="arF"><button data-ar="refresh">🔄 換一批對手</button><button data-ar="form">🛡 防守陣型</button><button data-ar="rank">🏆 排行</button></div></div>`;return}
   const o=AR.opp,setup=AR.st==='setup'||AR.st==='form';el.innerHTML=`<div class="arStage"><div class="arTop"><b>${AR.st==='form'?'🛡 防守陣型':esc(o.n)+' 的影子・Lv '+o.lv}</b><span id="arInfo">${setup?'拖曳下半部的隊友擺好位置':''}</span><button class="arX" data-ar="back">✕</button></div><canvas id="arCv" width="${AR.W}" height="${AR.H}"></canvas>
     <div class="arBt">${AR.st==='setup'?'<button class="pri" data-ar="go">⚔ 開戰</button><button data-ar="reset">重設陣型</button>':AR.st==='form'?'<button class="pri" data-ar="save">儲存陣型</button><button data-ar="reset">重設陣型</button>':AR.st==='end'?'<button class="pri" data-ar="again">再挑戰</button><button data-ar="back">返回名單</button>':'<button data-ar="skip">⏩ 加速</button>'}</div></div>`;
   AR.cv=document.getElementById('arCv');AR.g=AR.cv.getContext('2d');AR.g.imageSmoothingEnabled=false;arBindDrag();if(!AR.raf)AR.raf=requestAnimationFrame(arLoop)}
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b||!AR.el||AR.el.hidden)return;const a=b.dataset.ar;sfx('ui');
-  if(a==='close')arClose();else if(a==='refresh'){AR.list=null;arRender();arLoad(all=>{AR.list=arPick(all);arRender()})}
+  if(a==='close')arClose();else if(a==='rank'){arClose();openRank(RKS.findIndex(r=>r[0]==='arena'))}else if(a==='refresh'){AR.list=null;arRender();arLoad(all=>{AR.list=arPick(all);arRender()})}
   else if(a==='pick'){AR.opp=AR.list[+b.dataset.i];arSetup('setup')}else if(a==='form'){AR.opp=null;arSetup('form')}
   else if(a==='reset'){const F=JSON.parse(JSON.stringify(AR_FORM0));arPlace(AR.U.filter(u=>u.side===0),F)}
   else if(a==='save'){arSaveForm();AR.st='list';arRender();arLoad(all=>{AR.list=arPick(all);if(AR.st==='list')arRender()})}
@@ -4070,6 +4090,24 @@ const WXFL={t:0};
 const WXSNOW=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:.4+Math.random()*.8,ph:Math.random()*6}));
 function drawWx(dt){if(WXFL.t>0){WXFL.t-=dt||.016;ctx.fillStyle=`rgba(230,238,255,${(WXFL.t/.18*.45).toFixed(3)})`;ctx.fillRect(0,0,VW,VH)}
   if(scene!=='village'||weather!=='snow'||(typeof xmDecoOn==='function'&&xmDecoOn()))return;ctx.fillStyle='rgba(255,255,255,.85)';for(const f of WXSNOW){f.y+=(.0008+.0012*f.s)*(dt||.016)*60;if(f.y>1)f.y-=1;const x=((f.x+Math.sin(time*.8+f.ph)*.01)%1)*VW,y=f.y*VH;ctx.fillRect(x|0,y|0,f.s>.9?2:1,f.s>.9?2:1)}}
+/* ===== 登入畫面動畫（v14.6） =====
+   標題逐字落下＋火光閃爍、背景緩慢推移、飄起的火星與霧氣（canvas，只在登入畫面顯示時跑，30fps）、
+   登入成功時用一層淡出的黑幕銜接到遊戲畫面。系統設定「減少動態效果」時全部關閉。 */
+(()=>{const G=document.getElementById('gate');if(!G)return;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const h1=G.querySelector('h1');if(h1){const t=h1.firstChild;if(t&&t.nodeType===3){const f=document.createDocumentFragment();[...t.textContent].forEach((c,i)=>{const s=document.createElement('span');s.className='gch';s.style.setProperty('--i',i);s.textContent=c;f.appendChild(s)});h1.replaceChild(f,t)}}
+  if(RM)return;const cv=document.createElement('canvas');cv.id='gFx';G.insertBefore(cv,G.querySelector('.gin'));const g=cv.getContext('2d');let W=0,H=0,raf=0,lt=0;
+  const P=[];const add=y=>P.push({x:Math.random()*W,y:y??H+10,vx:(Math.random()-.5)*12,vy:-(18+Math.random()*38),s:.6+Math.random()*1.8,l:0,L:4+Math.random()*6,ph:Math.random()*7,hue:Math.random()<.8?28:45});
+  const fit=()=>{W=cv.width=G.clientWidth;H=cv.height=G.clientHeight};
+  function step(ts){raf=0;if(G.hidden){P.length=0;return}raf=requestAnimationFrame(step);if(ts-lt<32)return;const dt=Math.min(.06,(ts-lt)/1000||.03);lt=ts;
+    if(cv.width!==G.clientWidth||cv.height!==G.clientHeight)fit();const want=Math.round(Math.min(70,W*H/16000));while(P.length<want)add(P.length<want/2?Math.random()*H:undefined);
+    g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';for(let i=P.length-1;i>=0;i--){const p=P[i];p.l+=dt;p.x+=(p.vx+Math.sin(ts/900+p.ph)*10)*dt;p.y+=p.vy*dt;
+      const a=Math.min(1,p.l/.6)*Math.max(0,1-p.l/p.L)*(.55+.45*Math.sin(ts/120+p.ph));if(p.l>p.L||p.y<-10){P.splice(i,1);continue}
+      const r=p.s*3.2,gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,r);gr.addColorStop(0,`hsla(${p.hue},100%,75%,${a})`);gr.addColorStop(.4,`hsla(${p.hue},100%,55%,${a*.5})`);gr.addColorStop(1,'hsla(20,100%,40%,0)');g.fillStyle=gr;g.fillRect(p.x-r,p.y-r,r*2,r*2)}
+    g.globalCompositeOperation='source-over'}
+  const go=()=>{if(!raf&&!G.hidden)raf=requestAnimationFrame(step)};fit();go();
+  /* 登入成功（#gate 被隱藏）時：停掉動畫、用黑幕淡出進入遊戲；之後若又顯示（登出）就重新開始 */
+  new MutationObserver(()=>{if(G.hidden){const f=document.createElement('div');f.id='gFade';f.innerHTML='<b>灰燼村</b>';document.body.appendChild(f);setTimeout(()=>f.remove(),1600)}else go()}).observe(G,{attributes:true,attributeFilter:['hidden']});
+})();
 /* ===== 自動測試用掛鉤：網址加上 ?autotest 才會把內部狀態掛到 window.__t（給 tools/test.py 用，正常遊玩不會啟用） ===== */
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
@@ -4086,4 +4124,5 @@ if(window.__t&&!Object.getOwnPropertyDescriptor(window.__t,'menuOpen'))Object.de
 if(window.__t)Object.assign(window.__t,{STORY,CUT,cutPlay:(c,k,d)=>cutPlay(c,k,d),cutSeen:(c,k)=>cutSeen(c,k),cutEnd:()=>cutEnd(),cutNext:()=>cutNext()});
 if(window.__t){Object.assign(window.__t,{wxAt:n=>wxAt(n),seasonAt:n=>seasonAt(n),wxB:k=>wxB(k),wxEl:e=>wxEl(e),wxUpdate:d=>wxUpdate(d),petP:k=>petP(k),WX_FX,SEASONS});for(const[k,set]of[['WX_FORCE',v=>{WX_FORCE=v}],['SEASON_FORCE',v=>{SEASON_FORCE=v}]])Object.defineProperty(window.__t,k,{set});Object.defineProperty(window.__t,'weather',{get:()=>weather});Object.defineProperty(window.__t,'wxBoltT',{set:v=>{wxBoltT=v}})}
 if(window.__t)Object.assign(window.__t,{updClock:d=>updateClock(d),updateInfo:()=>{infoK='';updateInfo()}});
+if(window.__t)Object.assign(window.__t,{AF:k=>AF(k),enhAf2:i=>enhAf2(i),isMax:i=>isMax(i),afTxt:i=>afTxt(i),RKS,openRank:t=>openRank(t),boardEntry:()=>boardEntry(),sgShowNotice:()=>sgShowNotice(),sgNoticeOk:n=>sgNoticeOk(n),rLiWeek:()=>rLiWeek()});
 }

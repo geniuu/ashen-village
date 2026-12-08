@@ -10,10 +10,10 @@ function rGear(){if(gSel.i>=0&&!pl.party[gSel.i])gSel={i:-1,k:gSel.k};const{i:si
     return `<button class="aeA${i===si?' on':''}" data-act="gsel" data-v="${i}"><img src="${img}" alt=""><div class="aeAi"><b>${mName(i)} <small>Lv ${i<0?pl.lv:ALLY_LV[pl.party[i]].lv}</small></b><span>${sub}</span><span class="aeAe">${Object.keys(SLOTN).map(k=>E[k]&&ITEMS[E[k]]?itemIco(E[k]):`<i class="aeX">—</i>`).join('')}</span></div></button>`};
   const E=mEq(si),cur=E[sk];
   const tabs=`<div class="aeT">${Object.keys(SLOTN).map(k=>`<button class="${k===sk?'on':''}" data-act="gslot" data-v="${k}">${SLOTN[k]}</button>`).join('')}</div>`;
-  const now=`<div class="aeNow"><small>目前${SLOTN[sk]}</small>${cur&&ITEMS[cur]?`<div>${itemTag(cur)}<span>${stl(cur)}${enhAf(cur)?`　✦ ${AFX[enhAf(cur)]}`:''}</span></div><button data-act="goff">卸下</button>`:'<div><em>（未裝備）</em></div>'}</div>`;
+  const now=`<div class="aeNow"><small>目前${SLOTN[sk]}</small>${cur&&ITEMS[cur]?`<div>${itemTag(cur)}<span>${stl(cur)}${afTxt(cur)?'　'+afTxt(cur):''}</span></div><button data-act="goff">卸下</button>`:'<div><em>（未裝備）</em></div>'}</div>`;
   const L=pl.bag.filter(x=>ITEMS[x]&&ITEMS[x].slot===sk&&x!==cur).sort((x,y)=>itemVal(y)-itemVal(x));
   const list=`<div class="aeList">`+(L.length?L.map(x=>{const u=allyUsing(x),me=Object.values(pl.eq).includes(x),tag=me?PNAME+' 使用中':u>=0?(ALLY_DEF[pl.party[u]]?.name||'隊友')+' 使用中':'';
-    return `<div class="aeI"><div class="aeIn">${itemTag(x)}${tag?`<u>${tag}</u>`:''}<small>${stl(x)}${enhAf(x)?`　✦ ${AFX[enhAf(x)]}`:''}</small></div><div class="aqd">${si<0?heroDelta(sk,x):aeqDelta(si,sk,x)}</div><button data-act="gset" data-v="${x}">裝備</button></div>`}).join(''):`<p class="hint2">背包裡沒有其他${SLOTN[sk]}</p>`)+`</div>`;
+    return `<div class="aeI"><div class="aeIn">${itemTag(x)}${tag?`<u>${tag}</u>`:''}<small>${stl(x)}${afTxt(x)?'　'+afTxt(x):''}</small></div><div class="aqd">${si<0?heroDelta(sk,x):aeqDelta(si,sk,x)}</div><button data-act="gset" data-v="${x}">裝備</button></div>`}).join(''):`<p class="hint2">背包裡沒有其他${SLOTN[sk]}</p>`)+`</div>`;
   return `<div class="aeW">${'<div class="aeL">'+[-1,0,1,2].map(row).join('')+'</div>'}<div class="aeR"><div class="aeRh"><b>${mName(si)} 的裝備</b>${gMsg?`<span class="aeqm">${gMsg}</span>`:''}</div>${tabs}${now}${list}</div></div>`}
 MENUS.gear={title:'裝備',tabs:['隊伍裝備'],r:[rGear]};
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='gear')return;const a=b.dataset.act,v=b.dataset.v;

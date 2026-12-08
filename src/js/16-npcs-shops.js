@@ -59,7 +59,9 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 
 /* --- 鐵匠 阿鋼：裝備強化（+1～+5）與詞條 --- */
 STA.enh=STA.enh||{};
-function enhE(id){try{return STA.enh&&STA.enh[id]||null}catch(e){return null}}function enhLv(id){const e=enhE(id);return e&&e.lv||0}function enhAf(id){const e=enhE(id);return e&&e.af||null}
+function enhE(id){try{return STA.enh&&STA.enh[id]||null}catch(e){return null}}function enhLv(id){const e=enhE(id);return e&&e.lv||0}function enhAf(id){const e=enhE(id);return e&&e.af||null}function enhAf2(id){const e=enhE(id);return e&&e.af2&&isMax(id)?e.af2:null}/* 第二詞條：+5 且 5 星（MAX）才有 */
+function isMax(id){return enhLv(id)>=5&&eqSt(id)>=5}
+function afTxt(id,sep){const a=enhAf(id),b=enhAf2(id);return[a,b].filter(Boolean).map(k=>'✦ '+AFX[k]).join(sep||'　')}
 /* 裝備星數：用重複取得的同件裝備升星（1/2/3/4/5 件），每星能力 +8% */
 const EQ_STAR_NEED=[1,2,3,4,5];function eqSt(id){return STA.eqst&&STA.eqst[id]||0}
 /* 重複取得的裝備是獨立的一件（編號「原本id#數字」），可以分別裝備、強化、升星；ITEMS 用不可列舉的別名指到同一筆資料 */
@@ -71,7 +73,7 @@ const eqUsedBy=id=>Object.values(pl.eq).includes(id)?'主角':allyUsing(id)>=0?(
 function itemStat(id,k){const it=ITEMS[id];if(!it||!it[k])return 0;return Math.round(it[k]*(1+.15*enhLv(id))*(1+.08*eqSt(id)))}
 const AFX={gold:'金幣獲取量 +50%',dbl:'一般攻擊變成兩連發',chain:'一般攻擊附帶連鎖閃電，額外電擊 2 名敵人',dodge:'10% 機率閃避攻擊',exp:'經驗值獲取量 +30%',leech:'造成傷害時吸血 5%',crit:'暴擊率 +15%（暴擊傷害 ×2）',cdr:'技能與必殺冷卻 -20%',
   ultmp:'必殺技耗魔 -30%',spd:'移動速度 +12%',tough:'受到的傷害 -10%',killheal:'擊殺魔物回復 3% 生命',mat:'素材掉落率 +30%',mpreg:'魔力自然回復 ×2',team:'隊友造成的傷害 +15%'};
-function AF(k){let n=0;for(const id of Object.values(pl.eq))if(id&&enhAf(id)===k)n++;return n}
+function AF(k){let n=0;for(const id of Object.values(pl.eq))if(id){if(enhAf(id)===k)n++;if(enhAf2(id)===k)n++}return n}
 const ENH_REQ=[null,{mats:Object.values(BOSSMAT).slice(0,9),g:1e4,nm:'第一章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT2).slice(0,9),g:2e4,nm:'第二章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT3).slice(0,9),g:3e4,nm:'第三章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT4).slice(0,9),g:4e4,nm:'第四章魔王素材（1～9 層）'},{mats:[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]],g:5e4,nm:'四大魔王素材（任一章第 10 層）'}];
 const AFX_COST=1e4,ENH_COL=['','#ffffff','#5cff7a','#4aa8ff','#c060ff','#ffc840'];
 function reqMat(req){let best=null,bc=0;for(const m of req.mats){const c=pl.mats[m]||0;if(c>bc){bc=c;best=m}}return[best,bc]}
@@ -80,14 +82,15 @@ function allMyItems(){const S=new Set(pl.bag);for(const id of Object.values(pl.e
 let smSel=null,smMsg='';
 let smMat=[];
 function rSmith(){const L=allMyItems().sort((a,b)=>enhLv(b)-enhLv(a)||itemVal(b)-itemVal(a));if(!smSel||!L.includes(smSel))smSel=L[0]||null;
-  const list=`<div class="smlist">`+(L.length?L.map(id=>`<button class="smi${id===smSel?' on':''}" data-act="smsel" data-v="${id}">${itemTag(id)}<span class="smtg">${enhAf(id)?'<i>詞</i>':''}${Object.values(pl.eq).includes(id)?'<u>裝備中</u>':allyUsing(id)>=0?`<u class="al">${ALLY_DEF[pl.party[allyUsing(id)]]?.name||'隊友'}</u>`:''}</span></button>`).join(''):'<p class="hint2">還沒有任何裝備</p>')+`</div>`;
+  const list=`<div class="smlist">`+(L.length?L.map(id=>`<button class="smi${id===smSel?' on':''}" data-act="smsel" data-v="${id}">${itemTag(id)}<span class="smtg">${enhAf(id)?'<i>詞</i>':''}${enhAf2(id)?'<i>詞</i>':''}${Object.values(pl.eq).includes(id)?'<u>裝備中</u>':allyUsing(id)>=0?`<u class="al">${ALLY_DEF[pl.party[allyUsing(id)]]?.name||'隊友'}</u>`:''}</span></button>`).join(''):'<p class="hint2">還沒有任何裝備</p>')+`</div>`;
   if(!smSel)return `<div class="smwrap">${list}<div class="smd"><p class="lead">把裝備交給我，我能讓它變得更強！</p></div></div>`;
   const it=ITEMS[smSel],lv=enhLv(smSel),nx=lv+1,req=ENH_REQ[nx],stats=['atk','def','str','vit','int','agi','mp'].filter(k=>it[k]).map(k=>{const cur=itemStat(smSel,k),nv=Math.round(it[k]*(1+.15*nx)*(1+.08*eqSt(smSel)));return `<span>${STN2[k]||k} ${cur}${nx<=5?` → <b>${nv}</b>`:''}</span>`}).join('');
   let enh='';if(nx>5)enh='<p class="smok">已強化到最高 +5！</p>';else{const[m,c]=reqMat(req),okM=c>0,okG=pl.gold>=req.g;enh=`<div class="smreq"><div class="${okM?'ok':'no'}">📦 ${req.nm}<small>${okM?`將使用：${matN(m)}（持有 ${c}）`:'持有 0'}</small></div><div class="${okG?'ok':'no'}">💰 ${req.g.toLocaleString()} G<small>持有 ${pl.gold.toLocaleString()} G</small></div></div><button class="smbtn" data-act="smenh" ${okM&&okG?'':'disabled'}>強化到 +${nx}</button>`}
   const af=enhAf(smSel);
   return `<div class="smwrap">${list}<div class="smd"><div class="smh">${itemTag(smSel)}<small>${{weapon:'武器',armor:'防具',acc:'飾品'}[it.slot]}</small></div><div class="smst">${stats}</div>${enh}
     ${(()=>{const st=eqSt(smSel),need=EQ_STAR_NEED[st],C=L.filter(x=>x!==smSel&&baseId(x)===baseId(smSel));smMat=smMat.filter(x=>C.includes(x));return `<div class="smaf smstar"><b>升星 <span class="eqs">${'★'.repeat(st)}${'☆'.repeat(5-st)}</span></b><p>${st>=5?'已經 5 星，能力 +40%！':`目前能力 +${st*8}%，升星後 +${(st+1)*8}%`}</p>${st<5?`<small>選 ${need} 件相同的裝備當材料（材料會消失，強化與星數不會轉移）：</small><div class="smmats">${C.length?C.map(x=>{const u=eqUsedBy(x),on=smMat.includes(x);return `<button class="smm${on?' on':''}" data-act="smmat" data-v="${x}" ${u?'disabled':''}>${itemTag(x)}${u?`<u>${u}使用中</u>`:on?'<em>✔ 材料</em>':''}</button>`}).join(''):'<small>還沒有第二件，打倒魔王再拿到同一件就能升星</small>'}</div><button class="smbtn sub" data-act="smstar" ${smMat.length===need?'':'disabled'}>升到 ${st+1} 星（已選 ${smMat.length} / ${need}）</button>`:''}</div>`})()}
-    <div class="smaf"><b>詞條</b><p>${af?`✦ ${AFX[af]}`:'尚未打造詞條'}</p><small>一件裝備只能有一個詞條，重新打造會覆蓋原本的詞條。詞條只在主角裝備時生效。</small><button class="smbtn sub" data-act="smafx" ${pl.gold>=AFX_COST?'':'disabled'}>${af?'重新打造':'打造詞條'}（${AFX_COST.toLocaleString()} G）</button></div>
+    <div class="smaf"><b>詞條</b><p>${af?`✦ ${AFX[af]}`:'尚未打造詞條'}</p><small>重新打造會覆蓋原本的詞條。詞條只在主角裝備時生效。</small><button class="smbtn sub" data-act="smafx" ${pl.gold>=AFX_COST?'':'disabled'}>${af?'重新打造':'打造詞條'}（${AFX_COST.toLocaleString()} G）</button></div>
+     ${(()=>{const mx=isMax(smSel),a2=enhAf2(smSel);return `<div class="smaf smaf2${mx?'':' off'}"><b>第二詞條 <span class="mxTag">MAX 限定</span></b><p>${!mx?'裝備強化到 +5 並升到 5 星（MAX）後解鎖':a2?`✦ ${AFX[a2]}`:'尚未打造第二詞條'}</p><small>${mx?'第二詞條不會和第一個詞條重複，兩個詞條同時生效。':'MAX 裝備可以多擁有一個詞條。'}</small>${mx?`<button class="smbtn sub" data-act="smafx2" ${pl.gold>=AFX_COST*2&&af?'':'disabled'}>${a2?'重新打造':'打造第二詞條'}（${(AFX_COST*2).toLocaleString()} G）</button>${af?'':'<small>要先打造第一個詞條</small>'}`:''}</div>`})()}
     ${smMsg?`<p class="smmsg">${smMsg}</p>`:''}</div></div>`}
 const STN2={atk:'攻擊',def:'防禦',str:'力量',vit:'體力',int:'智力',agi:'敏捷',mp:'魔力'};
 MENUS.smith={title:'鐵匠鋪',tabs:['強化與詞條'],r:[rSmith]};
@@ -97,7 +100,8 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
   else if(a==='smmat'){const v=b.dataset.v;smMat.includes(v)?smMat.splice(smMat.indexOf(v),1):smMat.push(v);const need=EQ_STAR_NEED[eqSt(smSel)]||0;if(smMat.length>need)smMat.shift()}
   else if(a==='smstar'){const st=eqSt(smSel),need=EQ_STAR_NEED[st];if(st>=5||smMat.length!==need||smMat.some(x=>eqUsedBy(x)||baseId(x)!==baseId(smSel)||x===smSel))return;for(const x of smMat){const i=pl.bag.indexOf(x);if(i>=0)pl.bag.splice(i,1);if(STA.enh)delete STA.enh[x];if(STA.eqst)delete STA.eqst[x]}smMat=[];(STA.eqst=STA.eqst||{})[smSel]=st+1;recalc(false);if(typeof syncParty==='function')syncParty();smMsg=`★ ${ITEMS[smSel].name} 升到 ${st+1} 星！能力 +${(st+1)*8}%`;sfx('level');burst(pl.x,pl.y-20,['#ffd040','#ffffff'],30,110);fxPillar(pl.x,pl.y,'#ffd040',1.2)}
   else if(a==='smenh'){const lv=enhLv(smSel),nx=lv+1,req=ENH_REQ[nx];if(!req)return;const[m,c]=reqMat(req);if(c<=0||pl.gold<req.g)return;pl.gold-=req.g;pl.mats[m]--;if(!pl.mats[m])delete pl.mats[m];(STA.enh=STA.enh||{})[smSel]=Object.assign(STA.enh[smSel]||{},{lv:nx});STA.enhN=(STA.enhN||0)+1;recalc(false);if(typeof syncParty==='function')syncParty();smMsg=`✦ ${ITEMS[smSel].name} 強化成功！現在是 +${nx}`;sfx('level');burst(pl.x,pl.y-20,[ENH_COL[nx],'#ffffff'],30,110);fxPillar(pl.x,pl.y,ENH_COL[nx],1.2)}
-  else if(a==='smafx'){if(pl.gold<AFX_COST)return;pl.gold-=AFX_COST;const cur=enhAf(smSel),keys=Object.keys(AFX).filter(k=>k!==cur),k=keys[Math.random()*keys.length|0];(STA.enh=STA.enh||{})[smSel]=Object.assign(STA.enh[smSel]||{lv:0},{af:k});STA.afxN=(STA.afxN||0)+1;recalc(false);smMsg=`✦ 打造出詞條：${AFX[k]}`;sfx('level')}
+  else if(a==='smafx'){if(pl.gold<AFX_COST)return;pl.gold-=AFX_COST;const cur=enhAf(smSel),keys=Object.keys(AFX).filter(k=>k!==cur&&k!==enhAf2(smSel)),k=keys[Math.random()*keys.length|0];(STA.enh=STA.enh||{})[smSel]=Object.assign(STA.enh[smSel]||{lv:0},{af:k});STA.afxN=(STA.afxN||0)+1;recalc(false);smMsg=`✦ 打造出詞條：${AFX[k]}`;sfx('level')}
+  else if(a==='smafx2'){if(!smSel||!isMax(smSel)||!enhAf(smSel)||pl.gold<AFX_COST*2)return;pl.gold-=AFX_COST*2;const a1=enhAf(smSel),cur=enhAf2(smSel),keys=Object.keys(AFX).filter(k=>k!==a1&&k!==cur),k=keys[Math.random()*keys.length|0];STA.enh[smSel].af2=k;STA.afxN=(STA.afxN||0)+1;recalc(false);smMsg=`✦✦ 打造出第二詞條：${AFX[k]}`;sfx('level');burst(pl.x,pl.y-20,['#ff70d0','#70d0ff','#ffe070','#ffffff'],30,110)}
   else return;cloudSave();renderMenu()});
 /* 連鎖閃電與雙擊 */
 function chainLightning(src){let from=src;const hit=new Set([src]);for(let n=0;n<2;n++){let best=null,bd=110;for(const s of slimes){if(s.hp<=0||hit.has(s))continue;const d=Math.hypot(s.x-from.x,s.y-from.y);if(d<bd){bd=d;best=s}}if(!best)break;hit.add(best);

@@ -27,13 +27,13 @@ function arRender(){const A=arSt(),el=AR.el,left=AR_DAY-A.n;
   if(AR.st==='list'){const L=AR.list;el.innerHTML=`<div class="arBox"><div class="arHd"><b>⚔ 影子競技場</b><span>積分 <em>${A.pts}</em>・${A.w} 勝 ${A.l} 敗・今日剩 <em>${left}</em> 場</span><button class="arX" data-ar="close">✕</button></div>
     <p class="arTip">挑戰其他玩家的「影子」：雙方都由 AI 戰鬥。開戰前可以拖曳擺放自己的隊伍，這個陣型也會成為你的防守陣型。</p>
     <div class="arL">${L?L.map((o,i)=>`<button class="arO" data-ar="pick" data-i="${i}" ${left>0?'':'disabled'}><img src="${rankAv(o.o)}" alt=""><span><b>${esc(o.n)}${o.bot?' <small>練習</small>':''}</b><small>Lv ${o.lv}・積分 ${o.pts}</small><i>${o.al.map(a=>ALLY_DEF[a.id]?ALLY_DEF[a.id].name:'').join('・')||'單獨作戰'}</i></span><em>挑戰</em></button>`).join(''):'<p class="arTip">尋找對手中……</p>'}</div>
-    <div class="arF"><button data-ar="refresh">🔄 換一批對手</button><button data-ar="form">🛡 調整防守陣型</button></div></div>`;return}
+    <div class="arF"><button data-ar="refresh">🔄 換一批對手</button><button data-ar="form">🛡 防守陣型</button><button data-ar="rank">🏆 排行</button></div></div>`;return}
   const o=AR.opp,setup=AR.st==='setup'||AR.st==='form';el.innerHTML=`<div class="arStage"><div class="arTop"><b>${AR.st==='form'?'🛡 防守陣型':esc(o.n)+' 的影子・Lv '+o.lv}</b><span id="arInfo">${setup?'拖曳下半部的隊友擺好位置':''}</span><button class="arX" data-ar="back">✕</button></div><canvas id="arCv" width="${AR.W}" height="${AR.H}"></canvas>
     <div class="arBt">${AR.st==='setup'?'<button class="pri" data-ar="go">⚔ 開戰</button><button data-ar="reset">重設陣型</button>':AR.st==='form'?'<button class="pri" data-ar="save">儲存陣型</button><button data-ar="reset">重設陣型</button>':AR.st==='end'?'<button class="pri" data-ar="again">再挑戰</button><button data-ar="back">返回名單</button>':'<button data-ar="skip">⏩ 加速</button>'}</div></div>`;
   AR.cv=document.getElementById('arCv');AR.g=AR.cv.getContext('2d');AR.g.imageSmoothingEnabled=false;arBindDrag();if(!AR.raf)AR.raf=requestAnimationFrame(arLoop)}
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b||!AR.el||AR.el.hidden)return;const a=b.dataset.ar;sfx('ui');
-  if(a==='close')arClose();else if(a==='refresh'){AR.list=null;arRender();arLoad(all=>{AR.list=arPick(all);arRender()})}
+  if(a==='close')arClose();else if(a==='rank'){arClose();openRank(RKS.findIndex(r=>r[0]==='arena'))}else if(a==='refresh'){AR.list=null;arRender();arLoad(all=>{AR.list=arPick(all);arRender()})}
   else if(a==='pick'){AR.opp=AR.list[+b.dataset.i];arSetup('setup')}else if(a==='form'){AR.opp=null;arSetup('form')}
   else if(a==='reset'){const F=JSON.parse(JSON.stringify(AR_FORM0));arPlace(AR.U.filter(u=>u.side===0),F)}
   else if(a==='save'){arSaveForm();AR.st='list';arRender();arLoad(all=>{AR.list=arPick(all);if(AR.st==='list')arRender()})}

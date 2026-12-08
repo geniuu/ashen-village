@@ -95,11 +95,12 @@ function rLiWeek(){const td=twDow(),mon=-((td+6)%7),S=WBS,ph=wbPhase(),now=Date.
     if(C.on&&(C.days||[]).includes(dw))for(const tm of wbTimes(C))ev.push({t:at(off,tm),wb:1,dur:(C.dur||15)*6e4});
     if(M.on&&(M.days||[]).includes(dw))for(const tm of wbTimes(M)){const t=at(off,tm);ev.push({t,mk:mwbKindAt(t),dur:(M.dur||10)*6e4})}
     if(S&&!S.auto&&(ph==='sched'||ph==='live')){const d0=at(off,'00:00');if(S.start>=d0&&S.start<d0+864e5&&!ev.some(e=>Math.abs(e.t-S.start)<6e4))ev.push({t:S.start,wb:!S.mk,mk:S.mk,dur:S.dur||9e5,extra:1})}
+    if(SG_DAYS.includes(dw)&&!(EVCFG&&EVCFG.siegeOff))ev.push({t:at(off,SG_H+':00'),sg:1,dur:SG_LEN});
     ev.sort((a,b)=>a.t-b.t);
-    const cells=ev.map(e=>{const st=now>e.t+e.dur?' done':now>=e.t?' live':'';if(e.wb)return `<div class="wkc wbc${st}"><i>${hm(e.t)}</i><img src="img/wb/icon.webp" alt=""><b>世界王${e.extra?'（加開）':''}</b><small>深淵魔龍</small>${st===' live'?'<em>討伐中</em>':''}</div>`;
+    const cells=ev.map(e=>{const st=now>e.t+e.dur?' done':now>=e.t?' live':'';if(e.sg)return `<div class="wkc sgc${st}"><i>${hm(e.t)}</i><span class="sgi">🏰</span><b>魔物攻城</b>${st===' live'?'<em>守城中</em>':''}</div>`;if(e.wb)return `<div class="wkc wbc${st}"><i>${hm(e.t)}</i><img src="img/wb/icon.webp" alt=""><b>世界王${e.extra?'（加開）':''}</b><small>深淵魔龍</small>${st===' live'?'<em>討伐中</em>':''}</div>`;
       const m=MWB[e.mk];return `<div class="wkc mwc${st}"><i>${hm(e.t)}</i><img src="${MWBICO[e.mk]}" alt=""><b>${m.n.split('・')[0]}${e.extra?'（加開）':''}</b>${st===' live'?'<em>討伐中</em>':''}</div>`}).join('');
     return `<div class="wkr2${off===0?' today':''}${off<0?' past':''}"><div class="wkd"><b>週${WDN[dw]}</b><small>${twMD(off)}</small>${off===0?'<em class="wktd">今天</em>':''}</div><div class="wkcs"><div class="wkev ${L.length===3?'all':L[0]}"><span>${L.length===3?'🎉':EV_DEF[L[0]].ic}</span><b>${L.length===3?'全部 ×1.5':EV_DEF[L[0]].n.replace('素材掉落率','素材').replace('經驗值','經驗')+' ×1.5'}</b></div>${cells||'<div class="wknone">沒有討伐活動</div>'}</div></div>`});
-  return `<div class="libox"><div class="wkhd"><img src="${CN_FACE.li}" alt=""><p>今天是週${WDN[td]}，<b>${evLabel(evToday())}</b>！每天第一格是加倍活動，後面依時間排出世界王與小世界王</p></div><div class="wkl2">${rows.join('')}</div></div>`}
+  return `<div class="libox"><div class="wkhd"><img src="${CN_FACE.li}" alt=""><p>今天是週${WDN[td]}，<b>${evLabel(evToday())}</b>！每天第一格是加倍活動，後面依時間排出世界王、小世界王與魔物攻城</p></div><div class="wkl2">${rows.join('')}</div></div>`}
 openLi=function(){if(!cleared[10]&&!isAdmin()){say('阿瓈：「等你打倒第一章的大魔王，我再來幫你安排每日任務和登入獎勵喔！」');return}liMsg='';wbsDraft=null;const M=MENUS.li,A=isAdmin();
   mwsDraft=null;M.tabs=['每週日程','登入獎勵','每日任務'].concat(A?['世界王排程','小世界王','發信獎勵','廣播系統','活動設定']:[]);M.r=[rLiWeek,rLiLogin,rLiDaily].concat(A?[rWbSched,rMwbAdmin,rMailAdmin,rMega,rXmAdmin]:[]);
   const D=dailyInit();openMenu('li',D.last!==twDay()?1:0)};

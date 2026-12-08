@@ -53,3 +53,16 @@ function sgBar(ph){let el=SG.bar;if(!el){el=SG.bar=document.createElement('div')
   const h=ph==='pre'?`<b>📯 魔物攻城</b><span>${mm(s-now)} 後開始・到東邊石門集合</span>`:ph==='live'?`<b>🏰 魔物攻城</b><i class="sgHp"><em style="width:${hp}%"></em><u>城門 ${hp}%</u></i><span>剩 ${mm(s+SG_LEN-now)}・你擊退 ${SG.me.k}・全村 ${T.k}</span>${top?`<small>${top}</small>`:''}`
     :`<b>🏰 攻城${hp>0?'守住了！':'失守了'}</b><span>全村擊退 ${T.k} 隻・你 ${SG.me.k} 隻</span>`;
   if(el._h!==h){el.innerHTML=h;el._h=h}el.classList.toggle('live',ph==='live')}
+/* ===== 登入時的攻城公告（攻城日、還沒結束才跳；接在聖誕公告後面、世界王公告前面） ===== */
+let sgShown=false;
+function sgNoticeOk(now=Date.now()){if(SG_FORCE!==null)return SG_FORCE==='pre'||SG_FORCE==='live'||SG_FORCE==='notice';if(EVCFG&&EVCFG.siegeOff)return false;return sgDayOk(now)&&now<sgStart(now)+SG_LEN}
+function sgShowNotice(){sgShown=true;const el=document.getElementById('sgNote')||Object.assign(document.createElement('div'),{id:'sgNote'});if(!el.parentNode)document.getElementById('wrap').appendChild(el);
+  const now=Date.now(),s=sgStart(now),live=now>=s,left=Math.max(0,s-now),hh=Math.floor(left/36e5),mm=Math.ceil(left%36e5/6e4);
+  const when=live?'<b class="sgLive">🔥 正在攻城中！快回村防守</b>':`距離開始還有 <b>${hh?hh+' 小時 ':''}${mm} 分鐘</b>`;
+  el.innerHTML=`<div class="sgN0"><div class="sgRib">🏰 魔物攻城・今天 ${SG_H}:00</div><div class="sgNb">
+    <p class="sgLead">魔物大軍將從<b>東邊石門</b>沿著大路攻向<b>噴水池廣場</b>！所有在村莊的冒險者一起守住城門 15 分鐘。</p>
+    <div class="sgCards"><div><span>⏰</span><b>${SG_H}:00～${SG_H}:15</b><em>每週一、三、五、日</em></div><div><span>🛡</span><b>守住城門</b><em>別讓魔物攻進廣場</em></div><div><span>🎁</span><b>守城獎勵</b><em>擊退 10 隻以上：祝福卷軸（大）×2＋魔王素材</em></div></div>
+    <p class="sgWhen">${when}</p></div><button class="sgOk" type="button">知道了，準備守城！</button></div>`;
+  el.hidden=false;el.querySelector('.sgOk').onclick=()=>{el.hidden=true;sfx('ui')};el.onclick=e=>{if(e.target===el)el.hidden=true}}
+setInterval(()=>{if(/autotest/.test(location.search)&&SG_FORCE===null)return;if(sgShown||!ONLINE||typeof evShown==='undefined'||!evShown)return;const vis=id=>{const e=document.getElementById(id);return e&&!e.hidden};
+  if(menuOpen||talk||vis('gate')||vis('tut')||vis('evNote')||vis('xmNote')||vis('wbNote')||vis('death'))return;if(typeof xmActive==='function'&&xmActive()&&!xmShown)return;if(!sgNoticeOk()){sgShown=true;return}sgShowNotice()},800);

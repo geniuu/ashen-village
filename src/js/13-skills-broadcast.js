@@ -140,7 +140,7 @@ const ULT={
 for(const k in ULT)if(ALLY_DEF[k]){ALLY_DEF[k].skill3=ULT[k].n;ALLY_DEF[k].desc3=ULT[k].d}
 const onScr=()=>slimes.filter(s=>s.hp>0&&s.x>camX-140&&s.x<camX+VW+140&&s.y>camY-140&&s.y<camY+VH+160);
 const cutEl=document.getElementById('cutin');let cutT=0;
-function cutIn(face,who,name,col,body){/* v14.7：必殺技立繪橫幅（全身像素立繪＋表情頭像＋集中線） */cutEl.innerHTML=`<div class="cbg" style="--c:${col}"></div><div class="cb" style="--c:${col}">${body?`<img class="cbody" src="${body}" alt="">`:''}<img class="cface" src="${face}" alt=""><div class="ctx"><small>${escH(who)}・必殺技</small><b>${escH(name)}</b></div></div><i class="cfl"></i>`;cutEl.hidden=false;cutEl.classList.remove('go');void cutEl.offsetWidth;cutEl.classList.add('go');clearTimeout(cutT);cutT=setTimeout(()=>cutEl.hidden=true,1700);if(SET.ultStop&&(scene==='dungeon'||inCombatZone()))HITSTOP=1.1}
+function cutIn(face,who,name,col,body){/* v14.7：必殺技立繪橫幅（全身像素立繪＋表情頭像＋集中線） */cutEl.innerHTML=`<div class="cbg" style="--c:${col}"></div><div class="cb" style="--c:${col}">${body?`<img class="cbody" src="${body}" alt="">`:''}<img class="cface" src="${face}" alt=""><div class="ctx"><small>${escH(who)}・必殺技</small><b>${escH(name)}</b></div></div><i class="cfl"></i>`;cutEl.hidden=false;cutEl.classList.remove('go');void cutEl.offsetWidth;cutEl.classList.add('go');clearTimeout(cutT);cutT=setTimeout(()=>cutEl.hidden=true,1700);if(SET.ultStop&&(scene==='dungeon'||inCombatZone())&&!WBE)HITSTOP=1.1/* 世界王、小世界王是多人同步的戰鬥，不停格 */}
 const fxFlash=(col,dur)=>FX.push({k:'flash',col,dur:dur||.5,t:0,x:0,y:0});
 const fxProj=(sx,sy,T,col,size,dur,h,hit,delay)=>FX.push({k:'proj',sx,sy,T,tx:T.x,ty:T.y,col,size,dur,h,hit,t:-(delay||0),x:0,y:0});
 const fxWeed=(x,y,dur)=>FX.push({k:'weed',x,y,dur,t:0,ph:Math.random()*9});

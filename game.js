@@ -2003,7 +2003,7 @@ const ULT={
 for(const k in ULT)if(ALLY_DEF[k]){ALLY_DEF[k].skill3=ULT[k].n;ALLY_DEF[k].desc3=ULT[k].d}
 const onScr=()=>slimes.filter(s=>s.hp>0&&s.x>camX-140&&s.x<camX+VW+140&&s.y>camY-140&&s.y<camY+VH+160);
 const cutEl=document.getElementById('cutin');let cutT=0;
-function cutIn(face,who,name,col,body){/* v14.7：必殺技立繪橫幅（全身像素立繪＋表情頭像＋集中線） */cutEl.innerHTML=`<div class="cbg" style="--c:${col}"></div><div class="cb" style="--c:${col}">${body?`<img class="cbody" src="${body}" alt="">`:''}<img class="cface" src="${face}" alt=""><div class="ctx"><small>${escH(who)}・必殺技</small><b>${escH(name)}</b></div></div><i class="cfl"></i>`;cutEl.hidden=false;cutEl.classList.remove('go');void cutEl.offsetWidth;cutEl.classList.add('go');clearTimeout(cutT);cutT=setTimeout(()=>cutEl.hidden=true,1700);if(SET.ultStop&&(scene==='dungeon'||inCombatZone()))HITSTOP=1.1}
+function cutIn(face,who,name,col,body){/* v14.7：必殺技立繪橫幅（全身像素立繪＋表情頭像＋集中線） */cutEl.innerHTML=`<div class="cbg" style="--c:${col}"></div><div class="cb" style="--c:${col}">${body?`<img class="cbody" src="${body}" alt="">`:''}<img class="cface" src="${face}" alt=""><div class="ctx"><small>${escH(who)}・必殺技</small><b>${escH(name)}</b></div></div><i class="cfl"></i>`;cutEl.hidden=false;cutEl.classList.remove('go');void cutEl.offsetWidth;cutEl.classList.add('go');clearTimeout(cutT);cutT=setTimeout(()=>cutEl.hidden=true,1700);if(SET.ultStop&&(scene==='dungeon'||inCombatZone())&&!WBE)HITSTOP=1.1/* 世界王、小世界王是多人同步的戰鬥，不停格 */}
 const fxFlash=(col,dur)=>FX.push({k:'flash',col,dur:dur||.5,t:0,x:0,y:0});
 const fxProj=(sx,sy,T,col,size,dur,h,hit,delay)=>FX.push({k:'proj',sx,sy,T,tx:T.x,ty:T.y,col,size,dur,h,hit,t:-(delay||0),x:0,y:0});
 const fxWeed=(x,y,dur)=>FX.push({k:'weed',x,y,dur,t:0,ph:Math.random()*9});
@@ -3091,7 +3091,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
- ['v14.8','2026/12/09',['⏸ 必殺技停格：主角或隊友發動必殺技、立繪演出的約 1 秒內戰鬥會整個暫停（魔物、子彈、招式都定住），演完再繼續；一般技能不會停','可以在 設定 → 畫面 → 必殺技停格 關閉']],
+ ['v14.8','2026/12/09',['⏸ 必殺技停格：主角或隊友發動必殺技、立繪演出的約 1 秒內戰鬥會整個暫停（魔物、子彈、招式都定住），演完再繼續；一般技能不會停；世界王與小世界王戰鬥（多人同步）不會停格','可以在 設定 → 畫面 → 必殺技停格 關閉']],
  ['v14.7','2026/12/09',['修正：部分魔王招牌技（例如星座連線）的光束、範圍特效在地城裡消失的問題（世界王沒開時會把地城魔王的特效一起清掉）','必殺技改成「立繪」演出：斜切大橫幅＋放大的全身像素立繪＋表情頭像＋集中線與白閃','主角與隊友施放技能時腳下會出現光圈、光柱與火花，更有打擊感','技能名稱提示字往上移，不會再蓋住頭頂和名字','暴擊更強烈：大字放大彈跳的金色傷害數字、白色十字閃光、放射光線、火花與畫面震動']],
  ['v14.6','2026/12/08',['🏰 魔物攻城加入阿瓈的「每週日程」（一、三、五、日 16:00），攻城日登入時會跳出攻城公告與倒數','🏆 排行榜新增「競技場」分頁（積分、勝場）；影子競技場裡也有「排行」按鈕','✦✦ MAX 裝備（+5 且 5 星）可以在鐵匠鋪打造「第二詞條」，不會和第一個詞條重複，兩個詞條同時生效','登入畫面改版：標題逐字落下並閃著火光、背景緩慢推移、飄起火星與霧氣、登入框與按鈕的光效，登入後黑幕淡出進入遊戲']],
  ['v14.5','2026/12/08',['效能與發熱檢查：左上角狀態框拿掉背景模糊（它每一幀都要重新模糊後面的畫面，是手機發熱來源之一）','魔物攻城的紅光改成只變透明度的動畫，不再每幀重繪整個畫面；手機上攻城時的畫面更順（約 24 → 30 fps）','影子競技場在省電模式也維持 30fps，背景不再做模糊','HD-2D 每幀少做幾次重複計算','整理程式碼：移除沒用到的函式與樣式']],

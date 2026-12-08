@@ -76,6 +76,7 @@ async def worldboss(b):
         await pg.wait_for_timeout(500);s=await pg.evaluate("[!!__t.WBE,__t.WBS.hp]")
         if s[0] and s[1]<60000:break
     s=await pg.evaluate("[!!__t.WBE,__t.WBS.hp]");check(s[0] and s[1]<60000,f'魔龍出現並受到傷害（血量 {s[1]}）')
+    hw=await pg.evaluate("(()=>{const t=__t;t.SET.ultStop=1;t.HITSTOP=0;t.cutIn('','管','測試','#fff','');return [!!t.WBE2,t.HITSTOP]})()");check(hw==[True,0],f'世界王戰鬥中發動必殺技不會停格（{hw}）')
     await pg.evaluate("NET.kvSet('wboss/hp',10)")
     for _ in range(24):
         await pg.wait_for_timeout(500);r=await pg.evaluate("[__t.WBS.st,!document.getElementById('wbRes').hidden,__t.STA.wbKill]")

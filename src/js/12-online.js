@@ -56,7 +56,7 @@ function opItems(items){const now=Date.now(),H=DEFAULT_HERO?DEFAULT_HERO.h-DEFAU
   for(const[k,el]of LBL)if(((k.startsWith('op_')||k.startsWith('ob_'))&&(scene!=='village'||!OPS.has(k.slice(3))))||(k.startsWith('cn_')&&scene!=='village'))el.style.display='none';
   const bubs=[];if(scene==='village'){for(const o of OPS.values()){let le=LBL.get('op_'+o.k);if(!le){le=document.createElement('span');le.className='op';labelsEl.appendChild(le);LBL.set('op_'+o.k,le)}const nt=o.n+'　Lv'+o.lv;if(le.textContent!==nt)le.textContent=nt;items.push(['op_'+o.k,nt,o.x,o.y+5,true]);if(o.bub&&o.bub.until>now)bubs.push(['ob_'+o.k,o.bub.m,o.x,o.y-H-16]);else{const el=LBL.get('ob_'+o.k);if(el)el.style.display='none'}}}
   const mb=LBL.get('ob_me');if(myBub&&myBub.until>now)bubs.push(['ob_me',myBub.m,pl.x,pl.y-H-16]);else if(mb)mb.style.display='none';
-  for(const[k,t,wx,wy]of bubs){let el=LBL.get(k);if(!el){el=document.createElement('span');el.className='bub';labelsEl.appendChild(el);LBL.set(k,el)}if(el.textContent!==t)el.textContent=t;const sx=(wx-camX)*CS+offX,sy=(wy-camY)*CS+offY;el.style.display='';el.style.left=sx.toFixed(1)+'px';el.style.top=sy.toFixed(1)+'px'}}
+  for(const[k,t,wx,wy]of bubs){let el=LBL.get(k);if(!el){el=document.createElement('span');el.className='bub';labelsEl.appendChild(el);LBL.set(k,el)}if(el.textContent!==t)el.textContent=t;const[sx,sy]=scrXY(wx,wy);el.style.display='';el.style.left=sx.toFixed(1)+'px';el.style.top=sy.toFixed(1)+'px'}}
 let lastP=null,lastPT=0,presOn=false;
 setInterval(()=>{if(!ONLINE)return;
   const d=scene!=='village'?{n:PNAME,lv:pl.lv,dg:1}:{n:PNAME,x:Math.round(pl.x),y:Math.round(pl.y),d:pl.dir,m:pl.moving?1:0,lv:pl.lv,o:myOutfit(),g:fullClear()?1:0,pt:petTag()},s=JSON.stringify(d),now=Date.now();

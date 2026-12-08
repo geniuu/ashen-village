@@ -1002,3 +1002,6 @@ body.hudlite #hud .dia #buffs em{display:none}
 .rfBox .rfCard{height:auto!important;min-height:0!important;max-height:none!important;white-space:normal;line-height:1.3}
 .rfBox{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}
 @media (max-height:440px){.rfBox{padding:10px 14px!important}.rfBox h3{margin:0 0 2px!important;font-size:17px!important}.rfBox p{margin:2px 0!important}.rfBox .hint2{display:none}.rfHave{margin:6px 0 2px}.rfCard{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:6px}.rfCard span{flex-basis:100%;text-align:center}}
+/* v14.0 HD-2D：WebGL 後製畫布疊在 #game 上，#game 仍照常繪製（給 WebGL 讀取） */
+#hd{pointer-events:none;image-rendering:auto}
+body.hd2d #game{opacity:0}

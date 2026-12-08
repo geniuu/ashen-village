@@ -272,12 +272,32 @@ async def train(b):
     hp0=await pg.evaluate("(()=>{const t=__t;t.pl.hp=t.pl.max;return t.pl.hp})()");await pg.wait_for_timeout(2500);hp1=await pg.evaluate("__t.pl.hp")
     check(hp1>=hp0,f"站在練功場裡不會被練功魔物攻擊（HP {hp0}→{hp1}）")
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])))
+async def hd2d(b):
+    print('[HD-2D 畫面]')
+    pg,errs,_=await newpage(b,'hd','高');await pg.add_style_tag(content='#evNote,#xmNote,#wbNote,#ann{display:none!important}');await dismiss(pg);await pg.wait_for_timeout(600)
+    r=await pg.evaluate("""(()=>{const t=__t,H=t.HD,g=document.getElementById('game'),c=document.getElementById('hd');return {ok:H.ok,on:H.on,op:getComputedStyle(g).opacity,hdv:!!c&&getComputedStyle(c).display!=='none',w:c&&c.width,vw0:H.VW0,vw:t.VW,blur:getComputedStyle(document.getElementById('fxBlur')).display}})()""")
+    if not r['ok']:
+        check(not r['on'] and r['op']=='1',f'不支援 WebGL 時自動用經典 2D（{r}）')
+    else:
+        check(r['on'] and r['op']=='0' and r['hdv'] and r['w']==r['vw0'] and r['vw']>r['vw0'] and r['blur']=='none',f'預設開啟 HD-2D：WebGL 畫面取代舊景深，2D 畫布左右多畫一些（{r}）')
+        m=await pg.evaluate("""(()=>{const t=__t,k=t.hdK(),e=1e-4,Y=t.HD.Yp,[u0,v0]=t.hdFwd(.5,Y),[u1]=t.hdFwd(.5+e,Y),[,v1]=t.hdFwd(.5,Y+e);const sx=(u1-u0)/e*t.HD.VW0/t.VW,sy=(v1-v0)/e;
+          let err=0;for(const[x,y]of[[.1,.1],[.5,.5],[.9,.8],[.3,.95]]){const[u,v]=t.hdFwd(x,y),[x2,y2]=t.hdInv(u,v);err=Math.max(err,Math.abs(x2-x),Math.abs(y2-y))}
+          const [tu]=t.hdInv(0,0),[tu2]=t.hdInv(1,0);return {sx:+sx.toFixed(3),sy:+sy.toFixed(3),err,top:[+tu.toFixed(3),+tu2.toFixed(3)]}})()""")
+        check(abs(m['sx']-m['sy'])<.03 and .9<m['sx']<1.1,f"主角那一列不變形（橫 {m['sx']}／直 {m['sy']}）")
+        check(m['err']<1e-6 and -.02<m['top'][0]<=.01 and .99<=m['top'][1]<1.02,f"鏡頭換算可逆（點哪打哪），畫面上緣剛好填滿（{m}）")
+        l=await pg.evaluate("""(()=>{const t=__t,el=[...document.querySelectorAll('#labels span')].find(e=>e.textContent==='高'),[x,y]=t.scrXY(t.pl.x,t.pl.y+8);return el?[+parseFloat(el.style.left).toFixed(0),+x.toFixed(0),+parseFloat(el.style.top).toFixed(0),+y.toFixed(0)]:null})()""")
+        check(l and abs(l[0]-l[1])<=2 and abs(l[2]-l[3])<=2,f'HD-2D 開啟時名牌仍貼在主角腳下（{l}）')
+        await pg.evaluate("(()=>{const t=__t;t.SET.hd2d=0;t.hdApply()})()");await pg.wait_for_timeout(300)
+        o=await pg.evaluate("(()=>{const t=__t;return {on:t.HD.on,op:getComputedStyle(document.getElementById('game')).opacity,vw:t.VW,vw0:t.HD.VW0,hd:getComputedStyle(document.getElementById('hd')).display}})()")
+        check(not o['on'] and o['op']=='1' and o['vw']==o['vw0'] and o['hd']=='none',f'設定關閉 HD-2D 立刻回到經典 2D（{o}）')
+        await pg.evaluate("(()=>{const t=__t;t.SET.hd2d=1;t.hdApply()})()")
+    check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])))
 async def main():
     httpd=serve()
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CHROME if os.path.exists(CHROME) else None)
         for vw,vh in [(1280,720),(844,390)]:await menus(b,vw,vh)
-        await mobilehud(b);await train(b);await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
+        await mobilehud(b);await hd2d(b);await train(b);await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
     httpd.shutdown()
     print('\n全部通過 ✔' if not FAIL else f'\n{len(FAIL)} 項失敗 ✘');sys.exit(1 if FAIL else 0)
 if __name__=="__main__":asyncio.run(main())

@@ -2,11 +2,15 @@
 const cvs=document.getElementById('game'),ctx=cvs.getContext('2d'),wrap=document.getElementById('wrap'),msg=document.getElementById('msg');
 const dlg=document.getElementById('dlg'),dn=document.getElementById('dn'),dt=document.getElementById('dt'),ab=document.getElementById('atk');
 let S=3,VW=240,VH=150;
+/* HD-2D 狀態（31-hd2d.js）：VW0／ox0 是螢幕上實際顯示的寬度與位移；HD 開啟時 2D 畫布左右會多畫一些 */
+const HD={on:false,ok:null,gl:null,cv:null,t:.24,Yp:.52,VW0:240,ox0:0};
 let CS=3;const fxB=document.getElementById('fxBlur').getContext('2d'),fxL=document.getElementById('fxBloom').getContext('2d');
 function fit(){const dpr=window.devicePixelRatio||1,w=wrap.clientWidth,h=wrap.clientHeight,wd=Math.round(w*dpr),hd=Math.round(h*dpr);
-  S=Math.max(1,Math.floor(Math.min(wd,hd)/520*4)/4,wd/MW,hd/MH);VW=Math.ceil(wd/S);VH=Math.ceil(hd/S);cvs.width=VW;cvs.height=VH;CS=S/dpr;cvs.style.width=VW*CS+'px';cvs.style.height=VH*CS+'px';ctx.imageSmoothingEnabled=false;offX=(w-VW*CS)/2;offY=(h-VH*CS)/2;
+  S=Math.max(1,Math.floor(Math.min(wd,hd)/520*4)/4,wd/MW,hd/MH);VW=Math.ceil(wd/S);VH=Math.ceil(hd/S);CS=S/dpr;HD.VW0=VW;HD.ox0=(w-VW*CS)/2;if(HD.on)VW=Math.ceil(VW/hdDp());cvs.width=VW;cvs.height=VH;cvs.style.width=VW*CS+'px';cvs.style.height=VH*CS+'px';ctx.imageSmoothingEnabled=false;offX=(w-VW*CS)/2;offY=(h-VH*CS)/2;
   for(const[c,k]of[[fxB.canvas,1],[fxL.canvas,2]]){c.width=Math.ceil(VW/k);c.height=Math.ceil(VH/k);c.style.width=cvs.style.width;c.style.height=cvs.style.height}fxB.imageSmoothingEnabled=false}
 let offX=0,offY=0;
+/* 世界座標 → 畫面上的 px（HD-2D 開啟時經過鏡頭換算） */
+function scrXY(wx,wy){let u=(wx-camX)/VW,v=(wy-camY)/VH;if(!HD.on)return[u*VW*CS+offX,v*VH*CS+offY];[u,v]=hdFwd(u,v);return[u*HD.VW0*CS+HD.ox0,v*VH*CS+offY]}
 const ro=new ResizeObserver(fit);ro.observe(wrap);
 const ATK=.26,BASE={down:PI/2,up:-PI/2,right:0,left:PI},PIV={down:[-7,-19],up:[7,-19],right:[1,-19],left:[-1,-19]};
 const pl={x:SPX,y:SPY,dir:'down',walk:0,moving:false,atk:0,hp:100,max:100,ghost:100,mp:40,maxMp:40,lv:1,exp:0,inv:0,calm:0,kx:0,ky:0,hits:null};
@@ -27,7 +31,7 @@ addEventListener('keyup',e=>{const dd=dirOf(e);if(dd)K2[dd]=false});addEventList
 const joy=document.getElementById('joy'),knob=joy.querySelector('i');let joyId=null,jx=0,jy=0;
 function showFocusHint(){document.getElementById('fhint').hidden=document.hasFocus()}
 wrap.addEventListener('pointerdown',()=>{try{wrap.focus({preventScroll:true})}catch(_){}setTimeout(showFocusHint,0)},true);
-let mouseAim=null;function aimAt(e){const r=cvs.getBoundingClientRect();mouseAim={x:camX+(e.clientX-r.left)/r.width*VW,y:camY+(e.clientY-r.top)/r.height*VH+14,t:time}}
+let mouseAim=null;function aimAt(e){const r=(HD.on&&HD.cv?HD.cv:cvs).getBoundingClientRect();let u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;if(HD.on)[u,v]=hdInv(u,v);mouseAim={x:camX+u*VW,y:camY+v*VH+14,t:time}}
 wrap.addEventListener('contextmenu',e=>{if(!e.target.closest('#menu,#imp'))e.preventDefault()});
 wrap.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&mouseAim)aimAt(e)});
 wrap.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===2)releaseCharge(0)});
@@ -181,7 +185,7 @@ function hpBar(wx,wy,w,f,gf,me){const x=Math.round(wx)-camX-(w>>1),y=Math.round(
 const labelsEl=document.getElementById('labels'),LBL=new Map();
 function label(key,text,me){let el=LBL.get(key);if(!el){el=document.createElement('span');el.textContent=text;el.className=me?'me':'npc';labelsEl.appendChild(el);LBL.set(key,el)}return el}
 function placeLabels(){if(scene!=='village')for(const n of NPCS){const el=LBL.get(n.id);if(el){el.style.display='none';el._d='none'}}for(const[k,el]of LBL)if(k.startsWith('al_')&&!allies.find(a=>'al_'+a.id===k)){el.style.display='none';el._d='none'}const items=(scene==='village'?NPCS:[]).map(n=>[n.id,n.name,n.x,n.y+3,false]);for(const a of allies)items.push(['al_'+a.id,a.name,a.x,a.y+8,true]);items.push(['me',PNAME,pl.x,pl.y+8,true]);for(const[k,el]of LBL)if((k.startsWith('bd_')||k.startsWith('rh_'))&&(scene!=='village'||(k.startsWith('rh_')&&!RESTERS.find(r=>'rh_'+r.id===k)))){el.style.display='none';el._d='none'}if(scene==='village'){items.push(['bd_altar','英雄祭壇',RX(42)*F,212*F,false],['bd_rank','排行榜',RX(378)*F,300*F,false],['bd_rest','英雄休憩所',RX(120)*F,520*F,false],['bd_bless','英雄祝福',RX(BLESS.x)*F,(BLESS.y-48)*F,false],['bd_train','英雄練功場',RX((TF.x0+TF.x1)/2)*F,(TF.y0-26)*F,false],['bd_chief','村長家',RX(240)*F,52*F,false],['bd_smithy','鐵匠鋪',RX(SMITHY.x)*F,(SMITHY.y-74)*F,false],['bd_tailor','服飾店',RX(TAILOR.x)*F,(TAILOR.y-72)*F,false]);for(const n of CNPCS)if(n.wx!=null)items.push(['cn_'+n.id,n.name,n.wx,n.wy+3,false]);for(const r of RESTERS)items.push(['rh_'+r.id,r.name,r.x,r.y+8,true])}
-  stepOPS();opItems(items);const WW=wrap.clientWidth,WH=wrap.clientHeight;for(const[k,t,wx,wy,me]of items){const el=label(k,t,me),sx=(wx-camX)*CS+offX,sy=(wy-camY)*CS+offY,on=!(talk&&!me&&talk.n.id!==k)&&sx>-60&&sx<WW+60&&sy>-20&&sy<WH+40;
+  stepOPS();opItems(items);const WW=wrap.clientWidth,WH=wrap.clientHeight;for(const[k,t,wx,wy,me]of items){const el=label(k,t,me),[sx,sy]=scrXY(wx,wy),on=!(talk&&!me&&talk.n.id!==k)&&sx>-60&&sx<WW+60&&sy>-20&&sy<WH+40;
     const dsp=on?'':'none';if(el._d!==dsp){el.style.display=dsp;el._d=dsp}if(on){const L=sx.toFixed(1)+'px',T=sy.toFixed(1)+'px';if(el._l!==L){el.style.left=L;el._l=L}if(el._t!==T){el.style.top=T;el._t=T}}}}
 function drawFire(X,Y,w){const t=Math.floor(time*12);for(let y=0;y<11;y++){const half=Math.max(0,Math.round((w/2)*(1-y/11)*(1+.25*Math.sin(t*1.3+y))));const sway=Math.round(Math.sin(t*.9+y*.7)*(y/6));
   for(let x=-half;x<=half;x++){const e=Math.abs(x)/(half+.01);if(hash(x+t*3,y,t)<.12*(y/4))continue;ctx.fillStyle=e<.35&&y<6?'#fff0b0':e<.7&&y<9?'#f8b040':'#d85a1c';ctx.fillRect(X+x+sway,Y-1-y,1,1)}}
@@ -231,7 +235,7 @@ function render(){const R0=PROF?performance.now():0;
   hpBar(pl.x,pl.y,24,pl.hp/pl.max,pl.ghost/pl.max,true);
   for(const s of slimes)if(s.kind!=='boss'&&(s.hp<s.max||s.ghost>s.hp+.01))hpBar(s.x,s.y,22,s.hp/s.max,s.ghost/s.max,false);
   placeLabels();updateHud();
-  if(SET.dof)fxB.drawImage(cvs,0,0);if(SET.bloom)fxL.drawImage(cvs,0,0,fxL.canvas.width,fxL.canvas.height);
+  if(!HD.on){if(SET.dof)fxB.drawImage(cvs,0,0);if(SET.bloom)fxL.drawImage(cvs,0,0,fxL.canvas.width,fxL.canvas.height)}
 }
 let sayT;function say(t){msg.textContent=t;msg.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>msg.style.opacity=0,2800)}
 let last=0,RDT=0;

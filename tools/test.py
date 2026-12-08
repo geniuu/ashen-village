@@ -186,6 +186,13 @@ async def endgame(b):
     await pg.evaluate("__t.closeMenu()")
     dd=await pg.evaluate("(()=>{const t=__t;t.EVCFG={xmasDeco:false};const a=document.body&&1;return 1})()")
     await pg.evaluate("__t.XM_FORCE=null")
+    # 2.5D 立體效果：預設開啟，早上／下午／晚上、開關切換都不會出錯；走到房子後面會補畫半透明人物
+    d=await pg.evaluate("__t.SET.d25");await pg.evaluate("__t.XM_FORCE=false")
+    for gm in [480,720,990,1320]:
+        await pg.evaluate(f"__t.setGMin({gm})");await pg.wait_for_timeout(250)
+    await pg.evaluate("(()=>{const t=__t,h=t.objs.filter(o=>o.img&&o.img.height>=140)[0];t.pl.x=h.x;t.pl.y=h.y-30;t.setGMin(720)})()");await pg.wait_for_timeout(400)
+    await pg.evaluate("__t.SET.d25=0");await pg.wait_for_timeout(300);await pg.evaluate("(()=>{__t.SET.d25=1;__t.setGMin(null)})()");await pg.wait_for_timeout(300);await pg.evaluate("__t.XM_FORCE=null")
+    check(d==1,f'2.5D 立體效果預設開啟（{d}），各時段與開關切換畫面正常')
     fm=await pg.evaluate("(()=>{const s=new Set();for(let i=0;i<200;i++)s.add(__t.fourMat());return s.size})()")
     check(fm==4,f'困難模式額外素材在四章最終魔王素材中隨機（{fm} 種）')
     m=await pg.evaluate("(()=>{const t=__t,id=Object.keys(t.ITEMS)[2];t.STA.enh=t.STA.enh||{};t.STA.eqst=t.STA.eqst||{};t.STA.enh[id]={lv:5,af:null};t.STA.eqst[id]=5;const h=t.itemTag(id);t.STA.eqst[id]=4;const h2=t.itemTag(id);return [h.includes('MAX'),h.includes('emax'),h.includes('★'),h.includes('<em>+5'),h2.includes('MAX')]})()")

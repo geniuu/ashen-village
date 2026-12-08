@@ -544,6 +544,11 @@ function render(){
   if(scene==='village')for(const[x,y,ph,len]of shimmer){const v=Math.sin(time*1.6+ph);if(v>.6&&x>=camX-4&&x<camX+VW&&y>=camY&&y<camY+VH){ctx.fillStyle=v>.88?'#7aa8c8':'#3a6680';ctx.fillRect(x-camX,y-camY,len,1)}}
   const vis=(xmDecoObjs()?objs.concat(XM_DECO):objs).filter(o=>o.x>camX-200&&o.x<camX+VW+200&&o.y>camY-40&&o.y<camY+VH+320);
   for(const o of vis)if(o.sh){const s=SH[o.sh];ctx.drawImage(s,o.x-camX-(s.width>>1),o.y-camY+o.sy)}
+  /* 2.5D：白天每個高的物件依照自己的形狀投出斜影，太陽方向跟著遊戲時間（早上影子往西、傍晚往東） */
+  const D25=!!SET.d25,sunA=D25&&scene==='village'?(1-nightF())*.38:0;
+  if(sunA>.02){const h=Math.max(7,Math.min(17,gMin/60)),c=(h-12)/5*-.85,d=-(.26+.22*Math.abs(c));ctx.save();ctx.globalAlpha=sunA;const T0=ctx.getTransform();
+    for(const o of vis)if(o.img&&!o.xd&&o.img.height>=40){ctx.setTransform(T0);ctx.translate(o.x-camX,o.y-camY);ctx.transform(1,0,c,d,0,0);ctx.drawImage(silOf(o.img),o.ox,o.oy)}ctx.restore()}
+  const midX=camX+VW/2;
   for(const s of slimes)ctx.drawImage(SH.sl,Math.round(s.x)-camX-9,Math.round(s.y)-camY-3);
   const list=vis.map(o=>({y:o.y,f:o.xd?()=>o.xd(o):o.npc?()=>{const n=o.npc,X=Math.round(n.x)-camX,Y=Math.round(n.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);if(n.custom){drawCustom(n.custom,X,Y,n.dir,n.moving,n.walk,0,n);return}const v=n.dir==='left'||n.dir==='right'?'side':n.dir;let fi=0;if(n.moving){const k=Math.floor(n.walk*6);fi=v==='side'?(k%2?0:1):[1,0,2,0][k%4]}let img=n.spr[v][fi];if(!n.moving){if(n.blinkT<.13)img=n.idle[v].blink;else if((time+n.ph)%2.2<.75)img=n.idle[v].breathe}if(n.dir==='left'){ctx.save();ctx.translate(X+12,Y-43);ctx.scale(-1,1);ctx.drawImage(img,0,0);ctx.restore()}else ctx.drawImage(img,X-12,Y-43);}
     :o.fount?()=>drawFount(o):o.brazier?()=>{const X=o.x-camX,Y=o.y-camY;ctx.drawImage(up2c(BRAZ),X-12,Y-16);drawFire(X,Y-16,13)}
@@ -552,11 +557,16 @@ function render(){
     :o.chest?()=>drawChest(o):o.stairs?()=>drawStairsObj(o)
     :o.torch?()=>{const X=o.x-camX,Y=o.y-camY-52;ctx.drawImage(up2c(BRACKET),X-5,Y+10);ctx.drawImage(up2c(FLAME[Math.floor(time*10+o.x)%3]),X-5,Y-2)}
     :o.mailbox?()=>{ctx.drawImage(o.img,o.x-camX+o.ox,o.y-camY+o.oy);ctx.save();ctx.font='700 13px "Noto Serif TC",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.fillStyle='#f4e8d0';ctx.strokeText('信箱',o.x-camX,o.y-camY+18);ctx.fillText('信箱',o.x-camX,o.y-camY+18);ctx.restore();if(mailUnread())drawExcl({excl:1,wx:o.x,wy:o.y+16})}
+    :D25&&o.img&&o.img.height>=60?()=>{/* 2.5D：高的建築和樹，上半部跟著鏡頭微微透視（離畫面中心越遠越斜） */const k=Math.max(-.08,Math.min(.08,(o.x-midX)/VW*.16));ctx.save();ctx.translate(o.x-camX,o.y-camY);ctx.transform(1,0,-k,1,0,0);ctx.drawImage(o.img,o.ox,o.oy);ctx.restore()}
     :()=>ctx.drawImage(o.img,o.x-camX+o.ox,o.y-camY+o.oy)}));
   for(const s of slimes)list.push({y:s.y,f:s.kind&&s.kind!=='slime'&&s.kind!=='gslime'?()=>drawMob(s):()=>{const bob=s.hop<=0&&Math.sin(time*7+s.x)>.3?1:0;ctx.drawImage(s.hurt>0?up2c(SLIME_W):s.poison?SLIME_P:s.kind==='gslime'?MOBIMG.gslime:up2c(SLIME),Math.round(s.x)-camX-12,Math.round(s.y-s.z)-camY-19+bob)}});
   list.push({y:pl.y,f:drawPlayer});for(const a of allies)list.push({y:a.y,f:()=>drawAlly(a)});if(scene==='village')for(const r of RESTERS)list.push({y:r.y,f:()=>{const X=Math.round(r.x)-camX,Y=Math.round(r.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);drawCustom(r.custom,X,Y,r.dir,r.moving,r.walk,0,r)}});if(zkids.length&&(!boss||boss.hp<=0||scene!=='dungeon'))zkids.length=0;for(const k of zkids)list.push({y:k.y,f:()=>drawKid(k)});
   petDrawItems(list);
-  if(scene==='village'){for(const o of OPS.values())list.push({y:o.y,f:()=>drawOP(o)});for(const n of CNPCS)if(n.wx!=null)list.push({y:n.wy,f:()=>drawCN(n)})}list.sort((a,b)=>a.y-b.y);for(const it of list)it.f();drawCrowns();
+  if(scene==='village'){for(const o of OPS.values())list.push({y:o.y,f:()=>drawOP(o)});for(const n of CNPCS)if(n.wx!=null)list.push({y:n.wy,f:()=>drawCN(n)})}list.sort((a,b)=>a.y-b.y);for(const it of list)it.f();
+  /* 2.5D：主角或隊友走到建築、樹後面時，淡淡顯示人物 */
+  if(D25){const behind=c=>vis.some(o=>o.img&&!o.xd&&o.img.height>=40&&o.y>c.y+2&&c.x>o.x+o.ox+6&&c.x<o.x+o.ox+o.img.width-6&&c.y-22>o.y+o.oy&&c.y-22<o.y);
+    ctx.save();ctx.globalAlpha=.42;if(behind(pl))drawPlayer();for(const a of allies)if(!a.dead&&behind(a))drawAlly(a);ctx.restore();ctx.globalAlpha=1}
+  drawCrowns();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life*3);ctx.fillStyle=q.col;ctx.fillRect(Math.round(q.x)-camX,Math.round(q.y)-camY,1,1)}
   drawCoins();drawMats();ctx.globalAlpha=1;lighting();drawWeather();xmSnow();drawBlind();
   for(const f of flies){const x=Math.round(f.x+Math.sin(time*.7+f.ph)*12)-camX,y=Math.round(f.y+Math.cos(time*.5+f.ph)*8)-camY;if(Math.sin(time*3+f.ph)>-.3){ctx.fillStyle='#b8ffe8';ctx.fillRect(x,y,1,1)}}
@@ -631,8 +641,9 @@ function drawCoins(){drawLH();for(const c of coins){const X=Math.round(c.x)-camX
 /* ===== 時間與天氣 ===== */
 const WEATHERS={sun:{n:'晴',i:'☀'},cloud:{n:'陰',i:'☁'},rain:{n:'雨',i:'☂'},fog:{n:'霧',i:'≋'}};
 let gMin=8*60,gDay=1,weather='sun',wNext=180,rainP=0,fogP=0,cloudP=0;const rainDrops=[];
-function updateClock(dt){const D=new Date();gMin=D.getHours()*60+D.getMinutes()+D.getSeconds()/60;wNext-=dt;if(wNext<=0){const r=Math.random();const nw=r<.45?'sun':r<.65?'cloud':r<.85?'rain':'fog';if(nw!==weather){weather=nw;if(scene==='village')say('天氣變了：'+WEATHERS[nw].n)}wNext=120+Math.random()*240}
+let GMIN_FORCE=null;function updateClock(dt){const D=new Date();gMin=GMIN_FORCE!=null?GMIN_FORCE:D.getHours()*60+D.getMinutes()+D.getSeconds()/60;wNext-=dt;if(wNext<=0){const r=Math.random();const nw=r<.45?'sun':r<.65?'cloud':r<.85?'rain':'fog';if(nw!==weather){weather=nw;if(scene==='village')say('天氣變了：'+WEATHERS[nw].n)}wNext=120+Math.random()*240}
   const tg=v=>v?1:0,k=Math.min(1,dt*.4);rainP+=(tg(weather==='rain')-rainP)*k;fogP+=(tg(weather==='fog')-fogP)*k;cloudP+=(tg(weather==='cloud'||weather==='rain')-cloudP)*k}
+const SIL_C=new WeakMap();function silOf(img){let c=SIL_C.get(img);if(!c){c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0a1006';g.fillRect(0,0,c.width,c.height);SIL_C.set(img,c)}return c}
 function nightF(){const h=gMin/60;if(h>=7&&h<17)return 0;if(h>=17&&h<20)return (h-17)/3;if(h>=5&&h<7)return 1-(h-5)/2;return 1}
 function ambientFill(){const n=nightF(),c=cloudP*.12+rainP*.06+fogP*.04;const r=Math.round(30-20*n),g=Math.round(14-2*n),b=Math.round(10+34*n);return `rgba(${r},${g},${b},${(.2+.38*n+c).toFixed(3)})`}
 function drawWeather(){if(scene!=='village')return;
@@ -835,7 +846,7 @@ function drawPops(dt){ctx.font='bold 9px ui-monospace,Menlo,monospace';ctx.textA
 
 /* ===== 設定與音效 ===== */
 const SET=Object.assign({joy:'any',atkSide:'right',dof:1,bloom:1,fx:1,bright:100,names:1,shake:1,master:70,sfx:80,music:50},(()=>{try{return JSON.parse(localStorage.getItem('arpg-settings')||'{}')}catch(e){return{}}})());
-if(SET.hfps===undefined)SET.hfps=matchMedia('(pointer:coarse)').matches?0:1;if(SET.lite===undefined)SET.lite=matchMedia('(pointer:coarse)').matches?1:0;
+if(SET.hfps===undefined)SET.hfps=matchMedia('(pointer:coarse)').matches?0:1;if(SET.d25===undefined)SET.d25=1;if(SET.lite===undefined)SET.lite=matchMedia('(pointer:coarse)').matches?1:0;
 if(matchMedia('(pointer:coarse)').matches&&!SET.pv){SET.dof=0;SET.bloom=0;SET.pv=1;try{localStorage.setItem('arpg-settings',JSON.stringify(SET))}catch(e){}}
 function saveSet(){try{localStorage.setItem('arpg-settings',JSON.stringify(SET))}catch(e){}applySet()}
 function applySet(){const $=id=>document.getElementById(id),b=SET.bright/100;document.body.classList.toggle('hudlite',!!SET.lite);$('fxBlur').style.display=SET.dof?'':'none';$('fxBloom').style.display=SET.bloom?'':'none';for(const id of['grade','shafts','vig'])$(id).style.display=SET.fx?'':'none';
@@ -929,7 +940,7 @@ const sl=(k,l,mn,mx,d,dis)=>`<label class="sl"><span><b>${l}</b><output>${SET[k]
 const seg=(k,l,opts)=>`<div class="seg"><b>${l}</b><div>${opts.map(([v,t])=>`<button data-act="set" data-v="${k}:${v}" aria-pressed="${SET[k]===v}">${t}</button>`).join('')}</div></div>`;
 function rCtl(){return seg('joy','搖桿位置',[['any','畫面任意處'],['left','只在左半邊']])+seg('atkSide','攻擊鍵位置',[['right','右下'],['left','左下']])+
   `<h4>鍵盤</h4><table class="keys2"><tr><td>移動</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵</td></tr><tr><td>攻擊／交談</td><td><kbd>J</kbd> 或 <kbd>空白</kbd></td></tr><tr><td>技能 1／技能 2</td><td>按住 <kbd>K</kbd>／<kbd>L</kbd> 蓄力，放開施放</td></tr><tr><td>必殺（Lv60）</td><td><kbd>U</kbd></td></tr><tr><td>隊友 1／2／3 必殺</td><td><kbd>I</kbd>／<kbd>O</kbd>／<kbd>P</kbd>（隊友欄切成「手動」時）</td></tr><tr><td>角色／背包／裝備／技能／隊伍／寵物</td><td><kbd>C</kbd>／<kbd>B</kbd>／<kbd>E</kbd>／<kbd>H</kbd>／<kbd>G</kbd>／<kbd>Y</kbd></td></tr><tr><td>聊天</td><td><kbd>Enter</kbd></td></tr><tr><td>設定／關閉選單</td><td><kbd>Esc</kbd></td></tr></table>`}
-function rVid(){return tg('lite','精簡戰鬥畫面','少用的按鈕收進「☰」、隊友只顯示血條、聊天預設收成一行')+tg('hfps','流暢 60fps','關閉＝省電 30fps，手機比較不會發熱、也比較省電')+tg('dof','景深模糊','畫面上下兩端的移軸模糊')+tg('bloom','泛光','燈火與亮處的柔光')+tg('fx','光束與暗角','斜向光束、色調與四角暗角')+sl('bright','畫面亮度',70,140,'100 為預設')+tg('names','顯示名牌','角色頭上與腳下的名字')+tg('shake','畫面震動','受傷與命中時')}
+function rVid(){return tg('d25','2.5D 立體效果','建築和樹會投出隨時間變化的影子、跟著鏡頭微微透視；走到後面會顯示人物輪廓')+tg('lite','精簡戰鬥畫面','少用的按鈕收進「☰」、隊友只顯示血條、聊天預設收成一行')+tg('hfps','流暢 60fps','關閉＝省電 30fps，手機比較不會發熱、也比較省電')+tg('dof','景深模糊','畫面上下兩端的移軸模糊')+tg('bloom','泛光','燈火與亮處的柔光')+tg('fx','光束與暗角','斜向光束、色調與四角暗角')+sl('bright','畫面亮度',70,140,'100 為預設')+tg('names','顯示名牌','角色頭上與腳下的名字')+tg('shake','畫面震動','受傷與命中時')}
 function rAud(){return sl('master','主音量',0,100)+sl('sfx','音效',0,100,'揮劍、命中、技能、升級')+sl('music','音樂',0,100,'村莊與地下城的背景音樂')+`<div class="acts"><button data-act="test">試聽音效</button></div>`}
 function rEtc(){return `<div class="list"><button data-act="tutorial"><b>遊戲說明</b><small>操作方式與遊玩方向</small></button>${document.getElementById('fs').hidden?'':`<button data-act="fs"><b>全螢幕</b><small>切換全螢幕顯示</small></button>`}</div>`}
 mTabs.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){menuTab=+b.dataset.v;sfx('ui');renderMenu()}});
@@ -3029,6 +3040,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v12.3','2026/12/08',['🏠 2.5D 立體效果上線（設定 → 畫面 可關閉）：白天房子、樹、路燈會依照自己的形狀投出影子，影子方向跟著遊戲時間從早到晚移動','鏡頭移動時，房子和樹的上半部會跟著微微透視，更有立體感','走到房子或樹後面時，會淡淡顯示主角和隊友，不會整個被擋住','人物、場景的畫風完全不變']],
  ['v12.2','2026/12/07',['聖誕拐杖糖兌換數量調整：聖誕老人帽 300、聖誕老人外套 400、聖誕老人褲 300、聖誕麋鹿 600','聖誕問答分頁加上諾艾兒的全身立繪','諾艾兒的視窗換上聖誕風格：紅綠配色、金邊、拐杖糖條紋、花圈與鈴鐺，還會飄雪','聖誕活動期間，登入時會跳出聖誕活動公告（跟今日活動、世界王公告一樣）','聖誕樹掛上黃、紅、綠三色燈串，會輪流閃爍；晚上更亮還有光暈，樹頂星星也會發光']],
  ['v12.1','2026/12/07',['🎄 聖誕活動開跑（12/1～12/31）！噴水池前來了聖誕少女「諾艾兒」','聖誕問答：10 題全部答對可以拿到 100 根拐杖糖（答錯可以重新挑戰，每年一次）','活動期間打倒魔物有 70% 機率掉拐杖糖，可以兌換聖誕老人帽（150）、聖誕老人外套（200）、聖誕老人褲（150）、聖誕麋鹿寵物（300）','兌換的聖誕服飾會放進服飾店的衣櫃','村莊下雪了，還有聖誕樹、禮物和拐杖糖裝飾']],
  ['v12.0','2026/12/07',['服飾店新增「衣櫃」分頁：買過的帽子、上衣、褲子都集中在這裡，可以試穿、換穿或脫下','未來活動的特殊服飾也會放進衣櫃','修正：手機聊天收成一行時，展開後顯示的不是最新訊息、還要自己往下滑']],
@@ -3665,5 +3677,5 @@ setInterval(()=>{if(/autotest/.test(location.search)&&XM_FORCE===null)return;if(
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
   get boss(){return boss},get scene(){return scene},get DG(){return DG},get WBE(){return WBE},get WBS(){return WBS},get MOD(){return MOD},
-  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,applyOutfit:()=>applyOutfit(),set XM_FORCE(v){XM_FORCE=v},xmDecoOn:()=>xmDecoOn(),XST:()=>XST(),xmOnKill:s=>xmOnKill(s),XM_OUT,get XQ(){return XQ},XM_Q,get EVCFG(){return EVCFG},set EVCFG(v){EVCFG=v},get RCNT(){return RCNT},DGS,frameGap:()=>frameGap(),SPR,MOBIMG,get ground(){return ground},get objs(){return objs},get lights(){return lights},TS,get hazards(){return hazards},STAR_NEED,EQ_STAR_NEED,fourMat:()=>fourMat(),petP:k=>petP(k),get matDrops(){return matDrops},itemTag:i=>itemTag(i),wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
+  get TRD(){return TRD},get camX(){return camX},get camY(){return camY},get VW(){return VW},get VH(){return VH},OPS,NPCS,setGMin:v=>{GMIN_FORCE=v},applyOutfit:()=>applyOutfit(),set XM_FORCE(v){XM_FORCE=v},xmDecoOn:()=>xmDecoOn(),XST:()=>XST(),xmOnKill:s=>xmOnKill(s),XM_OUT,get XQ(){return XQ},XM_Q,get EVCFG(){return EVCFG},set EVCFG(v){EVCFG=v},get RCNT(){return RCNT},DGS,frameGap:()=>frameGap(),SPR,MOBIMG,get ground(){return ground},get objs(){return objs},get lights(){return lights},TS,get hazards(){return hazards},STAR_NEED,EQ_STAR_NEED,fourMat:()=>fourMat(),petP:k=>petP(k),get matDrops(){return matDrops},itemTag:i=>itemTag(i),wbNoTrade:()=>wbNoTrade(),tradeInvite:o=>tradeInvite(o),wbBusy:(c,s)=>wbBusy(c,s),newCopy:b=>newCopy(b),itemAlias:i=>itemAlias(i),FLOORS,FL3,FL4,mwbCast:(E,k,r)=>mwbCast(E,k,r),get WBE2(){return WBE},wbStance:()=>wbStance(),WBZ,wbZoneCast:(E,k)=>wbZoneCast(E,k),wbRwCfg:()=>wbRwCfg(),get WBSCH(){return WBSCH},PST:()=>PST(),petOnKill:s=>petOnKill(s),petHatch:c=>petHatch(c),petStarUp:(u,m)=>petStarUp(u,m),petIconX:t=>petIcon(t,5),rPet:()=>rPet(),mailUnread:()=>mailUnread(),mailList:()=>mailList(),openTalk:n=>openTalk(n),talkLine:()=>talk&&talk.lines.join(''),closeTalk:()=>{talk=null;dlg.hidden=true}};
 }

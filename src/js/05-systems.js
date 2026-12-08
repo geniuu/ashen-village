@@ -60,8 +60,9 @@ function drawCoins(){drawLH();for(const c of coins){const X=Math.round(c.x)-camX
 /* ===== 時間與天氣 ===== */
 const WEATHERS={sun:{n:'晴',i:'☀'},cloud:{n:'陰',i:'☁'},rain:{n:'雨',i:'☂'},fog:{n:'霧',i:'≋'}};
 let gMin=8*60,gDay=1,weather='sun',wNext=180,rainP=0,fogP=0,cloudP=0;const rainDrops=[];
-function updateClock(dt){const D=new Date();gMin=D.getHours()*60+D.getMinutes()+D.getSeconds()/60;wNext-=dt;if(wNext<=0){const r=Math.random();const nw=r<.45?'sun':r<.65?'cloud':r<.85?'rain':'fog';if(nw!==weather){weather=nw;if(scene==='village')say('天氣變了：'+WEATHERS[nw].n)}wNext=120+Math.random()*240}
+let GMIN_FORCE=null;function updateClock(dt){const D=new Date();gMin=GMIN_FORCE!=null?GMIN_FORCE:D.getHours()*60+D.getMinutes()+D.getSeconds()/60;wNext-=dt;if(wNext<=0){const r=Math.random();const nw=r<.45?'sun':r<.65?'cloud':r<.85?'rain':'fog';if(nw!==weather){weather=nw;if(scene==='village')say('天氣變了：'+WEATHERS[nw].n)}wNext=120+Math.random()*240}
   const tg=v=>v?1:0,k=Math.min(1,dt*.4);rainP+=(tg(weather==='rain')-rainP)*k;fogP+=(tg(weather==='fog')-fogP)*k;cloudP+=(tg(weather==='cloud'||weather==='rain')-cloudP)*k}
+const SIL_C=new WeakMap();function silOf(img){let c=SIL_C.get(img);if(!c){c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0a1006';g.fillRect(0,0,c.width,c.height);SIL_C.set(img,c)}return c}
 function nightF(){const h=gMin/60;if(h>=7&&h<17)return 0;if(h>=17&&h<20)return (h-17)/3;if(h>=5&&h<7)return 1-(h-5)/2;return 1}
 function ambientFill(){const n=nightF(),c=cloudP*.12+rainP*.06+fogP*.04;const r=Math.round(30-20*n),g=Math.round(14-2*n),b=Math.round(10+34*n);return `rgba(${r},${g},${b},${(.2+.38*n+c).toFixed(3)})`}
 function drawWeather(){if(scene!=='village')return;

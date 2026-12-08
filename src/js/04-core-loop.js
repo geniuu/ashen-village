@@ -196,6 +196,11 @@ function render(){
   if(scene==='village')for(const[x,y,ph,len]of shimmer){const v=Math.sin(time*1.6+ph);if(v>.6&&x>=camX-4&&x<camX+VW&&y>=camY&&y<camY+VH){ctx.fillStyle=v>.88?'#7aa8c8':'#3a6680';ctx.fillRect(x-camX,y-camY,len,1)}}
   const vis=(xmDecoObjs()?objs.concat(XM_DECO):objs).filter(o=>o.x>camX-200&&o.x<camX+VW+200&&o.y>camY-40&&o.y<camY+VH+320);
   for(const o of vis)if(o.sh){const s=SH[o.sh];ctx.drawImage(s,o.x-camX-(s.width>>1),o.y-camY+o.sy)}
+  /* 2.5D：白天每個高的物件依照自己的形狀投出斜影，太陽方向跟著遊戲時間（早上影子往西、傍晚往東） */
+  const D25=!!SET.d25,sunA=D25&&scene==='village'?(1-nightF())*.38:0;
+  if(sunA>.02){const h=Math.max(7,Math.min(17,gMin/60)),c=(h-12)/5*-.85,d=-(.26+.22*Math.abs(c));ctx.save();ctx.globalAlpha=sunA;const T0=ctx.getTransform();
+    for(const o of vis)if(o.img&&!o.xd&&o.img.height>=40){ctx.setTransform(T0);ctx.translate(o.x-camX,o.y-camY);ctx.transform(1,0,c,d,0,0);ctx.drawImage(silOf(o.img),o.ox,o.oy)}ctx.restore()}
+  const midX=camX+VW/2;
   for(const s of slimes)ctx.drawImage(SH.sl,Math.round(s.x)-camX-9,Math.round(s.y)-camY-3);
   const list=vis.map(o=>({y:o.y,f:o.xd?()=>o.xd(o):o.npc?()=>{const n=o.npc,X=Math.round(n.x)-camX,Y=Math.round(n.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);if(n.custom){drawCustom(n.custom,X,Y,n.dir,n.moving,n.walk,0,n);return}const v=n.dir==='left'||n.dir==='right'?'side':n.dir;let fi=0;if(n.moving){const k=Math.floor(n.walk*6);fi=v==='side'?(k%2?0:1):[1,0,2,0][k%4]}let img=n.spr[v][fi];if(!n.moving){if(n.blinkT<.13)img=n.idle[v].blink;else if((time+n.ph)%2.2<.75)img=n.idle[v].breathe}if(n.dir==='left'){ctx.save();ctx.translate(X+12,Y-43);ctx.scale(-1,1);ctx.drawImage(img,0,0);ctx.restore()}else ctx.drawImage(img,X-12,Y-43);}
     :o.fount?()=>drawFount(o):o.brazier?()=>{const X=o.x-camX,Y=o.y-camY;ctx.drawImage(up2c(BRAZ),X-12,Y-16);drawFire(X,Y-16,13)}
@@ -204,11 +209,16 @@ function render(){
     :o.chest?()=>drawChest(o):o.stairs?()=>drawStairsObj(o)
     :o.torch?()=>{const X=o.x-camX,Y=o.y-camY-52;ctx.drawImage(up2c(BRACKET),X-5,Y+10);ctx.drawImage(up2c(FLAME[Math.floor(time*10+o.x)%3]),X-5,Y-2)}
     :o.mailbox?()=>{ctx.drawImage(o.img,o.x-camX+o.ox,o.y-camY+o.oy);ctx.save();ctx.font='700 13px "Noto Serif TC",serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.fillStyle='#f4e8d0';ctx.strokeText('信箱',o.x-camX,o.y-camY+18);ctx.fillText('信箱',o.x-camX,o.y-camY+18);ctx.restore();if(mailUnread())drawExcl({excl:1,wx:o.x,wy:o.y+16})}
+    :D25&&o.img&&o.img.height>=60?()=>{/* 2.5D：高的建築和樹，上半部跟著鏡頭微微透視（離畫面中心越遠越斜） */const k=Math.max(-.08,Math.min(.08,(o.x-midX)/VW*.16));ctx.save();ctx.translate(o.x-camX,o.y-camY);ctx.transform(1,0,-k,1,0,0);ctx.drawImage(o.img,o.ox,o.oy);ctx.restore()}
     :()=>ctx.drawImage(o.img,o.x-camX+o.ox,o.y-camY+o.oy)}));
   for(const s of slimes)list.push({y:s.y,f:s.kind&&s.kind!=='slime'&&s.kind!=='gslime'?()=>drawMob(s):()=>{const bob=s.hop<=0&&Math.sin(time*7+s.x)>.3?1:0;ctx.drawImage(s.hurt>0?up2c(SLIME_W):s.poison?SLIME_P:s.kind==='gslime'?MOBIMG.gslime:up2c(SLIME),Math.round(s.x)-camX-12,Math.round(s.y-s.z)-camY-19+bob)}});
   list.push({y:pl.y,f:drawPlayer});for(const a of allies)list.push({y:a.y,f:()=>drawAlly(a)});if(scene==='village')for(const r of RESTERS)list.push({y:r.y,f:()=>{const X=Math.round(r.x)-camX,Y=Math.round(r.y)-camY;ctx.drawImage(SH.p,X-11,Y-4);drawCustom(r.custom,X,Y,r.dir,r.moving,r.walk,0,r)}});if(zkids.length&&(!boss||boss.hp<=0||scene!=='dungeon'))zkids.length=0;for(const k of zkids)list.push({y:k.y,f:()=>drawKid(k)});
   petDrawItems(list);
-  if(scene==='village'){for(const o of OPS.values())list.push({y:o.y,f:()=>drawOP(o)});for(const n of CNPCS)if(n.wx!=null)list.push({y:n.wy,f:()=>drawCN(n)})}list.sort((a,b)=>a.y-b.y);for(const it of list)it.f();drawCrowns();
+  if(scene==='village'){for(const o of OPS.values())list.push({y:o.y,f:()=>drawOP(o)});for(const n of CNPCS)if(n.wx!=null)list.push({y:n.wy,f:()=>drawCN(n)})}list.sort((a,b)=>a.y-b.y);for(const it of list)it.f();
+  /* 2.5D：主角或隊友走到建築、樹後面時，淡淡顯示人物 */
+  if(D25){const behind=c=>vis.some(o=>o.img&&!o.xd&&o.img.height>=40&&o.y>c.y+2&&c.x>o.x+o.ox+6&&c.x<o.x+o.ox+o.img.width-6&&c.y-22>o.y+o.oy&&c.y-22<o.y);
+    ctx.save();ctx.globalAlpha=.42;if(behind(pl))drawPlayer();for(const a of allies)if(!a.dead&&behind(a))drawAlly(a);ctx.restore();ctx.globalAlpha=1}
+  drawCrowns();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life*3);ctx.fillStyle=q.col;ctx.fillRect(Math.round(q.x)-camX,Math.round(q.y)-camY,1,1)}
   drawCoins();drawMats();ctx.globalAlpha=1;lighting();drawWeather();xmSnow();drawBlind();
   for(const f of flies){const x=Math.round(f.x+Math.sin(time*.7+f.ph)*12)-camX,y=Math.round(f.y+Math.cos(time*.5+f.ph)*8)-camY;if(Math.sin(time*3+f.ph)>-.3){ctx.fillStyle='#b8ffe8';ctx.fillRect(x,y,1,1)}}

@@ -455,7 +455,7 @@ function drawCritter(c){const X=Math.round(c.x)-camX,Y=Math.round(c.y)-camY;let 
 function updateSheep(dtm){for(const sh of sheep){sh.t-=dtm;if(sh.t<0){sh.walk=Math.random()<.5;sh.t=1.5+Math.random()*3;const a=Math.random()*PI*2;sh.vx=Math.cos(a)*9;sh.vy=Math.sin(a)*6;if(sh.vx)sh.dir=sh.vx<0?-1:1}
   if(sh.walk){const nx=sh.x+sh.vx*dtm,ny=sh.y+sh.vy*dtm;if(nx>40&&nx<205&&ny>512&&ny<660&&!blocked(nx,ny,4,2)){sh.x=nx;sh.y=ny}else sh.t=0}sh.obj.x=sh.x;sh.obj.y=sh.y}}
 function update(dtm){
-  time+=dtm;const fr=Math.pow(.002,dtm);updateClock(dtm);updateCoins(dtm);updateMats(dtm);if(Math.floor(time*2)!==Math.floor((time-dtm)*2))checkAch();if(scene==='village'){updateNPCs(dtm);updateSheep(dtm);updateCritters(dtm);if(WBE)updateHazards(dtm)}else updateHazards(dtm);
+  time+=dtm;const fr=Math.pow(.002,dtm);updateClock(dtm);sgUpdate(dtm);updateCoins(dtm);updateMats(dtm);if(Math.floor(time*2)!==Math.floor((time-dtm)*2))checkAch();if(scene==='village'){updateNPCs(dtm);updateSheep(dtm);updateCritters(dtm);if(WBE)updateHazards(dtm)}else updateHazards(dtm);
   if(talk){if(actQ)stepTalk();else if(talk){const L=talk.txt;if(talk.c<L.length){talk.c=Math.min(L.length,talk.c+dtm*28);dt.textContent=L.slice(0,Math.floor(talk.c))}}actQ=false;pl.moving=false;return}
   if(pl.blind>0)pl.blind-=dtm;let ix=(K2.right?1:0)-(K2.left?1:0)+pad.x,iy=(K2.down?1:0)-(K2.up?1:0)+pad.y;if(pl.stun>0){pl.stun-=dtm;ix=iy=0;actQ=false;if(charge)charge=null;if(Math.random()<dtm*8)parts.push({x:pl.x+(Math.random()-.5)*16,y:pl.y-52,vx:0,vy:-10,life:.4,col:'#ffe040'})}const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   pl.moving=l>.15;
@@ -466,7 +466,7 @@ function update(dtm){
   pl.walk=pl.moving?pl.walk+dtm:0;pl.inv=Math.max(0,pl.inv-dtm);pl.calm+=dtm;pl.mp=Math.min(pl.maxMp,pl.mp+dtm*(scene==='village'&&pl.x<RX(450)*F?4:.2)*(1+AF('mpreg')));for(const k in pl.cds)pl.cds[k]=Math.max(0,pl.cds[k]-dtm*(1+.25*AF('cdr'))*(1+riftB('cd')));updCdBtns();if(pl.calm>3&&pl.hp<pl.max)pl.hp=Math.min(pl.max,pl.hp+dtm*(scene==='village'&&pl.x<RX(450)*F?16:2));pl.ghost=pl.ghost>pl.hp?Math.max(pl.hp,pl.ghost-dtm*40):pl.hp;for(const s of slimes)s.ghost=s.ghost>s.hp?Math.max(s.hp,s.ghost-dtm*25):s.hp;
   near=null;let best=40;sceneInteract();if(scene==='village')for(const n of NPCS){const d=Math.hypot(n.x-pl.x,n.y-pl.y);if(d<best){best=d;near=n}}
   ab.textContent=near?'談':nearAct?nearAct.l:'攻';ab.classList.toggle('talk',!!(near||nearAct));
-  if(SET.autoAtk&&(scene==='dungeon'||WBE)&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&time>=(pl.autoT||0)&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false;pl.autoT=time+.333}
+  if(SET.autoAtk&&(scene==='dungeon'||WBE||(scene==='village'&&siegeLive()))&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&time>=(pl.autoT||0)&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false;pl.autoT=time+.333}
   if(actQ&&pl.atk<=0&&!charge){if(near){openTalk(near);actQ=false;return}if(doInteract()){actQ=false;return}pl.atk=ATK;pl.shot=0;const viaM=actMouse;actMouse=false;const T0=viaM?pickTargetR(ATK_RANGE):nearestFoe(ATK_RANGE);if(!T0&&viaM&&mouseAim&&time-mouseAim.t<4){const dx=mouseAim.x-pl.x,dy=mouseAim.y-pl.y;pl.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}if(T0)pl.dir=Math.abs(T0.x-pl.x)>Math.abs(T0.y-pl.y)?(T0.x>pl.x?'right':'left'):(T0.y>pl.y?'down':'up');pl.shotT=T0;engage(null)}actQ=false;
   if(pl.atk>0){pl.atk-=dtm;const p=1-Math.max(0,pl.atk)/ATK;if(p>.3&&!pl.shot){pl.shot=1;fireShot(pl.shotT)}}
   updateShots(dtm);mobGuard(dtm);
@@ -824,7 +824,7 @@ function recalc(full){const d=derive(totals()),hr=pl.max?pl.hp/pl.max:1;pl.max=d
   if(full){pl.hp=pl.max;pl.mp=pl.maxMp}else{pl.hp=Math.max(1,Math.min(pl.max,Math.round(pl.max*hr)));pl.mp=Math.min(pl.mp,pl.maxMp)}pl.ghost=Math.min(Math.max(pl.ghost,pl.hp),pl.max)}
 recalc(true);
 const pops=[];function pop(x,y,t,c){pops.push({x,y,t:typeof t==='number'?String(Math.round(t)):String(t),c,life:.9})}
-function killSlime(s){if(s.kind==='wboss')return;if(riftB('vamp')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*riftB('vamp'));if(AF('killheal')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*.03*AF('killheal'));dropGold(s);dropMat(s);dropHeart(s);STA.kills++;petOnKill(s);xmOnKill(s);STA.kk=STA.kk||{};const kn=s.kind||'slime';STA.kk[kn]=(STA.kk[kn]||0)+1;if(!s.kind||s.kind==='slime'||s.kind==='gslime'||s.kind==='magmaslime')STA.slimes++;if(s.kind==='boss'){STA.boss++;STA.bossSet[curCh+'-'+curFloor]=1}burst(s.x,s.y-10,['#7a3ab0','#d0a0ff','#4a1e78','#ffe070'],16,80);if(scene==='village'&&(!s.kind||s.kind==='slime'))setTimeout(()=>{if(scene==='village')spawnSlime()},4000);pl.kills++;sfx('kill');gainExp(s.kind==='boss'&&clr()[curFloor]?Math.round((s.exp||12)/2):(s.exp||12));if(s.kind==='boss')onBossDead(s)}
+function killSlime(s){if(s.kind==='wboss')return;if(riftB('vamp')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*riftB('vamp'));if(AF('killheal')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*.03*AF('killheal'));if(s.siege)siegeKill(s);else{dropGold(s);dropMat(s)}dropHeart(s);STA.kills++;petOnKill(s);xmOnKill(s);STA.kk=STA.kk||{};const kn=s.kind||'slime';STA.kk[kn]=(STA.kk[kn]||0)+1;if(!s.kind||s.kind==='slime'||s.kind==='gslime'||s.kind==='magmaslime')STA.slimes++;if(s.kind==='boss'){STA.boss++;STA.bossSet[curCh+'-'+curFloor]=1}burst(s.x,s.y-10,['#7a3ab0','#d0a0ff','#4a1e78','#ffe070'],16,80);if(scene==='village'&&(!s.kind||s.kind==='slime'))setTimeout(()=>{if(scene==='village')spawnSlime()},4000);pl.kills++;sfx('kill');gainExp(s.kind==='boss'&&clr()[curFloor]?Math.round((s.exp||12)/2):(s.exp||12));if(s.kind==='boss')onBossDead(s)}
 function hitSlime(s,mult,fromX,fromY,col,mag){mult*=1+petP('atk');if(!losOK(fromX??pl.x,fromY??pl.y,s.x,s.y))return;engage(s);if(AF('crit')&&Math.random()<.15*AF('crit')){mult*=2;pop(s.x,s.y-48,'暴擊!','#ffb040')}const dmg=bossGuard(s,Math.max(1,Math.round((mag?pl.matkP:pl.atkP)*mult*atM()*(.85+Math.random()*.3))),mag?'mag':'phys',pl);const was=s.hp;s.hp-=dmg;if(AF('leech')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+dmg*.05*AF('leech'));dmgRec('me',Math.min(dmg,Math.max(0,was)));s.hurt=.18;const dx=s.x-fromX,dy=s.y-fromY,k=Math.hypot(dx,dy)||1;s.kx=dx/k*150;s.ky=dy/k*150;if(SET.shake)shake=.12;
   burst(s.x,s.y-10,col?['#c8f060','#6a9a20']:['#ffffff','#d0a0ff'],6,50);pop(s.x,s.y-26,dmg,col||'#fff4d0');sfx('hit');if(was>0&&s.hp<=0)killSlime(s);return dmg}
 /* ===== 技能：彈鼻屎（單體・毒屬性魔法） ===== */
@@ -1617,9 +1617,9 @@ let TAUNT=null;function hurtPlayer(s,dmg){dmg*=1-petP('def');if(TAUNT&&TAUNT.ko<
 function hurtAlly(a,dmg,s){dmg*=1-petP('def');if(ALLY_DEF[a.id]&&ALLY_DEF[a.id].tank)dmg*=.75;if(s&&s===boss&&isBig())dmg*=.6;if(s&&s.blindE>0&&Math.random()<.5&&!(a.inv>0)){pop(a.x,a.y-50,'MISS','#c8a0ff');a.inv=.35;return}dmg*=dmM(a);if(a.ko>0||a.inv>0)return;if(s&&s.dumb>0)dmg*=.7;const dm=Math.round(Math.max(2,dmg-a.def));a.hp=Math.max(0,a.hp-dm);a.inv=1;pop(a.x,a.y-50,dm,'#ff9a8a');sfx('hurt');engage(s);if(a.hp<=0){a.ko=12;a.combat=0;a.target=null;say(a.name+'倒下了……12 秒後會重新站起來')}}
 const near2=(s,o,r)=>Math.hypot(s.x-o.x,s.y-o.y)<r;
 function dumbWander(s,dt){s.t=(s.t||0)+dt;s.hurt=Math.max(0,(s.hurt||0)-dt);if(s.stun>0){s.stun-=dt;return}s.z=s.kind==='bat'?12:s.kind==='ghost'?8:0;if(Math.random()<dt*.8)s.wa=Math.random()*7;const sp=s.kind==='mush'?0:18,mx=Math.cos(s.wa)*sp*dt,my=Math.sin(s.wa)*sp*dt;const kx=(s.kx||0)*dt,ky=(s.ky||0)*dt;s.kx=(s.kx||0)*Math.pow(.002,dt);s.ky=(s.ky||0)*Math.pow(.002,dt);if(!blocked(s.x+mx+kx,s.y,6,3))s.x+=mx+kx;else s.wa+=PI;if(!blocked(s.x,s.y+my+ky,6,3))s.y+=my+ky;else s.wa+=PI;if(mx)s.face=mx<0?-1:1}
-function updateMob(s,dt){if(s.kind==='wboss')return;const T=s.tauntT>0&&s.taunter&&s.taunter.ko<=0&&allies.includes(s.taunter)?s.taunter:null;if(!T){s.tauntT=0;return updateMob0(s,dt)}s.tauntT-=dt;const ox=pl.x,oy=pl.y;pl.x=T.x;pl.y=T.y;TAUNT=T;try{updateMob0(s,dt)}finally{pl.x=ox;pl.y=oy;TAUNT=null}}
+function updateMob(s,dt){if(s.kind==='wboss')return;if(s.siege&&siegeMarch(s,dt))return;const T=s.tauntT>0&&s.taunter&&s.taunter.ko<=0&&allies.includes(s.taunter)?s.taunter:null;if(!T){s.tauntT=0;return updateMob0(s,dt)}s.tauntT-=dt;const ox=pl.x,oy=pl.y;pl.x=T.x;pl.y=T.y;TAUNT=T;try{updateMob0(s,dt)}finally{pl.x=ox;pl.y=oy;TAUNT=null}}
 function tauntMob(s,a,t){if(!s||s.hp<=0)return;const tt=s.kind==='boss'?Math.min(t,2.5):t;if(!(s.tauntT>0)||s.taunter!==a)pop(s.x,s.y-(s.kind==='boss'?120:40),'挑釁！','#ff9a60');s.taunter=a;s.tauntT=Math.max(s.tauntT||0,tt);s.aggro=true}
-function inCombatZone(){return scene==='dungeon'||(scene==='village'&&!!WBE)}
+function inCombatZone(){return scene==='dungeon'||(scene==='village'&&(!!WBE||siegeLive()))}
 function tankTick(dt){if(!inCombatZone())return;for(const a of allies){if(!ALLY_DEF[a.id].tank||a.ko>0)continue;a.tauntCd=(a.tauntCd??1)-dt;if(a.tauntCd>0)continue;a.tauntCd=3;for(const s of slimes)if(s.hp>0&&s.kind!=='boss'&&s.kind&&s.kind!=='slime'&&s.kind!=='gslime'&&Math.hypot(s.x-a.x,s.y-a.y)<120)tauntMob(s,a,3.2)}}
 function updateMob0(s,dt){s.t+=dt;s.hurt=Math.max(0,s.hurt-dt);s.atkCd-=dt;const d=Math.hypot(pl.x-s.x,pl.y-s.y);if(!s.aggro&&d<250)s.aggro=true;if(s.stun>0){s.stun-=dt;return}
   const kx=s.kx*dt,ky=s.ky*dt;if(!blocked(s.x+kx,s.y,6,3))s.x+=kx;if(!blocked(s.x,s.y+ky,6,3))s.y+=ky;s.kx*=Math.pow(.002,dt);s.ky*=Math.pow(.002,dt);if(!s.aggro)return;
@@ -3078,6 +3078,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v14.1','2026/12/08',['🏰 新活動「魔物攻城」：每週一、三、五、日 16:00～16:15（台灣時間），魔物從東邊石門沿著大路攻向噴水池廣場','所有在村莊的玩家一起守城：魔物攻進廣場會扣全村共用的城門耐久，15 分鐘後耐久還在就算守住','開始前 10 分鐘會預告；畫面上方顯示城門耐久、剩餘時間、擊退數與前三名','守住且擊退 10 隻以上：金幣、祝福卷軸（大）×2、四大魔王素材；沒守住也有參加獎','攻城魔物只給經驗、不掉金幣和素材；偶爾會出現體型較大的精英魔物（算 3 隻）','站著發呆 1 分鐘以上不會再生出魔物，不會拖累大家']],
  ['v14.0','2026/12/08',['🎬 HD-2D 畫面：鏡頭往後傾斜，整個世界有遠近透視（上面遠、下面近），主角那一列保持原比例不變形','遠景與近景自動景深模糊、燈火與魔法有泛光，夜晚的光更明顯','人物、怪物仍是原本的像素圖，所有玩法、判定都不變；名牌與滑鼠瞄準會跟著鏡頭換算','改用 WebGL 處理景深與泛光，比舊版的景深效果更省電','設定 → 畫面 → HD-2D 畫面 可以切回經典 2D；裝置不支援時會自動用經典 2D']],
  ['v13.3','2026/12/08',['無盡裂隙升級成 Roguelike 冒險：每突破一層，走上樓梯可以「三選一」裂隙祝福，整趟冒險都有效、可以重複疊加','9 種祝福：狂戰之心（攻擊）、鐵壁誓約（減傷）、生命之泉（最大 HP）、時之沙（冷卻）、嗜血（擊殺回血）、疾風步伐（移速）、貪婪（金幣）、求知（經驗）、尋寶直覺（素材）','第 2 層起每層隨機一個詛咒（血肉之軀、鋒利爪牙、黑暗、脆弱、泥沼、遲鈍），詛咒層金幣 +50%','回村就結束這趟冒險，下次從第 1 層、沒有祝福重新開始；每週排行規則不變']],
  ['v13.2','2026/12/08',['新增「英雄練功場」：英雄祝福東邊的空地會不斷生出魔物，沒帶上場的隊友會自己過去打怪練功','練功場依時間給經驗：線上每分鐘約 3% 升級經驗，落後主角越多練得越快（每落後 10 級多 1 倍，最多 5 倍），離線減半、最多累積 12 小時，下次登入會跳出離線報告','隊友最高練到主角的等級；練功場只給經驗，不會掉金幣、素材、裝備或寵物蛋','練功場的魔物只給隊友打，不會攻擊主角','和休憩所隊友聊天時可以看到練功資訊']],
@@ -3702,7 +3703,10 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 function rXmAdmin(){const on=EVCFG.xmasDeco!==false;return `<div class="xmadm"><h4>🎄 聖誕活動</h4><p>活動期間：每年 12/1 ～ 12/31（台灣時間），聖誕 NPC、問答、兌換、拐杖糖掉落會自動開始與結束。</p>
   <p>今天：<b>${xmActive()?'活動進行中':'非活動期間'}</b></p>
   <div class="xmrow"><span>村莊聖誕裝飾（下雪、聖誕樹、禮物、拐杖糖）</span><b class="${on?'on':''}">${on?'開啟':'關閉'}</b><button data-act="xmdeco">${on?'關閉裝飾':'開啟裝飾'}</button></div>
-  <p class="dim">裝飾只在活動期間出現；關閉後全部玩家的村莊都會恢復原本的樣子。</p>${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}</div>`}
+  <p class="dim">裝飾只在活動期間出現；關閉後全部玩家的村莊都會恢復原本的樣子。</p>
+  <h4>🏰 魔物攻城</h4><p>每週一、三、五、日 16:00～16:15（台灣時間）自動舉行。</p><div class="xmrow"><span>魔物攻城</span><b class="${EVCFG.siegeOff?'':'on'}">${EVCFG.siegeOff?'關閉':'開啟'}</b><button data-act="sgtog">${EVCFG.siegeOff?'開啟攻城':'關閉攻城'}</button></div>${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}</div>`}
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act=sgtog]');if(!b||menuOpen!=='li')return;if(!isAdmin()){xmMsg='只有管理員可以設定';renderMenu();return}
+  const nv=!EVCFG.siegeOff;NET.kvSet('evcfg/siegeOff',nv).then(()=>{EVCFG=Object.assign({},EVCFG,{siegeOff:nv});xmMsg=nv?'已關閉魔物攻城':'已開啟魔物攻城';renderMenu()}).catch(err=>{xmMsg='設定失敗：'+(err&&err.message||err)+'（請確認已發布最新的資料庫規則）';renderMenu()})});
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act=xmdeco]');if(!b||menuOpen!=='li')return;if(!isAdmin()){xmMsg='只有管理員可以設定';renderMenu();return}
   const nv=EVCFG.xmasDeco===false;NET.kvSet('evcfg/xmasDeco',nv).then(()=>{EVCFG=Object.assign({},EVCFG,{xmasDeco:nv});xmMsg=nv?'已開啟村莊聖誕裝飾':'已關閉村莊聖誕裝飾';renderMenu()}).catch(err=>{xmMsg='設定失敗：'+(err&&err.message||err)+'（請確認已發布最新的資料庫規則）';renderMenu()})});
 
@@ -3849,6 +3853,63 @@ function hdPost(){if(!HD.on||!HD.ok)return;const gl=HD.gl,cv=HD.cv,W=cvs.width,H
 /* 開關：HD-2D 開啟時隱藏舊的 CSS 景深／泛光（由 WebGL 取代，也比較省電） */
 function hdApply(){const want=!!SET.hd2d&&!/[?&]hdoff\b/.test(location.search);HD.on=want&&hdInit();document.body.classList.toggle('hd2d',HD.on);if(HD.cv){HD.cv.style.display=HD.on?'':'none';HD.cv.style.filter=cvs.style.filter}if(typeof fit==='function')fit();
   const $=id=>document.getElementById(id);$('fxBlur').style.display=!HD.on&&SET.dof?'':'none';$('fxBloom').style.display=!HD.on&&SET.bloom?'':'none';if(typeof redraw==='function')redraw()}
+/* ===== 魔物攻城（v14.1） =====
+   每週一、三、五、日 台灣時間 16:00～16:15。魔物從東邊石門沿著大路攻向噴水池廣場。
+   每位在村莊裡的玩家，自己的畫面會生出一批魔物（只在有在玩時才生，掛機不會害大家）；
+   魔物走到廣場＝「攻破」，扣全村共用的城門耐久。15 分鐘結束時耐久 > 0 就算守住。
+   共用資料：siege/{日期}/{帳號} = {n 名字, k 擊退數, b 被攻破數, t}；每個人只寫自己的那一格，大家讀加總。
+   攻城魔物不掉金幣和素材（只給經驗）；結束後依結果發獎勵（每場只能領一次）。
+   管理員可在 阿瓈 → 活動設定 關閉（evcfg/siegeOff）。 */
+const SG={day:'',all:{},me:{k:0,b:0},sent:'',sendT:0,spT:0,un:null,act:0,res:null,lastPh:''};
+let SG_FORCE=null;/* 測試用：'live' 強制進行中、'pre' 強制預告、false 強制關閉 */
+const SG_DAYS=[0,1,3,5],SG_H=16,SG_LEN=15*60e3,SG_PRE=10*60e3;
+const SG_WP=[[780,292],[700,296],[610,268],[520,240],[440,256],[350,262],[260,306]];/* 石門 → 廣場（沿大路） */
+const SG_K=['skel','rat','spider','beetle','ghost','bat'];
+function sgStart(now=Date.now()){const d=new Date(now+8*3600e3);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),SG_H)-8*3600e3}
+function sgDayOk(now=Date.now()){return SG_DAYS.includes(new Date(now+8*3600e3).getUTCDay())}
+function sgPhase(now=Date.now()){if(SG_FORCE!==null)return SG_FORCE||'off';if(typeof EVCFG!=='undefined'&&EVCFG&&EVCFG.siegeOff)return 'off';if(!sgDayOk(now))return 'off';const s=sgStart(now);
+  if(now>=s-SG_PRE&&now<s)return 'pre';if(now>=s&&now<s+SG_LEN)return 'live';if(now>=s+SG_LEN&&now<s+SG_LEN+3*3600e3)return 'done';return 'off'}
+const siegeLive=()=>sgPhase()==='live';
+/* 下一場的時間（給公告、說明用） */
+function sgNext(now=Date.now()){for(let i=0;i<8;i++){const t=now+i*864e5,s=sgStart(t);if(sgDayOk(t)&&s+SG_LEN>now)return s}return 0}
+function sgTot(){let k=0,b=0,n=0;const A=Object.assign({},SG.all||{},{[NET.me||'_me']:SG.me});/* 自己的用本機最新值 */for(const v of Object.values(A)){if(!v)continue;k+=v.k||0;b+=v.b||0;if((v.k||0)+(v.b||0)>0)n++}return{k,b,n:Math.max(1,n)}}
+/* 城門耐久：每個參戰者大約能承受 30 隻攻破 */
+function sgHP(){const T=sgTot();return Math.max(0,Math.round(100-T.b*100/(30*T.n)))}
+function sgListen(){const day=twDay();if(SG.day===day&&SG.un)return;if(SG.un){try{SG.un()}catch(_){}}SG.day=day;SG.all={};SG.me={k:0,b:0};SG.sent='';
+  if(ONLINE&&NET.kvOn)SG.un=NET.kvOn('siege/'+day,v=>{SG.all=v||{};const m=SG.all[NET.me];if(m&&(m.k||0)>=SG.me.k){SG.me.k=m.k||0;SG.me.b=m.b||0}})}
+function sgSend(force){if(!ONLINE||!NET.me)return;const s=SG.me.k+'/'+SG.me.b;if(s===SG.sent&&!force)return;SG.sent=s;const v={n:PNAME,k:SG.me.k,b:SG.me.b,t:Date.now()};SG.all[NET.me]=v;try{NET.kvSet('siege/'+SG.day+'/'+NET.me,v)}catch(_){}}
+/* 每幀：生魔物、行軍、同步、公告 */
+function sgUpdate(dt){const ph=sgPhase();if(ph!==SG.lastPh){sgPhaseChange(SG.lastPh,ph);SG.lastPh=ph}document.body.classList.toggle('siege',ph==='live'&&scene==='village');
+  if(ph==='off'){if(SG.bar)SG.bar.hidden=true;return}sgListen();sgBar(ph);if(ph!=='live')return;
+  SG.sendT-=dt;if(SG.sendT<=0){SG.sendT=4;sgSend()}
+  if(scene!=='village')return;if(Math.hypot(pad.x,pad.y)>.1||pl.moving||pl.atk>0)SG.act=time;
+  const mine=slimes.filter(s=>s.siege&&s.hp>0).length,cap=10+Math.min(10,Math.floor((Date.now()-sgStart())/90e3));SG.spT-=dt;
+  if(mine<cap&&SG.spT<=0&&time-SG.act<60){SG.spT=Math.max(.5,1.6-(Date.now()-sgStart())/SG_LEN);sgSpawn()}}
+function sgSpawn(){const k=SG_K[Math.random()*SG_K.length|0],m=mob(k,0,0),lv=pl.lv,el=Math.random()<.06;m.x=RX(GX-10+(Math.random()-.5)*30)*F;m.y=(300+(Math.random()-.5)*36)*F;
+  m.max=m.hp=m.ghost=Math.round((40+lv*26)*(el?4:1));m.dmg=Math.round(8+lv*2.2);m.exp=Math.round((10+lv*3)*(el?3:1));m.siege=1;m.wp=0;m.aggro=false;if(el){m.elite=1;m.dmg=Math.round(m.dmg*1.5)}slimes.push(m);
+  if(Math.abs(m.x-pl.x)<VW)fxRing(m.x,m.y-8,'#ff5040',4,24,.5,2)}
+/* 攻城魔物：主角或隊友靠近（170 內）就照一般 AI 打架；否則沿大路走向廣場。回傳 true＝這幀已處理 */
+function siegeMarch(s,dt){const near=Math.hypot(pl.x-s.x,pl.y-s.y)<170||allies.some(a=>a.ko<=0&&Math.hypot(a.x-s.x,a.y-s.y)<120);if(near||s.hurt>0){s.aggro=true;return false}
+  const W=SG_WP[s.wp]||SG_WP[SG_WP.length-1],tx=RX(W[0])*F,ty=W[1]*F,dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);s.t+=dt;s.hurt=Math.max(0,s.hurt-dt);
+  if(d<14){if(s.wp>=SG_WP.length-1){sgBreach(s);return true}s.wp++;return true}const sp=(s.kind==='bat'?60:38)*dt;s.x+=dx/d*sp;s.y+=dy/d*sp;s.face=dx<0?-1:1;if(s.kind==='bat')s.z=12+Math.sin(s.t*6)*3;return true}
+function sgBreach(s){s.hp=0;const i=slimes.indexOf(s);if(i>=0)slimes.splice(i,1);SG.me.b+=s.elite?3:1;burst(s.x,s.y-10,['#ff4030','#ffa040','#401010'],16,90);fxRing(s.x,s.y,'#ff3020',6,40,.5,3);sfx('hurt');
+  if(Math.random()<.4)say('⚠ 魔物攻進廣場了！城門耐久 '+sgHP()+'%')}
+function siegeKill(s){if(!s.siege)return;SG.me.k+=s.elite?3:1}
+function sgPhaseChange(a,b){if(b==='pre')say('📯 魔物大軍正在逼近！16:00 開始攻城，到村莊東邊石門集合防守');
+  if(b==='live'){sfx('boss');say('🏰 魔物攻城開始！擋住從東邊石門沿大路來的魔物，別讓牠們攻進廣場（15 分鐘）');if(scene==='dungeon')setTimeout(()=>say('🏰 村莊正在被攻城！回村一起防守'),2500)}
+  if(a==='live'&&b!=='live'){for(let i=slimes.length-1;i>=0;i--)if(slimes[i].siege)slimes.splice(i,1);sgSend(true);setTimeout(sgResult,2500)}}
+/* 結算：守住（耐久 > 0）或失守；每場只領一次 */
+function sgResult(){const day=SG.day||twDay();STA.siege=STA.siege||{};if(STA.siege[day])return;const mk=SG.me.k;if(mk<=0)return;const win=sgHP()>0,lvM=1+pl.lv/25;STA.siege[day]=win?2:1;STA.siegeN=(STA.siegeN||0)+1;
+  const got=[];let g;if(win&&mk>=10){g=Math.round(20000*lvM);STA.scr=STA.scr||{s:0,l:0};STA.scr.l=(STA.scr.l||0)+2;const mt=fourMat();pl.mats[mt]=(pl.mats[mt]||0)+1;got.push('祝福卷軸（大）×2',matN(mt))}else g=Math.round((win?8000:4000)*lvM);
+  pl.gold+=g;STA.goldTotal=(STA.goldTotal||0)+g;got.unshift(g.toLocaleString()+' G');SG.res={win,mk,got};logLoot(`🏰 魔物攻城${win?'<b class="ac">守住了</b>':'失守了'}！你擊退 ${mk} 隻，獲得 ${got.join('、')}`);sfx(win?'level':'ui');cloudSave()}
+/* 畫面上方的攻城狀態列 */
+function sgBar(ph){let el=SG.bar;if(!el){el=SG.bar=document.createElement('div');el.id='sgBar';document.getElementById('wrap').appendChild(el)}
+  if(ph==='done'&&!(SG.res||(STA.siege&&STA.siege[SG.day]))){el.hidden=true;return}el.hidden=false;const now=Date.now(),s=sgStart(),hp=sgHP(),T=sgTot();
+  const mm=t=>{t=Math.max(0,Math.ceil(t/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+  const top=Object.values(SG.all||{}).filter(v=>v&&v.k>0).sort((a,b)=>b.k-a.k).slice(0,3).map((v,i)=>`${'🥇🥈🥉'[i*2]+'🥇🥈🥉'[i*2+1]}${v.n} ${v.k}`).join('　');
+  const h=ph==='pre'?`<b>📯 魔物攻城</b><span>${mm(s-now)} 後開始・到東邊石門集合</span>`:ph==='live'?`<b>🏰 魔物攻城</b><i class="sgHp"><em style="width:${hp}%"></em><u>城門 ${hp}%</u></i><span>剩 ${mm(s+SG_LEN-now)}・你擊退 ${SG.me.k}・全村 ${T.k}</span>${top?`<small>${top}</small>`:''}`
+    :`<b>🏰 攻城${hp>0?'守住了！':'失守了'}</b><span>全村擊退 ${T.k} 隻・你 ${SG.me.k} 隻</span>`;
+  if(el._h!==h){el.innerHTML=h;el._h=h}el.classList.toggle('live',ph==='live')}
 /* ===== 自動測試用掛鉤：網址加上 ?autotest 才會把內部狀態掛到 window.__t（給 tools/test.py 用，正常遊玩不會啟用） ===== */
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
@@ -3858,4 +3919,6 @@ if(window.__t)Object.assign(window.__t,{TRN,RESTERS,TF,trnBox:()=>trnBox(),idleR
 if(window.__t)Object.assign(window.__t,{riftEnter:(n,r)=>riftEnter(n,r),riftAsk:n=>riftAsk(n),riftB:k=>riftB(k),RBOON,RCURSE,derive:t=>derive(t),totals:()=>totals(),killSlime:s=>killSlime(s),exitDungeon:a=>exitDungeon(a)});
 if(window.__t)Object.assign(window.__t,{HD,hdApply:()=>hdApply(),hdFwd:(x,y)=>hdFwd(x,y),hdInv:(u,v)=>hdInv(u,v),scrXY:(x,y)=>scrXY(x,y),hdK:()=>hdK()});
 if(window.__t)Object.assign(window.__t,{hdPost:()=>hdPost(),render:()=>render()});
+if(window.__t){Object.assign(window.__t,{SG,sgPhase:n=>sgPhase(n),sgHP:()=>sgHP(),sgStart:n=>sgStart(n),sgResult:()=>sgResult(),sgSpawn:()=>sgSpawn(),siegeLive:()=>siegeLive(),inCombatZone:()=>inCombatZone(),sgNext:n=>sgNext(n)});Object.defineProperty(window.__t,'SG_FORCE',{set:v=>{SG_FORCE=v},get:()=>SG_FORCE})}
+if(window.__t)Object.assign(window.__t,{recalc:f=>recalc(f)});
 }

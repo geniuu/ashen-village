@@ -7,3 +7,5 @@ if(window.__t)Object.assign(window.__t,{TRN,RESTERS,TF,trnBox:()=>trnBox(),idleR
 if(window.__t)Object.assign(window.__t,{riftEnter:(n,r)=>riftEnter(n,r),riftAsk:n=>riftAsk(n),riftB:k=>riftB(k),RBOON,RCURSE,derive:t=>derive(t),totals:()=>totals(),killSlime:s=>killSlime(s),exitDungeon:a=>exitDungeon(a)});
 if(window.__t)Object.assign(window.__t,{HD,hdApply:()=>hdApply(),hdFwd:(x,y)=>hdFwd(x,y),hdInv:(u,v)=>hdInv(u,v),scrXY:(x,y)=>scrXY(x,y),hdK:()=>hdK()});
 if(window.__t)Object.assign(window.__t,{hdPost:()=>hdPost(),render:()=>render()});
+if(window.__t){Object.assign(window.__t,{SG,sgPhase:n=>sgPhase(n),sgHP:()=>sgHP(),sgStart:n=>sgStart(n),sgResult:()=>sgResult(),sgSpawn:()=>sgSpawn(),siegeLive:()=>siegeLive(),inCombatZone:()=>inCombatZone(),sgNext:n=>sgNext(n)});Object.defineProperty(window.__t,'SG_FORCE',{set:v=>{SG_FORCE=v},get:()=>SG_FORCE})}
+if(window.__t)Object.assign(window.__t,{recalc:f=>recalc(f)});

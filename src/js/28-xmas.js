@@ -122,7 +122,10 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 function rXmAdmin(){const on=EVCFG.xmasDeco!==false;return `<div class="xmadm"><h4>🎄 聖誕活動</h4><p>活動期間：每年 12/1 ～ 12/31（台灣時間），聖誕 NPC、問答、兌換、拐杖糖掉落會自動開始與結束。</p>
   <p>今天：<b>${xmActive()?'活動進行中':'非活動期間'}</b></p>
   <div class="xmrow"><span>村莊聖誕裝飾（下雪、聖誕樹、禮物、拐杖糖）</span><b class="${on?'on':''}">${on?'開啟':'關閉'}</b><button data-act="xmdeco">${on?'關閉裝飾':'開啟裝飾'}</button></div>
-  <p class="dim">裝飾只在活動期間出現；關閉後全部玩家的村莊都會恢復原本的樣子。</p>${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}</div>`}
+  <p class="dim">裝飾只在活動期間出現；關閉後全部玩家的村莊都會恢復原本的樣子。</p>
+  <h4>🏰 魔物攻城</h4><p>每週一、三、五、日 16:00～16:15（台灣時間）自動舉行。</p><div class="xmrow"><span>魔物攻城</span><b class="${EVCFG.siegeOff?'':'on'}">${EVCFG.siegeOff?'關閉':'開啟'}</b><button data-act="sgtog">${EVCFG.siegeOff?'開啟攻城':'關閉攻城'}</button></div>${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}</div>`}
+mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act=sgtog]');if(!b||menuOpen!=='li')return;if(!isAdmin()){xmMsg='只有管理員可以設定';renderMenu();return}
+  const nv=!EVCFG.siegeOff;NET.kvSet('evcfg/siegeOff',nv).then(()=>{EVCFG=Object.assign({},EVCFG,{siegeOff:nv});xmMsg=nv?'已關閉魔物攻城':'已開啟魔物攻城';renderMenu()}).catch(err=>{xmMsg='設定失敗：'+(err&&err.message||err)+'（請確認已發布最新的資料庫規則）';renderMenu()})});
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act=xmdeco]');if(!b||menuOpen!=='li')return;if(!isAdmin()){xmMsg='只有管理員可以設定';renderMenu();return}
   const nv=EVCFG.xmasDeco===false;NET.kvSet('evcfg/xmasDeco',nv).then(()=>{EVCFG=Object.assign({},EVCFG,{xmasDeco:nv});xmMsg=nv?'已開啟村莊聖誕裝飾':'已關閉村莊聖誕裝飾';renderMenu()}).catch(err=>{xmMsg='設定失敗：'+(err&&err.message||err)+'（請確認已發布最新的資料庫規則）';renderMenu()})});
 

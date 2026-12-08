@@ -1005,3 +1005,11 @@ body.hudlite #hud .dia #buffs em{display:none}
 /* v14.0 HD-2D：WebGL 後製畫布疊在 #game 上，#game 仍照常繪製（給 WebGL 讀取） */
 #hd{pointer-events:none;image-rendering:auto}
 body.hd2d #game{opacity:0}
+/* v14.1 魔物攻城 */
+#sgBar{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 60px);transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;max-width:min(560px,60vw);padding:6px 14px;border-radius:12px;background:rgba(30,10,10,.78);border:1px solid rgba(255,90,60,.45);color:#ffe8d8;font-size:12.5px;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+#sgBar[hidden]{display:none}#sgBar b{color:#ffb080;font-size:13.5px}#sgBar small{flex-basis:100%;text-align:center;color:#e8c8b0;font-size:11.5px}
+.sgHp{position:relative;display:inline-block;width:130px;height:14px;border-radius:7px;background:rgba(0,0,0,.5);overflow:hidden;border:1px solid rgba(255,120,80,.5)}
+.sgHp em{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#c02818,#ff7040);transition:width .4s}.sgHp u{position:relative;text-decoration:none;font-size:10.5px;display:block;text-align:center;line-height:14px;color:#fff;text-shadow:0 1px 2px #000}
+body.siege #vig{box-shadow:inset 0 0 120px rgba(200,30,10,.35);animation:sgPulse 2.4s ease-in-out infinite}
+@keyframes sgPulse{50%{box-shadow:inset 0 0 160px rgba(220,40,10,.5)}}
+body.hudlite #sgBar{max-width:56vw;font-size:11px;padding:4px 10px;top:calc(env(safe-area-inset-top,0px) + 56px)}body.hudlite #sgBar small{display:none}body.hudlite .sgHp{width:90px}

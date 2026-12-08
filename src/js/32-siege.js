@@ -15,8 +15,6 @@ function sgDayOk(now=Date.now()){return SG_DAYS.includes(new Date(now+8*3600e3).
 function sgPhase(now=Date.now()){if(SG_FORCE!==null)return SG_FORCE||'off';if(typeof EVCFG!=='undefined'&&EVCFG&&EVCFG.siegeOff)return 'off';if(!sgDayOk(now))return 'off';const s=sgStart(now);
   if(now>=s-SG_PRE&&now<s)return 'pre';if(now>=s&&now<s+SG_LEN)return 'live';if(now>=s+SG_LEN&&now<s+SG_LEN+3*3600e3)return 'done';return 'off'}
 const siegeLive=()=>sgPhase()==='live';
-/* 下一場的時間（給公告、說明用） */
-function sgNext(now=Date.now()){for(let i=0;i<8;i++){const t=now+i*864e5,s=sgStart(t);if(sgDayOk(t)&&s+SG_LEN>now)return s}return 0}
 function sgTot(){let k=0,b=0,n=0;const A=Object.assign({},SG.all||{},{[NET.me||'_me']:SG.me});/* 自己的用本機最新值 */for(const v of Object.values(A)){if(!v)continue;k+=v.k||0;b+=v.b||0;if((v.k||0)+(v.b||0)>0)n++}return{k,b,n:Math.max(1,n)}}
 /* 城門耐久：每個參戰者大約能承受 30 隻攻破 */
 function sgHP(){const T=sgTot();return Math.max(0,Math.round(100-T.b*100/(30*T.n)))}
@@ -24,7 +22,7 @@ function sgListen(){const day=twDay();if(SG.day===day&&SG.un)return;if(SG.un){tr
   if(ONLINE&&NET.kvOn)SG.un=NET.kvOn('siege/'+day,v=>{SG.all=v||{};const m=SG.all[NET.me];if(m&&(m.k||0)>=SG.me.k){SG.me.k=m.k||0;SG.me.b=m.b||0}})}
 function sgSend(force){if(!ONLINE||!NET.me)return;const s=SG.me.k+'/'+SG.me.b;if(s===SG.sent&&!force)return;SG.sent=s;const v={n:PNAME,k:SG.me.k,b:SG.me.b,t:Date.now()};SG.all[NET.me]=v;try{NET.kvSet('siege/'+SG.day+'/'+NET.me,v)}catch(_){}}
 /* 每幀：生魔物、行軍、同步、公告 */
-function sgUpdate(dt){const ph=sgPhase();if(ph!==SG.lastPh){sgPhaseChange(SG.lastPh,ph);SG.lastPh=ph}document.body.classList.toggle('siege',ph==='live'&&scene==='village');
+function sgUpdate(dt){const ph=sgPhase();if(ph!==SG.lastPh){sgPhaseChange(SG.lastPh,ph);SG.lastPh=ph}{const sv=ph==='live'&&scene==='village';if(SG.vis!==sv){SG.vis=sv;document.body.classList.toggle('siege',sv)}}
   if(ph==='off'){if(SG.bar)SG.bar.hidden=true;return}sgListen();sgBar(ph);if(ph!=='live')return;
   SG.sendT-=dt;if(SG.sendT<=0){SG.sendT=4;sgSend()}
   if(scene!=='village')return;if(Math.hypot(pad.x,pad.y)>.1||pl.moving||pl.atk>0)SG.act=time;

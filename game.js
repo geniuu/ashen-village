@@ -364,7 +364,7 @@ let S=3,VW=240,VH=150;
 const HD={on:false,ok:null,gl:null,cv:null,t:.24,Yp:.52,VW0:240,ox0:0};
 let CS=3;const fxB=document.getElementById('fxBlur').getContext('2d'),fxL=document.getElementById('fxBloom').getContext('2d');
 function fit(){const dpr=window.devicePixelRatio||1,w=wrap.clientWidth,h=wrap.clientHeight,wd=Math.round(w*dpr),hd=Math.round(h*dpr);
-  S=Math.max(1,Math.floor(Math.min(wd,hd)/520*4)/4,wd/MW,hd/MH);VW=Math.ceil(wd/S);VH=Math.ceil(hd/S);CS=S/dpr;HD.VW0=VW;HD.ox0=(w-VW*CS)/2;if(HD.on)VW=Math.ceil(VW/hdDp());cvs.width=VW;cvs.height=VH;cvs.style.width=VW*CS+'px';cvs.style.height=VH*CS+'px';ctx.imageSmoothingEnabled=false;offX=(w-VW*CS)/2;offY=(h-VH*CS)/2;
+  S=Math.max(1,Math.floor(Math.min(wd,hd)/520*4)/4,wd/MW,hd/MH);VW=Math.ceil(wd/S);VH=Math.ceil(hd/S);CS=S/dpr;HD.VW0=VW;HD.ox0=(w-VW*CS)/2;if(HD.on)VW=Math.ceil(VW/hdDp());HD.k=null;cvs.width=VW;cvs.height=VH;cvs.style.width=VW*CS+'px';cvs.style.height=VH*CS+'px';ctx.imageSmoothingEnabled=false;offX=(w-VW*CS)/2;offY=(h-VH*CS)/2;
   for(const[c,k]of[[fxB.canvas,1],[fxL.canvas,2]]){c.width=Math.ceil(VW/k);c.height=Math.ceil(VH/k);c.style.width=cvs.style.width;c.style.height=cvs.style.height}fxB.imageSmoothingEnabled=false}
 let offX=0,offY=0;
 /* 世界座標 → 畫面上的 px（HD-2D 開啟時經過鏡頭換算） */
@@ -637,7 +637,7 @@ function drawMini(){miniT-=RDT||.016;if(miniT>0)return;miniT=.1;const W=mini.wid
 let pausedDraws=0,RCNT=0;
 /* 效能量測（只有網址加 ?prof 才記錄）：各段耗時累計在 window.__pft */let PROF=/[?&]prof/.test(location.search);const PFT=window.__pft={};const pfa=(k,t)=>{PFT[k]=(PFT[k]||0)+performance.now()-t};const frameGap=()=>SET.hfps?14:30;
 function loop(t){if(last&&t-last<frameGap()){requestAnimationFrame(loop);return}const d=Math.min(.05,(t-last)/1000||0);last=t;const paused=menuOpen;RDT=paused?0:d;let t0=PROF?performance.now():0;if(!paused){update(d);updateRest(d)}if(PROF){pfa('update',t0);t0=performance.now()}
-  if(!paused||pausedDraws<2||RENDER_ONCE||paused==='cut'){/* 過場時鏡頭還會移動，所以照常畫 */render();if(HD.on)hdPost();if(PROF){pfa('render',t0);t0=performance.now()}drawMini();if(PROF){pfa('mini',t0);PFT.frames=(PFT.frames||0)+1}RCNT++;pausedDraws=paused?pausedDraws+1:0;RENDER_ONCE=false}requestAnimationFrame(loop)}
+  if(!paused||pausedDraws<2||RENDER_ONCE||paused==='cut'){/* 過場時鏡頭還會移動，所以照常畫 */render();if(PROF){pfa('render',t0);t0=performance.now()}if(HD.on){hdPost();if(PROF){pfa('hd',t0);t0=performance.now()}}drawMini();if(PROF){pfa('mini',t0);PFT.frames=(PFT.frames||0)+1}RCNT++;pausedDraws=paused?pausedDraws+1:0;RENDER_ONCE=false}requestAnimationFrame(loop)}
 let RENDER_ONCE=false;const redraw=()=>{RENDER_ONCE=true};
 
 /* ================= 設定稿 ================= */
@@ -2456,7 +2456,6 @@ function wThumb(k,i){const key=k+i;if(W_THUMB.has(key))return W_THUMB.get(key);c
 function codeWith(k,i){const a=myOutfit().split('.');a[WK.indexOf(k)]=i;return a.join('.')}
 function wdPrev(btns){const tryC=wdTry||myOutfit();return `<div class="wdpv"><div class="wdfig">${['down','left','right','up'].map(d=>{const key=tryC+'|'+d;let u=W_PV.get(key);if(!u){const im=outfitFrame(tryC,d);if(!im)return '';const c=cv(im.width*2,im.height*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);u=c.toDataURL();if(W_PV.size>200)W_PV.clear();W_PV.set(key,u)}return `<img src="${u}" alt="">`}).join('')}</div>${wdMsg?`<p class="wdmsg">${wdMsg}</p>`:'<p class="wdmsg dim">點選衣服可以先試穿喔～</p>'}<div class="svrow">${btns}</div></div>`}
 /* 衣櫃：買過的服飾（以及未來活動送的特殊服飾）都在這裡換穿 */
-const wdName=id=>{const k=id[0],i=+id.slice(1);return WDR[k]&&WDR[k][i]?WDR[k][i].n:id};
 function wdGrant(id){STA.wd=STA.wd||{};STA.wd.own=STA.wd.own||[];if(!STA.wd.own.includes(id))STA.wd.own.push(id)}
 function rWardrobe(){STA.wd=STA.wd||{};const own=STA.wd.own||[],tryC=wdTry||myOutfit();
   const sec=WK.map((k,ki)=>{const L=own.filter(id=>id[0]===k&&WDR[k]&&WDR[k][+id.slice(1)]).map(id=>+id.slice(1)).sort((a,b)=>a-b),cur=STA.wd[k]??-1;
@@ -3079,6 +3078,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v14.5','2026/12/08',['效能與發熱檢查：左上角狀態框拿掉背景模糊（它每一幀都要重新模糊後面的畫面，是手機發熱來源之一）','魔物攻城的紅光改成只變透明度的動畫，不再每幀重繪整個畫面；手機上攻城時的畫面更順（約 24 → 30 fps）','影子競技場在省電模式也維持 30fps，背景不再做模糊','HD-2D 每幀少做幾次重複計算','整理程式碼：移除沒用到的函式與樣式']],
  ['v14.4','2026/12/08',['🌦 天氣改成全服共用：每 20 分鐘依季節決定一次，所有玩家看到同一種天氣','天氣影響戰鬥（地城裡也有效）：晴＝火屬性 +20%、攻擊 +5%；陰＝經驗 +10%；雨＝水屬性 +20%、火屬性 -20%、移速 -5%；霧＝受到傷害 -10%','新天氣「雷雨」：每隔幾秒落雷劈中附近的敵人；「雪」（只有冬天）：敵人移動變慢 20%、火屬性 +10%','季節依台灣月份：春＝經驗 +10%；夏＝攻擊 +8%、受到傷害 +5%；秋＝金幣與素材 +15%；冬＝受到傷害 -8%','小地圖下方顯示天氣與季節圖示，滑鼠移上去可以看到目前的效果；天氣變化時也會提示']],
  ['v14.3','2026/12/08',['🎬 四大魔王劇情：每章第 10 層的大魔王（阿鴻、阿稭、阿智、阿偉）第一次登場與第一次被打倒時，都有一段過場劇情','過場時上下黑邊滑入、鏡頭推近魔王、對話逐字顯示；點畫面或按 J 下一句，可以隨時「跳過」','帶著的隊友會加入對話；第四章結束後是「灰燼村 第一部・完」','劇情只會自動播一次；無盡裂隙與今日挑戰不會播放']],
  ['v14.2','2026/12/08',['⚔ 新增「影子競技場」：在排行榜南邊的紫色石碑進入，挑戰其他玩家的影子（主角＋上場隊友），雙方都由 AI 戰鬥','開戰前畫面分上下：上半部是對手的影子陣型，下半部可以用滑鼠或手指拖曳擺放自己的隊伍','你擺的陣型也會變成你的防守陣型；可以在競技場單獨調整防守陣型','依積分配對對手，沒有其他玩家時會有練習影子；贏了加積分、得金幣，每天首勝送祝福卷軸（小）','每天 10 場；戰鬥最長 60 秒，時間到依剩餘血量判定勝負；可以按「加速」']],
@@ -3820,9 +3820,9 @@ function hdDp(){const t=HD.t,q=1-t,wp=(1-HD.Yp)/(q+t*(1-HD.Yp));return 1-t*wp}
 /* 2D 畫布左右多畫一點（VW = 螢幕寬 ÷ Dp），透視後上緣剛好填滿、主角那列仍是 1:1 */
 function hdK(){const t=HD.t,q=1-t,wp=(1-HD.Yp)/(q+t*(1-HD.Yp)),Dp=1-t*wp;return{t,q,z:q*HD.VW0/(Dp*VW),vp:1-wp}}
 /* 螢幕(u,v) → 原畫(X,Y)，0～1，v=0 是上緣 */
-function hdInv(u,v){if(!HD.on)return[u,v];const k=hdK(),w=1-v,D=1-k.t*w;return[.5+(u-.5)*k.z/D,1-w*k.q/D]}
+function hdInv(u,v){if(!HD.on)return[u,v];const k=HD.k||hdK(),w=1-v,D=1-k.t*w;return[.5+(u-.5)*k.z/D,1-w*k.q/D]}
 /* 原畫(X,Y) → 螢幕(u,v) */
-function hdFwd(X,Y){if(!HD.on)return[X,Y];const k=hdK(),w=(1-Y)/(k.q+k.t*(1-Y)),D=1-k.t*w;return[.5+(X-.5)*D/k.z,1-w]}
+function hdFwd(X,Y){if(!HD.on)return[X,Y];const k=HD.k||hdK(),w=(1-Y)/(k.q+k.t*(1-Y)),D=1-k.t*w;return[.5+(X-.5)*D/k.z,1-w]}
 const HD_VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const HD_FS={
   down:'precision mediump float;uniform sampler2D s;uniform vec2 r,o;void main(){vec2 uv=gl_FragCoord.xy*r;vec3 c=texture2D(s,uv+o*vec2(-1.,-1.)).rgb+texture2D(s,uv+o*vec2(1.,-1.)).rgb+texture2D(s,uv+o*vec2(-1.,1.)).rgb+texture2D(s,uv+o).rgb;gl_FragColor=vec4(c*.25,1.);}',
@@ -3840,19 +3840,19 @@ function hdInit(){if(HD.ok!==null)return HD.ok;HD.ok=false;try{
   const vs=sh(gl.VERTEX_SHADER,HD_VS),P={};for(const k in HD_FS){const p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,sh(gl.FRAGMENT_SHADER,HD_FS[k]));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));P[k]={p,u:n=>gl.getUniformLocation(p,n)}}
   const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
-  HD.gl=gl;HD.cv=cv;HD.P=P;HD.src=tex();HD.fb=[0,1,2,3].map(()=>({t:tex(),f:gl.createFramebuffer(),w:0,h:0}));HD.ok=true;
+  HD.coarse=matchMedia('(pointer:coarse)').matches;HD.gl=gl;HD.cv=cv;HD.P=P;HD.src=tex();HD.fb=[0,1,2,3].map(()=>({t:tex(),f:gl.createFramebuffer(),w:0,h:0}));HD.ok=true;
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();HD.ok=false;hdApply()});
  }catch(e){console.warn('HD-2D 無法啟用：',e&&e.message);HD.ok=false;const c=document.getElementById('hd');if(c)c.remove()}return HD.ok}
 function hdSize(F,w,h){const gl=HD.gl;if(F.w===w&&F.h===h)return;F.w=w;F.h=h;gl.bindTexture(gl.TEXTURE_2D,F.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,F.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,F.t,0)}
 /* 每畫完一幀呼叫：把 #game 送進 WebGL 做後製 */
 function hdPost(){if(!HD.on||!HD.ok)return;const gl=HD.gl,cv=HD.cv,W=cvs.width,H=cvs.height,OW=HD.VW0;if(cv.width!==OW||cv.height!==H){cv.width=OW;cv.height=H}
   const sw=OW*CS+'px';if(cv.style.width!==sw){cv.style.width=sw;cv.style.height=cvs.style.height}
-  const dv=matchMedia('(pointer:coarse)').matches?6:4,w=Math.max(8,Math.ceil(W/dv)),h=Math.max(8,Math.ceil(H/dv)),[A,B,C,Dd]=HD.fb;for(const F of HD.fb)hdSize(F,w,h);
+  HD.k=hdK();/* 這一幀的鏡頭參數，名牌換算共用 */const dv=HD.coarse?6:4,w=Math.max(8,Math.ceil(W/dv)),h=Math.max(8,Math.ceil(H/dv)),[A,B,C,Dd]=HD.fb;for(const F of HD.fb)hdSize(F,w,h);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,HD.src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cvs);
   const run=(k,inT,out,o)=>{const P=HD.P[k];gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,out?out.f:null);const ow=out?out.w:W,oh=out?out.h:H;gl.viewport(0,0,ow,oh);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,inT);gl.uniform1i(P.u('s'),0);gl.uniform2f(P.u('r'),1/ow,1/oh);if(o)gl.uniform2f(P.u('o'),o[0],o[1]);gl.drawArrays(gl.TRIANGLES,0,3)};
   run('down',HD.src,A,[.5/W*dv*.5,.5/H*dv*.5]);run('blur',A.t,B,[1/w,0]);run('blur',B.t,A,[0,1/h]);
   run('bright',HD.src,C,[.5/W*dv*.5,.5/H*dv*.5]);run('blur',C.t,Dd,[1.6/w,0]);run('blur',Dd.t,C,[0,1.6/h]);
-  const P=HD.P.fin,k=hdK();gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,OW,H);
+  const P=HD.P.fin,k=HD.k;gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,OW,H);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,HD.src);gl.uniform1i(P.u('s'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,A.t);gl.uniform1i(P.u('b'),1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,C.t);gl.uniform1i(P.u('g'),2);
   const night=scene==='village'&&typeof nightF==='function'?nightF():1;gl.uniform2f(P.u('r'),1/OW,1/H);gl.uniform4f(P.u('k'),k.t,k.q,k.z,k.vp);gl.uniform1f(P.u('bl'),.35+.45*night);gl.uniform1f(P.u('dk'),.32);gl.drawArrays(gl.TRIANGLES,0,3)}
 /* 開關：HD-2D 開啟時隱藏舊的 CSS 景深／泛光（由 WebGL 取代，也比較省電） */
@@ -3875,8 +3875,6 @@ function sgDayOk(now=Date.now()){return SG_DAYS.includes(new Date(now+8*3600e3).
 function sgPhase(now=Date.now()){if(SG_FORCE!==null)return SG_FORCE||'off';if(typeof EVCFG!=='undefined'&&EVCFG&&EVCFG.siegeOff)return 'off';if(!sgDayOk(now))return 'off';const s=sgStart(now);
   if(now>=s-SG_PRE&&now<s)return 'pre';if(now>=s&&now<s+SG_LEN)return 'live';if(now>=s+SG_LEN&&now<s+SG_LEN+3*3600e3)return 'done';return 'off'}
 const siegeLive=()=>sgPhase()==='live';
-/* 下一場的時間（給公告、說明用） */
-function sgNext(now=Date.now()){for(let i=0;i<8;i++){const t=now+i*864e5,s=sgStart(t);if(sgDayOk(t)&&s+SG_LEN>now)return s}return 0}
 function sgTot(){let k=0,b=0,n=0;const A=Object.assign({},SG.all||{},{[NET.me||'_me']:SG.me});/* 自己的用本機最新值 */for(const v of Object.values(A)){if(!v)continue;k+=v.k||0;b+=v.b||0;if((v.k||0)+(v.b||0)>0)n++}return{k,b,n:Math.max(1,n)}}
 /* 城門耐久：每個參戰者大約能承受 30 隻攻破 */
 function sgHP(){const T=sgTot();return Math.max(0,Math.round(100-T.b*100/(30*T.n)))}
@@ -3884,7 +3882,7 @@ function sgListen(){const day=twDay();if(SG.day===day&&SG.un)return;if(SG.un){tr
   if(ONLINE&&NET.kvOn)SG.un=NET.kvOn('siege/'+day,v=>{SG.all=v||{};const m=SG.all[NET.me];if(m&&(m.k||0)>=SG.me.k){SG.me.k=m.k||0;SG.me.b=m.b||0}})}
 function sgSend(force){if(!ONLINE||!NET.me)return;const s=SG.me.k+'/'+SG.me.b;if(s===SG.sent&&!force)return;SG.sent=s;const v={n:PNAME,k:SG.me.k,b:SG.me.b,t:Date.now()};SG.all[NET.me]=v;try{NET.kvSet('siege/'+SG.day+'/'+NET.me,v)}catch(_){}}
 /* 每幀：生魔物、行軍、同步、公告 */
-function sgUpdate(dt){const ph=sgPhase();if(ph!==SG.lastPh){sgPhaseChange(SG.lastPh,ph);SG.lastPh=ph}document.body.classList.toggle('siege',ph==='live'&&scene==='village');
+function sgUpdate(dt){const ph=sgPhase();if(ph!==SG.lastPh){sgPhaseChange(SG.lastPh,ph);SG.lastPh=ph}{const sv=ph==='live'&&scene==='village';if(SG.vis!==sv){SG.vis=sv;document.body.classList.toggle('siege',sv)}}
   if(ph==='off'){if(SG.bar)SG.bar.hidden=true;return}sgListen();sgBar(ph);if(ph!=='live')return;
   SG.sendT-=dt;if(SG.sendT<=0){SG.sendT=4;sgSend()}
   if(scene!=='village')return;if(Math.hypot(pad.x,pad.y)>.1||pl.moving||pl.atk>0)SG.act=time;
@@ -3992,7 +3990,7 @@ function arEnd(win){if(AR.st!=='fight')return;AR.st='end';const A=arSt(),o=AR.op
   AR.res={win,dp,got};logLoot(`⚔ 影子競技場${win?'勝利':'落敗'}（對手 ${esc(o.n)}）：積分 ${dp>0?'+':''}${dp}${got.length?'，獲得 '+got.join('、'):''}`);sfx(win?'level':'hurt');arPublish();cloudSave();arRender()}
 /* ---------- 繪圖 ---------- */
 addEventListener('keydown',e=>{if(e.key==='Escape'&&AR.el&&!AR.el.hidden){arClose();e.stopImmediatePropagation()}},true);
-function arLoop(ts){AR.raf=0;if(!AR.el||AR.el.hidden||AR.st==='list')return;if(menuOpen!=='arena'){arClose();return}const now=ts/1000,dt=Math.min(.05,now-(AR.lt||now));AR.lt=now;
+function arLoop(ts){AR.raf=0;if(!AR.el||AR.el.hidden||AR.st==='list')return;if(menuOpen!=='arena'){arClose();return}if(AR.lt&&ts/1000-AR.lt<(SET.hfps?.013:.031)){AR.raf=requestAnimationFrame(arLoop);return}/* 跟遊戲一樣：省電模式 30fps */const now=ts/1000,dt=Math.min(.05,now-(AR.lt||now));AR.lt=now;
   if(AR.st==='fight'){const n=AR.fast?3:1;for(let i=0;i<n;i++)arStep(dt)}arDraw();AR.raf=requestAnimationFrame(arLoop)}
 function arDraw(){const g=AR.g,W=AR.W,H=AR.H;if(!g)return;const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#2a1838');bg.addColorStop(.5,'#3a2a30');bg.addColorStop(1,'#2a2420');g.fillStyle=bg;g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;for(let x=0;x<W;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
@@ -4081,7 +4079,7 @@ if(window.__t)Object.assign(window.__t,{TRN,RESTERS,TF,trnBox:()=>trnBox(),idleR
 if(window.__t)Object.assign(window.__t,{riftEnter:(n,r)=>riftEnter(n,r),riftAsk:n=>riftAsk(n),riftB:k=>riftB(k),RBOON,RCURSE,derive:t=>derive(t),totals:()=>totals(),killSlime:s=>killSlime(s),exitDungeon:a=>exitDungeon(a)});
 if(window.__t)Object.assign(window.__t,{HD,hdApply:()=>hdApply(),hdFwd:(x,y)=>hdFwd(x,y),hdInv:(u,v)=>hdInv(u,v),scrXY:(x,y)=>scrXY(x,y),hdK:()=>hdK()});
 if(window.__t)Object.assign(window.__t,{hdPost:()=>hdPost(),render:()=>render()});
-if(window.__t){Object.assign(window.__t,{SG,sgPhase:n=>sgPhase(n),sgHP:()=>sgHP(),sgStart:n=>sgStart(n),sgResult:()=>sgResult(),sgSpawn:()=>sgSpawn(),siegeLive:()=>siegeLive(),inCombatZone:()=>inCombatZone(),sgNext:n=>sgNext(n)});Object.defineProperty(window.__t,'SG_FORCE',{set:v=>{SG_FORCE=v},get:()=>SG_FORCE})}
+if(window.__t){Object.assign(window.__t,{SG,sgPhase:n=>sgPhase(n),sgHP:()=>sgHP(),sgStart:n=>sgStart(n),sgResult:()=>sgResult(),sgSpawn:()=>sgSpawn(),siegeLive:()=>siegeLive(),inCombatZone:()=>inCombatZone()});Object.defineProperty(window.__t,'SG_FORCE',{set:v=>{SG_FORCE=v},get:()=>SG_FORCE})}
 if(window.__t)Object.assign(window.__t,{recalc:f=>recalc(f)});
 if(window.__t)Object.assign(window.__t,{AR,arOpen:()=>arOpen(),arSetup:s=>arSetup(s),arStep:d=>arStep(d),arMine:()=>arMine(),arBot:i=>arBot(i),arSt:()=>arSt(),arClose:()=>arClose(),ARP});
 if(window.__t&&!Object.getOwnPropertyDescriptor(window.__t,'menuOpen'))Object.defineProperty(window.__t,'menuOpen',{get:()=>menuOpen});

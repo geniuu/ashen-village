@@ -75,7 +75,7 @@ function arEnd(win){if(AR.st!=='fight')return;AR.st='end';const A=arSt(),o=AR.op
   AR.res={win,dp,got};logLoot(`⚔ 影子競技場${win?'勝利':'落敗'}（對手 ${esc(o.n)}）：積分 ${dp>0?'+':''}${dp}${got.length?'，獲得 '+got.join('、'):''}`);sfx(win?'level':'hurt');arPublish();cloudSave();arRender()}
 /* ---------- 繪圖 ---------- */
 addEventListener('keydown',e=>{if(e.key==='Escape'&&AR.el&&!AR.el.hidden){arClose();e.stopImmediatePropagation()}},true);
-function arLoop(ts){AR.raf=0;if(!AR.el||AR.el.hidden||AR.st==='list')return;if(menuOpen!=='arena'){arClose();return}const now=ts/1000,dt=Math.min(.05,now-(AR.lt||now));AR.lt=now;
+function arLoop(ts){AR.raf=0;if(!AR.el||AR.el.hidden||AR.st==='list')return;if(menuOpen!=='arena'){arClose();return}if(AR.lt&&ts/1000-AR.lt<(SET.hfps?.013:.031)){AR.raf=requestAnimationFrame(arLoop);return}/* 跟遊戲一樣：省電模式 30fps */const now=ts/1000,dt=Math.min(.05,now-(AR.lt||now));AR.lt=now;
   if(AR.st==='fight'){const n=AR.fast?3:1;for(let i=0;i<n;i++)arStep(dt)}arDraw();AR.raf=requestAnimationFrame(arLoop)}
 function arDraw(){const g=AR.g,W=AR.W,H=AR.H;if(!g)return;const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#2a1838');bg.addColorStop(.5,'#3a2a30');bg.addColorStop(1,'#2a2420');g.fillStyle=bg;g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;for(let x=0;x<W;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}

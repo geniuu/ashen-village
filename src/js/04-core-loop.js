@@ -6,7 +6,7 @@ let S=3,VW=240,VH=150;
 const HD={on:false,ok:null,gl:null,cv:null,t:.24,Yp:.52,VW0:240,ox0:0};
 let CS=3;const fxB=document.getElementById('fxBlur').getContext('2d'),fxL=document.getElementById('fxBloom').getContext('2d');
 function fit(){const dpr=window.devicePixelRatio||1,w=wrap.clientWidth,h=wrap.clientHeight,wd=Math.round(w*dpr),hd=Math.round(h*dpr);
-  S=Math.max(1,Math.floor(Math.min(wd,hd)/520*4)/4,wd/MW,hd/MH);VW=Math.ceil(wd/S);VH=Math.ceil(hd/S);CS=S/dpr;HD.VW0=VW;HD.ox0=(w-VW*CS)/2;if(HD.on)VW=Math.ceil(VW/hdDp());cvs.width=VW;cvs.height=VH;cvs.style.width=VW*CS+'px';cvs.style.height=VH*CS+'px';ctx.imageSmoothingEnabled=false;offX=(w-VW*CS)/2;offY=(h-VH*CS)/2;
+  S=Math.max(1,Math.floor(Math.min(wd,hd)/520*4)/4,wd/MW,hd/MH);VW=Math.ceil(wd/S);VH=Math.ceil(hd/S);CS=S/dpr;HD.VW0=VW;HD.ox0=(w-VW*CS)/2;if(HD.on)VW=Math.ceil(VW/hdDp());HD.k=null;cvs.width=VW;cvs.height=VH;cvs.style.width=VW*CS+'px';cvs.style.height=VH*CS+'px';ctx.imageSmoothingEnabled=false;offX=(w-VW*CS)/2;offY=(h-VH*CS)/2;
   for(const[c,k]of[[fxB.canvas,1],[fxL.canvas,2]]){c.width=Math.ceil(VW/k);c.height=Math.ceil(VH/k);c.style.width=cvs.style.width;c.style.height=cvs.style.height}fxB.imageSmoothingEnabled=false}
 let offX=0,offY=0;
 /* 世界座標 → 畫面上的 px（HD-2D 開啟時經過鏡頭換算） */

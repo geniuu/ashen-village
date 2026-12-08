@@ -167,7 +167,6 @@ function wThumb(k,i){const key=k+i;if(W_THUMB.has(key))return W_THUMB.get(key);c
 function codeWith(k,i){const a=myOutfit().split('.');a[WK.indexOf(k)]=i;return a.join('.')}
 function wdPrev(btns){const tryC=wdTry||myOutfit();return `<div class="wdpv"><div class="wdfig">${['down','left','right','up'].map(d=>{const key=tryC+'|'+d;let u=W_PV.get(key);if(!u){const im=outfitFrame(tryC,d);if(!im)return '';const c=cv(im.width*2,im.height*2),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);u=c.toDataURL();if(W_PV.size>200)W_PV.clear();W_PV.set(key,u)}return `<img src="${u}" alt="">`}).join('')}</div>${wdMsg?`<p class="wdmsg">${wdMsg}</p>`:'<p class="wdmsg dim">點選衣服可以先試穿喔～</p>'}<div class="svrow">${btns}</div></div>`}
 /* 衣櫃：買過的服飾（以及未來活動送的特殊服飾）都在這裡換穿 */
-const wdName=id=>{const k=id[0],i=+id.slice(1);return WDR[k]&&WDR[k][i]?WDR[k][i].n:id};
 function wdGrant(id){STA.wd=STA.wd||{};STA.wd.own=STA.wd.own||[];if(!STA.wd.own.includes(id))STA.wd.own.push(id)}
 function rWardrobe(){STA.wd=STA.wd||{};const own=STA.wd.own||[],tryC=wdTry||myOutfit();
   const sec=WK.map((k,ki)=>{const L=own.filter(id=>id[0]===k&&WDR[k]&&WDR[k][+id.slice(1)]).map(id=>+id.slice(1)).sort((a,b)=>a-b),cur=STA.wd[k]??-1;

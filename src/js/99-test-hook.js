@@ -12,3 +12,5 @@ if(window.__t)Object.assign(window.__t,{recalc:f=>recalc(f)});
 if(window.__t)Object.assign(window.__t,{AR,arOpen:()=>arOpen(),arSetup:s=>arSetup(s),arStep:d=>arStep(d),arMine:()=>arMine(),arBot:i=>arBot(i),arSt:()=>arSt(),arClose:()=>arClose(),ARP});
 if(window.__t&&!Object.getOwnPropertyDescriptor(window.__t,'menuOpen'))Object.defineProperty(window.__t,'menuOpen',{get:()=>menuOpen});
 if(window.__t)Object.assign(window.__t,{STORY,CUT,cutPlay:(c,k,d)=>cutPlay(c,k,d),cutSeen:(c,k)=>cutSeen(c,k),cutEnd:()=>cutEnd(),cutNext:()=>cutNext()});
+if(window.__t){Object.assign(window.__t,{wxAt:n=>wxAt(n),seasonAt:n=>seasonAt(n),wxB:k=>wxB(k),wxEl:e=>wxEl(e),wxUpdate:d=>wxUpdate(d),petP:k=>petP(k),WX_FX,SEASONS});for(const[k,set]of[['WX_FORCE',v=>{WX_FORCE=v}],['SEASON_FORCE',v=>{SEASON_FORCE=v}]])Object.defineProperty(window.__t,k,{set});Object.defineProperty(window.__t,'weather',{get:()=>weather});Object.defineProperty(window.__t,'wxBoltT',{set:v=>{wxBoltT=v}})}
+if(window.__t)Object.assign(window.__t,{updClock:d=>updateClock(d),updateInfo:()=>{infoK='';updateInfo()}});

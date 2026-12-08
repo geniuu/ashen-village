@@ -456,7 +456,7 @@ function drawCritter(c){const X=Math.round(c.x)-camX,Y=Math.round(c.y)-camY;let 
 function updateSheep(dtm){for(const sh of sheep){sh.t-=dtm;if(sh.t<0){sh.walk=Math.random()<.5;sh.t=1.5+Math.random()*3;const a=Math.random()*PI*2;sh.vx=Math.cos(a)*9;sh.vy=Math.sin(a)*6;if(sh.vx)sh.dir=sh.vx<0?-1:1}
   if(sh.walk){const nx=sh.x+sh.vx*dtm,ny=sh.y+sh.vy*dtm;if(nx>40&&nx<205&&ny>512&&ny<660&&!blocked(nx,ny,4,2)){sh.x=nx;sh.y=ny}else sh.t=0}sh.obj.x=sh.x;sh.obj.y=sh.y}}
 function update(dtm){
-  time+=dtm;const fr=Math.pow(.002,dtm);updateClock(dtm);sgUpdate(dtm);updateCoins(dtm);updateMats(dtm);if(Math.floor(time*2)!==Math.floor((time-dtm)*2))checkAch();if(scene==='village'){updateNPCs(dtm);updateSheep(dtm);updateCritters(dtm);if(WBE)updateHazards(dtm)}else updateHazards(dtm);
+  time+=dtm;const fr=Math.pow(.002,dtm);updateClock(dtm);sgUpdate(dtm);wxUpdate(dtm);updateCoins(dtm);updateMats(dtm);if(Math.floor(time*2)!==Math.floor((time-dtm)*2))checkAch();if(scene==='village'){updateNPCs(dtm);updateSheep(dtm);updateCritters(dtm);if(WBE)updateHazards(dtm)}else updateHazards(dtm);
   if(talk){if(actQ)stepTalk();else if(talk){const L=talk.txt;if(talk.c<L.length){talk.c=Math.min(L.length,talk.c+dtm*28);dt.textContent=L.slice(0,Math.floor(talk.c))}}actQ=false;pl.moving=false;return}
   if(pl.blind>0)pl.blind-=dtm;let ix=(K2.right?1:0)-(K2.left?1:0)+pad.x,iy=(K2.down?1:0)-(K2.up?1:0)+pad.y;if(pl.stun>0){pl.stun-=dtm;ix=iy=0;actQ=false;if(charge)charge=null;if(Math.random()<dtm*8)parts.push({x:pl.x+(Math.random()-.5)*16,y:pl.y-52,vx:0,vy:-10,life:.4,col:'#ffe040'})}const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   pl.moving=l>.15;
@@ -471,7 +471,7 @@ function update(dtm){
   if(actQ&&pl.atk<=0&&!charge){if(near){openTalk(near);actQ=false;return}if(doInteract()){actQ=false;return}pl.atk=ATK;pl.shot=0;const viaM=actMouse;actMouse=false;const T0=viaM?pickTargetR(ATK_RANGE):nearestFoe(ATK_RANGE);if(!T0&&viaM&&mouseAim&&time-mouseAim.t<4){const dx=mouseAim.x-pl.x,dy=mouseAim.y-pl.y;pl.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}if(T0)pl.dir=Math.abs(T0.x-pl.x)>Math.abs(T0.y-pl.y)?(T0.x>pl.x?'right':'left'):(T0.y>pl.y?'down':'up');pl.shotT=T0;engage(null)}actQ=false;
   if(pl.atk>0){pl.atk-=dtm;const p=1-Math.max(0,pl.atk)/ATK;if(p>.3&&!pl.shot){pl.shot=1;fireShot(pl.shotT)}}
   updateShots(dtm);mobGuard(dtm);
-  for(const s of slimes){if(s.hp<=0)continue;if(s.kind!=='boss'){if(s.wet>0&&s._ox!==undefined){s.x=s._ox+(s.x-s._ox)*.45;s.y=s._oy+(s.y-s._oy)*.45}s._ox=s.x;s._oy=s.y}if(s.burn>0){s.burn-=dtm;s.bacc+=dtm;if(Math.random()<dtm*10)parts.push({x:s.x+(Math.random()-.5)*14,y:s.y-10-Math.random()*10,vx:0,vy:-40,life:.4,col:Math.random()<.5?'#ff6a20':'#ffd040'});if(s.bacc>=1){s.bacc=0;const bd=Math.max(2,Math.round((s.burnA?s.burnA.atk:8)*.45));s.hp-=bd;s.hurt=.1;pop(s.x,s.y-26,bd,'#ff9a40');if(s.hp<=0){killSlime(s);continue}}}if(s.wet>0){s.wet-=dtm;if(Math.random()<dtm*8)parts.push({x:s.x+(Math.random()-.5)*14,y:s.y-14,vx:0,vy:30,life:.4,col:'#7ad0ff'})}if(s.dumb>0){s.dumb-=dtm;if(s.kind!=='boss'){dumbWander(s,dtm);continue}}if(s.kind&&s.kind!=='slime'&&s.kind!=='gslime'){updateMob(s,dtm);continue}s.hurt=Math.max(0,s.hurt-dtm);s.timer-=dtm;let mx=s.kx,my=s.ky;
+  for(const s of slimes){if(s.hp<=0)continue;if(s.kind!=='boss'){if(s.wet>0&&s._ox!==undefined){s.x=s._ox+(s.x-s._ox)*.45;s.y=s._oy+(s.y-s._oy)*.45}else if(weather==='snow'&&s._ox!==undefined){s.x=s._ox+(s.x-s._ox)*.8;s.y=s._oy+(s.y-s._oy)*.8}s._ox=s.x;s._oy=s.y}if(s.burn>0){s.burn-=dtm;s.bacc+=dtm;if(Math.random()<dtm*10)parts.push({x:s.x+(Math.random()-.5)*14,y:s.y-10-Math.random()*10,vx:0,vy:-40,life:.4,col:Math.random()<.5?'#ff6a20':'#ffd040'});if(s.bacc>=1){s.bacc=0;const bd=Math.max(2,Math.round((s.burnA?s.burnA.atk:8)*.45));s.hp-=bd;s.hurt=.1;pop(s.x,s.y-26,bd,'#ff9a40');if(s.hp<=0){killSlime(s);continue}}}if(s.wet>0){s.wet-=dtm;if(Math.random()<dtm*8)parts.push({x:s.x+(Math.random()-.5)*14,y:s.y-14,vx:0,vy:30,life:.4,col:'#7ad0ff'})}if(s.dumb>0){s.dumb-=dtm;if(s.kind!=='boss'){dumbWander(s,dtm);continue}}if(s.kind&&s.kind!=='slime'&&s.kind!=='gslime'){updateMob(s,dtm);continue}s.hurt=Math.max(0,s.hurt-dtm);s.timer-=dtm;let mx=s.kx,my=s.ky;
     if(s.stun>0){s.stun-=dtm;s.z=0;s.hop=0}else if(s.hop>0){s.hop-=dtm;s.z=Math.sin(PI*(1-s.hop/.45))*9;mx+=s.vx;my+=s.vy}
     else{s.z=0;if(s.timer<=0){const dx=pl.x-s.x,dy=pl.y-s.y,d=Math.hypot(dx,dy),a=d<150?Math.atan2(dy,dx)+(Math.random()-.5)*.6:Math.random()*PI*2;s.vx=Math.cos(a)*46;s.vy=Math.sin(a)*46;s.hop=.45;s.timer=.95+Math.random()*.9}}
     const ex=s.x+mx*dtm,ey=s.y+my*dtm;if(!blocked(ex,s.y,8,3)&&(scene!=='village'||ex>RX(540)*F))s.x=ex;if(!blocked(s.x,ey,8,3))s.y=ey;s.kx*=fr;s.ky*=fr;
@@ -586,7 +586,7 @@ function render(){const R0=PROF?performance.now():0;
     ctx.save();ctx.globalAlpha=.42;if(behind(pl))drawPlayer();for(const a of allies)if(!a.dead&&behind(a))drawAlly(a);ctx.restore();ctx.globalAlpha=1}
   drawCrowns();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life*3);ctx.fillStyle=q.col;ctx.fillRect(Math.round(q.x)-camX,Math.round(q.y)-camY,1,1)}
-  drawCoins();drawMats();ctx.globalAlpha=1;const RL=PROF?performance.now():0;lighting();if(PROF)pfa('r.light',RL);drawMotes();drawWeather();xmSnow();drawBlind();
+  drawCoins();drawMats();ctx.globalAlpha=1;const RL=PROF?performance.now():0;lighting();if(PROF)pfa('r.light',RL);drawMotes();drawWeather();drawWx(RDT);xmSnow();drawBlind();
   for(const f of flies){const x=Math.round(f.x+Math.sin(time*.7+f.ph)*12)-camX,y=Math.round(f.y+Math.cos(time*.5+f.ph)*8)-camY;if(Math.sin(time*3+f.ph)>-.3){ctx.fillStyle='#b8ffe8';ctx.fillRect(x,y,1,1)}}
   for(const d of dust){d.x+=d.vx;d.y+=d.vy;if(d.x>VW+2)d.x=-2;if(d.y<-2)d.y=VH+2;const a=(Math.sin(time*1.7+d.ph)+1)/2;if(a<.25)continue;ctx.globalAlpha=a*.85;ctx.fillStyle=d.c;ctx.fillRect(Math.round(d.x),Math.round(d.y),1,1)}ctx.globalAlpha=1;
   drawFX();if(scene==='village')drawTShots();drawHazards();drawShots();drawHearts(RDT);drawYT(RDT);drawSplash(RDT);for(const a of allies){if(!a.chg)continue;const c=a.chg,k=Math.min(1,c.t/c.dur),X=Math.round(a.x)-camX,Y=Math.round(a.y)-camY;ctx.fillStyle=c.col;for(let an=0;an<k*PI*2;an+=.09)ctx.fillRect(Math.round(X+Math.sin(an)*16),Math.round(Y+2-Math.cos(an)*6),1,1);ctx.globalAlpha=.25+k*.3;ctx.beginPath();ctx.ellipse(X,Y+2,10+k*6,4+k*2,0,0,7);ctx.fill();ctx.globalAlpha=1}drawNose();drawArrows();drawStun();drawHealFx(RDT);drawPops(RDT);for(const a of allies)if(a.ko<=0)hpBar(a.x,a.y,20,a.hp/a.max,a.ghost/a.max,true);
@@ -671,9 +671,9 @@ function updateCoins(dt){updHearts(dt);for(let i=coins.length-1;i>=0;i--){const 
 function drawCoins(){drawLH();for(const c of coins){const X=Math.round(c.x)-camX,Y=Math.round(c.y-c.z)-camY,w=Math.max(1,Math.round(Math.abs(Math.cos(time*6+c.x))*3));ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.fillRect(Math.round(c.x)-camX-2,Math.round(c.y)-camY+1,5,1);ctx.globalAlpha=1;ctx.fillStyle='#7a4a08';ctx.fillRect(X-w-1,Y-4,w*2+2,6);ctx.fillStyle='#f0c030';ctx.fillRect(X-w,Y-3,w*2,4);ctx.fillStyle='#fff4a0';ctx.fillRect(X-w,Y-3,1,1)}}
 /* ===== 時間與天氣 ===== */
 const WEATHERS={sun:{n:'晴',i:'☀'},cloud:{n:'陰',i:'☁'},rain:{n:'雨',i:'☂'},fog:{n:'霧',i:'≋'}};
-let gMin=8*60,gDay=1,weather='sun',wNext=180,rainP=0,fogP=0,cloudP=0;const rainDrops=[];
-let GMIN_FORCE=null;function updateClock(dt){const D=new Date();gMin=GMIN_FORCE!=null?GMIN_FORCE:D.getHours()*60+D.getMinutes()+D.getSeconds()/60;wNext-=dt;if(wNext<=0){const r=Math.random();const nw=r<.45?'sun':r<.65?'cloud':r<.85?'rain':'fog';if(nw!==weather){weather=nw;if(scene==='village')say('天氣變了：'+WEATHERS[nw].n)}wNext=120+Math.random()*240}
-  const tg=v=>v?1:0,k=Math.min(1,dt*.4);rainP+=(tg(weather==='rain')-rainP)*k;fogP+=(tg(weather==='fog')-fogP)*k;cloudP+=(tg(weather==='cloud'||weather==='rain')-cloudP)*k}
+let gMin=8*60,gDay=1,weather='sun',wNext=0,rainP=0,fogP=0,cloudP=0;const rainDrops=[];
+let GMIN_FORCE=null;function updateClock(dt){const D=new Date();gMin=GMIN_FORCE!=null?GMIN_FORCE:D.getHours()*60+D.getMinutes()+D.getSeconds()/60;wNext-=dt;if(wNext<=0){wNext=2;/* 全服共用天氣（35-weather.js） */const nw=wxAt();if(nw!==weather){const first=!WEATHERS._init;weather=nw;WEATHERS._init=1;if(!first)say('天氣變了：'+wxDesc(nw))}}
+  const tg=v=>v?1:0,k=Math.min(1,dt*.4);rainP+=(tg(weather==='rain'||weather==='storm')-rainP)*k;fogP+=(tg(weather==='fog')-fogP)*k;cloudP+=(tg(weather==='cloud'||weather==='rain'||weather==='storm'||weather==='snow')-cloudP)*k}
 const SIL_C=new WeakMap();function silOf(img){let c=SIL_C.get(img);if(!c){c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0a1006';g.fillRect(0,0,c.width,c.height);SIL_C.set(img,c)}return c}
 function nightF(){const h=gMin/60;if(h>=7&&h<17)return 0;if(h>=17&&h<20)return (h-17)/3;if(h>=5&&h<7)return 1-(h-5)/2;return 1}
 function ambientFill(){const n=nightF(),c=cloudP*.12+rainP*.06+fogP*.04;const r=Math.round(30-20*n),g=Math.round(14-2*n),b=Math.round(10+34*n);return `rgba(${r},${g},${b},${(.2+.38*n+c).toFixed(3)})`}
@@ -751,13 +751,13 @@ function claimAch(key){const r=achRows().find(q=>q.key===key);if(!r||!r.done||ST
 function checkAch(){if(typeof ONLINE==='undefined'||!ONLINE)return;const done=achRows().filter(r=>r.done);if(!Array.isArray(STA.achSeen)){STA.achSeen=done.map(r=>r.nm);return}for(const r of done)if(!STA.achSeen.includes(r.nm)){STA.achSeen.push(r.nm);logLoot(`達成成就 <b class="ac">★ ${r.nm}</b>`)}}
 
 const infoEl=document.getElementById('info');let infoK='';
-function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=nightF()>.6,W=WEATHERS[weather],ic=night&&weather==='sun'?'☾':W.i;const k=gDay+'|'+h+'|'+m+'|'+weather+'|'+pl.gold+'|'+scene+curFloor+curCh+'|'+twDow()+'|'+(MOD&&MOD.n||0);if(k===infoK)return;infoK=k;
-  infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?(MOD&&MOD.kind==='rift'?'🌀 無盡裂隙 第 '+MOD.n+' 層'+(MOD.run&&MOD.run.c?' '+RCURSE[MOD.run.c].ic:''):CHN[curCh]+'・地下 '+curFloor+' 層'):String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>${evChip()}`;
+function updateInfo(){const h=Math.floor(gMin/60),m=Math.floor(gMin%60),night=nightF()>.6,W=WEATHERS[weather],ic=night&&weather==='sun'?'☾':W.i;infoEl.title=wxDesc(weather);const k=gDay+'|'+h+'|'+m+'|'+weather+'|'+pl.gold+'|'+scene+curFloor+curCh+'|'+twDow()+'|'+(MOD&&MOD.n||0);if(k===infoK)return;infoK=k;
+  infoEl.innerHTML=`<span class="wx">${ic}</span><span>${scene==='dungeon'?(MOD&&MOD.kind==='rift'?'🌀 無盡裂隙 第 '+MOD.n+' 層'+(MOD.run&&MOD.run.c?' '+RCURSE[MOD.run.c].ic:''):CHN[curCh]+'・地下 '+curFloor+' 層'):String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+'　'+W.n+' '+SEASONS[seasonAt()].i}</span><span class="gd"><i></i>${pl.gold.toLocaleString()} G</span>${evChip()}`;
   const sh=document.getElementById('shafts');if(scene==='village')sh.style.opacity=String(Math.max(0,(1-nightF())*(1-cloudP*.8-fogP*.5)).toFixed(2))}
 
 function syncParty(){setTimeout(()=>allies.sort((a,b)=>pl.party.indexOf(a.id)-pl.party.indexOf(b.id)),0);for(const id of pl.party)if(id&&!allies.find(a=>a.id===id)&&ALLY_C[id])allies.push(makeAlly(id));for(let i=allies.length-1;i>=0;i--)if(!pl.party.includes(allies[i].id))allies.splice(i,1);try{const A=aeqArr();for(let i=0;i<3;i++)if(!pl.party[i]&&Object.values(A[i]).some(Boolean)){A[i]={};say('隊友離隊，裝備已卸下放回背包')}for(const a of allies)if(a.max)allyStats(a,false)}catch(_){}updateAllyHud()}
 function engage(t){for(const a of allies){if(a.ko>0)continue;a.combat=8;if(t&&t.hp>0)a.target=t}}
-function allyHit(a,s,mult,skill,arrow){mult*=1+petP('atk');if(!losOK(a.x,a.y,s.x,s.y))return;if(skill)mult*=1+(a.lv||1)*.012;const dmg=bossGuard(s,Math.max(1,Math.round(a.atk*mult*(1+.15*AF('team'))*atM()*(.85+Math.random()*.3))),['magic','heal','mana'].includes(ALLY_DEF[a.id].role)?'mag':'phys',a);const was=s.hp;s.hp-=dmg;dmgRec(a.id,Math.min(dmg,Math.max(0,was)));s.hurt=.18;const dx=s.x-a.x,dy=s.y-a.y,k=Math.hypot(dx,dy)||1;s.kx=dx/k*(skill?220:110);s.ky=dy/k*(skill?220:110);
+function allyHit(a,s,mult,skill,arrow){mult*=(1+petP('atk'))*wxEl(ALLY_DEF[a.id].el);if(!losOK(a.x,a.y,s.x,s.y))return;if(skill)mult*=1+(a.lv||1)*.012;const dmg=bossGuard(s,Math.max(1,Math.round(a.atk*mult*(1+.15*AF('team'))*atM()*(.85+Math.random()*.3))),['magic','heal','mana'].includes(ALLY_DEF[a.id].role)?'mag':'phys',a);const was=s.hp;s.hp-=dmg;dmgRec(a.id,Math.min(dmg,Math.max(0,was)));s.hurt=.18;const dx=s.x-a.x,dy=s.y-a.y,k=Math.hypot(dx,dy)||1;s.kx=dx/k*(skill?220:110);s.ky=dy/k*(skill?220:110);
   burst(s.x,s.y-10,arrow?['#e8e0c8','#a8c8ff']:skill?['#ffb040','#ffe080','#ffffff']:['#ffd8a0','#ffffff'],skill?14:5,skill?90:45);pop(s.x,s.y-26,dmg,arrow?'#cfe0ff':skill?'#ffc860':'#ffe8c8');sfx('hit');if(skill){if(SET.shake)shake=.18;const D=ALLY_DEF[a.id];if(D.role==='atk')pop(a.x,a.y-56,D.skill+(D.dumb?'':'！'),D.dumb?'#a8d8ff':'#ffb040');if(D.dumb){if(s.hp>0&&Math.random()<.45){s.dumb=5;s.wa=Math.random()*7;pop(s.x,s.y-40,'智力下降','#a8d8ff')}}else if(D.role==='atk'&&s.hp>0&&Math.random()<.4){s.stun=2;pop(s.x,s.y-40,'暈眩','#fff080')}}if(D.tank){tauntMob(s,a,4);for(const q of slimes)if(q!==s&&q.hp>0&&q.kind&&q.kind!=='slime'&&q.kind!=='gslime'&&Math.hypot(q.x-a.x,q.y-a.y)<120)tauntMob(q,a,4)}
   if(was>0&&s.hp<=0)killSlime(s)}
 function moveAlly(a,tx,ty,sp,dt){sp*=1+petP('spd');const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);if(d<1){a.moving=false;return d}const st=Math.min(sp*dt,d),mx=dx/d*st,my=dy/d*st;
@@ -951,7 +951,7 @@ function rStats(){const t=totals(),eqB=k=>t[k]-pl.base[k],left=pl.pts-Object.val
   const dv=(l,a,b)=>`<div><small>${l}</small><b>${a}${b!==a?` <i>→ ${b}</i>`:''}</b></div>`;
   const row2=k=>`<div class="sc2"><div class="t"><b>${STATN[k]}</b><span class="sv"><span>${pl.base[k]+tmp[k]}</span>${eqB(k)?`<em>${sgn(eqB(k))}</em>`:''}</span></div><small>${STATD[k]}</small><div class="pm"><button data-act="st-" data-v="${k}" ${tmp[k]?'':'disabled'} aria-label="減少${STATN[k]}">−</button><button data-act="st+" data-v="${k}" ${left>0?'':'disabled'} aria-label="增加${STATN[k]}">＋</button></div></div>`;
   return `<div class="sthead"><span>阿祥　Lv ${pl.lv}</span><span>可分配點數 <strong class="big">${left}</strong></span><small>升級時獲得 3 點</small></div><div class="sgrid">${['str','vit','int','agi'].map(row2).join('')}</div>
-   <div class="derive d3">${dv('生命上限',now.max,nx.max)}${dv('魔力上限',now.maxMp,nx.maxMp)}${(()=>{/* 帶上場的寵物加成直接算進顯示的數值，並標示 🐾 */const P=k=>typeof petP==='function'?petP(k):0,pa=P('atk'),pd=P('def'),ps=P('spd'),m=(v,f)=>f?Math.round(v*(1+f)):v,tg=(f,t)=>f?` <u class="petb">🐾${t||'+'+Math.round(f*100)+'%'}</u>`:'';return `${dv('攻擊力',m(now.atk,pa),m(nx.atk,pa)).replace('</b>',tg(pa)+'</b>')}${dv('魔法攻擊',m(now.matk,pa),m(nx.matk,pa)).replace('</b>',tg(pa)+'</b>')}${dv('防禦力',now.def,nx.def).replace('</b>',tg(pd,'受傷 -'+Math.round(pd*100)+'%')+'</b>')}${dv('移動速度',m(now.spd,ps),m(nx.spd,ps)).replace('</b>',tg(ps)+'</b>')}`})()}</div>
+   <div class="derive d3">${dv('生命上限',now.max,nx.max)}${dv('魔力上限',now.maxMp,nx.maxMp)}${(()=>{/* 帶上場的寵物加成直接算進顯示的數值，並標示 🐾 */const P=k=>typeof petOwn==='function'?petOwn(k):0,pa=P('atk'),pd=P('def'),ps=P('spd'),m=(v,f)=>f?Math.round(v*(1+f)):v,tg=(f,t)=>f?` <u class="petb">🐾${t||'+'+Math.round(f*100)+'%'}</u>`:'';return `${dv('攻擊力',m(now.atk,pa),m(nx.atk,pa)).replace('</b>',tg(pa)+'</b>')}${dv('魔法攻擊',m(now.matk,pa),m(nx.matk,pa)).replace('</b>',tg(pa)+'</b>')}${dv('防禦力',now.def,nx.def).replace('</b>',tg(pd,'受傷 -'+Math.round(pd*100)+'%')+'</b>')}${dv('移動速度',m(now.spd,ps),m(nx.spd,ps)).replace('</b>',tg(ps)+'</b>')}`})()}</div>
    <div class="acts"><button class="pri" data-act="stok" ${left===pl.pts?'disabled':''}>確認分配</button><button data-act="streset" ${left===pl.pts?'disabled':''}>重置</button></div>`}
 function deriveWith(sl,id){const o=pl.eq[sl];pl.eq[sl]=id;const d=derive(totals());pl.eq[sl]=o;return d}
 const inTown=()=>scene==='village'&&pl.x<RX(540)*F;
@@ -3079,6 +3079,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v14.4','2026/12/08',['🌦 天氣改成全服共用：每 20 分鐘依季節決定一次，所有玩家看到同一種天氣','天氣影響戰鬥（地城裡也有效）：晴＝火屬性 +20%、攻擊 +5%；陰＝經驗 +10%；雨＝水屬性 +20%、火屬性 -20%、移速 -5%；霧＝受到傷害 -10%','新天氣「雷雨」：每隔幾秒落雷劈中附近的敵人；「雪」（只有冬天）：敵人移動變慢 20%、火屬性 +10%','季節依台灣月份：春＝經驗 +10%；夏＝攻擊 +8%、受到傷害 +5%；秋＝金幣與素材 +15%；冬＝受到傷害 -8%','小地圖下方顯示天氣與季節圖示，滑鼠移上去可以看到目前的效果；天氣變化時也會提示']],
  ['v14.3','2026/12/08',['🎬 四大魔王劇情：每章第 10 層的大魔王（阿鴻、阿稭、阿智、阿偉）第一次登場與第一次被打倒時，都有一段過場劇情','過場時上下黑邊滑入、鏡頭推近魔王、對話逐字顯示；點畫面或按 J 下一句，可以隨時「跳過」','帶著的隊友會加入對話；第四章結束後是「灰燼村 第一部・完」','劇情只會自動播一次；無盡裂隙與今日挑戰不會播放']],
  ['v14.2','2026/12/08',['⚔ 新增「影子競技場」：在排行榜南邊的紫色石碑進入，挑戰其他玩家的影子（主角＋上場隊友），雙方都由 AI 戰鬥','開戰前畫面分上下：上半部是對手的影子陣型，下半部可以用滑鼠或手指拖曳擺放自己的隊伍','你擺的陣型也會變成你的防守陣型；可以在競技場單獨調整防守陣型','依積分配對對手，沒有其他玩家時會有練習影子；贏了加積分、得金幣，每天首勝送祝福卷軸（小）','每天 10 場；戰鬥最長 60 秒，時間到依剩餘血量判定勝負；可以按「加速」']],
  ['v14.1','2026/12/08',['🏰 新活動「魔物攻城」：每週一、三、五、日 16:00～16:15（台灣時間），魔物從東邊石門沿著大路攻向噴水池廣場','所有在村莊的玩家一起守城：魔物攻進廣場會扣全村共用的城門耐久，15 分鐘後耐久還在就算守住','開始前 10 分鐘會預告；畫面上方顯示城門耐久、剩餘時間、擊退數與前三名','守住且擊退 10 隻以上：金幣、祝福卷軸（大）×2、四大魔王素材；沒守住也有參加獎','攻城魔物只給經驗、不掉金幣和素材；偶爾會出現體型較大的精英魔物（算 3 隻）','站著發呆 1 分鐘以上不會再生出魔物，不會拖累大家']],
@@ -3386,7 +3387,8 @@ function PST(){const P=STA.pet=STA.pet||{};P.eggs=P.eggs||{};P.ek=P.ek||{};if(!P
 const petGet=u=>{const P=STA.pet;return P&&P.list?P.list.find(o=>o.u===u):null};
 const petCur=()=>{const P=STA.pet;return P&&P.carry&&P.carry[0]!=='e'?petGet(P.carry):null};
 const petVal=o=>o?(o.lv||1)+(o.st||0):0;
-function petP(k){const o=petCur();return(o&&o.pas===k?petVal(o)/100:0)+riftB(k)}
+function petOwn(k){const o=petCur();return o&&o.pas===k?petVal(o)/100:0}/* 只有寵物本身（角色面板 🐾 用） */
+function petP(k){return petOwn(k)+riftB(k)+wxB(k)/* 加上裂隙祝福、天氣季節 */}
 function petTag(){const o=petCur();return o?o.id+'.'+(o.st||0):''}
 const petName=o=>o&&(o.nm||PET_DEF[o.id].n)||'';
 const pasTxt=o=>o.pas==='regen'?`每 30 秒回復 ${petVal(o)}% HP／MP`:`${PAS[o.pas]} +${petVal(o)}%`;
@@ -4044,6 +4046,32 @@ function cutCam(on){const c=HD.on&&HD.cv?HD.cv:cvs;if(!on){c.style.transform='';
 addEventListener('keydown',e=>{if(!CUT.on)return;const k=e.key;if(k==='Escape'){cutEnd();e.preventDefault();e.stopImmediatePropagation()}else if(k===' '||k==='Enter'||k==='j'||k==='J'){cutNext();e.preventDefault();e.stopImmediatePropagation()}},true);
 /* 判斷要不要播：一般模式（含困難模式）的第 10 層大魔王 */
 function cutOk(){if(/[?&]autotest\b/.test(location.search)&&!window.__cutForce)return false;/* 自動測試裡只有劇情測試會播 */return curFloor===10&&(!MOD||MOD.kind==='hard')}
+/* ===== 天氣與季節影響戰鬥（v14.4） =====
+   天氣改成「全服共用」：用台灣時間每 20 分鐘一段、依季節機率決定，所有玩家看到同一種天氣。
+   季節依台灣的月份：春 3～5、夏 6～8、秋 9～11、冬 12～2（冬天才會下雪）。
+   效果透過 wxB(k)（接在 petP 上：atk／def／spd／gold／exp／mat）、wxEl(屬性) 與 wxUpdate（雷擊、雪地緩速）生效，地城裡一樣有效。 */
+const SEASONS={spring:{n:'春',i:'🌸',d:'經驗 +10%',b:{exp:.10}},summer:{n:'夏',i:'🌞',d:'攻擊 +8%、受到傷害 +5%',b:{atk:.08,def:-.05}},autumn:{n:'秋',i:'🍁',d:'金幣、素材掉落 +15%',b:{gold:.15,mat:.15}},winter:{n:'冬',i:'⛄',d:'受到傷害 -8%，會下雪',b:{def:.08}}};
+const WX_FX={sun:{d:'火屬性傷害 +20%、攻擊 +5%',b:{atk:.05},el:{fire:.2}},cloud:{d:'經驗 +10%',b:{exp:.10}},rain:{d:'水屬性 +20%、火屬性 -20%、移動速度 -5%',b:{spd:-.05},el:{water:.2,fire:-.2}},
+  storm:{d:'不時落雷劈中附近的敵人、水屬性 +10%',b:{},el:{water:.1}},fog:{d:'受到傷害 -10%（敵人看不清你）',b:{def:.10}},snow:{d:'敵人移動變慢 20%、火屬性 +10%',b:{},el:{fire:.1}}};
+Object.assign(WEATHERS,{storm:{n:'雷雨',i:'⛈'},snow:{n:'雪',i:'❄'}});
+let WX_FORCE=null,SEASON_FORCE=null,wxBoltT=8;const WX_TEST=/[?&]autotest\b/.test(location.search);/* 自動測試固定「冬天・晴」，結果才不會隨時間變；天氣測試會設 __wxReal */
+function seasonAt(now=Date.now()){if(SEASON_FORCE)return SEASON_FORCE;if(WX_TEST&&!window.__wxReal)return 'winter';const m=new Date(now+8*3600e3).getUTCMonth()+1;return m>=3&&m<=5?'spring':m<=8&&m>=6?'summer':m>=9&&m<=11?'autumn':'winter'}
+/* 每 20 分鐘一段，用時段編號算出固定的亂數 → 全服一致 */
+function wxAt(now=Date.now()){if(WX_FORCE)return WX_FORCE;if(WX_TEST&&!window.__wxReal)return 'sun';const slot=Math.floor((now+8*3600e3)/12e5);let h=slot*2654435761%4294967296;h=(h^(h>>>13))*1274126177%4294967296;const r=((h>>>0)%10000)/10000,S=seasonAt(now);
+  const T={spring:[['sun',.35],['cloud',.2],['rain',.3],['fog',.1],['storm',.05]],summer:[['sun',.45],['cloud',.1],['rain',.15],['storm',.25],['fog',.05]],autumn:[['sun',.4],['cloud',.3],['rain',.15],['fog',.15]],winter:[['sun',.25],['cloud',.25],['snow',.3],['fog',.15],['rain',.05]]}[S];
+  let a=0;for(const[w,p]of T){a+=p;if(r<a)return w}return 'sun'}
+function wxB(k){try{const W=WX_FX[weather],S=SEASONS[seasonAt()];return((W&&W.b[k])||0)+((S&&S.b[k])||0)}catch(_){return 0}/* 載入初期還沒宣告 */}
+function wxEl(el){const W=WX_FX[weather];return 1+((W&&W.el&&W.el[el])||0)}
+function wxDesc(w){const W=WEATHERS[w],S=SEASONS[seasonAt()];return `${W.i} ${W.n}：${WX_FX[w]?WX_FX[w].d:''}｜${S.i} ${S.n}季：${S.d}`}
+/* 雷雨：每 7～12 秒劈一隻主角附近（260 內）的敵人 */
+function wxUpdate(dt){if(weather!=='storm'||!inCombatZone()||menuOpen)return;wxBoltT-=dt;if(wxBoltT>0)return;wxBoltT=7+Math.random()*5;
+  const L=slimes.filter(s=>s.hp>0&&s.kind!=='wboss'&&Math.hypot(s.x-pl.x,s.y-pl.y)<260);if(!L.length)return;const s=L[Math.random()*L.length|0],dmg=Math.max(1,Math.round((pl.atk||20)*3*(s.kind==='boss'?.5:1)));
+  fxPillar(s.x,s.y,'#d8e4ff',.45);burst(s.x,s.y-20,['#ffffff','#b8d0ff','#ffe070'],18,140);WXFL.t=.18;sfx('hit');s.hp-=dmg;s.hurt=.2;pop(s.x,s.y-50,'⚡'+dmg,'#e0e8ff');if(s.hp<=0)killSlime(s)}
+const WXFL={t:0};
+/* 下雪與閃電的畫面（只在村莊畫雪；閃電白光在地城也看得到） */
+const WXSNOW=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:.4+Math.random()*.8,ph:Math.random()*6}));
+function drawWx(dt){if(WXFL.t>0){WXFL.t-=dt||.016;ctx.fillStyle=`rgba(230,238,255,${(WXFL.t/.18*.45).toFixed(3)})`;ctx.fillRect(0,0,VW,VH)}
+  if(scene!=='village'||weather!=='snow'||(typeof xmDecoOn==='function'&&xmDecoOn()))return;ctx.fillStyle='rgba(255,255,255,.85)';for(const f of WXSNOW){f.y+=(.0008+.0012*f.s)*(dt||.016)*60;if(f.y>1)f.y-=1;const x=((f.x+Math.sin(time*.8+f.ph)*.01)%1)*VW,y=f.y*VH;ctx.fillRect(x|0,y|0,f.s>.9?2:1,f.s>.9?2:1)}}
 /* ===== 自動測試用掛鉤：網址加上 ?autotest 才會把內部狀態掛到 window.__t（給 tools/test.py 用，正常遊玩不會啟用） ===== */
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
@@ -4058,4 +4086,6 @@ if(window.__t)Object.assign(window.__t,{recalc:f=>recalc(f)});
 if(window.__t)Object.assign(window.__t,{AR,arOpen:()=>arOpen(),arSetup:s=>arSetup(s),arStep:d=>arStep(d),arMine:()=>arMine(),arBot:i=>arBot(i),arSt:()=>arSt(),arClose:()=>arClose(),ARP});
 if(window.__t&&!Object.getOwnPropertyDescriptor(window.__t,'menuOpen'))Object.defineProperty(window.__t,'menuOpen',{get:()=>menuOpen});
 if(window.__t)Object.assign(window.__t,{STORY,CUT,cutPlay:(c,k,d)=>cutPlay(c,k,d),cutSeen:(c,k)=>cutSeen(c,k),cutEnd:()=>cutEnd(),cutNext:()=>cutNext()});
+if(window.__t){Object.assign(window.__t,{wxAt:n=>wxAt(n),seasonAt:n=>seasonAt(n),wxB:k=>wxB(k),wxEl:e=>wxEl(e),wxUpdate:d=>wxUpdate(d),petP:k=>petP(k),WX_FX,SEASONS});for(const[k,set]of[['WX_FORCE',v=>{WX_FORCE=v}],['SEASON_FORCE',v=>{SEASON_FORCE=v}]])Object.defineProperty(window.__t,k,{set});Object.defineProperty(window.__t,'weather',{get:()=>weather});Object.defineProperty(window.__t,'wxBoltT',{set:v=>{wxBoltT=v}})}
+if(window.__t)Object.assign(window.__t,{updClock:d=>updateClock(d),updateInfo:()=>{infoK='';updateInfo()}});
 }

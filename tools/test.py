@@ -72,9 +72,15 @@ async def worldboss(b):
     print('[世界王]');pg,errs,ctx=await newpage(b,'andy80104s','管')
     await pg.evaluate("__t.openLi()");await pg.wait_for_timeout(300);await pg.click('#mTabs button[data-v="3"]');await pg.evaluate("document.querySelectorAll('#mB .lidt').forEach(d=>d.open=true)");await pg.fill('#wbH','60000');await pg.click('button[data-act=wbnow]');await pg.wait_for_timeout(400);await pg.keyboard.press('Escape');await pg.wait_for_timeout(4000)
     await pg.evaluate("(()=>{__t.pl.x=800*__t.F-140;__t.pl.y=168*__t.F+70;__t.pl.max=__t.pl.hp=1e7})()");await pg.keyboard.press('r');await pg.wait_for_timeout(5000)
+    for _ in range(12):
+        await pg.wait_for_timeout(500);s=await pg.evaluate("[!!__t.WBE,__t.WBS.hp]")
+        if s[0] and s[1]<60000:break
     s=await pg.evaluate("[!!__t.WBE,__t.WBS.hp]");check(s[0] and s[1]<60000,f'魔龍出現並受到傷害（血量 {s[1]}）')
-    await pg.evaluate("NET.kvSet('wboss/hp',10)");await pg.wait_for_timeout(5000)
-    r=await pg.evaluate("[__t.WBS.st,!document.getElementById('wbRes').hidden,__t.STA.wbKill]");check(r==['dead',True,1],f'擊倒後出現結算並計入屠龍次數（{r}）')
+    await pg.evaluate("NET.kvSet('wboss/hp',10)")
+    for _ in range(24):
+        await pg.wait_for_timeout(500);r=await pg.evaluate("[__t.WBS.st,!document.getElementById('wbRes').hidden,__t.STA.wbKill]")
+        if r==['dead',True,1]:break
+    check(r==['dead',True,1],f'擊倒後出現結算並計入屠龍次數（{r}）')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await ctx.close()
 async def events(b):
     print('[每日活動／信箱／世界王排程]');ctx=await b.new_context(viewport={'width':1280,'height':720})
@@ -365,12 +371,30 @@ async def story(b):
     await pg.evaluate("(()=>{const t=__t,R=t.DG.R.boss,TS=t.TS;t.pl.x=(R[0]+R[2]/2)*TS;t.pl.y=(R[1]+R[3]-3)*TS})()");await pg.wait_for_timeout(1600)
     r=await pg.evaluate("[__t.CUT.on,__t.menuOpen]");check(r==[False,None],f'看過的劇情不會再自動播放（{r}）')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])))
+async def weather(b):
+    print('[天氣與季節]')
+    pg,errs,_=await newpage(b,'wx','晴');await pg.add_style_tag(content='#evNote,#xmNote,#wbNote,#ann{display:none!important}');await dismiss(pg)
+    r=await pg.evaluate("""(()=>{window.__wxReal=1;const t=__t,T=s=>Date.parse(s+'+08:00'),base=T('2026-12-08T10:00:00');const same=t.wxAt(base+60e3)===t.wxAt(base+1080e3);
+      const cnt=m=>{const c={};const st=T(m);for(let i=0;i<3000;i++){const w=t.wxAt(st+i*12e5%(80*864e5));c[w]=(c[w]||0)+1}return c};
+      return {same,se:[t.seasonAt(T('2026-04-01T00:00:00')),t.seasonAt(T('2026-07-01T00:00:00')),t.seasonAt(T('2026-10-01T00:00:00')),t.seasonAt(T('2026-01-15T00:00:00'))],w:cnt('2026-12-01T00:00:00'),s:cnt('2026-06-01T00:00:00')}})()""")
+    check(r['same'] and r['se']==['spring','summer','autumn','winter'],f"天氣每 20 分鐘一段（全服一致）、季節依台灣月份（{r['se']}）")
+    check(r['w'].get('snow',0)>300 and 'snow' not in r['s'] and r['s'].get('storm',0)>300,f"冬天會下雪、夏天常有雷雨、夏天不會下雪（冬 {r['w']}／夏 {r['s']}）")
+    e=await pg.evaluate("""(()=>{const t=__t;t.SEASON_FORCE='summer';t.WX_FORCE='sun';t.updClock(3);const a=t.petP('atk'),f=t.wxEl('fire');t.WX_FORCE='rain';t.updClock(3);t.updateInfo();return {w:t.weather,atk:+a.toFixed(3),fire:f,rf:t.wxEl('fire'),wa:t.wxEl('water'),info:document.getElementById('info').textContent}})()""")
+    check(e['atk']>=.13 and abs(e['fire']-1.2)<1e-9,f"晴天＋夏天：攻擊 +13%、火屬性 +20%（{e}）")
+    check(e['w']=='rain' and abs(e['rf']-.8)<1e-9 and abs(e['wa']-1.2)<1e-9 and '雨' in e['info'] and '🌞' in e['info'],f"雨天：水屬性 +20%、火屬性 -20%，小地圖顯示天氣與季節（{e}）")
+    await pg.evaluate("(()=>{const t=__t;t.XM_FORCE=false;t.pl.max=t.pl.hp=1e8;t.enterDungeon(2,1)})()");await pg.wait_for_timeout(2600)
+    bolt=await pg.evaluate("""(()=>{const t=__t;t.WX_FORCE='storm';t.updClock(3);return new Promise(r=>setTimeout(()=>{const s=t.slimes.find(m=>m.hp>0&&m.kind!=='boss');s.x=t.pl.x+40;s.y=t.pl.y;s.hp=s.max=1e6;const h0=s.hp;t.wxBoltT=0;t.wxUpdate(.1);r([t.weather,h0-s.hp])},2600))})()""")
+    check(bolt[0]=='storm' and bolt[1]>0,f'雷雨天落雷劈中附近的敵人（{bolt}）')
+    rb=await pg.evaluate("(()=>{const t=__t;t.WX_FORCE='sun';t.SEASON_FORCE='summer';t.updClock(3);return new Promise(r=>setTimeout(()=>{const a0=t.petP('atk');t.riftEnter(1,{b:{atk:1}});setTimeout(()=>{t.updClock(3);r([+a0.toFixed(3),+t.petP('atk').toFixed(3)])},2600)},100))})()")
+    check(abs(rb[1]-rb[0]-.15)<1e-6,f'天氣季節加成和裂隙祝福可以疊加（{rb}）')
+    await pg.evaluate("(()=>{const t=__t;t.WX_FORCE=null;t.SEASON_FORCE=null;window.__wxReal=0})()")
+    check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])))
 async def main():
     httpd=serve()
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CHROME if os.path.exists(CHROME) else None)
         for vw,vh in [(1280,720),(844,390)]:await menus(b,vw,vh)
-        await mobilehud(b);await hd2d(b);await siege(b);await arena(b);await story(b);await train(b);await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
+        await mobilehud(b);await hd2d(b);await siege(b);await arena(b);await story(b);await weather(b);await train(b);await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
     httpd.shutdown()
     print('\n全部通過 ✔' if not FAIL else f'\n{len(FAIL)} 項失敗 ✘');sys.exit(1 if FAIL else 0)
 if __name__=="__main__":asyncio.run(main())

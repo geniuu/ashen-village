@@ -116,7 +116,7 @@ mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(
 mB.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.set)return;const k=el.dataset.set;SET[k]=el.type==='checkbox'?(el.checked?1:0):+el.value;const o=el.parentElement.querySelector('output');if(o)o.textContent=SET[k];saveSet()});
 document.getElementById('mX').addEventListener('click',closeMenu);
 menuEl.addEventListener('pointerdown',e=>{if(e.target===menuEl)closeMenu()});
-for(const[id,k]of[['bBag','bag'],['bEq','gear'],['bSk','skill'],['bChar','char'],['bParty','party'],['bSave','save'],['bSet','set']])document.getElementById(id).addEventListener('click',()=>menuOpen===k?closeMenu():openMenu(k));
+for(const[id,k]of[['bBag','bag'],['bEq','gear'],['bSk','skill'],['bChar','char'],['bParty','party'],['bSave','save'],['bSet','set'],['bAuto','auto']])document.getElementById(id).addEventListener('click',()=>menuOpen===k?closeMenu():openMenu(k));
 const sk1=document.getElementById('sk1'),sk2=document.getElementById('sk2');
 function updateSkillBtns(){sk1.textContent=pl.slot[0]?SKILLS[pl.slot[0]].name:'—';sk2.textContent=pl.slot[1]?SKILLS[pl.slot[1]].name:'—';sk1.hidden=!pl.slot[0]||pl.lv<5;sk2.hidden=!pl.slot[1]}
 updateSkillBtns();

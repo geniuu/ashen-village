@@ -19,3 +19,5 @@ if(window.__t)Object.assign(window.__t,{critFx:(s,d)=>critFx(s,d),skillFlare:(x,
 if(window.__t)Object.assign(window.__t,{pops,pop:(x,y,t,c)=>pop(x,y,t,c),FX});
 if(window.__t)Object.defineProperty(window.__t,'HITSTOP',{get:()=>HITSTOP,set:v=>{HITSTOP=v}});
 if(window.__t&&!Object.getOwnPropertyDescriptor(window.__t,'time'))Object.defineProperty(window.__t,'time',{get:()=>time});
+if(window.__t)Object.assign(window.__t,{AUTO,autoStart:()=>autoStart(),autoStop:w=>autoStop(w),autoDanger:(x,y)=>autoDanger(x,y),autoPath:(x,y)=>autoPath(x,y),floorOk:(c,f,h)=>floorOk(c,f,h),autoNextHard:()=>autoNextHard(),JUD,sgTele:(...a)=>sgTele(...a)});
+if(window.__t)Object.assign(window.__t,{showDeath:()=>showDeath(),closeMenu:()=>closeMenu()});

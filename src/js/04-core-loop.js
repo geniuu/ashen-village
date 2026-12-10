@@ -100,7 +100,7 @@ function updateSheep(dtm){for(const sh of sheep){sh.t-=dtm;if(sh.t<0){sh.walk=Ma
 function update(dtm){
   time+=dtm;const fr=Math.pow(.002,dtm);updateClock(dtm);sgUpdate(dtm);wxUpdate(dtm);updateCoins(dtm);updateMats(dtm);if(Math.floor(time*2)!==Math.floor((time-dtm)*2))checkAch();if(scene==='village'){updateNPCs(dtm);updateSheep(dtm);updateCritters(dtm);if(WBE)updateHazards(dtm)}else updateHazards(dtm);
   if(talk){if(actQ)stepTalk();else if(talk){const L=talk.txt;if(talk.c<L.length){talk.c=Math.min(L.length,talk.c+dtm*28);dt.textContent=L.slice(0,Math.floor(talk.c))}}actQ=false;pl.moving=false;return}
-  if(pl.blind>0)pl.blind-=dtm;let ix=(K2.right?1:0)-(K2.left?1:0)+pad.x,iy=(K2.down?1:0)-(K2.up?1:0)+pad.y;if(pl.stun>0){pl.stun-=dtm;ix=iy=0;actQ=false;if(charge)charge=null;if(Math.random()<dtm*8)parts.push({x:pl.x+(Math.random()-.5)*16,y:pl.y-52,vx:0,vy:-10,life:.4,col:'#ffe040'})}const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
+  if(pl.blind>0)pl.blind-=dtm;autoUpdate(dtm);let ix=(K2.right?1:0)-(K2.left?1:0)+pad.x+AUTO.ix,iy=(K2.down?1:0)-(K2.up?1:0)+pad.y+AUTO.iy;if(pl.stun>0){pl.stun-=dtm;ix=iy=0;actQ=false;if(charge)charge=null;if(Math.random()<dtm*8)parts.push({x:pl.x+(Math.random()-.5)*16,y:pl.y-52,vx:0,vy:-10,life:.4,col:'#ffe040'})}const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   pl.moving=l>.15;
   if(pl.moving&&pl.atk<=0)pl.dir=Math.abs(ix)>Math.abs(iy)?(ix>0?'right':'left'):(iy>0?'down':'up');
   const sp=pl.spd*(1+petP('spd'))*(1+.12*AF('spd'))*(TB.agi>0?1+(TB.agiP||.25):1)*(pl.atk>0?.25:charge?.55:1)*(pl.slow>0?.5:1),nx=pl.x+(pl.moving?ix*sp:0)*dtm+pl.kx*dtm,ny=pl.y+(pl.moving?iy*sp:0)*dtm+pl.ky*dtm;
@@ -109,7 +109,7 @@ function update(dtm){
   pl.walk=pl.moving?pl.walk+dtm:0;pl.inv=Math.max(0,pl.inv-dtm);pl.calm+=dtm;pl.mp=Math.min(pl.maxMp,pl.mp+dtm*(scene==='village'&&pl.x<RX(450)*F?4:.2)*(1+AF('mpreg')));for(const k in pl.cds)pl.cds[k]=Math.max(0,pl.cds[k]-dtm*(1+.25*AF('cdr'))*(1+riftB('cd')));updCdBtns();if(pl.calm>3&&pl.hp<pl.max)pl.hp=Math.min(pl.max,pl.hp+dtm*(scene==='village'&&pl.x<RX(450)*F?16:2));pl.ghost=pl.ghost>pl.hp?Math.max(pl.hp,pl.ghost-dtm*40):pl.hp;for(const s of slimes)s.ghost=s.ghost>s.hp?Math.max(s.hp,s.ghost-dtm*25):s.hp;
   near=null;let best=40;sceneInteract();if(scene==='village')for(const n of NPCS){const d=Math.hypot(n.x-pl.x,n.y-pl.y);if(d<best){best=d;near=n}}
   ab.textContent=near?'談':nearAct?nearAct.l:'攻';ab.classList.toggle('talk',!!(near||nearAct));
-  if(SET.autoAtk&&(scene==='dungeon'||WBE||(scene==='village'&&siegeLive()))&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&time>=(pl.autoT||0)&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false;pl.autoT=time+.333}
+  if(SET.autoAtk&&!AUTO.hold&&(scene==='dungeon'||WBE||(scene==='village'&&siegeLive()))&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&time>=(pl.autoT||0)&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false;pl.autoT=time+.333}
   if(actQ&&pl.atk<=0&&!charge){if(near){openTalk(near);actQ=false;return}if(doInteract()){actQ=false;return}pl.atk=ATK;pl.shot=0;const viaM=actMouse;actMouse=false;const T0=viaM?pickTargetR(ATK_RANGE):nearestFoe(ATK_RANGE);if(!T0&&viaM&&mouseAim&&time-mouseAim.t<4){const dx=mouseAim.x-pl.x,dy=mouseAim.y-pl.y;pl.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}if(T0)pl.dir=Math.abs(T0.x-pl.x)>Math.abs(T0.y-pl.y)?(T0.x>pl.x?'right':'left'):(T0.y>pl.y?'down':'up');pl.shotT=T0;engage(null)}actQ=false;
   if(pl.atk>0){pl.atk-=dtm;const p=1-Math.max(0,pl.atk)/ATK;if(p>.3&&!pl.shot){pl.shot=1;fireShot(pl.shotT)}}
   updateShots(dtm);mobGuard(dtm);

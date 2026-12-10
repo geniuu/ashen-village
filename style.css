@@ -1105,3 +1105,19 @@ body.cutting .top,body.cutting #ahudC,body.cutting #mapw,body.cutting .pad,body.
 @media (prefers-reduced-motion:reduce){#cutin .cbg,#cutin .cfl{display:none}}
 #cutin .cb::before{content:'';position:absolute;left:4%;top:-40%;width:34%;height:180%;background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--c) 75%,#fff) 0%,color-mix(in srgb,var(--c) 40%,transparent) 38%,transparent 70%);z-index:0;opacity:.85}
 #cutin img.cbody{filter:brightness(1.18) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 14px var(--c))!important}
+/* v15.0 自動掛機 */
+#bAuto{background:linear-gradient(180deg,rgba(90,140,200,.35),rgba(30,50,80,.6))!important;border-color:rgba(140,190,255,.55)!important}
+.auP{display:flex;flex-direction:column;gap:10px}.auTip{margin:0;font-size:12.5px;color:#c8b8a0;line-height:1.6}
+.auModes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.auModes button{display:flex;flex-direction:column;gap:2px;padding:8px;text-align:left;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer}
+.auModes button b{font-size:13.5px}.auModes button small{font-size:11px;color:#b8a890;line-height:1.4}.auModes button.on{border-color:#8ac0ff;background:linear-gradient(180deg,rgba(90,150,230,.3),rgba(40,70,120,.4));box-shadow:0 0 10px rgba(120,180,255,.3)}
+.auStage{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.2);display:flex;flex-direction:column;gap:6px}
+.auRow{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.auRow>span{width:36px;font-size:12.5px;color:#c8b8a0}.auRow button{min-width:34px;padding:5px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}.auRow button.on{background:linear-gradient(180deg,#e0903a,#9a4a18);border-color:#ffc070;color:#fff}.auRow button:disabled{opacity:.35;cursor:default}
+.auRow input[type=range]{flex:1;accent-color:#e0a050}.auRow output{min-width:48px;text-align:right;font-weight:700;color:#ffd27a}
+.auSel{margin:0;font-size:12.5px;color:#e8dcc8}.auNo{color:#ff9a7a}.auChk label{display:flex;align-items:center;gap:5px;margin-right:14px;font-size:13px}
+.auGo{min-height:44px;border-radius:12px;font:800 15px "Noto Serif TC",serif;color:#fff;background:linear-gradient(180deg,#4a8ad8,#24508a);border:2px solid #9ac8ff;cursor:pointer}.auGo.stop{background:linear-gradient(180deg,#d05a3a,#8a2a18);border-color:#ffa080}.auGo:disabled{opacity:.45}
+#autoChip{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 104px);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;max-width:min(560px,70vw);padding:5px 6px 5px 12px;border-radius:999px;background:rgba(14,26,46,.85);border:1px solid rgba(120,180,255,.5);color:#e0ecff;font-size:12.5px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#autoChip[hidden]{display:none}#autoChip i{font-style:normal;animation:auBob 1.4s ease-in-out infinite}@keyframes auBob{50%{transform:translateY(-2px)}}#autoChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#autoChip button{flex:none;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,140,110,.6);background:rgba(180,50,30,.5);color:#fff;font:inherit;cursor:pointer}
+body.hudlite #autoChip{top:calc(env(safe-area-inset-top,0px) + 92px);font-size:11px;max-width:64vw}
+@media (max-width:640px){.auModes{grid-template-columns:repeat(2,1fr)}}
+.auModes button.on small{color:#fff4e4!important}.auModes button.on b{color:#fff!important}

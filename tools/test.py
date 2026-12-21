@@ -451,6 +451,8 @@ async def autoplay(b):
     check(m,'按方向鍵會暫時手動接手')
     d=await pg.evaluate("""(()=>{const t=__t,x=t.pl.x+300,y=t.pl.y;t.hazards.push({type:'tele',x,y,r:40,t:0,life:1.85,delay:1.5,dmg:10,col:'#ff4060',done:false});const a=t.autoDanger(x,y),b=t.autoDanger(x+120,y);t.JUD.on=true;t.JUD.zones=[{x:x+400,y,r:44}];const c=t.autoDanger(x+400,y),e=t.autoDanger(x+200,y);t.JUD.on=false;t.JUD.zones=[];return {a,b,c,e}})()""")
     check(d['a']>0 and d['b']==0 and d['c']==0 and d['e']>=8,f'危險判斷：預警圈內危險、圈外安全；審判時綠圈內安全、圈外很危險（{d}）')
+    us=await pg.evaluate("(()=>{const t=__t,A=t.AUTO,ch={x:t.pl.x+300,y:t.pl.y,hidden:false,open:false};const tx=ch.x,ty=ch.y,d=Math.hypot(tx-t.pl.x,ty-t.pl.y);A.prog={key:Math.round(tx/40)+','+Math.round(ty/40),best:d,t:t.time-4,n:2};A.unstick=0;t.autoGo(tx,ty,null,ch);return [A.unstick>0,A.skip.has(ch),A.msg]})()")
+    check(us[0] and us[1],f'卡住 3 秒沒前進會自己繞路；同一個寶箱卡 3 次就先跳過（{us}）')
     await pg.keyboard.press('F8');await pg.wait_for_timeout(200)
     sp=await pg.evaluate("[__t.AUTO.on,__t.SET.autoAtk,document.getElementById('autoChip').hidden]");check(sp==[False,0,True],f'F8 停止掛機，自動攻擊恢復成原本的設定（{sp}）')
     await pg.evaluate("__t.exitDungeon(false)");await pg.wait_for_timeout(2300)

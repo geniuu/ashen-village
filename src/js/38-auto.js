@@ -7,7 +7,7 @@
      3. 閃避：每 0.1 秒在周圍 33 個落點評估危險度（預警圈、彈幕、光束、擴散環、地雷、隕石、審判綠圈、魔王本體），選安全又能接近目標的位置。
      4. 流程：開寶箱、走樓梯、選裂隙祝福、倒下時在魔王房門口重來（最多 3 次）。
    手動操作（方向鍵／搖桿）會暫時接手 1.5 秒；F8 啟動／停止。 */
-const AUTO={on:false,mode:'stage',sk:true,ult:true,diff:'normal',ch:1,f:1,rep:1,done:0,fail:0,ph:'',msg:'待機中',ix:0,iy:0,path:null,pathT:0,pathFor:'',decT:0,goal:null,man:0,stuckT:0,lastP:null,chT:0,retry:0,wasAtk:null,startedAt:0,deadT:0,busyT:0,riftStart:0};
+const AUTO={skip:new Set(),prog:null,unstick:0,ux:0,uy:0,on:false,mode:'stage',sk:true,ult:true,diff:'normal',ch:1,f:1,rep:1,done:0,fail:0,ph:'',msg:'待機中',ix:0,iy:0,path:null,pathT:0,pathFor:'',decT:0,goal:null,man:0,stuckT:0,lastP:null,chT:0,retry:0,wasAtk:null,startedAt:0,deadT:0,busyT:0,riftStart:0};
 const AUTO_MODES=[['patrol','巡邏打怪','在目前位置自動找怪打'],['boss','地城尋王','在目前的地城直接找魔王打'],['stage','單層完整攻略','選好章節與樓層，自動重複攻略（開寶箱、打王、回村再進）'],['hard','困難連續突破','依序挑戰還沒通過的困難樓層'],['daily','今日挑戰','自動完成今天的挑戰關卡'],['rift','無盡裂隙','一路往上爬，祝福自動選']];
 const BOON_PRI=['atk','hp','vamp','def','cd','spd','exp','gold','mat'];
 try{Object.assign(AUTO,JSON.parse(localStorage.getItem('ashenAuto')||'{}'),{on:false,done:0,fail:0})}catch(_){}
@@ -17,7 +17,7 @@ function floorOk(C,f,hard){const CL={1:cleared,2:cleared2,3:cleared3,4:cleared4}
   if(hard)return chDone(C)&&(f===1?(C===1||!!HD[(C-1)+'-'+MAXF]):!!HD[C+'-'+(f-1)]);return true}
 function autoNextHard(){const HD=STA.hard||{};for(const C of[1,2,3,4])for(let f=1;f<=MAXF;f++)if(!HD[C+'-'+f]&&floorOk(C,f,true))return[C,f];return null}
 function autoSay(m){if(AUTO.msg!==m){AUTO.msg=m;autoChip()}}
-function autoStart(){if(AUTO.on)return;if(pl.hp<=0&&!menuOpen){say('倒下中，無法掛機');return}Object.assign(AUTO,{on:true,done:0,fail:0,retry:0,path:null,ph:'',startedAt:time,busyT:0,riftStart:0});AUTO.wasAtk=SET.autoAtk;SET.autoAtk=1;if(menuOpen==='auto')closeMenu();say('🤖 開始掛機：'+AUTO_MODES.find(m=>m[0]===AUTO.mode)[1]+'（F8 或按「停止」結束）');sfx('level');autoChip()}
+function autoStart(){if(AUTO.on)return;if(pl.hp<=0&&!menuOpen){say('倒下中，無法掛機');return}Object.assign(AUTO,{on:true,done:0,fail:0,retry:0,path:null,ph:'',startedAt:time,busyT:0,riftStart:0,prog:null,unstick:0});AUTO.skip.clear();AUTO.wasAtk=SET.autoAtk;SET.autoAtk=1;if(menuOpen==='auto')closeMenu();say('🤖 開始掛機：'+AUTO_MODES.find(m=>m[0]===AUTO.mode)[1]+'（F8 或按「停止」結束）');sfx('level');autoChip()}
 function autoStop(why){if(!AUTO.on)return;AUTO.on=false;AUTO.ix=AUTO.iy=0;if(AUTO.wasAtk!==null){SET.autoAtk=AUTO.wasAtk;AUTO.wasAtk=null}if(charge)releaseCharge(charge.slot);say('🤖 掛機結束'+(why?'：'+why:''));autoChip()}
 /* ---------- 危險度：位置 (x,y) 在接下來 T 秒內會不會被打到（0 = 安全） ---------- */
 function segD(px,py,x,y,ang,len){const dx=Math.cos(ang),dy=Math.sin(ang),t=Math.max(0,Math.min(len,(px-x)*dx+(py-y)*dy));return Math.hypot(px-x-dx*t,py-y-dy*t)}
@@ -42,7 +42,7 @@ function autoDanger(x,y){let d=0;const M=14;
 function autoWalk(x,y){return !blocked(x,y,8,4)}
 function autoLine(x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/10);for(let i=1;i<=n;i++){const t=i/n;if(!autoWalk(x0+(x1-x0)*t,y0+(y1-y0)*t))return false}return true}
 function autoPath(tx,ty){if(scene!=='dungeon'||!DG||!DG.W)return null;const W=DG.W,H=DG.H,T=TS,si=Math.floor(pl.x/T),sj=Math.floor(pl.y/T),ti=Math.floor(tx/T),tj=Math.floor(ty/T);if(si===ti&&sj===tj)return[[tx,ty]];
-  const ok=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&!DG.solidAt((i+.5)*T,(j+.5)*T),prev=new Int32Array(W*H).fill(-1),Q=new Int32Array(W*H);let qh=0,qt=0;const s0=sj*W+si,g=tj*W+ti;prev[s0]=s0;Q[qt++]=s0;
+  const ok=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&!DG.solidAt((i+.5)*T,(j+.5)*T)&&(i===ti&&j===tj||!blocked((i+.5)*T,(j+.5)*T,8,4)),prev=new Int32Array(W*H).fill(-1),Q=new Int32Array(W*H);let qh=0,qt=0;const s0=sj*W+si,g=tj*W+ti;prev[s0]=s0;Q[qt++]=s0;
   while(qh<qt){const c=Q[qh++];if(c===g)break;const i=c%W,j=(c/W)|0;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ni=i+di,nj=j+dj,n=nj*W+ni;if(!ok(ni,nj)||prev[n]>=0)continue;if(di&&dj&&(!ok(i+di,j)||!ok(i,j+dj)))continue;prev[n]=c;Q[qt++]=n}}
   if(prev[g]<0)return null;const P=[];for(let c=g;c!==s0;c=prev[c])P.push([(c%W+.5)*T,(((c/W)|0)+.5)*T]);P.reverse();P[P.length-1]=[tx,ty];return P}
 /* 下一個要走去的點：沿路徑，能直線走到的就跳過中間點 */
@@ -52,14 +52,14 @@ function autoWaypoint(tx,ty){if(scene!=='dungeon')return[tx,ty];const key=Math.r
 const autoMobs=()=>slimes.filter(s=>s.hp>0&&s.kind!=='wboss'&&!(s.ghostOnly));
 function autoNearestMob(maxD){let b=null,bd=maxD||1e9;for(const s of autoMobs()){if(s.kind==='boss'&&!s.active)continue;const d=Math.hypot(s.x-pl.x,s.y-pl.y);if(d<bd){bd=d;b=s}}return b}
 function bossCenter(){const R=DG.R&&DG.R.boss;return R?[(R[0]+R[2]/2)*TS,(R[1]+R[3]/2)*TS]:null}
-function autoChestTarget(){return(DG.chests||[]).find(c=>!c.hidden&&!c.open&&autoPath(c.x,c.y))}
+function autoChestTarget(){return(DG.chests||[]).find(c=>!c.hidden&&!c.open&&!AUTO.skip.has(c)&&autoPath(c.x,c.y))}
 /* 地城裡這一刻要做什麼：回傳 {x,y,kind,fight} */
 function autoDungeonGoal(full){const B=boss&&boss.hp>0?boss:null;
   if(B&&B.active)return{x:B.x,y:B.y,kind:'boss',fight:B};
   /* 路上 200 px 內、或已經追著我們的小怪先清掉（巡邏模式才會整層清光） */const near=autoMobs().filter(s=>s.kind!=='boss'&&(Math.hypot(s.x-pl.x,s.y-pl.y)<200||(s.aggro&&Math.hypot(s.x-pl.x,s.y-pl.y)<360))).sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y))[0];if(near&&autoPath(near.x,near.y))return{x:near.x,y:near.y,kind:'mob',fight:near};
   if(full){const c=autoChestTarget();if(c)return{x:c.x,y:c.y,kind:'chest',ch:c}}
   if(B){const c=bossCenter();return{x:c[0],y:c[1],kind:'bossroom'}}
-  const bc=DG.chests&&DG.chests[1];if(bc&&!bc.hidden&&!bc.open)return{x:bc.x,y:bc.y,kind:'chest',ch:bc};
+  const bc=DG.chests&&DG.chests[1];if(bc&&!bc.hidden&&!bc.open&&!AUTO.skip.has(bc))return{x:bc.x,y:bc.y,kind:'chest',ch:bc};
   if(DG.exitB&&!DG.exitB.hidden)return{x:DG.exitB.x,y:DG.exitB.y,kind:'stairs'};return null}
 /* ---------- 每幀 ---------- */
 function autoUpdate(dt){AUTO.ix=AUTO.iy=0;if(!AUTO.on){AUTO.hold=false;return}AUTO.busyT-=dt;
@@ -88,7 +88,7 @@ function autoDungeon(dt){const m=AUTO.mode,full=m==='stage'||m==='hard'||m==='pa
   const g=autoDungeonGoal(full);
   if(!g){/* 打完了 */if(m==='boss'){autoStop('魔王打倒了');return}if(m==='daily'){autoSay('今日挑戰完成，回村');AUTO.busyT=3;exitDungeon(false);return}
     autoAfterClear();return}
-  if(g.kind==='chest'){autoSay('開寶箱');if(nearAct&&nearAct.k==='chest'){doInteract();return}return autoGo(g.x,g.y,null)}
+  if(g.kind==='chest'){autoSay('開寶箱');if(nearAct&&nearAct.k==='chest'){doInteract();return}if(Math.hypot(g.x-pl.x,g.y-pl.y)<44&&!g.ch.open){openChest(g.ch);return}return autoGo(g.x,g.y,null,g.ch)}
   if(g.kind==='stairs'){if(m==='rift'){autoSay('走上樓梯前往下一層');if(nearAct&&nearAct.k==='riftup'){doInteract();return}return autoGo(g.x,g.y,null)}autoAfterClear();return}
   autoSay(g.kind==='boss'?`討伐魔王（${Math.ceil(g.fight.hp/g.fight.max*100)}%）`:g.kind==='mob'?'清除路上的魔物':'前往魔王房');autoGo(g.x,g.y,g.fight)}
 function autoAfterClear(){if(AUTO.busyT>0)return;const m=AUTO.mode;AUTO.retry=0;
@@ -96,7 +96,13 @@ function autoAfterClear(){if(AUTO.busyT>0)return;const m=AUTO.mode;AUTO.retry=0;
   if(m==='hard'){AUTO.done++;autoSay(`${AUTO.cur||''} 困難突破成功，回村挑戰下一層`);AUTO.busyT=3;exitDungeon(false);return}
   if(m==='rift'){return}autoStop('完成')}
 /* 走向目標並戰鬥：每 0.1 秒挑一個「安全又能靠近」的落點 */
-function autoGo(tx,ty,foe){const[wx,wy]=autoWaypoint(tx,ty);return autoSteer(wx,wy,foe,tx,ty)}
+/* 卡住偵測（v15.1）：3 秒內離目標沒有更近 20 px 就算卡住 → 往能走的方向繞 0.7 秒並重新找路；
+   同一個寶箱卡 3 次就先跳過（之後還會回來試），不會整趟停在原地 */
+function autoGo(tx,ty,foe,item){if(AUTO.unstick>0){AUTO.unstick-=RDT||.016;AUTO.ix=AUTO.ux;AUTO.iy=AUTO.uy;return}
+  const key=Math.round(tx/40)+','+Math.round(ty/40),d=Math.hypot(tx-pl.x,ty-pl.y),P=AUTO.prog;
+  if(!P||P.key!==key)AUTO.prog={key,best:d,t:time,n:0};else if(d<P.best-20){P.best=d;P.t=time}else if(time-P.t>(foe?6:3)&&!(foe&&d<ATK_RANGE)){P.t=time;P.best=d;P.n++;autoUnstick();if(item&&P.n>=3){AUTO.skip.add(item);AUTO.prog=null}return}
+  const[wx,wy]=autoWaypoint(tx,ty);return autoSteer(wx,wy,foe,tx,ty)}
+function autoUnstick(){AUTO.path=null;let bd=null,bs=-1;for(let i=0;i<12;i++){const a=i/12*PI*2+Math.random()*.4,x=pl.x+Math.cos(a)*70,y=pl.y+Math.sin(a)*70;if(!autoLine(pl.x,pl.y,x,y))continue;const s=Math.random()+(AUTO.lastUn&&Math.cos(a-AUTO.lastUn)>.5?-.6:0);if(s>bs){bs=s;bd=a}}if(bd===null)bd=Math.random()*PI*2;AUTO.lastUn=bd;AUTO.ux=Math.cos(bd);AUTO.uy=Math.sin(bd);AUTO.unstick=.7;autoSay('卡住了，換條路走')}
 function autoSteer(wx,wy,foe,tx,ty){tx=tx??wx;ty=ty??wy;AUTO.decT-=RDT||.016;
   if(foe)autoSkills(foe);
   if(AUTO.decT>0&&AUTO.goal){const g=AUTO.goal,dx=g[0]-pl.x,dy=g[1]-pl.y,l=Math.hypot(dx,dy);if(l>6){AUTO.ix=dx/l;AUTO.iy=dy/l}return}AUTO.decT=.1;
@@ -105,7 +111,7 @@ function autoSteer(wx,wy,foe,tx,ty){tx=tx??wx;ty=ty??wy;AUTO.decT-=RDT||.016;
   let best=[pl.x,pl.y],bs=autoDanger(pl.x,pl.y)*400+dist(pl.x,pl.y)+(foe?0:12);
   if(JUD.on&&JUD.zones.length){/* 審判：直接把每個綠圈中心當候選落點（走得到的才算） */for(const z of JUD.zones){const x=z.x,y=z.y;if(Math.hypot(x-pl.x,y-pl.y)<300&&autoLine(pl.x,pl.y,x,y)){const s=autoDanger(x,y)*400+Math.hypot(x-pl.x,y-pl.y)*.5;if(s<bs){bs=s;best=[x,y]}}}}
   for(let i=0;i<16;i++){const a=i/16*PI*2;for(const r of[36,72]){const x=pl.x+Math.cos(a)*r,y=pl.y+Math.sin(a)*r;if(!autoLine(pl.x,pl.y,x,y))continue;const s=autoDanger(x,y)*400+dist(x,y)+r*.05;if(s<bs){bs=s;best=[x,y]}}}
-  /* 卡住偵測：一秒沒前進就往隨機方向繞 */if(AUTO.lastP&&Math.hypot(pl.x-AUTO.lastP[0],pl.y-AUTO.lastP[1])<3&&Math.hypot(best[0]-pl.x,best[1]-pl.y)>10){AUTO.stuckT+=.1;if(AUTO.stuckT>1){AUTO.stuckT=0;AUTO.path=null;const a=Math.random()*PI*2;best=[pl.x+Math.cos(a)*60,pl.y+Math.sin(a)*60]}}else AUTO.stuckT=0;AUTO.lastP=[pl.x,pl.y];
+  /* 原地不動（推牆或找不到更好的落點）而且離路點還遠：1 秒後繞路 */if(AUTO.lastP&&Math.hypot(pl.x-AUTO.lastP[0],pl.y-AUTO.lastP[1])<3&&(Math.hypot(best[0]-pl.x,best[1]-pl.y)>10||(!los&&Math.hypot(wx-pl.x,wy-pl.y)>24))){AUTO.stuckT+=.1;if(AUTO.stuckT>1){AUTO.stuckT=0;autoUnstick();return}}else AUTO.stuckT=0;AUTO.lastP=[pl.x,pl.y];
   /* 危險或審判圈外：先別攻擊（攻擊時移動只剩 25% 速度），全速移動到安全處 */const dNow=autoDanger(pl.x,pl.y);AUTO.hold=dNow>=4&&Math.hypot(best[0]-pl.x,best[1]-pl.y)>10;
   AUTO.goal=best;const dx=best[0]-pl.x,dy=best[1]-pl.y,l=Math.hypot(dx,dy);if(l>6){AUTO.ix=dx/l;AUTO.iy=dy/l}}
 /* 技能與必殺 */

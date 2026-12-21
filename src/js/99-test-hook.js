@@ -21,3 +21,6 @@ if(window.__t)Object.defineProperty(window.__t,'HITSTOP',{get:()=>HITSTOP,set:v=
 if(window.__t&&!Object.getOwnPropertyDescriptor(window.__t,'time'))Object.defineProperty(window.__t,'time',{get:()=>time});
 if(window.__t)Object.assign(window.__t,{AUTO,autoStart:()=>autoStart(),autoStop:w=>autoStop(w),autoDanger:(x,y)=>autoDanger(x,y),autoPath:(x,y)=>autoPath(x,y),floorOk:(c,f,h)=>floorOk(c,f,h),autoNextHard:()=>autoNextHard(),JUD,sgTele:(...a)=>sgTele(...a)});
 if(window.__t)Object.assign(window.__t,{showDeath:()=>showDeath(),closeMenu:()=>closeMenu()});
+if(window.__t)Object.assign(window.__t,{blocked:(x,y,a,b)=>blocked(x,y,a,b)});
+if(window.__t)Object.defineProperty(window.__t,'talk',{get:()=>talk});
+if(window.__t)Object.assign(window.__t,{autoGo:(x,y,f,i)=>autoGo(x,y,f,i)});

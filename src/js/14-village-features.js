@@ -41,7 +41,7 @@ const BLESS_IMG=(()=>{const c=cv(44,46),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g
 const SEENP=new Set(),toastEl=document.getElementById('ontoast');let toastT=0;
 NET.onPresence((k,d)=>{if(k===NET.me)return;if(!d){SEENP.delete(k);return}if(SEENP.has(k))return;SEENP.add(k);if(!ONLINE||Date.now()-loginAt<5000)return;
   const n=d.n||'旅人';toastEl.innerHTML=`<i></i><b>${escH(n)}</b> 上線了！<small>Lv ${d.lv||1}</small>`;toastEl.hidden=false;toastEl.classList.remove('show');void toastEl.offsetWidth;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,4500);
-  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：<b class="pn">${escH(n)}</b> 上線了（Lv ${d.lv||1}）`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('ui')});
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：<b class="pn">${escH(n)}</b> 上線了（Lv ${d.lv||1}）`;chatTag(el,'sys');chatL.appendChild(el);chatTrim();chatL.scrollTop=chatL.scrollHeight;sfx('ui')});
 /* --- 等級排行王冠 --- */
 let RANKC={};
 async function updCrowns(){if(!ONLINE)return;try{const L=await NET.board();L.sort((a,b)=>(b.lv||0)-(a.lv||0)||(b.exp||0)-(a.exp||0));RANKC={};L.slice(0,3).forEach((e,i)=>{if((e.lv||0)>0)RANKC[e.k]=i})}catch(e){}}

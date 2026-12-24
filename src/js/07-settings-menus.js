@@ -99,8 +99,14 @@ function rVid(){return tg('ultStop','必殺技停格','必殺技立繪演出時�
 function rAud(){return sl('master','主音量',0,100)+sl('sfx','音效',0,100,'揮劍、命中、技能、升級')+sl('music','音樂',0,100,'村莊與地下城的背景音樂')+`<div class="acts"><button data-act="test">試聽音效</button></div>`}
 function rEtc(){return `<div class="list"><button data-act="tutorial"><b>遊戲說明</b><small>操作方式與遊玩方向</small></button>${document.getElementById('fs').hidden?'':`<button data-act="fs"><b>全螢幕</b><small>切換全螢幕顯示</small></button>`}</div>`}
 mTabs.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){menuTab=+b.dataset.v;sfx('ui');renderMenu()}});
+/* 素質長按連續加點（v15.2）：按住 0.35 秒後開始連加，越按越快；放開就停。長按過的那次不再算一次點擊 */
+const ST_HOLD={t:0,iv:0,a:'',v:'',n:0,fired:false};
+function stStep(){const left=pl.pts-Object.values(tmp).reduce((x,y)=>x+y,0);if(ST_HOLD.a==='st+'&&left>0)tmp[ST_HOLD.v]++;else if(ST_HOLD.a==='st-'&&tmp[ST_HOLD.v]>0)tmp[ST_HOLD.v]--;else{stHoldEnd();return}ST_HOLD.n++;ST_HOLD.fired=true;renderMenu();if(ST_HOLD.n%3===0)sfx('ui');clearTimeout(ST_HOLD.iv);ST_HOLD.iv=setTimeout(stStep,Math.max(25,90-ST_HOLD.n*4))}
+function stHoldEnd(){clearTimeout(ST_HOLD.t);clearTimeout(ST_HOLD.iv);ST_HOLD.t=ST_HOLD.iv=0}
+mB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-act="st+"],button[data-act="st-"]');if(!b||b.disabled)return;stHoldEnd();Object.assign(ST_HOLD,{a:b.dataset.act,v:b.dataset.v,n:0,fired:false});ST_HOLD.t=setTimeout(stStep,350)});
+for(const ev of['pointerup','pointercancel','blur'])addEventListener(ev,stHoldEnd);
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
-  if(a==='st+'){tmp[v]++}else if(a==='st-'){tmp[v]--}else if(a==='streset'){tmp={str:0,vit:0,int:0,agi:0}}
+  if((a==='st+'||a==='st-')&&ST_HOLD.fired){ST_HOLD.fired=false;return}if(a==='st+'){tmp[v]++}else if(a==='st-'){tmp[v]--}else if(a==='streset'){tmp={str:0,vit:0,int:0,agi:0}}
   else if(a==='stok'){for(const k in tmp){pl.base[k]+=tmp[k];pl.pts-=tmp[k]}tmp={str:0,vit:0,int:0,agi:0};recalc(false);sfx('level');heroEmote()}
   else if(a==='gacha'){doGacha()}
   else if(a==='selleq'){const id=v,i=pl.bag.indexOf(id);if(i>=0&&!Object.values(pl.eq).includes(id)&&allyUsing(id)<0){pl.bag.splice(i,1);sellGold(itemVal(id),ITEMS[id].name)}}

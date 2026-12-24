@@ -35,9 +35,9 @@ MENUS.rank={title:'灰燼村排行榜',tabs:RKS.map(r=>r[1]),r:RKS.map((r,i)=>()
 async function openRank(tab){RANK=null;rankErr='';openMenu('rank',tab);try{await cloudSave();RANK=await NET.board()}catch(e){rankErr='❌ 排行榜讀取失敗：'+e.message}if(menuOpen==='rank')renderMenu()}
 /* --- 雲端存檔 --- */
 let lastCloud=0,cloudMsg='';
-async function cloudSave(){if(!ONLINE)return;try{await NET.save(snap(),boardEntry());lastCloud=Date.now()}catch(e){cloudMsg='❌ 雲端存檔失敗：'+e.message}}
+async function cloudSave(){if(!ONLINE||SESS.kicked||SESS.hold)return;/* 被別台登入或剛切回前景時不存 */try{await NET.save(snap(),boardEntry());lastCloud=Date.now()}catch(e){cloudMsg='❌ 雲端存檔失敗：'+e.message}}
 setInterval(()=>{if(ONLINE&&pl.hp>0)cloudSave()},30000);
-addEventListener('visibilitychange',()=>{if(document.hidden)cloudSave()});addEventListener('pagehide',()=>{cloudSave()});
+addEventListener('visibilitychange',()=>{if(document.hidden&&!SESS.hold)cloudSave()});addEventListener('pagehide',()=>{cloudSave()});
 MENUS.save.title='帳號與存檔';MENUS.save.r=[()=>{const m=Math.floor(time/60),t=lastCloud?new Date(lastCloud):null;
   return `<div class="cur"><small>帳號 ${escH(NET.acc||'')}</small><b>${escH(PNAME)}　Lv ${pl.lv}　金幣 ${pl.gold} G</b><span>${rankProg()}・遊玩 ${m} 分</span></div>`+
   `<p class="lead">進度會自動存到雲端（每 30 秒，以及離開遊戲時）。${t?`上次儲存：${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}:${String(t.getSeconds()).padStart(2,'0')}`:''}${NET.mode==='local'?'<br><b style="color:#ffb070">目前是本機測試模式：資料只存在這個瀏覽器。</b>':''}</p>`+
@@ -65,7 +65,7 @@ setInterval(()=>{if(!ONLINE)return;
 /* --- 聊天 --- */
 NET.onChat(m=>{if(!m||!m.m)return;const old=(m.t||0)<loginAt-2000;const own=m.k===NET.me;const el=document.createElement('div');el.className='cm'+(old?' old':'');const t=new Date(m.t||Date.now());
   el.innerHTML=`<span class="tm">${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</span><b class="${own?'pme':'pn'}">${escH(m.n||'旅人')}</b>：${escH(m.m)}`;
-  const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;chatL.appendChild(el);while(chatL.children.length>60)chatL.firstChild.remove();if(atB||own)chatL.scrollTop=chatL.scrollHeight;
+  const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;chatTag(el,'chat');chatL.appendChild(el);chatTrim();if(atB||own)chatL.scrollTop=chatL.scrollHeight;
   if((m.t||0)>loginAt-3000){const b={m:m.m.length>24?m.m.slice(0,24)+'…':m.m,until:Date.now()+5000};if(own)myBub=b;else{const o=OPS.get(m.k);if(o)o.bub=b}}});
 function chatOpen(on){chatRow.hidden=!on;if(!on){const ee=document.getElementById('chatEm');if(ee)ee.hidden=true}document.getElementById('chat').classList.toggle('typing',on);if(on){for(const d in K2)K2[d]=false;pad.x=pad.y=0;chatI.focus()}else{chatI.blur();try{wrap.focus({preventScroll:true})}catch(_){}}}
 function chatSend(){const v=chatI.value.trim();if(v){NET.chat(v);STA.chat=(STA.chat||0)+1;chatI.value=''}chatOpen(false)}

@@ -51,7 +51,7 @@ function allyStats(a,full){a.lv=(ALLY_LV[a.id]||{lv:1}).lv;const hr=a.max?a.hp/a
 function makeAlly(id){const a={id,name:ALLY_DEF[id].name,x:pl.x-24,y:pl.y+14,dir:pl.dir,walk:0,moving:false,hp:0,max:0,ghost:0,inv:0,atkT:0,skT:1.5,combat:0,target:null,ko:0,blinkT:3,ph:Math.random()*2,punch:0,custom:ALLY_C[id]};allyStats(a,true);return a}
 /* ===== 隊友等級 ===== */
 const ALLY_LV={};for(const id of Object.keys(ALLY_DEF))ALLY_LV[id]={lv:1,exp:0};
-function allyGain(a,v){const L=ALLY_LV[a.id];L.exp+=v;let up=false;while(L.exp>=need(L.lv)){L.exp-=need(L.lv);L.lv++;up=true}if(up){allyStats(a,true);pop(a.x,a.y-64,'Lv '+L.lv+'！','#ffd27a');burst(a.x,a.y-30,['#ffd27a','#ffffff'],14,70);say(a.name+' 升到 Lv '+L.lv+'！');ahudC._k=''}}
+function allyGain(a,v){const L=ALLY_LV[a.id];L.exp+=v;let up=false;while(L.exp>=need(L.lv)){L.exp-=need(L.lv);L.lv++;up=true}if(L.lv>=MAX_LV)L.exp=0;if(up){allyStats(a,true);pop(a.x,a.y-64,'Lv '+L.lv+'！','#ffd27a');burst(a.x,a.y-30,['#ffd27a','#ffffff'],14,70);say(a.name+' 升到 Lv '+L.lv+'！');ahudC._k=''}}
 /* ===== 金幣 ===== */
 const coins=[];pl.gold=0;
 function dropGold(s){const base=s.kind==='boss'?(s.bk===3?600:s.bk===2?320:150):Math.max(2,Math.round((s.exp||12)*.6));let total=Math.round(base*(.8+Math.random()*.5)*(1+.5*AF('gold'))*(MOD&&MOD.gold||1)*EVM('gold')*(1+petP('gold'))),n=s.kind==='boss'?14:Math.min(4,1+Math.floor(total/12));
@@ -73,7 +73,16 @@ function drawWeather(){if(scene!=='village')return;
   if(rainP>.02){const n=Math.round(160*rainP);while(rainDrops.length<n)rainDrops.push({x:Math.random()*VW,y:Math.random()*VH,s:220+Math.random()*120});ctx.fillStyle='#a8c4e8';for(let i=0;i<n;i++){const d=rainDrops[i];d.y+=d.s*RDT;d.x-=d.s*.25*RDT;if(d.y>VH){d.y=-8;d.x=Math.random()*(VW+60)}if(d.x<0)d.x+=VW;ctx.globalAlpha=.45*rainP;ctx.fillRect(Math.round(d.x),Math.round(d.y),1,6);if(Math.random()<.004){ctx.globalAlpha=.5*rainP;ctx.fillRect(Math.round(d.x)-2,Math.round(Math.random()*VH),5,1)}}ctx.globalAlpha=1}}
 function sizeFace(){const st=document.querySelector('#hud .st'),d=document.querySelector('#hud .dia'),hud=document.getElementById('hud');if(!st||!d)return;d.style.width=d.style.height='0px';const h=st.offsetHeight;d.style.width=d.style.height=h+'px';const r=hud.getBoundingClientRect(),w=document.getElementById('wrap').getBoundingClientRect();ahudC.style.top=(r.bottom-w.top+6)+'px'}addEventListener('resize',sizeFace);setTimeout(sizeFace,50);setTimeout(sizeFace,1500);
 const chatL=document.getElementById('chatL');function chatTime(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-function logLoot(html){const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span>${html}`;chatL.appendChild(el);while(chatL.children.length>60)chatL.firstChild.remove();if(atB||chatL.children.length<4)chatL.scrollTop=chatL.scrollHeight;return el}
+/* 聊天視窗分頁（v15.2，像 RO 一樣）：「聊天」只顯示玩家聊天，「掉落」顯示掉落與系統紀錄；公告兩邊都顯示。
+   每筆訊息帶 data-k（chat／loot／sys），各類最多保留 80 筆，不會互相擠掉。 */
+let CHAT_TAB='chat';const CHAT_UN={chat:0,loot:0};
+function chatTrim(){const c={chat:0,loot:0,sys:0};for(let i=chatL.children.length-1;i>=0;i--){const e=chatL.children[i],k=e.dataset.k||'loot';if(++c[k]>80)e.remove()}}
+function chatTag(el,k){el.dataset.k=k;if((k==='chat'||k==='loot')&&k!==CHAT_TAB){CHAT_UN[k]++;chatTabsUpd()}}
+function chatTabsUpd(){const ch=document.getElementById('chat');if(!ch)return;ch.dataset.tab=CHAT_TAB;for(const b of ch.querySelectorAll('.ctabs button')){const k=b.dataset.ct,on=k===CHAT_TAB;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);const n=CHAT_UN[k];b.querySelector('i').textContent=n&&!on?(n>99?'99+':n):''}}
+function chatSetTab(k){CHAT_TAB=k;CHAT_UN[k]=0;chatTabsUpd();chatL.scrollTop=chatL.scrollHeight}
+document.addEventListener('click',e=>{const b=e.target.closest('#chat .ctabs button');if(!b)return;e.stopPropagation();chatSetTab(b.dataset.ct);sfx('ui')},true);
+setTimeout(chatTabsUpd,0);
+function logLoot(html){const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span>${html}`;chatTag(el,'loot');chatL.appendChild(el);chatTrim();if(atB||chatL.children.length<4)chatL.scrollTop=chatL.scrollHeight;return el}
 function logGold(v){0}
 /* ===== 素材掉落 ===== */
 const MATDEF={slime:['黏液','#a060e0'],gslime:['綠黏液','#6ac04a'],bat:['蝙蝠翅膀','#6a5a80'],skel:['碎骨','#e0d8c8'],mush:['毒菇孢子','#b070d0'],ghost:['靈魂碎片','#c8d8f0'],

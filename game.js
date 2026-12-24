@@ -422,14 +422,15 @@ function updateNPCs(dtm){for(const n of NPCS){n.blinkT-=dtm;if(n.blinkT<0)n.blin
   const st=Math.min((n.spd||30)*dtm,d),mx=dx/d*st,my=dy/d*st;
   if(blocked(n.x+mx,n.y+my,8,3,n.obj)){n.ti=(n.ti+1)%n.route.length;n.wait=.6;continue}
   n.x+=mx;n.y+=my;n.obj.x=n.x;n.obj.y=n.y;n.moving=true;n.walk+=dtm;n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}}
-const need=lv=>Math.round(40+lv*25+lv*lv*6);
-function gainExp(v){v=Math.round(v*EVM('exp')*(1+petP('exp')));STA.expGain=(STA.expGain||0)+v;if(MOD&&MOD.exp)v=Math.round(v*MOD.exp);if(AF('exp'))v=Math.round(v*(1+.3*AF('exp')));for(const a of allies)allyGain(a,v);pl.exp+=v;pop(pl.x,pl.y-62,'EXP +'+v,'#f4d878');while(pl.exp>=need(pl.lv)){pl.exp-=need(pl.lv);pl.lv++;pl.pts+=3;recalc(true);sfx('level');if(pl.lv===5){updateSkillBtns();setTimeout(()=>say('學會了技能「彈鼻屎」！'+(matchMedia('(pointer:coarse)').matches?'按右下技能鈕蓄力':'按住右鍵或 K 蓄力')),2600)}say('升級！Lv '+pl.lv+'　獲得 3 點屬性點，到「角色」分配');burst(pl.x,pl.y-30,['#ffd27a','#ffffff','#f0a030'],26,100)}}
+/* 等級上限 300（v15.2）：299→300 的經驗需求 ×20，300 等之後不再累積經驗 */
+const MAX_LV=300,needBase=lv=>Math.round(40+lv*25+lv*lv*6),need=lv=>lv>=MAX_LV?Infinity:needBase(lv)*(lv===MAX_LV-1?20:1);
+function gainExp(v){v=Math.round(v*EVM('exp')*(1+petP('exp')));STA.expGain=(STA.expGain||0)+v;if(MOD&&MOD.exp)v=Math.round(v*MOD.exp);if(AF('exp'))v=Math.round(v*(1+.3*AF('exp')));for(const a of allies)allyGain(a,v);pl.exp+=v;if(pl.lv>=MAX_LV)pl.exp=0;pop(pl.x,pl.y-62,'EXP +'+v,'#f4d878');while(pl.exp>=need(pl.lv)){pl.exp-=need(pl.lv);pl.lv++;pl.pts+=3;if(pl.lv>=MAX_LV)pl.exp=0;recalc(true);sfx('level');if(pl.lv===5){updateSkillBtns();setTimeout(()=>say('學會了技能「彈鼻屎」！'+(matchMedia('(pointer:coarse)').matches?'按右下技能鈕蓄力':'按住右鍵或 K 蓄力')),2600)}say('升級！Lv '+pl.lv+'　獲得 3 點屬性點，到「角色」分配');burst(pl.x,pl.y-30,['#ffd27a','#ffffff','#f0a030'],26,100)}}
 const HB={};for(const c of['hp','mp','xp']){const el=document.getElementById('s'+c);HB[c]={el,v:el.querySelector('strong'),m:el.querySelector('small'),pc:el.querySelector('.pc'),fl:el.querySelector('.fl'),gh:el.querySelector('.gh'),last:''}}
 const lvEl=document.getElementById('lv');let lastLv=0;
 function setBar(k,v,m,g){const b=HB[k],f=Math.max(0,Math.min(1,v/m)),gv=g===undefined?v:g,key=Math.round(v)+'/'+m+'/'+Math.round(gv*2);if(key===b.last)return;b.last=key;
   b.fl.style.width=(f*100).toFixed(1)+'%';b.gh.style.width=(Math.min(1,gv/m)*100).toFixed(1)+'%';b.v.textContent=Math.round(v);b.m.textContent='/ '+m;b.pc.textContent=Math.floor(f*100)+'%';
   if(k==='hp')b.el.className='stat'+(f<=.25?' low':f<=.5?' mid':'')}
-function updateHud(){updateInfo();setBar('hp',pl.hp,pl.max,pl.ghost);setBar('mp',pl.mp,pl.maxMp);setBar('xp',pl.exp,need(pl.lv));if(lastLv!==pl.lv){lastLv=pl.lv;lvEl.textContent='Lv '+pl.lv}}
+function updateHud(){updateInfo();setBar('hp',pl.hp,pl.max,pl.ghost);setBar('mp',pl.mp,pl.maxMp);if(pl.lv>=MAX_LV){setBar('xp',1,1);const x=document.querySelector('#sxp strong');if(x)x.textContent='MAX';const sm=document.querySelector('#sxp small');if(sm)sm.textContent='滿等'}else setBar('xp',pl.exp,need(pl.lv));if(lastLv!==pl.lv){lastLv=pl.lv;lvEl.textContent='Lv '+pl.lv}}
 const ANI={},critters=[],DEFAULT_NPC={};
 function aniSheet(img){const w=img.width/4,h=img.height/4,d={};['down','left','right','up'].forEach((dir,r)=>{d[dir]=[0,1,2,3].map(c=>{const o=cv(w,h);o.getContext('2d').drawImage(img,c*w,r*h,w,h,0,0,w,h);return o})});return{d}}
 function toCanvas(img){const c=cv(img.width,img.height);c.getContext('2d').drawImage(img,0,0);return c}
@@ -467,9 +468,9 @@ function update(dtm){
   pl.walk=pl.moving?pl.walk+dtm:0;pl.inv=Math.max(0,pl.inv-dtm);pl.calm+=dtm;pl.mp=Math.min(pl.maxMp,pl.mp+dtm*(scene==='village'&&pl.x<RX(450)*F?4:.2)*(1+AF('mpreg')));for(const k in pl.cds)pl.cds[k]=Math.max(0,pl.cds[k]-dtm*(1+.25*AF('cdr'))*(1+riftB('cd')));updCdBtns();if(pl.calm>3&&pl.hp<pl.max)pl.hp=Math.min(pl.max,pl.hp+dtm*(scene==='village'&&pl.x<RX(450)*F?16:2));pl.ghost=pl.ghost>pl.hp?Math.max(pl.hp,pl.ghost-dtm*40):pl.hp;for(const s of slimes)s.ghost=s.ghost>s.hp?Math.max(s.hp,s.ghost-dtm*25):s.hp;
   near=null;let best=40;sceneInteract();if(scene==='village')for(const n of NPCS){const d=Math.hypot(n.x-pl.x,n.y-pl.y);if(d<best){best=d;near=n}}
   ab.textContent=near?'談':nearAct?nearAct.l:'攻';ab.classList.toggle('talk',!!(near||nearAct));
-  if(SET.autoAtk&&!AUTO.hold&&(scene==='dungeon'||WBE||(scene==='village'&&siegeLive()))&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&time>=(pl.autoT||0)&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false;pl.autoT=time+.333}
-  if(actQ&&pl.atk<=0&&!charge){if(near){openTalk(near);actQ=false;return}if(doInteract()){actQ=false;return}pl.atk=ATK;pl.shot=0;const viaM=actMouse;actMouse=false;const T0=viaM?pickTargetR(ATK_RANGE):nearestFoe(ATK_RANGE);if(!T0&&viaM&&mouseAim&&time-mouseAim.t<4){const dx=mouseAim.x-pl.x,dy=mouseAim.y-pl.y;pl.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}if(T0)pl.dir=Math.abs(T0.x-pl.x)>Math.abs(T0.y-pl.y)?(T0.x>pl.x?'right':'left'):(T0.y>pl.y?'down':'up');pl.shotT=T0;engage(null)}actQ=false;
-  if(pl.atk>0){pl.atk-=dtm;const p=1-Math.max(0,pl.atk)/ATK;if(p>.3&&!pl.shot){pl.shot=1;fireShot(pl.shotT)}}
+  if(SET.autoAtk&&!AUTO.hold&&(scene==='dungeon'||WBE||(scene==='village'&&siegeLive()))&&!actQ&&!menuOpen&&pl.atk<=0&&!charge&&!nearAct&&time>=(pl.autoT||0)&&nearestFoe(ATK_RANGE)){actQ=true;actMouse=false;pl.autoT=time+.333/(1+.25*AF('aspd'))}
+  if(actQ&&pl.atk<=0&&!charge){if(near){openTalk(near);actQ=false;return}if(doInteract()){actQ=false;return}pl.atk=ATK/(1+.25*AF('aspd'));pl.atkD=pl.atk;pl.shot=0;const viaM=actMouse;actMouse=false;const T0=viaM?pickTargetR(ATK_RANGE):nearestFoe(ATK_RANGE);if(!T0&&viaM&&mouseAim&&time-mouseAim.t<4){const dx=mouseAim.x-pl.x,dy=mouseAim.y-pl.y;pl.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}if(T0)pl.dir=Math.abs(T0.x-pl.x)>Math.abs(T0.y-pl.y)?(T0.x>pl.x?'right':'left'):(T0.y>pl.y?'down':'up');pl.shotT=T0;engage(null)}actQ=false;
+  if(pl.atk>0){pl.atk-=dtm;const p=1-Math.max(0,pl.atk)/(pl.atkD||ATK);if(p>.3&&!pl.shot){pl.shot=1;fireShot(pl.shotT)}}
   updateShots(dtm);mobGuard(dtm);
   for(const s of slimes){if(s.hp<=0)continue;if(s.kind!=='boss'){if(s.wet>0&&s._ox!==undefined){s.x=s._ox+(s.x-s._ox)*.45;s.y=s._oy+(s.y-s._oy)*.45}else if(weather==='snow'&&s._ox!==undefined){s.x=s._ox+(s.x-s._ox)*.8;s.y=s._oy+(s.y-s._oy)*.8}s._ox=s.x;s._oy=s.y}if(s.burn>0){s.burn-=dtm;s.bacc+=dtm;if(Math.random()<dtm*10)parts.push({x:s.x+(Math.random()-.5)*14,y:s.y-10-Math.random()*10,vx:0,vy:-40,life:.4,col:Math.random()<.5?'#ff6a20':'#ffd040'});if(s.bacc>=1){s.bacc=0;const bd=Math.max(2,Math.round((s.burnA?s.burnA.atk:8)*.45));s.hp-=bd;s.hurt=.1;pop(s.x,s.y-26,bd,'#ff9a40');if(s.hp<=0){killSlime(s);continue}}}if(s.wet>0){s.wet-=dtm;if(Math.random()<dtm*8)parts.push({x:s.x+(Math.random()-.5)*14,y:s.y-14,vx:0,vy:30,life:.4,col:'#7ad0ff'})}if(s.dumb>0){s.dumb-=dtm;if(s.kind!=='boss'){dumbWander(s,dtm);continue}}if(s.kind&&s.kind!=='slime'&&s.kind!=='gslime'){updateMob(s,dtm);continue}s.hurt=Math.max(0,s.hurt-dtm);s.timer-=dtm;let mx=s.kx,my=s.ky;
     if(s.stun>0){s.stun-=dtm;s.z=0;s.hop=0}else if(s.hop>0){s.hop-=dtm;s.z=Math.sin(PI*(1-s.hop/.45))*9;mx+=s.vx;my+=s.vy}
@@ -662,7 +663,7 @@ function allyStats(a,full){a.lv=(ALLY_LV[a.id]||{lv:1}).lv;const hr=a.max?a.hp/a
 function makeAlly(id){const a={id,name:ALLY_DEF[id].name,x:pl.x-24,y:pl.y+14,dir:pl.dir,walk:0,moving:false,hp:0,max:0,ghost:0,inv:0,atkT:0,skT:1.5,combat:0,target:null,ko:0,blinkT:3,ph:Math.random()*2,punch:0,custom:ALLY_C[id]};allyStats(a,true);return a}
 /* ===== 隊友等級 ===== */
 const ALLY_LV={};for(const id of Object.keys(ALLY_DEF))ALLY_LV[id]={lv:1,exp:0};
-function allyGain(a,v){const L=ALLY_LV[a.id];L.exp+=v;let up=false;while(L.exp>=need(L.lv)){L.exp-=need(L.lv);L.lv++;up=true}if(up){allyStats(a,true);pop(a.x,a.y-64,'Lv '+L.lv+'！','#ffd27a');burst(a.x,a.y-30,['#ffd27a','#ffffff'],14,70);say(a.name+' 升到 Lv '+L.lv+'！');ahudC._k=''}}
+function allyGain(a,v){const L=ALLY_LV[a.id];L.exp+=v;let up=false;while(L.exp>=need(L.lv)){L.exp-=need(L.lv);L.lv++;up=true}if(L.lv>=MAX_LV)L.exp=0;if(up){allyStats(a,true);pop(a.x,a.y-64,'Lv '+L.lv+'！','#ffd27a');burst(a.x,a.y-30,['#ffd27a','#ffffff'],14,70);say(a.name+' 升到 Lv '+L.lv+'！');ahudC._k=''}}
 /* ===== 金幣 ===== */
 const coins=[];pl.gold=0;
 function dropGold(s){const base=s.kind==='boss'?(s.bk===3?600:s.bk===2?320:150):Math.max(2,Math.round((s.exp||12)*.6));let total=Math.round(base*(.8+Math.random()*.5)*(1+.5*AF('gold'))*(MOD&&MOD.gold||1)*EVM('gold')*(1+petP('gold'))),n=s.kind==='boss'?14:Math.min(4,1+Math.floor(total/12));
@@ -684,7 +685,16 @@ function drawWeather(){if(scene!=='village')return;
   if(rainP>.02){const n=Math.round(160*rainP);while(rainDrops.length<n)rainDrops.push({x:Math.random()*VW,y:Math.random()*VH,s:220+Math.random()*120});ctx.fillStyle='#a8c4e8';for(let i=0;i<n;i++){const d=rainDrops[i];d.y+=d.s*RDT;d.x-=d.s*.25*RDT;if(d.y>VH){d.y=-8;d.x=Math.random()*(VW+60)}if(d.x<0)d.x+=VW;ctx.globalAlpha=.45*rainP;ctx.fillRect(Math.round(d.x),Math.round(d.y),1,6);if(Math.random()<.004){ctx.globalAlpha=.5*rainP;ctx.fillRect(Math.round(d.x)-2,Math.round(Math.random()*VH),5,1)}}ctx.globalAlpha=1}}
 function sizeFace(){const st=document.querySelector('#hud .st'),d=document.querySelector('#hud .dia'),hud=document.getElementById('hud');if(!st||!d)return;d.style.width=d.style.height='0px';const h=st.offsetHeight;d.style.width=d.style.height=h+'px';const r=hud.getBoundingClientRect(),w=document.getElementById('wrap').getBoundingClientRect();ahudC.style.top=(r.bottom-w.top+6)+'px'}addEventListener('resize',sizeFace);setTimeout(sizeFace,50);setTimeout(sizeFace,1500);
 const chatL=document.getElementById('chatL');function chatTime(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-function logLoot(html){const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span>${html}`;chatL.appendChild(el);while(chatL.children.length>60)chatL.firstChild.remove();if(atB||chatL.children.length<4)chatL.scrollTop=chatL.scrollHeight;return el}
+/* 聊天視窗分頁（v15.2，像 RO 一樣）：「聊天」只顯示玩家聊天，「掉落」顯示掉落與系統紀錄；公告兩邊都顯示。
+   每筆訊息帶 data-k（chat／loot／sys），各類最多保留 80 筆，不會互相擠掉。 */
+let CHAT_TAB='chat';const CHAT_UN={chat:0,loot:0};
+function chatTrim(){const c={chat:0,loot:0,sys:0};for(let i=chatL.children.length-1;i>=0;i--){const e=chatL.children[i],k=e.dataset.k||'loot';if(++c[k]>80)e.remove()}}
+function chatTag(el,k){el.dataset.k=k;if((k==='chat'||k==='loot')&&k!==CHAT_TAB){CHAT_UN[k]++;chatTabsUpd()}}
+function chatTabsUpd(){const ch=document.getElementById('chat');if(!ch)return;ch.dataset.tab=CHAT_TAB;for(const b of ch.querySelectorAll('.ctabs button')){const k=b.dataset.ct,on=k===CHAT_TAB;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);const n=CHAT_UN[k];b.querySelector('i').textContent=n&&!on?(n>99?'99+':n):''}}
+function chatSetTab(k){CHAT_TAB=k;CHAT_UN[k]=0;chatTabsUpd();chatL.scrollTop=chatL.scrollHeight}
+document.addEventListener('click',e=>{const b=e.target.closest('#chat .ctabs button');if(!b)return;e.stopPropagation();chatSetTab(b.dataset.ct);sfx('ui')},true);
+setTimeout(chatTabsUpd,0);
+function logLoot(html){const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span>${html}`;chatTag(el,'loot');chatL.appendChild(el);chatTrim();if(atB||chatL.children.length<4)chatL.scrollTop=chatL.scrollHeight;return el}
 function logGold(v){0}
 /* ===== 素材掉落 ===== */
 const MATDEF={slime:['黏液','#a060e0'],gslime:['綠黏液','#6ac04a'],bat:['蝙蝠翅膀','#6a5a80'],skel:['碎骨','#e0d8c8'],mush:['毒菇孢子','#b070d0'],ghost:['靈魂碎片','#c8d8f0'],
@@ -828,7 +838,7 @@ function recalc(full){const d=derive(totals()),hr=pl.max?pl.hp/pl.max:1;pl.max=d
 recalc(true);
 const pops=[];function pop(x,y,t,c){const s=typeof t==='number'?String(Math.round(t)):String(t),sk=/！$/.test(s)&&s.length>=3;/* 技能名稱提示字（「XXX！」）往上移、停久一點、字大一點 */pops.push({x,y:sk?y-30:y,t:s,c,life:sk?1.3:.9,sk:sk?1:0,age:0})}
 function killSlime(s){if(s.kind==='wboss')return;if(riftB('vamp')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*riftB('vamp'));if(AF('killheal')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+pl.max*.03*AF('killheal'));if(s.siege)siegeKill(s);else{dropGold(s);dropMat(s)}dropHeart(s);STA.kills++;petOnKill(s);xmOnKill(s);STA.kk=STA.kk||{};const kn=s.kind||'slime';STA.kk[kn]=(STA.kk[kn]||0)+1;if(!s.kind||s.kind==='slime'||s.kind==='gslime'||s.kind==='magmaslime')STA.slimes++;if(s.kind==='boss'){STA.boss++;STA.bossSet[curCh+'-'+curFloor]=1;if(scene==='dungeon'&&cutOk()&&!cutSeen(curCh,'post')){const c=curCh;setTimeout(()=>{if(scene==='dungeon'&&curCh===c)cutPlay(c,'post')},2400)}}burst(s.x,s.y-10,['#7a3ab0','#d0a0ff','#4a1e78','#ffe070'],16,80);if(scene==='village'&&(!s.kind||s.kind==='slime'))setTimeout(()=>{if(scene==='village')spawnSlime()},4000);pl.kills++;sfx('kill');gainExp(s.kind==='boss'&&clr()[curFloor]?Math.round((s.exp||12)/2):(s.exp||12));if(s.kind==='boss')onBossDead(s)}
-function hitSlime(s,mult,fromX,fromY,col,mag){mult*=1+petP('atk');if(!losOK(fromX??pl.x,fromY??pl.y,s.x,s.y))return;engage(s);let crit=0;if(AF('crit')&&Math.random()<.15*AF('crit')){mult*=2;crit=1}const dmg=bossGuard(s,Math.max(1,Math.round((mag?pl.matkP:pl.atkP)*mult*atM()*(.85+Math.random()*.3))),mag?'mag':'phys',pl);const was=s.hp;s.hp-=dmg;if(AF('leech')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+dmg*.05*AF('leech'));dmgRec('me',Math.min(dmg,Math.max(0,was)));s.hurt=.18;const dx=s.x-fromX,dy=s.y-fromY,k=Math.hypot(dx,dy)||1;s.kx=dx/k*150;s.ky=dy/k*150;if(SET.shake)shake=.12;
+function hitSlime(s,mult,fromX,fromY,col,mag){mult*=1+petP('atk');if(!losOK(fromX??pl.x,fromY??pl.y,s.x,s.y))return;engage(s);if((s.kind==='boss'||s.kind==='wboss')&&AF('bossdmg'))mult*=1+.2*AF('bossdmg');let crit=0;if(AF('crit')&&Math.random()<.15*AF('crit')){mult*=2;crit=1}const dmg=bossGuard(s,Math.max(1,Math.round((mag?pl.matkP:pl.atkP)*mult*atM()*(.85+Math.random()*.3))),mag?'mag':'phys',pl);const was=s.hp;s.hp-=dmg;if(AF('leech')&&pl.hp>0)pl.hp=Math.min(pl.max,pl.hp+dmg*.05*AF('leech'));dmgRec('me',Math.min(dmg,Math.max(0,was)));s.hurt=.18;const dx=s.x-fromX,dy=s.y-fromY,k=Math.hypot(dx,dy)||1;s.kx=dx/k*150;s.ky=dy/k*150;if(SET.shake)shake=.12;
   burst(s.x,s.y-10,col?['#c8f060','#6a9a20']:['#ffffff','#d0a0ff'],6,50);if(crit)critFx(s,dmg);else pop(s.x,s.y-26,dmg,col||'#fff4d0');sfx('hit');if(was>0&&s.hp<=0)killSlime(s);return dmg}
 /* ===== 技能：彈鼻屎（單體・毒屬性魔法） ===== */
 const NOSE={min:.4,max:1.4,range:256};const boogers=[];let charge=null;
@@ -839,10 +849,10 @@ function losOK(x0,y0,x1,y1){if(scene!=='dungeon'||!DG||!DG.solidAt)return true;c
 const seeMe=s=>losOK(pl.x,pl.y,s.x,s.y);
 function nearestFoe(R){let best=null,bd=R;for(const s of slimes){if(s.hp<=0||!seeMe(s))continue;const d=Math.hypot(s.x-pl.x,s.y-pl.y);if(d<=bd){bd=d;best=s}}return best}
 function pickTargetR(R){if(mouseAim&&time-mouseAim.t<4){let best=null,bd=110;for(const s of slimes){if(s.hp<=0||Math.hypot(s.x-pl.x,s.y-pl.y)>R||!seeMe(s))continue;const d=Math.hypot(s.x-mouseAim.x,s.y-mouseAim.y);if(d<bd){bd=d;best=s}}return best}let best=null,bs=1e9;const b=BASE[pl.dir];for(const s of slimes){if(s.hp<=0||!seeMe(s))continue;const dx=s.x-pl.x,dy=s.y-pl.y,d=Math.hypot(dx,dy);if(d>R)continue;let rel=Math.atan2(dy,dx)-b;rel=Math.abs(Math.atan2(Math.sin(rel),Math.cos(rel)));const sc=d*(rel<1?1:1.8);if(sc<bs){bs=sc;best=s}}return best}
-function fireShot(T){const sx=pl.x+(pl.dir==='left'?-8:pl.dir==='right'?8:0),sy=pl.y-26;let a;if(T&&T.hp>0)a=Math.atan2(T.y-12-(T.z||0)-sy,T.x-sx);else if(mouseAim&&time-mouseAim.t<4)a=Math.atan2(mouseAim.y-14-sy,mouseAim.x-sx);else a=BASE[pl.dir];const sp=430;shots.push({x:sx,y:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:ATK_RANGE/sp+.05,T});if(AF('dbl')){const a2=a+(Math.random()-.5)*.12;shots.push({x:sx-Math.cos(a2)*30,y:sy-Math.sin(a2)*30,vx:Math.cos(a2)*sp,vy:Math.sin(a2)*sp,life:ATK_RANGE/sp+.12,T,dl:.07})}sfx('throw')}
+function fireShot(T){const sx=pl.x+(pl.dir==='left'?-8:pl.dir==='right'?8:0),sy=pl.y-26;let a;if(T&&T.hp>0)a=Math.atan2(T.y-12-(T.z||0)-sy,T.x-sx);else if(mouseAim&&time-mouseAim.t<4)a=Math.atan2(mouseAim.y-14-sy,mouseAim.x-sx);else a=BASE[pl.dir];const sp=430;shots.push({x:sx,y:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:ATK_RANGE/sp+.05,T,pc:AF('pierce')});if(AF('split'))for(const da of[-.3,.3])shots.push({x:sx,y:sy,vx:Math.cos(a+da)*sp,vy:Math.sin(a+da)*sp,life:ATK_RANGE/sp+.05,m:.5*AF('split'),sp:1,pc:AF('pierce')});if(AF('dbl')){const a2=a+(Math.random()-.5)*.12;shots.push({x:sx-Math.cos(a2)*30,y:sy-Math.sin(a2)*30,vx:Math.cos(a2)*sp,vy:Math.sin(a2)*sp,life:ATK_RANGE/sp+.12,T,dl:.07})}sfx('throw')}
 function updateShots(dt){for(let i=shots.length-1;i>=0;i--){const b=shots[i];if(b.dl>0){b.dl-=dt;continue}b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.random()<.7)parts.push({x:b.x,y:b.y,vx:0,vy:0,life:.18,col:'#bfe6ff'});
     if(b.life<=0||(scene==='dungeon'&&DG.solidAt(b.x,b.y+22))){shots.splice(i,1);continue}
-    for(const s of slimes){if(s.hp<=0)continue;const r=s.kind==='boss'||s.kind==='wboss'?(s.rad||30):14;if(Math.hypot(s.x-b.x,s.y-12-(s.z||0)-b.y)<r){hitSlime(s,1,b.x-b.vx*.05,b.y-b.vy*.05);if(AF('chain'))chainLightning(s);shots.splice(i,1);break}}}}
+    for(const s of slimes){if(s.hp<=0)continue;const r=s.kind==='boss'||s.kind==='wboss'?(s.rad||30):14;if(Math.hypot(s.x-b.x,s.y-12-(s.z||0)-b.y)<r&&!(b.hit&&b.hit.includes(s))){hitSlime(s,b.m||1,b.x-b.vx*.05,b.y-b.vy*.05);if(AF('chain')&&!b.sp)chainLightning(s);if(b.pc>0){b.pc--;(b.hit=b.hit||[]).push(s);break}shots.splice(i,1);break}}}}
 function drawShots(){for(const b of shots){const X=Math.round(b.x)-camX,Y=Math.round(b.y)-camY,a=Math.atan2(b.vy,b.vx);ctx.globalAlpha=.35;ctx.fillStyle='#8ac8ff';ctx.fillRect(X-4,Y-4,8,8);ctx.globalAlpha=1;for(let k=0;k<6;k++){ctx.fillStyle=k<2?'#ffffff':'#a8d8ff';ctx.fillRect(Math.round(X-Math.cos(a)*k*1.5)-1,Math.round(Y-Math.sin(a)*k*1.5)-1,k<2?3:2,k<2?3:2)}}}
 function keyAim(){const kx=(K2.right?1:0)-(K2.left?1:0)+(pad.x||0),ky=(K2.down?1:0)-(K2.up?1:0)+(pad.y||0);return Math.hypot(kx,ky)>.2?Math.atan2(ky,kx):null}
 function aimAng(){const k=keyAim();if(k!==null)return k;if(mouseAim&&time-mouseAim.t<4)return Math.atan2(mouseAim.y-pl.y,mouseAim.x-pl.x);return pl.aimA!=null?pl.aimA:BASE[pl.dir]}
@@ -981,8 +991,14 @@ function rVid(){return tg('ultStop','必殺技停格','必殺技立繪演出時�
 function rAud(){return sl('master','主音量',0,100)+sl('sfx','音效',0,100,'揮劍、命中、技能、升級')+sl('music','音樂',0,100,'村莊與地下城的背景音樂')+`<div class="acts"><button data-act="test">試聽音效</button></div>`}
 function rEtc(){return `<div class="list"><button data-act="tutorial"><b>遊戲說明</b><small>操作方式與遊玩方向</small></button>${document.getElementById('fs').hidden?'':`<button data-act="fs"><b>全螢幕</b><small>切換全螢幕顯示</small></button>`}</div>`}
 mTabs.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){menuTab=+b.dataset.v;sfx('ui');renderMenu()}});
+/* 素質長按連續加點（v15.2）：按住 0.35 秒後開始連加，越按越快；放開就停。長按過的那次不再算一次點擊 */
+const ST_HOLD={t:0,iv:0,a:'',v:'',n:0,fired:false};
+function stStep(){const left=pl.pts-Object.values(tmp).reduce((x,y)=>x+y,0);if(ST_HOLD.a==='st+'&&left>0)tmp[ST_HOLD.v]++;else if(ST_HOLD.a==='st-'&&tmp[ST_HOLD.v]>0)tmp[ST_HOLD.v]--;else{stHoldEnd();return}ST_HOLD.n++;ST_HOLD.fired=true;renderMenu();if(ST_HOLD.n%3===0)sfx('ui');clearTimeout(ST_HOLD.iv);ST_HOLD.iv=setTimeout(stStep,Math.max(25,90-ST_HOLD.n*4))}
+function stHoldEnd(){clearTimeout(ST_HOLD.t);clearTimeout(ST_HOLD.iv);ST_HOLD.t=ST_HOLD.iv=0}
+mB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-act="st+"],button[data-act="st-"]');if(!b||b.disabled)return;stHoldEnd();Object.assign(ST_HOLD,{a:b.dataset.act,v:b.dataset.v,n:0,fired:false});ST_HOLD.t=setTimeout(stStep,350)});
+for(const ev of['pointerup','pointercancel','blur'])addEventListener(ev,stHoldEnd);
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
-  if(a==='st+'){tmp[v]++}else if(a==='st-'){tmp[v]--}else if(a==='streset'){tmp={str:0,vit:0,int:0,agi:0}}
+  if((a==='st+'||a==='st-')&&ST_HOLD.fired){ST_HOLD.fired=false;return}if(a==='st+'){tmp[v]++}else if(a==='st-'){tmp[v]--}else if(a==='streset'){tmp={str:0,vit:0,int:0,agi:0}}
   else if(a==='stok'){for(const k in tmp){pl.base[k]+=tmp[k];pl.pts-=tmp[k]}tmp={str:0,vit:0,int:0,agi:0};recalc(false);sfx('level');heroEmote()}
   else if(a==='gacha'){doGacha()}
   else if(a==='selleq'){const id=v,i=pl.bag.indexOf(id);if(i>=0&&!Object.values(pl.eq).includes(id)&&allyUsing(id)<0){pl.bag.splice(i,1);sellGold(itemVal(id),ITEMS[id].name)}}
@@ -1769,9 +1785,9 @@ MENUS.rank={title:'灰燼村排行榜',tabs:RKS.map(r=>r[1]),r:RKS.map((r,i)=>()
 async function openRank(tab){RANK=null;rankErr='';openMenu('rank',tab);try{await cloudSave();RANK=await NET.board()}catch(e){rankErr='❌ 排行榜讀取失敗：'+e.message}if(menuOpen==='rank')renderMenu()}
 /* --- 雲端存檔 --- */
 let lastCloud=0,cloudMsg='';
-async function cloudSave(){if(!ONLINE)return;try{await NET.save(snap(),boardEntry());lastCloud=Date.now()}catch(e){cloudMsg='❌ 雲端存檔失敗：'+e.message}}
+async function cloudSave(){if(!ONLINE||SESS.kicked||SESS.hold)return;/* 被別台登入或剛切回前景時不存 */try{await NET.save(snap(),boardEntry());lastCloud=Date.now()}catch(e){cloudMsg='❌ 雲端存檔失敗：'+e.message}}
 setInterval(()=>{if(ONLINE&&pl.hp>0)cloudSave()},30000);
-addEventListener('visibilitychange',()=>{if(document.hidden)cloudSave()});addEventListener('pagehide',()=>{cloudSave()});
+addEventListener('visibilitychange',()=>{if(document.hidden&&!SESS.hold)cloudSave()});addEventListener('pagehide',()=>{cloudSave()});
 MENUS.save.title='帳號與存檔';MENUS.save.r=[()=>{const m=Math.floor(time/60),t=lastCloud?new Date(lastCloud):null;
   return `<div class="cur"><small>帳號 ${escH(NET.acc||'')}</small><b>${escH(PNAME)}　Lv ${pl.lv}　金幣 ${pl.gold} G</b><span>${rankProg()}・遊玩 ${m} 分</span></div>`+
   `<p class="lead">進度會自動存到雲端（每 30 秒，以及離開遊戲時）。${t?`上次儲存：${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}:${String(t.getSeconds()).padStart(2,'0')}`:''}${NET.mode==='local'?'<br><b style="color:#ffb070">目前是本機測試模式：資料只存在這個瀏覽器。</b>':''}</p>`+
@@ -1799,7 +1815,7 @@ setInterval(()=>{if(!ONLINE)return;
 /* --- 聊天 --- */
 NET.onChat(m=>{if(!m||!m.m)return;const old=(m.t||0)<loginAt-2000;const own=m.k===NET.me;const el=document.createElement('div');el.className='cm'+(old?' old':'');const t=new Date(m.t||Date.now());
   el.innerHTML=`<span class="tm">${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</span><b class="${own?'pme':'pn'}">${escH(m.n||'旅人')}</b>：${escH(m.m)}`;
-  const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;chatL.appendChild(el);while(chatL.children.length>60)chatL.firstChild.remove();if(atB||own)chatL.scrollTop=chatL.scrollHeight;
+  const atB=chatL.scrollHeight-chatL.scrollTop-chatL.clientHeight<30;chatTag(el,'chat');chatL.appendChild(el);chatTrim();if(atB||own)chatL.scrollTop=chatL.scrollHeight;
   if((m.t||0)>loginAt-3000){const b={m:m.m.length>24?m.m.slice(0,24)+'…':m.m,until:Date.now()+5000};if(own)myBub=b;else{const o=OPS.get(m.k);if(o)o.bub=b}}});
 function chatOpen(on){chatRow.hidden=!on;if(!on){const ee=document.getElementById('chatEm');if(ee)ee.hidden=true}document.getElementById('chat').classList.toggle('typing',on);if(on){for(const d in K2)K2[d]=false;pad.x=pad.y=0;chatI.focus()}else{chatI.blur();try{wrap.focus({preventScroll:true})}catch(_){}}}
 function chatSend(){const v=chatI.value.trim();if(v){NET.chat(v);STA.chat=(STA.chat||0)+1;chatI.value=''}chatOpen(false)}
@@ -1922,7 +1938,7 @@ const buffEl=document.getElementById('buffs');/* 增益狀態疊在頭像下緣�
 const annEl=document.getElementById('ann');let annT=0;
 NET.onAnnounce((m,key)=>{m=(m||'').trim();key=key||m;if(!m){annEl.hidden=true;return}let seen='';try{seen=localStorage.getItem('axnet-ann')||''}catch(e){}if(seen===key)return;try{localStorage.setItem('axnet-ann',key)}catch(e){}{const at=+String(key).split('|').pop();if(at&&at<loginAt-5000)return}
   annEl.innerHTML=`<b>📢 伺服器公告</b><span>${escH(m)}</span>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>{annEl.hidden=true},12000);
-  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level')});
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatTag(el,'sys');chatL.appendChild(el);chatTrim();chatL.scrollTop=chatL.scrollHeight;sfx('level')});
 annEl.addEventListener('click',()=>{if(!document.getElementById('verBtn'))annEl.hidden=true});
 
 
@@ -1973,7 +1989,7 @@ const AUTO_SPECIAL={8:'早安，灰燼村的冒險者們！新的一天開始了
 const AUTO_TIPS=['已經玩一陣子了嗎？起來伸展一下、動動脖子吧 🙆','記得喝水！冒險者也需要補充水分 💧','眼睛累了嗎？看看遠方 20 秒，讓眼睛休息一下 👀','坐太久了，站起來走走，順便去裝杯水吧 🚶','魔物打不完，但身體只有一個，累了就休息一下喔','肩膀是不是有點緊？轉轉肩膀放鬆一下 💆','手指辛苦了！甩甩手、讓手腕休息一下吧','村長說：冒險要有節制，健康最重要','阿云提醒你：老公~ 記得喝水喔 💗','阿松：我要去倒杯咖啡，你要不要也休息一下？☕','阿天：抽根菸……不對，你去深呼吸三次就好 🌬','商人老莫：休息一下，回來素材也不會跑掉的啦','如果卡關了，去英雄祝福繳交素材變強也是一種選擇喔 ✨','記得調整姿勢，背挺直、螢幕不要太近喔','打王前先喝口水、上個廁所，戰鬥才會更專心 🚽'];
 function autoMsg(h,day){if(AUTO_SPECIAL[h])return AUTO_SPECIAL[h];const n=(+day)%997;return `現在時間 ${h}:00。`+AUTO_TIPS[(n*7+h)%AUTO_TIPS.length]}
 function showAnn(title,m){annEl.innerHTML=`<b>📢 ${escH(title)}</b><span>${escH(m)}</span>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>{if(!document.getElementById('verBtn'))annEl.hidden=true},12000);
-  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level')}
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatTag(el,'sys');chatL.appendChild(el);chatTrim();chatL.scrollTop=chatL.scrollHeight;sfx('level')}
 /* 每天 8:00～22:00 每個整點自動廣播（台灣時間，整點後 10 分鐘內上線也會補看到，同一時段只顯示一次） */
 function autoAnn(){if(!ONLINE)return;let P;try{P=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]))}catch(e){return}
   const day=P.year+P.month+P.day,h=+P.hour,mi=+P.minute;if(h<8||h>22||mi>=10)return;const key='axnet-auto-'+day+'-'+h;let done=false;try{done=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch(e){}if(!done)showAnn('伺服器廣播',autoMsg(h,day))}
@@ -1983,7 +1999,7 @@ setInterval(autoAnn,20000);
 let verShown='';
 async function checkVer(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j.v||j.v===CHANGELOG[0][0]||j.v===verShown)return;verShown=j.v;
   annEl.innerHTML=`<b>📢 遊戲已更新到 ${escH(j.v)}</b><span>${escH(j.msg||'請重新整理網頁以載入最新版本。')}</span><em class="vwarn">⚠ 重新整理會離開地下城、回到村莊（進度會先自動存檔）${scene==='dungeon'?'，你目前在地下城中，可以打完再更新':''}</em><div class="vbtns"><button type="button" id="verBtn">立即重新整理</button><button type="button" id="verLater" class="sub">稍後</button></div>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);
-  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：遊戲已更新到 ${escH(j.v)}，請重新整理網頁`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level');
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：遊戲已更新到 ${escH(j.v)}，請重新整理網頁`;chatTag(el,'sys');chatL.appendChild(el);chatTrim();chatL.scrollTop=chatL.scrollHeight;sfx('level');
   document.getElementById('verLater').onclick=e=>{e.stopPropagation();annEl.hidden=true;annEl.innerHTML='';setTimeout(()=>{verShown=''},5*60000)};
   document.getElementById('verBtn').onclick=async e=>{e.stopPropagation();e.target.textContent='存檔中……';try{await cloudSave()}catch(_){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v))}}catch(e){}}
 setInterval(checkVer,60000);setTimeout(checkVer,8000);addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
@@ -2101,7 +2117,7 @@ const BLESS_IMG=(()=>{const c=cv(44,46),g=c.getContext('2d'),R=(col,x,y,w,h)=>{g
 const SEENP=new Set(),toastEl=document.getElementById('ontoast');let toastT=0;
 NET.onPresence((k,d)=>{if(k===NET.me)return;if(!d){SEENP.delete(k);return}if(SEENP.has(k))return;SEENP.add(k);if(!ONLINE||Date.now()-loginAt<5000)return;
   const n=d.n||'旅人';toastEl.innerHTML=`<i></i><b>${escH(n)}</b> 上線了！<small>Lv ${d.lv||1}</small>`;toastEl.hidden=false;toastEl.classList.remove('show');void toastEl.offsetWidth;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.hidden=true,4500);
-  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：<b class="pn">${escH(n)}</b> 上線了（Lv ${d.lv||1}）`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('ui')});
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：<b class="pn">${escH(n)}</b> 上線了（Lv ${d.lv||1}）`;chatTag(el,'sys');chatL.appendChild(el);chatTrim();chatL.scrollTop=chatL.scrollHeight;sfx('ui')});
 /* --- 等級排行王冠 --- */
 let RANKC={};
 async function updCrowns(){if(!ONLINE)return;try{const L=await NET.board();L.sort((a,b)=>(b.lv||0)-(a.lv||0)||(b.exp||0)-(a.exp||0));RANKC={};L.slice(0,3).forEach((e,i)=>{if((e.lv||0)>0)RANKC[e.k]=i})}catch(e){}}
@@ -2323,7 +2339,7 @@ const SCR={s:{n:'祝福卷軸（小）',exp:800},l:{n:'祝福卷軸（大）',ex
 function twDay(off=0){const d=new Date(Date.now()+8*3600e3+off*864e5);return d.toISOString().slice(0,10).replace(/-/g,'')}
 const DTASK={kills:['擊殺魔物',l=>40+l*2,()=>STA.kills||0],boss:['擊倒魔王',l=>l<40?1:2,()=>STA.boss||0],hearts:['撿起愛心',()=>2,()=>STA.hearts||0],ults:['施放必殺技',()=>3,()=>STA.ults||0],
   bless:['繳交素材給英雄祝福',()=>5,()=>STA.blessN||0],chests:['打開寶箱',()=>2,()=>STA.chests||0],chat:['在聊天室和大家打招呼',()=>1,()=>STA.chat||0],gold:['賺取金幣',l=>3000+l*250,()=>STA.goldTotal||0],
-  exp:['獲得經驗值',l=>Math.round(need(l)*.5),()=>STA.expGain||0],dg:['進入地城',()=>3,()=>STA.dgIn||0],mats:['撿起素材',()=>15,()=>STA.mats||0]};
+  exp:['獲得經驗值',l=>Math.round(needBase(Math.min(l,MAX_LV-1))*.5),()=>STA.expGain||0],dg:['進入地城',()=>3,()=>STA.dgIn||0],mats:['撿起素材',()=>15,()=>STA.mats||0]};
 const DT_N=10,DT_SCR=[2,5,8];/* 每天 10 項；第 3、6、9 項送小祝福卷軸，其餘送金幣（單項 = goldRw 的一半） */
 function dailyInit(){const day=twDay();let D=STA.dly;if(D&&D.d===day){if(D.t.length<DT_N){const have=D.t.map(t=>t.k),pool=Object.keys(DTASK).filter(k=>!have.includes(k)&&(k!=='ults'||pl.lv>=60));while(D.t.length<DT_N&&pool.length){const k=pool.shift(),i=D.t.length;D.t.push({k,n:DTASK[k][1](pl.lv),b:DTASK[k][2](),done:0,rw:DT_SCR.includes(i)?'s':'g'})}}return D}let h=0;for(const ch of day)h=(h*31+ch.charCodeAt(0))%9973;
   const pool=Object.keys(DTASK).filter(k=>k!=='ults'||pl.lv>=60);const pick=[];while(pick.length<Math.min(DT_N,pool.length)){h=(h*1103+12345)%9973;const k=pool[h%pool.length];if(!pick.includes(k))pick.push(k)}
@@ -2370,7 +2386,8 @@ function eqMigrate(){for(const e of aeqArr())for(const k in e)itemAlias(e[k]);co
 const eqUsedBy=id=>Object.values(pl.eq).includes(id)?'主角':allyUsing(id)>=0?((ALLY_DEF[pl.party[allyUsing(id)]]||{}).name||'隊友'):'';
 function itemStat(id,k){const it=ITEMS[id];if(!it||!it[k])return 0;return Math.round(it[k]*(1+.15*enhLv(id))*(1+.08*eqSt(id)))}
 const AFX={gold:'金幣獲取量 +50%',dbl:'一般攻擊變成兩連發',chain:'一般攻擊附帶連鎖閃電，額外電擊 2 名敵人',dodge:'10% 機率閃避攻擊',exp:'經驗值獲取量 +30%',leech:'造成傷害時吸血 5%',crit:'暴擊率 +15%（暴擊傷害 ×2）',cdr:'技能與必殺冷卻 -20%',
-  ultmp:'必殺技耗魔 -30%',spd:'移動速度 +12%',tough:'受到的傷害 -10%',killheal:'擊殺魔物回復 3% 生命',mat:'素材掉落率 +30%',mpreg:'魔力自然回復 ×2',team:'隊友造成的傷害 +15%'};
+  ultmp:'必殺技耗魔 -30%',spd:'移動速度 +12%',tough:'受到的傷害 -10%',killheal:'擊殺魔物回復 3% 生命',mat:'素材掉落率 +30%',mpreg:'魔力自然回復 ×2',team:'隊友造成的傷害 +15%',
+  /* v15.2 新詞條 */aspd:'攻擊速度 +25%（一般攻擊更快）',split:'分裂攻擊：一般攻擊額外射出 2 發扇形子彈（各 50% 傷害）',pierce:'一般攻擊穿透：子彈可以再穿過 1 名敵人',bossdmg:'對魔王的傷害 +20%'};
 function AF(k){let n=0;for(const id of Object.values(pl.eq))if(id){if(enhAf(id)===k)n++;if(enhAf2(id)===k)n++}return n}
 const ENH_REQ=[null,{mats:Object.values(BOSSMAT).slice(0,9),g:1e4,nm:'第一章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT2).slice(0,9),g:2e4,nm:'第二章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT3).slice(0,9),g:3e4,nm:'第三章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT4).slice(0,9),g:4e4,nm:'第四章魔王素材（1～9 層）'},{mats:[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]],g:5e4,nm:'四大魔王素材（任一章第 10 層）'}];
 const AFX_COST=1e4,ENH_COL=['','#ffffff','#5cff7a','#4aa8ff','#c060ff','#ffc840'];
@@ -3091,6 +3108,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v15.2','2026/12/24',['聊天視窗分成「聊天」與「掉落」兩個分頁（像仙境傳說一樣），掉落紀錄不會再洗掉玩家聊天；沒看的分頁會顯示未讀數','新詞條：攻擊速度 +25%、分裂攻擊（多射 2 發扇形子彈）、一般攻擊穿透、對魔王傷害 +20%','素質分配的 ＋／－ 可以長按連續加點，越按越快','同一個帳號在第二台裝置登入時，第一台會自動登出並停止存檔，避免進度被舊裝置蓋回去','聖誕兌換：四樣都兌換完後，多的拐杖糖可以無限兌換祝福卷軸（小 50 根、大 200 根）','等級上限 300：299 升 300 的經驗需求大幅提高，300 等為滿等']],
  ['v15.1','2026/12/21',['修正：自動掛機有時會卡在原地不動（最常見是要開寶箱時卡在牆角），現在 3 秒沒有更接近目標就會自己換條路走','同一個寶箱連續卡住 3 次會先跳過，不會整趟停住；找路時也會避開柱子、木桶等擺設']],
  ['v15.0','2026/12/10',['🤖 新功能「自動掛機」（官方內掛）：上方選單的「🤖 掛機」或按 F8，所有玩家都能用，成績照常計算','六種模式：巡邏打怪、地城尋王、單層完整攻略（選普通／困難、章、關，重複 1～50 次）、困難連續突破、今日挑戰、無盡裂隙','自動找路、開寶箱、打王、走樓梯、選裂隙祝福；倒下時會在魔王房門口重來（最多 3 次）','自動閃避：預警圈、彈幕、光束、擴散環、地雷、隕石、審判綠圈都會躲；可勾選是否使用技能與必殺','掛機時按方向鍵或搖桿可以手動接手，放開 1.5 秒後繼續；畫面上方會顯示掛機狀態與「停止」按鈕']],
  ['v14.8','2026/12/09',['⏸ 必殺技停格：主角或隊友發動必殺技、立繪演出的約 1 秒內戰鬥會整個暫停（魔物、子彈、招式都定住），演完再繼續；一般技能不會停；世界王與小世界王戰鬥（多人同步）不會停格','可以在 設定 → 畫面 → 必殺技停格 關閉']],
@@ -3224,7 +3242,7 @@ const CHANGELOG=[
   acc.value=NET.lastAcc();$('gMode').textContent=NET.mode==='firebase'?'連線中…':'本機測試模式（尚未設定 Firebase）';
   let loaded=null;
   async function enter(){busy(true);info('進入灰燼村……');await Promise.all([heroReady,extraReady,allyReady]);await new Promise(r=>setTimeout(r,450));
-    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}const dgRes=loaded&&loaded.dg;setPName(NET.hero);ONLINE=true;bgmStart();setTimeout(autoAnn,3000);setTimeout(updCrowns,2500);if(!STA.tutDone)setTimeout(showTutorial,1200);if(dgRes)setTimeout(()=>resumeDungeon(dgRes),900);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
+    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}const dgRes=loaded&&loaded.dg;setPName(NET.hero);ONLINE=true;sessClaim();bgmStart();setTimeout(autoAnn,3000);setTimeout(updCrowns,2500);if(!STA.tutDone)setTimeout(showTutorial,1200);if(dgRes)setTimeout(()=>resumeDungeon(dgRes),900);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
     try{wrap.focus({preventScroll:true})}catch(_){}say(`歡迎，${PNAME}！按 💬${matchMedia('(pointer:coarse)').matches?'':'（或 Enter）'}可以和其他玩家聊天`);cloudSave()}
   async function go(reg){const a=acc.value.trim(),e=NET.validAcc(a);if(e)return err(e);busy(true);info(reg?'註冊中……':'登入中……');
     try{const r=reg?await NET.register(a):await NET.login(a);loaded=r.save;busy(false);
@@ -3627,6 +3645,7 @@ WDR.p.push({k:XM_PATP,n:'聖誕老人褲',P:XM_RED,a:'#fff6ec',ev:1});
 PET_DEF.deer={n:'聖誕麋鹿',ch:'ev',ty:'deer',ev:1,p:['#a0683a','#5a3518','#fff0d8']};PET_IDS.push('deer');PET_ANCH.deer=[9,-1,7,8];
 const XM_SHOP=[{id:'h',n:'聖誕老人帽',c:300},{id:'t',n:'聖誕老人外套',c:400},{id:'p',n:'聖誕老人褲',c:300},{id:'deer',n:'聖誕麋鹿（寵物）',c:600}];
 const XM_QUIZ_REWARD=100;
+/* v15.2：四樣都兌換完後，多的拐杖糖可以無限換祝福卷軸 */const XM_SCR=[{k:'s',n:'祝福卷軸（小）',c:50},{k:'l',n:'祝福卷軸（大）',c:200}];const xmAllGot=X=>XM_SHOP.every(it=>X.got[it.id]);
 
 /* --- 問答（10 題，選項每次重新洗牌） --- */
 const XM_Q=[
@@ -3709,10 +3728,11 @@ function rXmQuizIn(){const X=XST();let h=`<div class="xmtop"><div><b>諾艾兒</
   if(XQ.wrong){const q=XM_Q[XQ.wrong.q];return h+`<div class="xmq bad"><p class="xmn">第 ${XQ.i+1} / 10 題　答錯了！</p><p class="xmqt">${q[0]}</p><p class="xmans">你選的是「${escH(XQ.wrong.a)}」，正確答案是「${q[1]}」</p><button class="xmgo" data-act="xqstart">重新挑戰</button></div>`}
   const q=XM_Q[XQ.ord[XQ.i]];return h+`<div class="xmq"><div class="xmprog"><i style="width:${XQ.i*10}%"></i></div><p class="xmn">第 ${XQ.i+1} / 10 題</p><p class="xmqt">${q[0]}</p><div class="xmopts">${XQ.opts.map((o,k)=>`<button data-act="xqans" data-v="${k}">${'ABCD'[k]}. ${o}</button>`).join('')}</div>${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}</div>`}
 function rXmShop(){const X=XST();const thumb=it=>it.id==='deer'?`<img class="xmpet" src="${petIcon('deer.0',4)}" alt="">`:(()=>{const k=it.id,i=+XM_OUT[k].slice(1);return `<img src="${wThumb(k,i)}" alt="">`})();
-  return xmCandyBar()+`<div class="xmshop">${XM_SHOP.map(it=>{const got=X.got[it.id];return `<div class="xmi${got?' got':''}"><div class="xmth">${thumb(it)}</div><b>${it.n}</b><small>${it.id==='deer'?'活動限定寵物・隨機稀有被動':'活動服飾・兌換後放進服飾店的衣櫃'}</small>${got?'<button disabled>已兌換</button>':`<button data-act="xmbuy" data-v="${it.id}" ${X.candy>=it.c?'':'disabled'}>🍬 ${it.c} 兌換</button>`}</div>`}).join('')}</div>${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}`}
+  return xmCandyBar()+`<div class="xmshop">${XM_SHOP.map(it=>{const got=X.got[it.id];return `<div class="xmi${got?' got':''}"><div class="xmth">${thumb(it)}</div><b>${it.n}</b><small>${it.id==='deer'?'活動限定寵物・隨機稀有被動':'活動服飾・兌換後放進服飾店的衣櫃'}</small>${got?'<button disabled>已兌換</button>':`<button data-act="xmbuy" data-v="${it.id}" ${X.candy>=it.c?'':'disabled'}>🍬 ${it.c} 兌換</button>`}</div>`}).join('')}</div>${(()=>{const all=xmAllGot(X);return `<div class="xmscr${all?'':' off'}"><h4>🎁 拐杖糖無限兌換 ${all?'':'<small>（四樣都兌換完後開放）</small>'}</h4><div class="xmsr">${XM_SCR.map(r=>`<div><b>📜 ${r.n}</b><span>🍬 ${r.c} / 張</span><button data-act="xmscr" data-v="${r.k}" data-n="1" ${all&&X.candy>=r.c?'':'disabled'}>換 1 張</button><button data-act="xmscr" data-v="${r.k}" data-n="10" ${all&&X.candy>=r.c*10?'':'disabled'}>換 10 張</button></div>`).join('')}</div></div>`})()}${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}`}
 MENUS.xmas={title:'聖誕少女 諾艾兒',tabs:['聖誕問答','拐杖糖兌換'],r:[rXmQuiz,rXmShop]};
 function openXmas(){xmMsg='';if(!xmActive()){say('諾艾兒：「明年聖誕節再見囉～」');return}openMenu('xmas')}
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='xmas')return;const a=b.dataset.act,v=b.dataset.v,X=XST();
+  if(a==='xmscr'){const r=XM_SCR.find(q=>q.k===v),n=+b.dataset.n||1;if(!r||!xmAllGot(X)||X.candy<r.c*n)return;X.candy-=r.c*n;STA.scr=STA.scr||{s:0,l:0};STA.scr[r.k]=(STA.scr[r.k]||0)+n;xmMsg=`兌換成功！獲得 📜 ${r.n} ×${n}`;sfx('coin');logLoot(`🎄 拐杖糖兌換：<b class="ac">${r.n}</b> ×${n}`);cloudSave();renderMenu();return}
   if(a==='xqstart'){if(X.quiz)return;xqStart();xmMsg='';sfx('ui')}
   else if(a==='xqans'){if(!XQ||XQ.wrong||X.quiz)return;const q=XM_Q[XQ.ord[XQ.i]],pick=XQ.opts[+v];
     if(pick===q[1]){XQ.i++;sfx('coin');if(XQ.i>=10){X.quiz=1;X.candy+=XM_QUIZ_REWARD;XQ=null;xmMsg='';sfx('level');logLoot(`聖誕問答全對！獲得 <b class="it" style="color:#ff8a9a">🍬 拐杖糖</b> ×${XM_QUIZ_REWARD}`);cloudSave()}else{xqOpts();xmMsg='答對了！下一題～'}}
@@ -4276,6 +4296,20 @@ mB.addEventListener('input',e=>{const r=e.target.closest('[data-act=aurep]');if(
 function autoChip(){let el=document.getElementById('autoChip');if(!el){el=document.createElement('div');el.id='autoChip';el.innerHTML='<i>🤖</i><span></span><button type="button">停止</button>';document.getElementById('wrap').appendChild(el);el.querySelector('button').onclick=e=>{e.stopPropagation();autoStop()};el.onclick=()=>openMenu('auto')}
   el.hidden=!AUTO.on;if(!AUTO.on)return;const M=AUTO_MODES.find(m=>m[0]===AUTO.mode)[1],prog=AUTO.mode==='stage'?`　${Math.min(AUTO.done+1,AUTO.rep)}/${AUTO.rep}`:AUTO.mode==='rift'&&MOD&&MOD.kind==='rift'?`　第 ${MOD.n} 層`:'';el.querySelector('span').textContent=`${M}${prog}・${AUTO.msg}`}
 addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();if(AUTO.on)autoStop();else if(!menuOpen||menuOpen==='auto'){if(menuOpen)closeMenu();autoStart()}}});
+/* ===== 同一帳號只能在一台裝置上玩（v15.2） =====
+   登入時寫入 sess/{帳號} = {id: 這次登入的隨機編號, t: 時間}，並監聽它。
+   另一台裝置登入會蓋掉 id → 這台收到後立刻「停止所有雲端存檔」並跳出提示、回到登入畫面。
+   這樣舊裝置就不會再用比較舊的進度把新裝置的存檔蓋回去（等級進度回溯）。
+   另外：畫面從背景切回來的前 4 秒先不存檔，等雲端把「是否被別台登入」的消息送到再說。 */
+const SESS={id:'',t0:0,ready:false,kicked:false,hold:false,un:null};
+function sessClaim(){if(!NET||!NET.me||!NET.kvSet||!NET.kvOn)return;SESS.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);SESS.t0=Date.now();SESS.kicked=false;SESS.ready=false;
+  Promise.resolve(NET.kvSet('sess/'+NET.me,{id:SESS.id,t:SESS.t0,ua:String(navigator.userAgent||'').slice(0,80)})).catch(()=>{}).then(()=>{SESS.ready=true});
+  if(SESS.un){try{SESS.un()}catch(_){}}SESS.un=NET.kvOn('sess/'+NET.me,v=>{if(!SESS.ready||!v||!v.id||SESS.kicked)return;if(v.id!==SESS.id&&(v.t||0)>=SESS.t0)sessKick()})}
+function sessKick(){SESS.kicked=true;ONLINE=false;/* 先停掉存檔，避免舊進度覆蓋 */try{if(AUTO.on)autoStop()}catch(_){}if(menuOpen)closeMenu();menuOpen='kicked';
+  let el=document.getElementById('kickDlg');if(!el){el=document.createElement('div');el.id='kickDlg';document.body.appendChild(el)}
+  el.innerHTML=`<div class="kbox"><b>⚠ 這個帳號已在另一台裝置登入</b><p>為了保護你的存檔進度，這台裝置已經自動登出，<br>這邊的遊戲進度不會再上傳（不會蓋掉另一台的進度）。</p><button type="button" id="kickRe">重新登入</button></div>`;el.hidden=false;
+  document.getElementById('kickRe').onclick=()=>location.reload();sfx('err')}
+addEventListener('visibilitychange',()=>{if(document.hidden||!ONLINE)return;SESS.hold=true;setTimeout(()=>{SESS.hold=false},4000)});
 /* ===== 自動測試用掛鉤：網址加上 ?autotest 才會把內部狀態掛到 window.__t（給 tools/test.py 用，正常遊玩不會啟用） ===== */
 if(/[?&]autotest\b/.test(location.search))window.__t={pl,F,RX,ITEMS,BOSSMAT,MENUS,STA,SET,CNPCS,allies,slimes,cleared,cleared2,cleared3,cleared4,ALLY_LV,
   syncParty,openMenu,closeMenu,openRank,openLi,enterDungeon,exitDungeon,killSlime,respawnAtDoor,showDeath,hideDeath,outfitC,cv,
@@ -4302,4 +4336,6 @@ if(window.__t)Object.assign(window.__t,{showDeath:()=>showDeath(),closeMenu:()=>
 if(window.__t)Object.assign(window.__t,{blocked:(x,y,a,b)=>blocked(x,y,a,b)});
 if(window.__t)Object.defineProperty(window.__t,'talk',{get:()=>talk});
 if(window.__t)Object.assign(window.__t,{autoGo:(x,y,f,i)=>autoGo(x,y,f,i)});
+if(window.__t){Object.assign(window.__t,{chatSetTab:k=>chatSetTab(k),logLoot:h=>logLoot(h),gainExp:v=>gainExp(v),need:l=>need(l),MAX_LV,AFX,SESS,sessKick:()=>sessKick(),cloudSave:()=>cloudSave(),XM_SCR,fireShot:T=>fireShot(T),shots,updateHud:()=>updateHud()});Object.defineProperty(window.__t,'ONLINE',{get:()=>ONLINE})}
+if(window.__t)Object.assign(window.__t,{renderMenu:()=>renderMenu()});
 }

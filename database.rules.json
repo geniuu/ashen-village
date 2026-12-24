@@ -102,6 +102,13 @@
         ".write": "auth != null",
         ".validate": "newData.hasChildren(['n','lv','h','pts','t']) && newData.child('pts').isNumber() && newData.child('lv').isNumber()"
       }
+    },
+    "sess": {
+      "$k": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['id','t']) && newData.child('id').isString() && newData.child('t').isNumber()"
+      }
     }
   }
 }

@@ -59,7 +59,7 @@ const buffEl=document.getElementById('buffs');/* 增益狀態疊在頭像下緣�
 const annEl=document.getElementById('ann');let annT=0;
 NET.onAnnounce((m,key)=>{m=(m||'').trim();key=key||m;if(!m){annEl.hidden=true;return}let seen='';try{seen=localStorage.getItem('axnet-ann')||''}catch(e){}if(seen===key)return;try{localStorage.setItem('axnet-ann',key)}catch(e){}{const at=+String(key).split('|').pop();if(at&&at<loginAt-5000)return}
   annEl.innerHTML=`<b>📢 伺服器公告</b><span>${escH(m)}</span>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>{annEl.hidden=true},12000);
-  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level')});
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatTag(el,'sys');chatL.appendChild(el);chatTrim();chatL.scrollTop=chatL.scrollHeight;sfx('level')});
 annEl.addEventListener('click',()=>{if(!document.getElementById('verBtn'))annEl.hidden=true});
 
 
@@ -110,7 +110,7 @@ const AUTO_SPECIAL={8:'早安，灰燼村的冒險者們！新的一天開始了
 const AUTO_TIPS=['已經玩一陣子了嗎？起來伸展一下、動動脖子吧 🙆','記得喝水！冒險者也需要補充水分 💧','眼睛累了嗎？看看遠方 20 秒，讓眼睛休息一下 👀','坐太久了，站起來走走，順便去裝杯水吧 🚶','魔物打不完，但身體只有一個，累了就休息一下喔','肩膀是不是有點緊？轉轉肩膀放鬆一下 💆','手指辛苦了！甩甩手、讓手腕休息一下吧','村長說：冒險要有節制，健康最重要','阿云提醒你：老公~ 記得喝水喔 💗','阿松：我要去倒杯咖啡，你要不要也休息一下？☕','阿天：抽根菸……不對，你去深呼吸三次就好 🌬','商人老莫：休息一下，回來素材也不會跑掉的啦','如果卡關了，去英雄祝福繳交素材變強也是一種選擇喔 ✨','記得調整姿勢，背挺直、螢幕不要太近喔','打王前先喝口水、上個廁所，戰鬥才會更專心 🚽'];
 function autoMsg(h,day){if(AUTO_SPECIAL[h])return AUTO_SPECIAL[h];const n=(+day)%997;return `現在時間 ${h}:00。`+AUTO_TIPS[(n*7+h)%AUTO_TIPS.length]}
 function showAnn(title,m){annEl.innerHTML=`<b>📢 ${escH(title)}</b><span>${escH(m)}</span>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>{if(!document.getElementById('verBtn'))annEl.hidden=true},12000);
-  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level')}
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 公告</b>：${escH(m)}`;chatTag(el,'sys');chatL.appendChild(el);chatTrim();chatL.scrollTop=chatL.scrollHeight;sfx('level')}
 /* 每天 8:00～22:00 每個整點自動廣播（台灣時間，整點後 10 分鐘內上線也會補看到，同一時段只顯示一次） */
 function autoAnn(){if(!ONLINE)return;let P;try{P=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]))}catch(e){return}
   const day=P.year+P.month+P.day,h=+P.hour,mi=+P.minute;if(h<8||h>22||mi>=10)return;const key='axnet-auto-'+day+'-'+h;let done=false;try{done=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch(e){}if(!done)showAnn('伺服器廣播',autoMsg(h,day))}
@@ -120,7 +120,7 @@ setInterval(autoAnn,20000);
 let verShown='';
 async function checkVer(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j.v||j.v===CHANGELOG[0][0]||j.v===verShown)return;verShown=j.v;
   annEl.innerHTML=`<b>📢 遊戲已更新到 ${escH(j.v)}</b><span>${escH(j.msg||'請重新整理網頁以載入最新版本。')}</span><em class="vwarn">⚠ 重新整理會離開地下城、回到村莊（進度會先自動存檔）${scene==='dungeon'?'，你目前在地下城中，可以打完再更新':''}</em><div class="vbtns"><button type="button" id="verBtn">立即重新整理</button><button type="button" id="verLater" class="sub">稍後</button></div>`;annEl.hidden=false;annEl.classList.remove('show');void annEl.offsetWidth;annEl.classList.add('show');clearTimeout(annT);
-  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：遊戲已更新到 ${escH(j.v)}，請重新整理網頁`;chatL.appendChild(el);chatL.scrollTop=chatL.scrollHeight;sfx('level');
+  const el=document.createElement('div');el.className='cm';el.innerHTML=`<span class="tm">${chatTime()}</span><b class="ann">📢 系統</b>：遊戲已更新到 ${escH(j.v)}，請重新整理網頁`;chatTag(el,'sys');chatL.appendChild(el);chatTrim();chatL.scrollTop=chatL.scrollHeight;sfx('level');
   document.getElementById('verLater').onclick=e=>{e.stopPropagation();annEl.hidden=true;annEl.innerHTML='';setTimeout(()=>{verShown=''},5*60000)};
   document.getElementById('verBtn').onclick=async e=>{e.stopPropagation();e.target.textContent='存檔中……';try{await cloudSave()}catch(_){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v))}}catch(e){}}
 setInterval(checkVer,60000);setTimeout(checkVer,8000);addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});

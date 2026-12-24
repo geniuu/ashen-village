@@ -22,6 +22,7 @@ WDR.p.push({k:XM_PATP,n:'聖誕老人褲',P:XM_RED,a:'#fff6ec',ev:1});
 PET_DEF.deer={n:'聖誕麋鹿',ch:'ev',ty:'deer',ev:1,p:['#a0683a','#5a3518','#fff0d8']};PET_IDS.push('deer');PET_ANCH.deer=[9,-1,7,8];
 const XM_SHOP=[{id:'h',n:'聖誕老人帽',c:300},{id:'t',n:'聖誕老人外套',c:400},{id:'p',n:'聖誕老人褲',c:300},{id:'deer',n:'聖誕麋鹿（寵物）',c:600}];
 const XM_QUIZ_REWARD=100;
+/* v15.2：四樣都兌換完後，多的拐杖糖可以無限換祝福卷軸 */const XM_SCR=[{k:'s',n:'祝福卷軸（小）',c:50},{k:'l',n:'祝福卷軸（大）',c:200}];const xmAllGot=X=>XM_SHOP.every(it=>X.got[it.id]);
 
 /* --- 問答（10 題，選項每次重新洗牌） --- */
 const XM_Q=[
@@ -104,10 +105,11 @@ function rXmQuizIn(){const X=XST();let h=`<div class="xmtop"><div><b>諾艾兒</
   if(XQ.wrong){const q=XM_Q[XQ.wrong.q];return h+`<div class="xmq bad"><p class="xmn">第 ${XQ.i+1} / 10 題　答錯了！</p><p class="xmqt">${q[0]}</p><p class="xmans">你選的是「${escH(XQ.wrong.a)}」，正確答案是「${q[1]}」</p><button class="xmgo" data-act="xqstart">重新挑戰</button></div>`}
   const q=XM_Q[XQ.ord[XQ.i]];return h+`<div class="xmq"><div class="xmprog"><i style="width:${XQ.i*10}%"></i></div><p class="xmn">第 ${XQ.i+1} / 10 題</p><p class="xmqt">${q[0]}</p><div class="xmopts">${XQ.opts.map((o,k)=>`<button data-act="xqans" data-v="${k}">${'ABCD'[k]}. ${o}</button>`).join('')}</div>${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}</div>`}
 function rXmShop(){const X=XST();const thumb=it=>it.id==='deer'?`<img class="xmpet" src="${petIcon('deer.0',4)}" alt="">`:(()=>{const k=it.id,i=+XM_OUT[k].slice(1);return `<img src="${wThumb(k,i)}" alt="">`})();
-  return xmCandyBar()+`<div class="xmshop">${XM_SHOP.map(it=>{const got=X.got[it.id];return `<div class="xmi${got?' got':''}"><div class="xmth">${thumb(it)}</div><b>${it.n}</b><small>${it.id==='deer'?'活動限定寵物・隨機稀有被動':'活動服飾・兌換後放進服飾店的衣櫃'}</small>${got?'<button disabled>已兌換</button>':`<button data-act="xmbuy" data-v="${it.id}" ${X.candy>=it.c?'':'disabled'}>🍬 ${it.c} 兌換</button>`}</div>`}).join('')}</div>${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}`}
+  return xmCandyBar()+`<div class="xmshop">${XM_SHOP.map(it=>{const got=X.got[it.id];return `<div class="xmi${got?' got':''}"><div class="xmth">${thumb(it)}</div><b>${it.n}</b><small>${it.id==='deer'?'活動限定寵物・隨機稀有被動':'活動服飾・兌換後放進服飾店的衣櫃'}</small>${got?'<button disabled>已兌換</button>':`<button data-act="xmbuy" data-v="${it.id}" ${X.candy>=it.c?'':'disabled'}>🍬 ${it.c} 兌換</button>`}</div>`}).join('')}</div>${(()=>{const all=xmAllGot(X);return `<div class="xmscr${all?'':' off'}"><h4>🎁 拐杖糖無限兌換 ${all?'':'<small>（四樣都兌換完後開放）</small>'}</h4><div class="xmsr">${XM_SCR.map(r=>`<div><b>📜 ${r.n}</b><span>🍬 ${r.c} / 張</span><button data-act="xmscr" data-v="${r.k}" data-n="1" ${all&&X.candy>=r.c?'':'disabled'}>換 1 張</button><button data-act="xmscr" data-v="${r.k}" data-n="10" ${all&&X.candy>=r.c*10?'':'disabled'}>換 10 張</button></div>`).join('')}</div></div>`})()}${xmMsg?`<p class="xmmsg">${xmMsg}</p>`:''}`}
 MENUS.xmas={title:'聖誕少女 諾艾兒',tabs:['聖誕問答','拐杖糖兌換'],r:[rXmQuiz,rXmShop]};
 function openXmas(){xmMsg='';if(!xmActive()){say('諾艾兒：「明年聖誕節再見囉～」');return}openMenu('xmas')}
 mB.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled||menuOpen!=='xmas')return;const a=b.dataset.act,v=b.dataset.v,X=XST();
+  if(a==='xmscr'){const r=XM_SCR.find(q=>q.k===v),n=+b.dataset.n||1;if(!r||!xmAllGot(X)||X.candy<r.c*n)return;X.candy-=r.c*n;STA.scr=STA.scr||{s:0,l:0};STA.scr[r.k]=(STA.scr[r.k]||0)+n;xmMsg=`兌換成功！獲得 📜 ${r.n} ×${n}`;sfx('coin');logLoot(`🎄 拐杖糖兌換：<b class="ac">${r.n}</b> ×${n}`);cloudSave();renderMenu();return}
   if(a==='xqstart'){if(X.quiz)return;xqStart();xmMsg='';sfx('ui')}
   else if(a==='xqans'){if(!XQ||XQ.wrong||X.quiz)return;const q=XM_Q[XQ.ord[XQ.i]],pick=XQ.opts[+v];
     if(pick===q[1]){XQ.i++;sfx('coin');if(XQ.i>=10){X.quiz=1;X.candy+=XM_QUIZ_REWARD;XQ=null;xmMsg='';sfx('level');logLoot(`聖誕問答全對！獲得 <b class="it" style="color:#ff8a9a">🍬 拐杖糖</b> ×${XM_QUIZ_REWARD}`);cloudSave()}else{xqOpts();xmMsg='答對了！下一題～'}}

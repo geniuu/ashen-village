@@ -25,7 +25,7 @@ const SCR={s:{n:'祝福卷軸（小）',exp:800},l:{n:'祝福卷軸（大）',ex
 function twDay(off=0){const d=new Date(Date.now()+8*3600e3+off*864e5);return d.toISOString().slice(0,10).replace(/-/g,'')}
 const DTASK={kills:['擊殺魔物',l=>40+l*2,()=>STA.kills||0],boss:['擊倒魔王',l=>l<40?1:2,()=>STA.boss||0],hearts:['撿起愛心',()=>2,()=>STA.hearts||0],ults:['施放必殺技',()=>3,()=>STA.ults||0],
   bless:['繳交素材給英雄祝福',()=>5,()=>STA.blessN||0],chests:['打開寶箱',()=>2,()=>STA.chests||0],chat:['在聊天室和大家打招呼',()=>1,()=>STA.chat||0],gold:['賺取金幣',l=>3000+l*250,()=>STA.goldTotal||0],
-  exp:['獲得經驗值',l=>Math.round(need(l)*.5),()=>STA.expGain||0],dg:['進入地城',()=>3,()=>STA.dgIn||0],mats:['撿起素材',()=>15,()=>STA.mats||0]};
+  exp:['獲得經驗值',l=>Math.round(needBase(Math.min(l,MAX_LV-1))*.5),()=>STA.expGain||0],dg:['進入地城',()=>3,()=>STA.dgIn||0],mats:['撿起素材',()=>15,()=>STA.mats||0]};
 const DT_N=10,DT_SCR=[2,5,8];/* 每天 10 項；第 3、6、9 項送小祝福卷軸，其餘送金幣（單項 = goldRw 的一半） */
 function dailyInit(){const day=twDay();let D=STA.dly;if(D&&D.d===day){if(D.t.length<DT_N){const have=D.t.map(t=>t.k),pool=Object.keys(DTASK).filter(k=>!have.includes(k)&&(k!=='ults'||pl.lv>=60));while(D.t.length<DT_N&&pool.length){const k=pool.shift(),i=D.t.length;D.t.push({k,n:DTASK[k][1](pl.lv),b:DTASK[k][2](),done:0,rw:DT_SCR.includes(i)?'s':'g'})}}return D}let h=0;for(const ch of day)h=(h*31+ch.charCodeAt(0))%9973;
   const pool=Object.keys(DTASK).filter(k=>k!=='ults'||pl.lv>=60);const pick=[];while(pick.length<Math.min(DT_N,pool.length)){h=(h*1103+12345)%9973;const k=pool[h%pool.length];if(!pick.includes(k))pick.push(k)}
@@ -72,7 +72,8 @@ function eqMigrate(){for(const e of aeqArr())for(const k in e)itemAlias(e[k]);co
 const eqUsedBy=id=>Object.values(pl.eq).includes(id)?'主角':allyUsing(id)>=0?((ALLY_DEF[pl.party[allyUsing(id)]]||{}).name||'隊友'):'';
 function itemStat(id,k){const it=ITEMS[id];if(!it||!it[k])return 0;return Math.round(it[k]*(1+.15*enhLv(id))*(1+.08*eqSt(id)))}
 const AFX={gold:'金幣獲取量 +50%',dbl:'一般攻擊變成兩連發',chain:'一般攻擊附帶連鎖閃電，額外電擊 2 名敵人',dodge:'10% 機率閃避攻擊',exp:'經驗值獲取量 +30%',leech:'造成傷害時吸血 5%',crit:'暴擊率 +15%（暴擊傷害 ×2）',cdr:'技能與必殺冷卻 -20%',
-  ultmp:'必殺技耗魔 -30%',spd:'移動速度 +12%',tough:'受到的傷害 -10%',killheal:'擊殺魔物回復 3% 生命',mat:'素材掉落率 +30%',mpreg:'魔力自然回復 ×2',team:'隊友造成的傷害 +15%'};
+  ultmp:'必殺技耗魔 -30%',spd:'移動速度 +12%',tough:'受到的傷害 -10%',killheal:'擊殺魔物回復 3% 生命',mat:'素材掉落率 +30%',mpreg:'魔力自然回復 ×2',team:'隊友造成的傷害 +15%',
+  /* v15.2 新詞條 */aspd:'攻擊速度 +25%（一般攻擊更快）',split:'分裂攻擊：一般攻擊額外射出 2 發扇形子彈（各 50% 傷害）',pierce:'一般攻擊穿透：子彈可以再穿過 1 名敵人',bossdmg:'對魔王的傷害 +20%'};
 function AF(k){let n=0;for(const id of Object.values(pl.eq))if(id){if(enhAf(id)===k)n++;if(enhAf2(id)===k)n++}return n}
 const ENH_REQ=[null,{mats:Object.values(BOSSMAT).slice(0,9),g:1e4,nm:'第一章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT2).slice(0,9),g:2e4,nm:'第二章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT3).slice(0,9),g:3e4,nm:'第三章魔王素材（1～9 層）'},{mats:Object.values(BOSSMAT4).slice(0,9),g:4e4,nm:'第四章魔王素材（1～9 層）'},{mats:[BOSSMAT[10],BOSSMAT2[10],BOSSMAT3[10],BOSSMAT4[10]],g:5e4,nm:'四大魔王素材（任一章第 10 層）'}];
 const AFX_COST=1e4,ENH_COL=['','#ffffff','#5cff7a','#4aa8ff','#c060ff','#ffc840'];

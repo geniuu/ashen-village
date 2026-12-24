@@ -463,6 +463,11 @@ async def autoplay(b):
     await pg.evaluate("(()=>{const t=__t,R=t.DG.R.boss,TS=t.TS;t.pl.x=(R[0]+R[2]/2)*TS;t.pl.y=(R[1]+R[3]-3)*TS})()");await pg.wait_for_timeout(1500)
     await pg.evaluate("(()=>{const t=__t;t.pl.hp=0;t.showDeath()})()");await pg.wait_for_timeout(2200)
     dd=await pg.evaluate("[__t.menuOpen,__t.AUTO.retry,__t.pl.hp>0,__t.AUTO.on]");check(dd[1]==1 and dd[2] and dd[3],f'在魔王房倒下會自動「繼續挑戰」（{dd}）')
+    await pg.evaluate("(()=>{const t=__t;t.autoStop();t.exitDungeon(false)})()");await pg.wait_for_timeout(2300)
+    await pg.evaluate("(()=>{const t=__t;t.MOD=null;t.enterDungeon(10,4)})()");await pg.wait_for_timeout(2600)
+    await pg.evaluate("(()=>{const t=__t,R=t.DG.R.boss,TS=t.TS;t.pl.x=(R[0]+R[2]/2)*TS;t.pl.y=(R[1]+R[3]-3)*TS;t.AUTO.mode='boss';t.autoStart()})()");await pg.wait_for_timeout(1500)
+    st=await pg.evaluate("(()=>{const t=__t,B=t.boss;const S=t.bossStrat();B.stance='refl';t.autoUpdate(.016);const r={strat:S&&S.t,refl:[t.AUTO.noAtk,t.AUTO.noSk,t.AUTO.hold]};B.stance='phys';t.autoUpdate(.016);r.phys=[t.AUTO.noAtk,t.AUTO.noSk];B.stance=null;t.autoUpdate(.016);r.none=[t.AUTO.noAtk,t.AUTO.noSk];return r})()")
+    check(st['strat'] and st['refl']==[True,True,True] and st['phys']==[True,False] and st['none']==[False,False],f'魔王專屬策略：反射之盾完全停攻、鐵壁只停一般攻擊、平常照打（{st}）')
     await pg.evaluate("__t.autoStop()")
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await pg.close()
 async def v152(b):

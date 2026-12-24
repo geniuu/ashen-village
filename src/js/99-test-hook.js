@@ -28,3 +28,4 @@ if(window.__t){Object.assign(window.__t,{chatSetTab:k=>chatSetTab(k),logLoot:h=>
 if(window.__t)Object.assign(window.__t,{renderMenu:()=>renderMenu()});
 if(window.__t)Object.assign(window.__t,{bkMaybe:S=>bkMaybe(S),rBackup:()=>rBackup()});
 if(window.__t)Object.assign(window.__t,{bkReset:()=>{bkLast=0}});
+if(window.__t)Object.assign(window.__t,{bossStrat:()=>bossStrat(),autoUpdate:d=>autoUpdate(d)});

@@ -19,14 +19,22 @@ function autoNextHard(){const HD=STA.hard||{};for(const C of[1,2,3,4])for(let f=
 function autoSay(m){if(AUTO.msg!==m){AUTO.msg=m;autoChip()}}
 function autoStart(){if(AUTO.on)return;if(pl.hp<=0&&!menuOpen){say('倒下中，無法掛機');return}Object.assign(AUTO,{on:true,done:0,fail:0,retry:0,path:null,ph:'',startedAt:time,busyT:0,riftStart:0,prog:null,unstick:0});AUTO.skip.clear();AUTO.wasAtk=SET.autoAtk;SET.autoAtk=1;if(menuOpen==='auto')closeMenu();say('🤖 開始掛機：'+AUTO_MODES.find(m=>m[0]===AUTO.mode)[1]+'（F8 或按「停止」結束）');sfx('level');autoChip()}
 function autoStop(why){if(!AUTO.on)return;AUTO.on=false;AUTO.ix=AUTO.iy=0;if(AUTO.wasAtk!==null){SET.autoAtk=AUTO.wasAtk;AUTO.wasAtk=null}if(charge)releaseCharge(charge.slot);say('🤖 掛機結束'+(why?'：'+why:''));autoChip()}
+/* ---------- 魔王專屬策略（v15.4，參考 Ashen AFK V3.2.1 的 40 隻魔王策略清冊） ----------
+   [類型, 預警邊距 px, 閃避後停攻秒數]
+   far＝離開危險區並與魔王拉開距離；lat＝直線／交叉預警優先橫移（光束邊距加大）；ring＝利用環形缺口；
+   short＝密集預警只做短距離閃避、貼近輸出；safe＝安全圈優先；mark＝印記不盲目逃；refl＝反射／護盾姿態停攻 */
+const BSTRAT={'1-1':['far',18,0.65],'1-2':['lat',16,0.65],'1-3':['far',22,0.85],'1-4':['ring',16,0.65],'1-5':['far',20,0.75],'1-6':['lat',16,0.6],'1-7':['lat',20,0.7],'1-8':['far',22,0.75],'1-9':['far',26,0.8],'1-10':['safe',20,0.65],'2-1':['lat',20,0.65],'2-2':['ring',18,0.65],'2-3':['lat',20,0.65],'2-4':['far',18,0.65],'2-5':['short',15,0.65],'2-6':['far',18,0.8],'2-7':['far',18,0.7],'2-8':['far',20,0.75],'2-9':['lat',22,0.7],'2-10':['safe',22,0.65],'3-1':['lat',18,0.65],'3-2':['far',24,0.75],'3-3':['short',18,0.65],'3-4':['far',24,0.8],'3-5':['far',18,0.75],'3-6':['lat',18,0.65],'3-7':['lat',22,0.7],'3-8':['far',20,0.7],'3-9':['lat',22,0.75],'3-10':['safe',16,0.4],'4-1':['lat',16,0.65],'4-2':['lat',18,0.65],'4-3':['short',14,0.65],'4-4':['far',20,0.75],'4-5':['short',18,0.65],'4-6':['lat',18,0.65],'4-7':['mark',20,0.65],'4-8':['far',18,0.7],'4-9':['ring',24,0.8],'4-10':['refl',20,0.65]};
+function bossStrat(){if(window.__noStrat||scene!=='dungeon'||!boss||boss.hp<=0||!boss.active)return null;const S=BSTRAT[curCh+'-'+curFloor];return S?{t:S[0],m:S[1],rec:S[2]}:null}
+/* 魔王姿態：反射之盾→完全停攻；鐵壁（物理無效）→停一般攻擊、改用技能；聖光護盾（魔法無效）→不放技能 */
+function bossStance(){if(scene==='dungeon'&&boss&&boss.active&&boss.hp>0)return boss.stance||null;if(scene==='village'&&WBE&&typeof wbStance==='function')return wbStance()||null;return null}
 /* ---------- 危險度：位置 (x,y) 在接下來 T 秒內會不會被打到（0 = 安全） ---------- */
 function segD(px,py,x,y,ang,len){const dx=Math.cos(ang),dy=Math.sin(ang),t=Math.max(0,Math.min(len,(px-x)*dx+(py-y)*dy));return Math.hypot(px-x-dx*t,py-y-dy*t)}
-function autoDanger(x,y){let d=0;const M=14;
+function autoDanger(x,y){let d=0;const ST=AUTO.st,M=ST?ST.m:14,BM=ST&&ST.t==='lat'?10:0;
   for(const h of hazards){if(h.type==='tele'){if(!h.done&&Math.hypot(x-h.x,(y-h.y)*1.1)<h.r+M)d+=h.delay-h.t<.9?6:2}
     else if(h.type==='blob'||h.type==='banana'){const vx=h.vx||0,vy=h.vy||0;for(let k=0;k<=6;k++){const t=k*.1,X=h.type==='banana'?h.tx:h.x+vx*t,Y=h.type==='banana'?h.ty:h.y+vy*t+(h.type==='blob'?30:0);if(Math.hypot(x-X,y-Y)<(h.type==='banana'?36:22)){d+=4-k*.4;break}}}
     else if(h.type==='spore'){if(Math.hypot(x-h.x,y-h.y)<(h.r||50)+M)d+=3}}
   for(const e of SIGE){const t=e.t||0;switch(e.k){
-    case'beam':if(t<(e.delay||0)+(e.dur||0)&&segD(x,y,e.x,e.y,e.ang+(e.rot||0)*Math.max(0,t-(e.delay||0)),e.len)<e.w/2+M+(e.rot?18:0))d+=(e.delay||0)-t<.8?6:2;break;
+    case'beam':if(t<(e.delay||0)+(e.dur||0)&&segD(x,y,e.x,e.y,e.ang+(e.rot||0)*Math.max(0,t-(e.delay||0)),e.len)<e.w/2+M+BM+(e.rot?18:0))d+=(e.delay||0)-t<.8?6:2;break;
     case'pool':if(t<(e.delay||0)+e.dur&&Math.hypot(x-e.x,y-e.y)<e.r+M)d+=4;break;
     case'orb':if(Math.hypot(x-e.x,y-e.y)<(e.r||12)+40)d+=3;break;
     case'ring':{const p=Math.max(0,t-(e.delay||0))/e.dur;if(p<1){const r=e.r0+(e.max-e.r0)*Math.min(1,p+.15),dd=Math.hypot(x-e.x,y-e.y);if(Math.abs(dd-r)<(e.band||20)/2+M+8&&dd>(e.r0+(e.max-e.r0)*p)-4){let inGap=false;if(e.gapA!=null){let da=Math.atan2(y-e.y,x-e.x)-e.gapA;da=Math.atan2(Math.sin(da),Math.cos(da));inGap=Math.abs(da)<(e.gapW||.95)/2}if(!inGap)d+=5}}break}
@@ -62,7 +70,7 @@ function autoDungeonGoal(full){const B=boss&&boss.hp>0?boss:null;
   const bc=DG.chests&&DG.chests[1];if(bc&&!bc.hidden&&!bc.open&&!AUTO.skip.has(bc))return{x:bc.x,y:bc.y,kind:'chest',ch:bc};
   if(DG.exitB&&!DG.exitB.hidden)return{x:DG.exitB.x,y:DG.exitB.y,kind:'stairs'};return null}
 /* ---------- 每幀 ---------- */
-function autoUpdate(dt){AUTO.ix=AUTO.iy=0;if(!AUTO.on){AUTO.hold=false;return}AUTO.busyT-=dt;
+function autoUpdate(dt){AUTO.ix=AUTO.iy=0;if(!AUTO.on){AUTO.hold=false;AUTO.noAtk=AUTO.noSk=false;return}AUTO.busyT-=dt;AUTO.st=bossStrat();const stn=bossStance();AUTO.noAtk=stn==='refl'||stn==='phys';AUTO.noSk=stn==='refl'||stn==='mag';AUTO.holdT=Math.max(0,(AUTO.holdT||0)-dt);
   if(K2.up||K2.down||K2.left||K2.right||Math.hypot(pad.x,pad.y)>.2)AUTO.man=1.5;if(AUTO.man>0){AUTO.man-=dt;autoSay('手動操作中（放開後繼續掛機）');return}
   if(typeof CUT!=='undefined'&&CUT.on){cutEnd();return}
   if(talk||pl.hp<=0)return;
@@ -106,16 +114,16 @@ function autoUnstick(){AUTO.path=null;let bd=null,bs=-1;for(let i=0;i<12;i++){co
 function autoSteer(wx,wy,foe,tx,ty){tx=tx??wx;ty=ty??wy;AUTO.decT-=RDT||.016;
   if(foe)autoSkills(foe);
   if(AUTO.decT>0&&AUTO.goal){const g=AUTO.goal,dx=g[0]-pl.x,dy=g[1]-pl.y,l=Math.hypot(dx,dy);if(l>6){AUTO.ix=dx/l;AUTO.iy=dy/l}return}AUTO.decT=.1;
-  /* 看得到目標、而且在射程附近 → 保持射程距離風箏；否則沿著路徑走向下一個路點 */const los=foe&&Math.hypot(tx-pl.x,ty-pl.y)<ATK_RANGE+60&&autoLine(pl.x,pl.y,tx,ty),want=foe?(foe.kind==='boss'?Math.max(110,(foe.rad||34)+70):120):0,
+  /* 看得到目標、而且在射程附近 → 保持射程距離風箏；否則沿著路徑走向下一個路點 */const los=foe&&Math.hypot(tx-pl.x,ty-pl.y)<ATK_RANGE+60&&autoLine(pl.x,pl.y,tx,ty),want=foe?(foe.kind==='boss'?Math.max(110,(foe.rad||34)+70)+(AUTO.st?(AUTO.st.t==='far'?50:AUTO.st.t==='short'?-15:0):0)+(AUTO.noAtk?60:0):120):0,
     dist=(x,y)=>{if(!los)return Math.hypot(x-wx,y-wy)*1.5;const d=Math.hypot(x-tx,y-ty);return Math.abs(d-want)+(d>ATK_RANGE-20?(d-ATK_RANGE+20)*3:0)};
   let best=[pl.x,pl.y],bs=autoDanger(pl.x,pl.y)*400+dist(pl.x,pl.y)+(foe?0:12);
   if(JUD.on&&JUD.zones.length){/* 審判：直接把每個綠圈中心當候選落點（走得到的才算） */for(const z of JUD.zones){const x=z.x,y=z.y;if(Math.hypot(x-pl.x,y-pl.y)<300&&autoLine(pl.x,pl.y,x,y)){const s=autoDanger(x,y)*400+Math.hypot(x-pl.x,y-pl.y)*.5;if(s<bs){bs=s;best=[x,y]}}}}
   for(let i=0;i<16;i++){const a=i/16*PI*2;for(const r of[36,72]){const x=pl.x+Math.cos(a)*r,y=pl.y+Math.sin(a)*r;if(!autoLine(pl.x,pl.y,x,y))continue;const s=autoDanger(x,y)*400+dist(x,y)+r*.05;if(s<bs){bs=s;best=[x,y]}}}
   /* 原地不動（推牆或找不到更好的落點）而且離路點還遠：1 秒後繞路 */if(AUTO.lastP&&Math.hypot(pl.x-AUTO.lastP[0],pl.y-AUTO.lastP[1])<3&&(Math.hypot(best[0]-pl.x,best[1]-pl.y)>10||(!los&&Math.hypot(wx-pl.x,wy-pl.y)>24))){AUTO.stuckT+=.1;if(AUTO.stuckT>1){AUTO.stuckT=0;autoUnstick();return}}else AUTO.stuckT=0;AUTO.lastP=[pl.x,pl.y];
-  /* 危險或審判圈外：先別攻擊（攻擊時移動只剩 25% 速度），全速移動到安全處 */const dNow=autoDanger(pl.x,pl.y);AUTO.hold=dNow>=4&&Math.hypot(best[0]-pl.x,best[1]-pl.y)>10;
+  /* 危險或審判圈外：先別攻擊（攻擊時移動只剩 25% 速度），全速移動到安全處 */const dNow=autoDanger(pl.x,pl.y);if(dNow>=4&&Math.hypot(best[0]-pl.x,best[1]-pl.y)>10)AUTO.holdT=Math.max(AUTO.holdT,AUTO.st?AUTO.st.rec:.3);AUTO.hold=AUTO.holdT>0||AUTO.noAtk;
   AUTO.goal=best;const dx=best[0]-pl.x,dy=best[1]-pl.y,l=Math.hypot(dx,dy);if(l>6){AUTO.ix=dx/l;AUTO.iy=dy/l}}
 /* 技能與必殺 */
-function autoSkills(foe){if(!inCombatZone()||AUTO.hold)return;const d=Math.hypot(foe.x-pl.x,foe.y-pl.y);if(d>ATK_RANGE)return;
+function autoSkills(foe){if(!inCombatZone()||AUTO.holdT>0||AUTO.noSk)return;const d=Math.hypot(foe.x-pl.x,foe.y-pl.y);if(d>ATK_RANGE)return;
   if(AUTO.ult&&ultCd<=0&&pl.lv>=60&&pl.mp>=ULT.me.mp&&(foe.kind==='boss'||onScr().length>=3))castUlt();
   if(AUTO.ult&&foe.kind==='boss')allies.forEach((a,i)=>{const U=ULT[a.id];if(U&&(a.lv||1)>=60&&a.ko<=0&&!a.ult&&(a.sk3T||0)<=0&&a.mp>=U.mp)allyUltKey(i)});
   if(AUTO.sk&&!charge&&pl.cd<=0)for(let i=0;i<2;i++){const id=pl.slot[i],S=id&&SKILLS[id];if(!S||pl.lv<S.lv||(pl.cds[id]||0)>0||pl.mp<S.mp)continue;startCharge(i);setTimeout(()=>releaseCharge(i),600);break}}

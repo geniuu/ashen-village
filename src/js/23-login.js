@@ -1,5 +1,6 @@
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v15.3','2026/12/24',['🛡 存檔安全：每次存檔都帶版本號，雲端只接受比較新的版本；舊裝置的舊進度會被資料庫直接拒絕，不會再蓋回去','☁ 雲端自動備份：每小時一份、保留最近 5 份，可以在「存檔 → 雲端備份」一鍵還原','資料庫規則收緊：帳號建立時間與名稱不能被改、存檔與排行資料格式會檢查、等級最高 300']],
  ['v15.2','2026/12/24',['聊天視窗分成「聊天」與「掉落」兩個分頁（像仙境傳說一樣），掉落紀錄不會再洗掉玩家聊天；沒看的分頁會顯示未讀數','新詞條：攻擊速度 +25%、分裂攻擊（多射 2 發扇形子彈）、一般攻擊穿透、對魔王傷害 +20%','素質分配的 ＋／－ 可以長按連續加點，越按越快','同一個帳號在第二台裝置登入時，第一台會自動登出並停止存檔，避免進度被舊裝置蓋回去','聖誕兌換：四樣都兌換完後，多的拐杖糖可以無限兌換祝福卷軸（小 50 根、大 200 根）','等級上限 300：299 升 300 的經驗需求大幅提高，300 等為滿等']],
  ['v15.1','2026/12/21',['修正：自動掛機有時會卡在原地不動（最常見是要開寶箱時卡在牆角），現在 3 秒沒有更接近目標就會自己換條路走','同一個寶箱連續卡住 3 次會先跳過，不會整趟停住；找路時也會避開柱子、木桶等擺設']],
  ['v15.0','2026/12/10',['🤖 新功能「自動掛機」（官方內掛）：上方選單的「🤖 掛機」或按 F8，所有玩家都能用，成績照常計算','六種模式：巡邏打怪、地城尋王、單層完整攻略（選普通／困難、章、關，重複 1～50 次）、困難連續突破、今日挑戰、無盡裂隙','自動找路、開寶箱、打王、走樓梯、選裂隙祝福；倒下時會在魔王房門口重來（最多 3 次）','自動閃避：預警圈、彈幕、光束、擴散環、地雷、隕石、審判綠圈都會躲；可勾選是否使用技能與必殺','掛機時按方向鍵或搖桿可以手動接手，放開 1.5 秒後繼續；畫面上方會顯示掛機狀態與「停止」按鈕']],
@@ -134,7 +135,7 @@ const CHANGELOG=[
   acc.value=NET.lastAcc();$('gMode').textContent=NET.mode==='firebase'?'連線中…':'本機測試模式（尚未設定 Firebase）';
   let loaded=null;
   async function enter(){busy(true);info('進入灰燼村……');await Promise.all([heroReady,extraReady,allyReady]);await new Promise(r=>setTimeout(r,450));
-    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}const dgRes=loaded&&loaded.dg;setPName(NET.hero);ONLINE=true;sessClaim();bgmStart();setTimeout(autoAnn,3000);setTimeout(updCrowns,2500);if(!STA.tutDone)setTimeout(showTutorial,1200);if(dgRes)setTimeout(()=>resumeDungeon(dgRes),900);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
+    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}const dgRes=loaded&&loaded.dg;setPName(NET.hero);ONLINE=true;sessClaim();setTimeout(cloudSave,1500)/* 登入後馬上存一次，搶下最新的存檔版本 */;bgmStart();setTimeout(autoAnn,3000);setTimeout(updCrowns,2500);if(!STA.tutDone)setTimeout(showTutorial,1200);if(dgRes)setTimeout(()=>resumeDungeon(dgRes),900);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
     try{wrap.focus({preventScroll:true})}catch(_){}say(`歡迎，${PNAME}！按 💬${matchMedia('(pointer:coarse)').matches?'':'（或 Enter）'}可以和其他玩家聊天`);cloudSave()}
   async function go(reg){const a=acc.value.trim(),e=NET.validAcc(a);if(e)return err(e);busy(true);info(reg?'註冊中……':'登入中……');
     try{const r=reg?await NET.register(a):await NET.login(a);loaded=r.save;busy(false);

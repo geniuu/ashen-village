@@ -1138,3 +1138,5 @@ body.hudlite #chat:not(.open):not(.typing) .ct .ctabs{display:none}
 .xmscr{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px dashed rgba(255,210,140,.5)}.xmscr.off{opacity:.6}.xmscr h4{margin:0 0 8px;font-size:14px;color:#ffd890}.xmscr h4 small{font-weight:400;color:#d8c8b0}
 .xmsr{display:flex;flex-direction:column;gap:6px}.xmsr>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.xmsr b{flex:1;min-width:120px}.xmsr span{color:#ffb0b8;font-size:12.5px}.xmsr button{padding:5px 10px;border-radius:8px}
 
+/* v15.3 雲端備份 */
+.bkl{display:flex;flex-direction:column;gap:6px}.bki{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.bki b{min-width:96px}.bki span{color:#ffd27a;font-weight:700}.bki small{flex:1;color:#b8a890}.bki button{padding:6px 12px;border-radius:8px}

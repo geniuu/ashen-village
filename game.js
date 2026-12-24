@@ -1785,7 +1785,13 @@ MENUS.rank={title:'灰燼村排行榜',tabs:RKS.map(r=>r[1]),r:RKS.map((r,i)=>()
 async function openRank(tab){RANK=null;rankErr='';openMenu('rank',tab);try{await cloudSave();RANK=await NET.board()}catch(e){rankErr='❌ 排行榜讀取失敗：'+e.message}if(menuOpen==='rank')renderMenu()}
 /* --- 雲端存檔 --- */
 let lastCloud=0,cloudMsg='';
-async function cloudSave(){if(!ONLINE||SESS.kicked||SESS.hold)return;/* 被別台登入或剛切回前景時不存 */try{await NET.save(snap(),boardEntry());lastCloud=Date.now()}catch(e){cloudMsg='❌ 雲端存檔失敗：'+e.message}}
+async function cloudSave(){if(!ONLINE||SESS.kicked||SESS.hold)return;/* 被別台登入或剛切回前景時不存 */const S=snap();try{await NET.save(S,boardEntry());lastCloud=Date.now();bkMaybe(S)}catch(e){
+  /* 資料庫拒絕＝雲端已經有更新的進度（別台裝置存過）→ 這台停止存檔，避免舊進度蓋回去 */if(/PERMISSION_DENIED|permission/i.test(e.message||'')){sessKick('雲端已經有比這台更新的進度（可能在別台裝置玩過）。');return}cloudMsg='❌ 雲端存檔失敗：'+e.message}}
+/* 雲端備份（v15.3）：每小時存一格，共 5 格，保留最近 5 小時；可在「帳號與存檔 → 雲端備份」還原 */
+let bkLast=0;function bkMaybe(S){const h=Math.floor(Date.now()/36e5);if(h===bkLast)return;bkLast=h;NET.backup(h%5,{d:JSON.stringify(S),at:Date.now(),lv:S.lv||0,rev:NET.rev||0,n:PNAME}).catch(()=>{})}
+let BKL=null,bkMsg='',bkAsk=-1;function rBackup(){if(BKL===null){NET.backups().then(v=>{BKL=Object.values(v||{}).filter(Boolean).sort((a,b)=>b.at-a.at);if(menuOpen==='save')renderMenu()}).catch(e=>{BKL=[];bkMsg='讀取失敗：'+e.message});return '<p class="lead">讀取雲端備份中……</p>'}
+  const f=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+  return `<p class="lead">遊戲每小時會自動把進度備份到雲端（保留最近 5 份）。如果進度出了問題，可以選一份還原；還原後會立刻存回雲端。</p>${bkMsg?`<p class="lead" style="color:#9cf0a0">${bkMsg}</p>`:''}<div class="bkl">${BKL.length?BKL.map((b,i)=>`<div class="bki"><b>${f(b.at)}</b><span>Lv ${b.lv}</span><small>${escH(b.n||'')}</small><button data-act="bkres" data-i="${i}" class="${bkAsk===i?'pri':''}">${bkAsk===i?`確定還原到 Lv ${b.lv}？`:'還原'}</button></div>`).join(''):'<p class="lead">目前還沒有備份（玩滿一段時間後會自動產生）。</p>'}</div>`}
 setInterval(()=>{if(ONLINE&&pl.hp>0)cloudSave()},30000);
 addEventListener('visibilitychange',()=>{if(document.hidden&&!SESS.hold)cloudSave()});addEventListener('pagehide',()=>{cloudSave()});
 MENUS.save.title='帳號與存檔';MENUS.save.r=[()=>{const m=Math.floor(time/60),t=lastCloud?new Date(lastCloud):null;
@@ -1794,7 +1800,9 @@ MENUS.save.title='帳號與存檔';MENUS.save.r=[()=>{const m=Math.floor(time/60
   (cloudMsg?`<p class="lead" style="color:#9cf0a0">${cloudMsg}</p>`:'')+`<div class="svrow"><button data-act="cloudsave">立即存檔</button><button data-act="logout">儲存並登出</button></div>`}];
 mB.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='cloudsave'){cloudMsg='儲存中……';renderMenu();await cloudSave();if(!cloudMsg.startsWith('❌'))cloudMsg='✔ 已存到雲端';sfx('level');if(menuOpen==='save')renderMenu()}
-  else if(a==='logout'){await cloudSave();NET.presence(null);location.reload()}});
+  else if(a==='logout'){await cloudSave();NET.presence(null);location.reload()}
+  else if(a==='bkres'){const B=BKL&&BKL[+b.dataset.i];if(!B)return;if(bkAsk!==+b.dataset.i){bkAsk=+b.dataset.i;renderMenu();return}bkAsk=-1;try{applySnap(JSON.parse(B.d));recalc(false);await cloudSave();bkMsg=`✔ 已還原到 ${new Date(B.at).toLocaleString()} 的進度（Lv ${B.lv}）`;sfx('level')}catch(err){bkMsg='❌ 還原失敗：'+err.message}renderMenu()}});
+MENUS.save.tabs=['儲存紀錄','雲端備份'];MENUS.save.r.push(()=>rBackup());
 /* --- 其他玩家 --- */
 const ONL=new Map();function updOnl(){const now=Date.now();for(const[k,o]of ONL)if(now-o.t>15000)ONL.delete(k);const e=document.getElementById('onl');if(e){const n=(ONLINE?1:0)+ONL.size,t=`<i></i>在線 ${n} 人`;if(e.innerHTML!==t)e.innerHTML=t}
   const L=document.getElementById('onlL');if(L){const small=matchMedia('(pointer:coarse),(max-width:620px)').matches,show=ONLINE&&(scene==='village'||!small);L.hidden=!show;if(show){const dmOn=!document.getElementById('dmeter').hidden,mx=small?4:dmOn?5:8,arr=[{n:PNAME,lv:pl.lv,me:1}].concat([...ONL.values()].sort((a,b)=>a.dg-b.dg||b.lv-a.lv));let h=arr.slice(0,mx).map(o=>`<div class="${o.me?'me':''}${o.dg?' dg':''}"><b>${escH(o.n)}</b><span>${o.dg?'地城':'Lv'+o.lv}</span></div>`).join('');if(arr.length>mx)h+=`<div class="more">…還有 ${arr.length-mx} 人</div>`;if(L.innerHTML!==h)L.innerHTML=h}}}setInterval(updOnl,1000);
@@ -3108,6 +3116,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v15.3','2026/12/24',['🛡 存檔安全：每次存檔都帶版本號，雲端只接受比較新的版本；舊裝置的舊進度會被資料庫直接拒絕，不會再蓋回去','☁ 雲端自動備份：每小時一份、保留最近 5 份，可以在「存檔 → 雲端備份」一鍵還原','資料庫規則收緊：帳號建立時間與名稱不能被改、存檔與排行資料格式會檢查、等級最高 300']],
  ['v15.2','2026/12/24',['聊天視窗分成「聊天」與「掉落」兩個分頁（像仙境傳說一樣），掉落紀錄不會再洗掉玩家聊天；沒看的分頁會顯示未讀數','新詞條：攻擊速度 +25%、分裂攻擊（多射 2 發扇形子彈）、一般攻擊穿透、對魔王傷害 +20%','素質分配的 ＋／－ 可以長按連續加點，越按越快','同一個帳號在第二台裝置登入時，第一台會自動登出並停止存檔，避免進度被舊裝置蓋回去','聖誕兌換：四樣都兌換完後，多的拐杖糖可以無限兌換祝福卷軸（小 50 根、大 200 根）','等級上限 300：299 升 300 的經驗需求大幅提高，300 等為滿等']],
  ['v15.1','2026/12/21',['修正：自動掛機有時會卡在原地不動（最常見是要開寶箱時卡在牆角），現在 3 秒沒有更接近目標就會自己換條路走','同一個寶箱連續卡住 3 次會先跳過，不會整趟停住；找路時也會避開柱子、木桶等擺設']],
  ['v15.0','2026/12/10',['🤖 新功能「自動掛機」（官方內掛）：上方選單的「🤖 掛機」或按 F8，所有玩家都能用，成績照常計算','六種模式：巡邏打怪、地城尋王、單層完整攻略（選普通／困難、章、關，重複 1～50 次）、困難連續突破、今日挑戰、無盡裂隙','自動找路、開寶箱、打王、走樓梯、選裂隙祝福；倒下時會在魔王房門口重來（最多 3 次）','自動閃避：預警圈、彈幕、光束、擴散環、地雷、隕石、審判綠圈都會躲；可勾選是否使用技能與必殺','掛機時按方向鍵或搖桿可以手動接手，放開 1.5 秒後繼續；畫面上方會顯示掛機狀態與「停止」按鈕']],
@@ -3242,7 +3251,7 @@ const CHANGELOG=[
   acc.value=NET.lastAcc();$('gMode').textContent=NET.mode==='firebase'?'連線中…':'本機測試模式（尚未設定 Firebase）';
   let loaded=null;
   async function enter(){busy(true);info('進入灰燼村……');await Promise.all([heroReady,extraReady,allyReady]);await new Promise(r=>setTimeout(r,450));
-    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}const dgRes=loaded&&loaded.dg;setPName(NET.hero);ONLINE=true;sessClaim();bgmStart();setTimeout(autoAnn,3000);setTimeout(updCrowns,2500);if(!STA.tutDone)setTimeout(showTutorial,1200);if(dgRes)setTimeout(()=>resumeDungeon(dgRes),900);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
+    try{if(loaded)applySnap(loaded)}catch(e){console.warn(e)}const dgRes=loaded&&loaded.dg;setPName(NET.hero);ONLINE=true;sessClaim();setTimeout(cloudSave,1500)/* 登入後馬上存一次，搶下最新的存檔版本 */;bgmStart();setTimeout(autoAnn,3000);setTimeout(updCrowns,2500);if(!STA.tutDone)setTimeout(showTutorial,1200);if(dgRes)setTimeout(()=>resumeDungeon(dgRes),900);loginAt=Date.now();NET.start();GATE.hidden=true;busy(false);
     try{wrap.focus({preventScroll:true})}catch(_){}say(`歡迎，${PNAME}！按 💬${matchMedia('(pointer:coarse)').matches?'':'（或 Enter）'}可以和其他玩家聊天`);cloudSave()}
   async function go(reg){const a=acc.value.trim(),e=NET.validAcc(a);if(e)return err(e);busy(true);info(reg?'註冊中……':'登入中……');
     try{const r=reg?await NET.register(a):await NET.login(a);loaded=r.save;busy(false);
@@ -4305,9 +4314,9 @@ const SESS={id:'',t0:0,ready:false,kicked:false,hold:false,un:null};
 function sessClaim(){if(!NET||!NET.me||!NET.kvSet||!NET.kvOn)return;SESS.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);SESS.t0=Date.now();SESS.kicked=false;SESS.ready=false;
   Promise.resolve(NET.kvSet('sess/'+NET.me,{id:SESS.id,t:SESS.t0,ua:String(navigator.userAgent||'').slice(0,80)})).catch(()=>{}).then(()=>{SESS.ready=true});
   if(SESS.un){try{SESS.un()}catch(_){}}SESS.un=NET.kvOn('sess/'+NET.me,v=>{if(!SESS.ready||!v||!v.id||SESS.kicked)return;if(v.id!==SESS.id&&(v.t||0)>=SESS.t0)sessKick()})}
-function sessKick(){SESS.kicked=true;ONLINE=false;/* 先停掉存檔，避免舊進度覆蓋 */try{if(AUTO.on)autoStop()}catch(_){}if(menuOpen)closeMenu();menuOpen='kicked';
+function sessKick(why){SESS.kicked=true;ONLINE=false;/* 先停掉存檔，避免舊進度覆蓋 */try{if(AUTO.on)autoStop()}catch(_){}if(menuOpen)closeMenu();menuOpen='kicked';
   let el=document.getElementById('kickDlg');if(!el){el=document.createElement('div');el.id='kickDlg';document.body.appendChild(el)}
-  el.innerHTML=`<div class="kbox"><b>⚠ 這個帳號已在另一台裝置登入</b><p>為了保護你的存檔進度，這台裝置已經自動登出，<br>這邊的遊戲進度不會再上傳（不會蓋掉另一台的進度）。</p><button type="button" id="kickRe">重新登入</button></div>`;el.hidden=false;
+  el.innerHTML=`<div class="kbox"><b>⚠ ${why?'這台的進度比雲端舊':'這個帳號已在另一台裝置登入'}</b><p>${why||''}為了保護你的存檔進度，這台裝置已經自動登出，<br>這邊的遊戲進度不會再上傳（不會蓋掉另一台的進度）。</p><button type="button" id="kickRe">重新登入</button></div>`;el.hidden=false;
   document.getElementById('kickRe').onclick=()=>location.reload();sfx('err')}
 addEventListener('visibilitychange',()=>{if(document.hidden||!ONLINE)return;SESS.hold=true;setTimeout(()=>{SESS.hold=false},4000)});
 /* ===== 自動測試用掛鉤：網址加上 ?autotest 才會把內部狀態掛到 window.__t（給 tools/test.py 用，正常遊玩不會啟用） ===== */
@@ -4338,4 +4347,6 @@ if(window.__t)Object.defineProperty(window.__t,'talk',{get:()=>talk});
 if(window.__t)Object.assign(window.__t,{autoGo:(x,y,f,i)=>autoGo(x,y,f,i)});
 if(window.__t){Object.assign(window.__t,{chatSetTab:k=>chatSetTab(k),logLoot:h=>logLoot(h),gainExp:v=>gainExp(v),need:l=>need(l),MAX_LV,AFX,SESS,sessKick:()=>sessKick(),cloudSave:()=>cloudSave(),XM_SCR,fireShot:T=>fireShot(T),shots,updateHud:()=>updateHud()});Object.defineProperty(window.__t,'ONLINE',{get:()=>ONLINE})}
 if(window.__t)Object.assign(window.__t,{renderMenu:()=>renderMenu()});
+if(window.__t)Object.assign(window.__t,{bkMaybe:S=>bkMaybe(S),rBackup:()=>rBackup()});
+if(window.__t)Object.assign(window.__t,{bkReset:()=>{bkLast=0}});
 }

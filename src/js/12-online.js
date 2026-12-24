@@ -35,7 +35,13 @@ MENUS.rank={title:'灰燼村排行榜',tabs:RKS.map(r=>r[1]),r:RKS.map((r,i)=>()
 async function openRank(tab){RANK=null;rankErr='';openMenu('rank',tab);try{await cloudSave();RANK=await NET.board()}catch(e){rankErr='❌ 排行榜讀取失敗：'+e.message}if(menuOpen==='rank')renderMenu()}
 /* --- 雲端存檔 --- */
 let lastCloud=0,cloudMsg='';
-async function cloudSave(){if(!ONLINE||SESS.kicked||SESS.hold)return;/* 被別台登入或剛切回前景時不存 */try{await NET.save(snap(),boardEntry());lastCloud=Date.now()}catch(e){cloudMsg='❌ 雲端存檔失敗：'+e.message}}
+async function cloudSave(){if(!ONLINE||SESS.kicked||SESS.hold)return;/* 被別台登入或剛切回前景時不存 */const S=snap();try{await NET.save(S,boardEntry());lastCloud=Date.now();bkMaybe(S)}catch(e){
+  /* 資料庫拒絕＝雲端已經有更新的進度（別台裝置存過）→ 這台停止存檔，避免舊進度蓋回去 */if(/PERMISSION_DENIED|permission/i.test(e.message||'')){sessKick('雲端已經有比這台更新的進度（可能在別台裝置玩過）。');return}cloudMsg='❌ 雲端存檔失敗：'+e.message}}
+/* 雲端備份（v15.3）：每小時存一格，共 5 格，保留最近 5 小時；可在「帳號與存檔 → 雲端備份」還原 */
+let bkLast=0;function bkMaybe(S){const h=Math.floor(Date.now()/36e5);if(h===bkLast)return;bkLast=h;NET.backup(h%5,{d:JSON.stringify(S),at:Date.now(),lv:S.lv||0,rev:NET.rev||0,n:PNAME}).catch(()=>{})}
+let BKL=null,bkMsg='',bkAsk=-1;function rBackup(){if(BKL===null){NET.backups().then(v=>{BKL=Object.values(v||{}).filter(Boolean).sort((a,b)=>b.at-a.at);if(menuOpen==='save')renderMenu()}).catch(e=>{BKL=[];bkMsg='讀取失敗：'+e.message});return '<p class="lead">讀取雲端備份中……</p>'}
+  const f=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+  return `<p class="lead">遊戲每小時會自動把進度備份到雲端（保留最近 5 份）。如果進度出了問題，可以選一份還原；還原後會立刻存回雲端。</p>${bkMsg?`<p class="lead" style="color:#9cf0a0">${bkMsg}</p>`:''}<div class="bkl">${BKL.length?BKL.map((b,i)=>`<div class="bki"><b>${f(b.at)}</b><span>Lv ${b.lv}</span><small>${escH(b.n||'')}</small><button data-act="bkres" data-i="${i}" class="${bkAsk===i?'pri':''}">${bkAsk===i?`確定還原到 Lv ${b.lv}？`:'還原'}</button></div>`).join(''):'<p class="lead">目前還沒有備份（玩滿一段時間後會自動產生）。</p>'}</div>`}
 setInterval(()=>{if(ONLINE&&pl.hp>0)cloudSave()},30000);
 addEventListener('visibilitychange',()=>{if(document.hidden&&!SESS.hold)cloudSave()});addEventListener('pagehide',()=>{cloudSave()});
 MENUS.save.title='帳號與存檔';MENUS.save.r=[()=>{const m=Math.floor(time/60),t=lastCloud?new Date(lastCloud):null;
@@ -44,7 +50,9 @@ MENUS.save.title='帳號與存檔';MENUS.save.r=[()=>{const m=Math.floor(time/60
   (cloudMsg?`<p class="lead" style="color:#9cf0a0">${cloudMsg}</p>`:'')+`<div class="svrow"><button data-act="cloudsave">立即存檔</button><button data-act="logout">儲存並登出</button></div>`}];
 mB.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='cloudsave'){cloudMsg='儲存中……';renderMenu();await cloudSave();if(!cloudMsg.startsWith('❌'))cloudMsg='✔ 已存到雲端';sfx('level');if(menuOpen==='save')renderMenu()}
-  else if(a==='logout'){await cloudSave();NET.presence(null);location.reload()}});
+  else if(a==='logout'){await cloudSave();NET.presence(null);location.reload()}
+  else if(a==='bkres'){const B=BKL&&BKL[+b.dataset.i];if(!B)return;if(bkAsk!==+b.dataset.i){bkAsk=+b.dataset.i;renderMenu();return}bkAsk=-1;try{applySnap(JSON.parse(B.d));recalc(false);await cloudSave();bkMsg=`✔ 已還原到 ${new Date(B.at).toLocaleString()} 的進度（Lv ${B.lv}）`;sfx('level')}catch(err){bkMsg='❌ 還原失敗：'+err.message}renderMenu()}});
+MENUS.save.tabs=['儲存紀錄','雲端備份'];MENUS.save.r.push(()=>rBackup());
 /* --- 其他玩家 --- */
 const ONL=new Map();function updOnl(){const now=Date.now();for(const[k,o]of ONL)if(now-o.t>15000)ONL.delete(k);const e=document.getElementById('onl');if(e){const n=(ONLINE?1:0)+ONL.size,t=`<i></i>在線 ${n} 人`;if(e.innerHTML!==t)e.innerHTML=t}
   const L=document.getElementById('onlL');if(L){const small=matchMedia('(pointer:coarse),(max-width:620px)').matches,show=ONLINE&&(scene==='village'||!small);L.hidden=!show;if(show){const dmOn=!document.getElementById('dmeter').hidden,mx=small?4:dmOn?5:8,arr=[{n:PNAME,lv:pl.lv,me:1}].concat([...ONL.values()].sort((a,b)=>a.dg-b.dg||b.lv-a.lv));let h=arr.slice(0,mx).map(o=>`<div class="${o.me?'me':''}${o.dg?' dg':''}"><b>${escH(o.n)}</b><span>${o.dg?'地城':'Lv'+o.lv}</span></div>`).join('');if(arr.length>mx)h+=`<div class="more">…還有 ${arr.length-mx} 人</div>`;if(L.innerHTML!==h)L.innerHTML=h}}}setInterval(updOnl,1000);

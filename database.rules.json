@@ -3,19 +3,21 @@
     "accounts": {
       "$k": {
         ".read": "auth != null",
-        ".write": "auth != null"
+        ".write": "auth != null && (!data.exists() || (newData.child('acc').val() === data.child('acc').val() && newData.child('created').val() === data.child('created').val()))"
       }
     },
     "saves": {
       "$k": {
         ".read": "auth != null",
-        ".write": "auth != null"
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['d','at','rev']) && newData.child('d').isString() && newData.child('rev').isNumber() && (!data.child('rev').exists() || newData.child('rev').val() > data.child('rev').val())"
       }
     },
     "board": {
       ".read": "auth != null",
       "$k": {
-        ".write": "auth != null"
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['lv']) && newData.child('lv').isNumber() && newData.child('lv').val() >= 1 && newData.child('lv').val() <= 300"
       }
     },
     "presence": {
@@ -108,6 +110,15 @@
         ".read": "auth != null",
         ".write": "auth != null",
         ".validate": "newData.hasChildren(['id','t']) && newData.child('id').isString() && newData.child('t').isNumber()"
+      }
+    },
+    "backups": {
+      "$k": {
+        ".read": "auth != null",
+        "$slot": {
+          ".write": "auth != null",
+          ".validate": "$slot.matches(/^[0-4]$/) && newData.hasChildren(['d','at','lv','rev']) && newData.child('d').isString()"
+        }
       }
     }
   }

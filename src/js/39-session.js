@@ -7,8 +7,8 @@ const SESS={id:'',t0:0,ready:false,kicked:false,hold:false,un:null};
 function sessClaim(){if(!NET||!NET.me||!NET.kvSet||!NET.kvOn)return;SESS.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);SESS.t0=Date.now();SESS.kicked=false;SESS.ready=false;
   Promise.resolve(NET.kvSet('sess/'+NET.me,{id:SESS.id,t:SESS.t0,ua:String(navigator.userAgent||'').slice(0,80)})).catch(()=>{}).then(()=>{SESS.ready=true});
   if(SESS.un){try{SESS.un()}catch(_){}}SESS.un=NET.kvOn('sess/'+NET.me,v=>{if(!SESS.ready||!v||!v.id||SESS.kicked)return;if(v.id!==SESS.id&&(v.t||0)>=SESS.t0)sessKick()})}
-function sessKick(){SESS.kicked=true;ONLINE=false;/* 先停掉存檔，避免舊進度覆蓋 */try{if(AUTO.on)autoStop()}catch(_){}if(menuOpen)closeMenu();menuOpen='kicked';
+function sessKick(why){SESS.kicked=true;ONLINE=false;/* 先停掉存檔，避免舊進度覆蓋 */try{if(AUTO.on)autoStop()}catch(_){}if(menuOpen)closeMenu();menuOpen='kicked';
   let el=document.getElementById('kickDlg');if(!el){el=document.createElement('div');el.id='kickDlg';document.body.appendChild(el)}
-  el.innerHTML=`<div class="kbox"><b>⚠ 這個帳號已在另一台裝置登入</b><p>為了保護你的存檔進度，這台裝置已經自動登出，<br>這邊的遊戲進度不會再上傳（不會蓋掉另一台的進度）。</p><button type="button" id="kickRe">重新登入</button></div>`;el.hidden=false;
+  el.innerHTML=`<div class="kbox"><b>⚠ ${why?'這台的進度比雲端舊':'這個帳號已在另一台裝置登入'}</b><p>${why||''}為了保護你的存檔進度，這台裝置已經自動登出，<br>這邊的遊戲進度不會再上傳（不會蓋掉另一台的進度）。</p><button type="button" id="kickRe">重新登入</button></div>`;el.hidden=false;
   document.getElementById('kickRe').onclick=()=>location.reload();sfx('err')}
 addEventListener('visibilitychange',()=>{if(document.hidden||!ONLINE)return;SESS.hold=true;setTimeout(()=>{SESS.hold=false},4000)});

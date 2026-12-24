@@ -51,11 +51,14 @@
       if (!r.committed) throw new Error('這個帳號已經有人註冊了，請直接登入');
       return k;
     },
-    async loadSave(k) { const s = await db.ref('saves/' + k).get(); if (!s.exists()) return null; try { return JSON.parse(s.val().d); } catch (e) { return null; } },
+    async loadSave(k) { const s = await db.ref('saves/' + k).get(); if (!s.exists()) { NET.rev = 0; return null; } const v = s.val(); NET.rev = v.rev || 0; try { return JSON.parse(v.d); } catch (e) { return null; } },
     async setHero(k, n) { await db.ref('accounts/' + k + '/hero').set(n); },
-    async save(k, snap, board) {
-      await db.ref().update({ ['saves/' + k]: { d: JSON.stringify(snap), at: Date.now() }, ['board/' + k]: board });
+    /* 存檔版本 rev 每次 +1；資料庫規則只接受比雲端更新的 rev（舊裝置的舊進度會被拒絕，不會蓋回去） */
+    async save(k, snap, board, rev) {
+      await db.ref().update({ ['saves/' + k]: { d: JSON.stringify(snap), at: Date.now(), rev, lv: snap.lv || 0 }, ['board/' + k]: board });
     },
+    backup(k, slot, o) { return db.ref('backups/' + k + '/' + slot).set(o); },
+    async backups(k) { const s = await db.ref('backups/' + k).get(); return s.exists() ? s.val() : {}; },
     presence(k, d) {
       if (!presRef) { presRef = db.ref('presence/' + k); presRef.onDisconnect().remove(); }
       if (d) presRef.set(d); else presRef.remove();
@@ -101,9 +104,11 @@
       if (A[k]) throw new Error('這個帳號已經有人註冊了，請直接登入');
       A[k] = { acc: acc.trim(), created: Date.now(), hero: '' }; lset('accounts', A); return k;
     },
-    async loadSave(k) { return lget('save-' + k); },
+    async loadSave(k) { NET.rev = lget('rev-' + k) || 0; return lget('save-' + k); },
     async setHero(k, n) { const A = lget('accounts') || {}; if (A[k]) { A[k].hero = n; lset('accounts', A); } },
-    async save(k, snap, board) { lset('save-' + k, snap); const B = lget('board') || {}; B[k] = board; lset('board', B); },
+    async save(k, snap, board, rev) { const cur = lget('rev-' + k) || 0; if (rev <= cur) throw new Error('PERMISSION_DENIED: 雲端有更新的存檔（rev ' + cur + '）'); lset('save-' + k, snap); lset('rev-' + k, rev); const B = lget('board') || {}; B[k] = board; lset('board', B); },
+    backup(k, slot, o) { const A = lget('bk-' + k) || {}; A[slot] = o; lset('bk-' + k, A); return Promise.resolve(); },
+    async backups(k) { return lget('bk-' + k) || {}; },
     presence(k, d) { LOC._last = d; if (bc) bc.postMessage({ type: 'pres', k, d }); },
     listen() { if (bc) bc.postMessage({ type: 'hello' }); const an = lget('announce'); if (an) setTimeout(() => annFire(an), 0); (lget('chat') || []).slice(-30).forEach(m => chatCbs.forEach(cb => cb(m))); },
     chat(m) {
@@ -143,7 +148,10 @@
   };
   NET.setHero = async n => { const e = NET.validHero(n); if (e) throw new Error(e); n = n.trim(); await B.setHero(NET.me, n); NET.hero = n; };
   NET.start = () => B.listen();
-  NET.save = (snap, board) => NET.me ? B.save(NET.me, snap, board) : Promise.resolve();
+  NET.save = (snap, board) => { if (!NET.me) return Promise.resolve(); const rev = (NET.rev || 0) + 1; return B.save(NET.me, snap, board, rev).then(() => { NET.rev = rev; }); };
+  /* 雲端備份：每小時一格、共 5 格（保留最近 5 小時） */
+  NET.backup = (slot, o) => NET.me ? B.backup(NET.me, slot, o) : Promise.resolve();
+  NET.backups = () => NET.me ? B.backups(NET.me) : Promise.resolve({});
   NET.presence = d => { if (NET.me) B.presence(NET.me, d); };
   NET.chat = m => { m = String(m || '').trim().slice(0, 100); if (m && NET.me) return B.chat(m); };
   NET.board = () => B.board();

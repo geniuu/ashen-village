@@ -26,3 +26,5 @@ if(window.__t)Object.defineProperty(window.__t,'talk',{get:()=>talk});
 if(window.__t)Object.assign(window.__t,{autoGo:(x,y,f,i)=>autoGo(x,y,f,i)});
 if(window.__t){Object.assign(window.__t,{chatSetTab:k=>chatSetTab(k),logLoot:h=>logLoot(h),gainExp:v=>gainExp(v),need:l=>need(l),MAX_LV,AFX,SESS,sessKick:()=>sessKick(),cloudSave:()=>cloudSave(),XM_SCR,fireShot:T=>fireShot(T),shots,updateHud:()=>updateHud()});Object.defineProperty(window.__t,'ONLINE',{get:()=>ONLINE})}
 if(window.__t)Object.assign(window.__t,{renderMenu:()=>renderMenu()});
+if(window.__t)Object.assign(window.__t,{bkMaybe:S=>bkMaybe(S),rBackup:()=>rBackup()});
+if(window.__t)Object.assign(window.__t,{bkReset:()=>{bkLast=0}});

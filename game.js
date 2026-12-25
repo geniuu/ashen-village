@@ -1631,7 +1631,7 @@ function bark(id,t){const a=allies.find(q=>q.id===id);if(a)pops.push({x:a.x,y:a.
 function enterDungeon(f,ch){STA.dgIn=(STA.dgIn||0)+1;f=f||1;ch=ch||1;fade(()=>{curCh=ch;if(scene==='village')VSTATE={ground,objs:objs.slice(),lights:lights.slice(),MW,MH,slimes:slimes.slice()};curFloor=f;const RF=MOD&&MOD.kind==='rift',dk=(RF?'R':'')+ch+'-'+f;if(!DGS[dk]||RF)DGS[dk]=buildDungeon(f,ch);DG=DGS[dk];/* 每層地城背景是一張很大的圖：只保留最近 3 層，避免越打越吃記憶體 */{const i=DGS_ORD.indexOf(dk);if(i>=0)DGS_ORD.splice(i,1)}DGS_ORD.push(dk);while(DGS_ORD.length>3){const old=DGS_ORD.shift();delete DGS[old]}/* 無盡裂隙每層都重新建立：不共用一般樓層的地圖，也不會一進來就有樓梯 */scene='dungeon';DG.door=false;hazards.length=0;waves.length=0;bossBar(false);document.getElementById('shafts').style.opacity=0;
   ground=DG.ground;objs.length=0;objs.push(...DG.objs);lights.length=0;lights.push(...DG.lights);/* 重刷同一層：王房的寶箱和樓梯回到沒打過的樣子，打倒魔王才會再出現 */{const bc=DG.chests&&DG.chests[1];if(bc){bc.hidden=true;bc.open=false}DG.exitB.hidden=true;DG.exitB.obj=null}MW=DG.W;MH=DG.H;spawnDungeonMobs();pl.x=DG.start.x;pl.y=DG.start.y;pl.dir='right';pl.slow=0;pl.burnP=0;placeParty();
   say(CHN[ch]+'・地下 '+f+' 層・'+flName(f,ch)+(clr()[f]?'（已通關）':''));const B=[['ayu','好暗……大家跟緊！'],['hui','受傷了要跟我說喔。'],['aya','我先瞄準一下。'],['yun','老公～小心腳下喔。'],['yang','喂～立偉，你走前面啦。'],['song','我先開個 YT，邊上班邊打。'],['shui','水啦！準備好了！'],['tian','等我抽完這根……']];let k=0;for(const[id,t]of B)if(pl.party.includes(id))setTimeout(()=>bark(id,t),900+(k++)*1300)})}
-function exitDungeon(dead){MOD=null;fade(()=>{scene='village';document.getElementById('shafts').style.opacity='';ground=VSTATE.ground;objs.length=0;objs.push(...VSTATE.objs);lights.length=0;lights.push(...VSTATE.lights);MW=VSTATE.MW;MH=VSTATE.MH;slimes.length=0;slimes.push(...VSTATE.slimes.filter(s=>s.hp>0));while(slimes.length<7)spawnSlime();
+function exitDungeon(dead){MOD=null;fade(()=>{scene='village';document.getElementById('shafts').style.opacity='';ground=VSTATE.ground;objs.length=0;objs.push(...VSTATE.objs);lights.length=0;lights.push(...VSTATE.lights);MW=VSTATE.MW;MH=VSTATE.MH;slimes.length=0;slimes.push(...VSTATE.slimes.filter(s=>s.hp>0&&s.kind!=='wboss'));/* 世界王不從進地城前的快照還原（v15.8）：期間世界王可能已結束或換了一隻，舊的會變成打不到的假王 */if(typeof WBE!=='undefined'&&WBE)slimes.push(WBE);while(slimes.length<7)spawnSlime();
   boss=null;hazards.length=0;waves.length=0;bossBar(false);pl.slow=0;pl.burnP=0;pl.poison=0;pl.x=RX(GX)*F;pl.y=340*F;pl.dir='down';if(dead){pl.hp=pl.ghost=pl.max;pl.mp=pl.maxMp;for(const a of allies){a.hp=a.max;a.mp=a.maxMp;a.ko=0}}placeParty();say(dead?'全員撤退，回到村子……':'回到灰燼村')})}
 const bbEl=document.getElementById('bossbar');function bossBar(on){bbEl.hidden=!on;if(on&&boss)bbEl.querySelector('i').style.width=(Math.max(0,boss.hp)/boss.max*100)+'%'}
 let TAUNT=null;function hurtPlayer(s,dmg){dmg*=1-petP('def');if(TAUNT&&TAUNT.ko<=0){const T=TAUNT;TAUNT=null;hurtAlly(T,dmg,s);TAUNT=T;return}if(s&&s===boss&&isBig())dmg*=.6;if(AF('dodge')&&!(pl.inv>0)&&Math.random()<.1*AF('dodge')){pop(pl.x,pl.y-54,'閃避','#9ae0ff');pl.inv=.25;return}if(AF('tough'))dmg*=1-.1*AF('tough');if(s&&s.blindE>0&&Math.random()<.5&&!(pl.inv>0)){pop(pl.x,pl.y-54,'MISS','#c8a0ff');pl.inv=.35;return}dmg*=dmM(pl);if(pl.hp-Math.max(3,dmg-pl.defP)<=0&&pl.hp>0&&!(pl.inv>0))STA.deaths++;if(pl.inv>0)return;if(s&&s.dumb>0)dmg*=.7;engage(s);const dm=Math.round(Math.max(3,dmg-pl.defP));pl.hp=Math.max(0,pl.hp-dm);pop(pl.x,pl.y-54,dm,'#ff9a8a');sfx('hurt');pl.calm=0;pl.inv=1.1;const a=Math.atan2(pl.y-s.y,pl.x-s.x);pl.kx=Math.cos(a)*160;pl.ky=Math.sin(a)*160;if(SET.shake)shake=.2;burst(pl.x,pl.y-14,['#ff8080','#ffffff'],6,50);
@@ -2786,8 +2786,10 @@ const wbHpNow=()=>Math.max(0,((WBS&&WBS.hp)||0)-wbPend);
 const wbFmtT=ms=>{const d=new Date(ms+8*3600e3);return `${d.getUTCMonth()+1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`};
 const wbClock=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 /* 生成／移除場上的魔龍（它是 slimes 裡 kind='wboss' 的特殊魔物，攻擊、鎖定、傷害數字都沿用原本系統） */
-function wbSpawn(){WBZ.length=0;WBE={kind:'wboss',x:WBX(),y:WBY(),hp:wbHpNow()||1,max:WBS.max||1,ghost:1,dmg:40,rad:WBS.mk?52:70,z:0,kx:0,ky:0,st:'idle',at:0,cd:3,face:-1,fr:0,hurtT:0,active:true,aggro:true,name:wbNm(),mk:WBS.mk||null,wid:WBS.id};WBE.lastHp=WBE.hp;if(!slimes.includes(WBE))slimes.push(WBE)}
-function wbRemove(){if(WBE){const i=slimes.indexOf(WBE);if(i>=0)slimes.splice(i,1)}WBE=null;SIGE.length=0;WBZ.length=0}
+function wbSpawn(){WBZ.length=0;WBE={kind:'wboss',x:WBX(),y:WBY(),hp:wbHpNow()||1,max:WBS.max||1,ghost:1,dmg:40,rad:WBS.mk?52:70,z:0,kx:0,ky:0,st:'idle',at:0,cd:3,face:-1,fr:0,hurtT:0,active:true,aggro:true,name:wbNm(),mk:WBS.mk||null,wid:WBS.id};WBE.lastHp=WBE.hp;wbPurge();if(scene==='village'&&!slimes.includes(WBE))slimes.push(WBE)}
+/* 場上只留一隻世界王：清掉不是目前 WBE 的殘留世界王（v15.8） */
+function wbPurge(){for(let i=slimes.length-1;i>=0;i--)if(slimes[i].kind==='wboss'&&slimes[i]!==WBE)slimes.splice(i,1)}
+function wbRemove(){if(WBE){const i=slimes.indexOf(WBE);if(i>=0)slimes.splice(i,1)}WBE=null;wbPurge();if(typeof VSTATE!=='undefined'&&VSTATE&&VSTATE.slimes)VSTATE.slimes=VSTATE.slimes.filter(s=>s.kind!=='wboss');SIGE.length=0;WBZ.length=0}
 /* 伺服器同步：累積的傷害定時送出 */
 function wbFlush(){if(wbPend<1||!NET.kvTx)return;const d=Math.round(wbPend);wbPend-=d;STA.wbDmg=(STA.wbDmg||0)+d;
   NET.kvTx('wboss/hp',v=>v===null||v===undefined?v:Math.max(0,v-d)).then(r=>{if(r&&r.committed&&r.v===0&&WBS&&WBS.st!=='dead')NET.kvUpd('wboss',{st:'dead',dead:Date.now(),killer:PNAME})}).catch(()=>{});
@@ -3116,6 +3118,7 @@ function rStatsAll2(){const row=(l,v)=>`<div><small>${l}</small><b>${v}</b></div
   return rStatsAll().replace('</div><h4>',row('施放必殺技',STA.ults||0)+row('強化成功',STA.enhN||0)+row('打造詞條',STA.afxN||0)+row('擁有服飾',((STA.wd&&STA.wd.own)||[]).length)+row('完成交易',STA.trades||0)+row('今日挑戰',STA.dailyN||0)+row('困難模式通關',Object.keys(STA.hard||{}).length+' 層')+row('裂隙最佳',(R.best||0)+' 層')+row('世界王參加／成功',(STA.wbJoin||0)+' / '+(STA.wbKill||0))+'</div><h4>')}
 /* --- 登入畫面 --- */
 const CHANGELOG=[
+ ['v15.8','2026/12/25',['🐉 修正世界王出現兩隻、其中一隻打不到而且世界王結束後還留在場上：進地城前的畫面快照不再把舊的世界王帶回來','場上只會保留目前這一隻世界王']],
  ['v15.7','2026/12/25',['🌀 修正無盡裂隙自動掛機有時停在樓梯附近不上樓','同一個目標連續卡住時，接下來 4 秒無視地上殘留範圍直接走過去；離樓梯很近時直接走上去','裂隙已經結束時自動停止掛機，不會原地打轉','修正掛機選單裡某些已通關的樓層按不下去（例如 4-9）：改成跟樓層選單一樣，這一層打過就能選']],
  ['v15.6','2026/12/25',['🤖 修正自動掛機在 4-6 等樓層卡在通道口左右抖動：小怪與寶箱兩個目標輪流把隊伍往反方向拉','選定目標後至少追 1.5 秒；追擊中的小怪距離門檻放寬，不再在門檻邊緣反覆切換','新增原地看門狗：5 秒內幾乎沒移動就自動繞路，並暫時略過那個目標 12 秒']],
  ['v15.5','2026/12/25',['🎨 樣式表大整理：移除 113 條被後面規則覆蓋、永遠不會生效的樣式，以及 11 段已經沒有元件在用的舊樣式（舊版每週日程等）','畫面外觀完全不變（逐一比對三種螢幕尺寸下所有元件的最終樣式）']],
@@ -4374,4 +4377,5 @@ if(window.__t)Object.assign(window.__t,{bkMaybe:S=>bkMaybe(S),rBackup:()=>rBacku
 if(window.__t)Object.assign(window.__t,{bkReset:()=>{bkLast=0}});
 if(window.__t)Object.assign(window.__t,{bossStrat:()=>bossStrat(),autoUpdate:d=>autoUpdate(d)});
 if(window.__t)Object.assign(window.__t,{autoCommit:g=>autoCommit(g),autoWatch:g=>autoWatch(g),autoTmpSkip:()=>autoTmpSkip()});
+if(window.__t)Object.assign(window.__t,{wbSpawn:()=>wbSpawn(),wbPurge:()=>wbPurge()});
 }

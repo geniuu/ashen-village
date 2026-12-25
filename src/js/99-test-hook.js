@@ -30,3 +30,4 @@ if(window.__t)Object.assign(window.__t,{bkMaybe:S=>bkMaybe(S),rBackup:()=>rBacku
 if(window.__t)Object.assign(window.__t,{bkReset:()=>{bkLast=0}});
 if(window.__t)Object.assign(window.__t,{bossStrat:()=>bossStrat(),autoUpdate:d=>autoUpdate(d)});
 if(window.__t)Object.assign(window.__t,{autoCommit:g=>autoCommit(g),autoWatch:g=>autoWatch(g),autoTmpSkip:()=>autoTmpSkip()});
+if(window.__t)Object.assign(window.__t,{wbSpawn:()=>wbSpawn(),wbPurge:()=>wbPurge()});

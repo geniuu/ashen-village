@@ -466,6 +466,8 @@ async def autoplay(b):
     await pg.evaluate("(()=>{const t=__t;t.autoStop();t.exitDungeon(false)})()");await pg.wait_for_timeout(2300)
     await pg.evaluate("(()=>{const t=__t;t.MOD=null;t.enterDungeon(10,4)})()");await pg.wait_for_timeout(2600)
     await pg.evaluate("(()=>{const t=__t,R=t.DG.R.boss,TS=t.TS;t.pl.x=(R[0]+R[2]/2)*TS;t.pl.y=(R[1]+R[3]-3)*TS;t.AUTO.mode='boss';t.autoStart()})()");await pg.wait_for_timeout(1500)
+    cm=await pg.evaluate("(()=>{const t=__t,A=t.AUTO,now=t.time;const mob={hp:10,x:t.pl.x-300,y:t.pl.y},ch={open:false,hidden:false,x:t.pl.x+300,y:t.pl.y};A.gl={k:'mob',o:mob,t:now};const g1=t.autoCommit({x:ch.x,y:ch.y,kind:'chest',ch});A.gl={k:'mob',o:mob,t:now-2};const g2=t.autoCommit({x:ch.x,y:ch.y,kind:'chest',ch});A.pw={x:t.pl.x,y:t.pl.y,t:now-6};const w=t.autoWatch({x:ch.x,y:ch.y,kind:'chest',ch});const sk=t.autoTmpSkip().has(ch);t.autoTmpSkip().delete(ch);A.unstick=0;A.gl=null;A.pw=null;return {keep:g1.fight===mob,swap:g2.ch===ch,watch:w,skip:sk}})()")
+    check(cm=={'keep':True,'swap':True,'watch':True,'skip':True},f'掛機不會在兩個目標間來回切換：1.5 秒內維持原目標、原地 5 秒自動繞路並暫時跳過該目標（{cm}）')
     st=await pg.evaluate("(()=>{const t=__t,B=t.boss;const S=t.bossStrat();B.stance='refl';t.autoUpdate(.016);const r={strat:S&&S.t,refl:[t.AUTO.noAtk,t.AUTO.noSk,t.AUTO.hold]};B.stance='phys';t.autoUpdate(.016);r.phys=[t.AUTO.noAtk,t.AUTO.noSk];B.stance=null;t.autoUpdate(.016);r.none=[t.AUTO.noAtk,t.AUTO.noSk];return r})()")
     check(st['strat'] and st['refl']==[True,True,True] and st['phys']==[True,False] and st['none']==[False,False],f'魔王專屬策略：反射之盾完全停攻、鐵壁只停一般攻擊、平常照打（{st}）')
     await pg.evaluate("__t.autoStop()")

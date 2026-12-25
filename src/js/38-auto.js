@@ -17,7 +17,7 @@ function floorOk(C,f,hard){const CL={1:cleared,2:cleared2,3:cleared3,4:cleared4}
   if(hard)return chDone(C)&&(f===1?(C===1||!!HD[(C-1)+'-'+MAXF]):!!HD[C+'-'+(f-1)]);return true}
 function autoNextHard(){const HD=STA.hard||{};for(const C of[1,2,3,4])for(let f=1;f<=MAXF;f++)if(!HD[C+'-'+f]&&floorOk(C,f,true))return[C,f];return null}
 function autoSay(m){if(AUTO.msg!==m){AUTO.msg=m;autoChip()}}
-function autoStart(){if(AUTO.on)return;if(pl.hp<=0&&!menuOpen){say('倒下中，無法掛機');return}Object.assign(AUTO,{on:true,done:0,fail:0,retry:0,path:null,ph:'',startedAt:time,busyT:0,riftStart:0,prog:null,unstick:0});AUTO.skip.clear();AUTO.wasAtk=SET.autoAtk;SET.autoAtk=1;if(menuOpen==='auto')closeMenu();say('🤖 開始掛機：'+AUTO_MODES.find(m=>m[0]===AUTO.mode)[1]+'（F8 或按「停止」結束）');sfx('level');autoChip()}
+function autoStart(){if(AUTO.on)return;if(pl.hp<=0&&!menuOpen){say('倒下中，無法掛機');return}Object.assign(AUTO,{on:true,done:0,fail:0,retry:0,path:null,ph:'',startedAt:time,busyT:0,riftStart:0,prog:null,unstick:0});AUTO.skip.clear();AUTO.tmp=new Map();AUTO.gl=null;AUTO.pw=null;AUTO.tgt=null;AUTO.wasAtk=SET.autoAtk;SET.autoAtk=1;if(menuOpen==='auto')closeMenu();say('🤖 開始掛機：'+AUTO_MODES.find(m=>m[0]===AUTO.mode)[1]+'（F8 或按「停止」結束）');sfx('level');autoChip()}
 function autoStop(why){if(!AUTO.on)return;AUTO.on=false;AUTO.ix=AUTO.iy=0;if(AUTO.wasAtk!==null){SET.autoAtk=AUTO.wasAtk;AUTO.wasAtk=null}if(charge)releaseCharge(charge.slot);say('🤖 掛機結束'+(why?'：'+why:''));autoChip()}
 /* ---------- 魔王專屬策略（v15.4，參考 Ashen AFK V3.2.1 的 40 隻魔王策略清冊） ----------
    [類型, 預警邊距 px, 閃避後停攻秒數]
@@ -60,11 +60,21 @@ function autoWaypoint(tx,ty){if(scene!=='dungeon')return[tx,ty];const key=Math.r
 const autoMobs=()=>slimes.filter(s=>s.hp>0&&s.kind!=='wboss'&&!(s.ghostOnly));
 function autoNearestMob(maxD){let b=null,bd=maxD||1e9;for(const s of autoMobs()){if(s.kind==='boss'&&!s.active)continue;const d=Math.hypot(s.x-pl.x,s.y-pl.y);if(d<bd){bd=d;b=s}}return b}
 function bossCenter(){const R=DG.R&&DG.R.boss;return R?[(R[0]+R[2]/2)*TS,(R[1]+R[3]/2)*TS]:null}
-function autoChestTarget(){return(DG.chests||[]).find(c=>!c.hidden&&!c.open&&!AUTO.skip.has(c)&&autoPath(c.x,c.y))}
+function autoChestTarget(){return(DG.chests||[]).find(c=>!c.hidden&&!c.open&&!AUTO.skip.has(c)&&!autoTmpSkip().has(c)&&autoPath(c.x,c.y))}
+/* 暫時跳過（v15.6）：原地卡太久的目標先略過 12 秒 */
+function autoTmpSkip(){const M=AUTO.tmp||(AUTO.tmp=new Map());for(const[k,v]of M)if(time>v)M.delete(k);return M}
+/* 目標承諾（v15.6）：選定的小怪或寶箱至少追 1.5 秒，除非它沒了或魔王開打；避免兩個目標輪流把人往反方向拉 */
+function autoCommit(g){const L=AUTO.gl,o=g&&(g.fight||g.ch);
+  if(g&&g.kind!=='boss'&&L&&L.o&&L.o!==o&&time-L.t<1.5){const ok=L.k==='mob'?L.o.hp>0:L.k==='chest'?!L.o.open&&!L.o.hidden:false;if(ok)return L.k==='mob'?{x:L.o.x,y:L.o.y,kind:'mob',fight:L.o}:{x:L.o.x,y:L.o.y,kind:'chest',ch:L.o}}
+  if(!L||L.o!==o)AUTO.gl={k:g&&g.kind,o,t:time};return g}
+/* 原地看門狗（v15.6）：不論目標怎麼換，5 秒內移動不到 40 px（又沒有在打身邊的怪）就繞路並暫時跳過目前目標 */
+function autoWatch(g){const W=AUTO.pw;if(g&&g.kind==='boss'){AUTO.pw=null;return false}if(!W||Math.hypot(pl.x-W.x,pl.y-W.y)>40){AUTO.pw={x:pl.x,y:pl.y,t:time};return false}
+  const f=g&&g.fight;if(f&&Math.hypot(f.x-pl.x,f.y-pl.y)<Math.max(ATK_RANGE+30,170)){W.t=time;return false}
+  if(time-W.t<5)return false;W.t=time;const o=g&&(g.fight||g.ch);if(o&&g.kind!=='boss')autoTmpSkip().set(o,time+12);AUTO.gl=null;AUTO.prog=null;autoUnstick();return true}
 /* 地城裡這一刻要做什麼：回傳 {x,y,kind,fight} */
 function autoDungeonGoal(full){const B=boss&&boss.hp>0?boss:null;
   if(B&&B.active)return{x:B.x,y:B.y,kind:'boss',fight:B};
-  /* 路上 200 px 內、或已經追著我們的小怪先清掉（巡邏模式才會整層清光） */const near=autoMobs().filter(s=>s.kind!=='boss'&&(Math.hypot(s.x-pl.x,s.y-pl.y)<200||(s.aggro&&Math.hypot(s.x-pl.x,s.y-pl.y)<360))).sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y))[0];if(near&&autoPath(near.x,near.y))return{x:near.x,y:near.y,kind:'mob',fight:near};
+  /* 路上 200 px 內、或已經追著我們的小怪先清掉（巡邏模式才會整層清光） */const tk=autoTmpSkip(),near=autoMobs().filter(s=>{if(s.kind==='boss'||tk.has(s))return false;const d=Math.hypot(s.x-pl.x,s.y-pl.y),h=s===AUTO.tgt?80:0;/* 正在追的怪門檻放寬（遲滯），避免在門檻邊緣來回切換目標 */return d<200+h||(s.aggro&&d<360+h)}).sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y))[0];if(near&&autoPath(near.x,near.y)){AUTO.tgt=near;return{x:near.x,y:near.y,kind:'mob',fight:near}}AUTO.tgt=null;
   if(full){const c=autoChestTarget();if(c)return{x:c.x,y:c.y,kind:'chest',ch:c}}
   if(B){const c=bossCenter();return{x:c[0],y:c[1],kind:'bossroom'}}
   const bc=DG.chests&&DG.chests[1];if(bc&&!bc.hidden&&!bc.open&&!AUTO.skip.has(bc))return{x:bc.x,y:bc.y,kind:'chest',ch:bc};
@@ -93,7 +103,7 @@ function autoVillage(dt){const m=AUTO.mode;
   if(m==='rift'){if(AUTO.riftStart){autoStop('裂隙冒險結束');return}AUTO.riftStart=1;AUTO.busyT=3;autoSay('進入無盡裂隙');riftEnter(1)}}
 function autoDungeon(dt){const m=AUTO.mode,full=m==='stage'||m==='hard'||m==='patrol';
   if(m==='patrol'){const s=autoNearestMob(1e9);if(s&&(s.kind!=='boss'||s.active)){autoSay('巡邏：攻擊魔物');return autoGo(s.x,s.y,s)}autoSay('這層的小怪都清完了');return}
-  const g=autoDungeonGoal(full);
+  const g=autoCommit(autoDungeonGoal(full));if(g&&autoWatch(g))return;
   if(!g){/* 打完了 */if(m==='boss'){autoStop('魔王打倒了');return}if(m==='daily'){autoSay('今日挑戰完成，回村');AUTO.busyT=3;exitDungeon(false);return}
     autoAfterClear();return}
   if(g.kind==='chest'){autoSay('開寶箱');if(nearAct&&nearAct.k==='chest'){doInteract();return}if(Math.hypot(g.x-pl.x,g.y-pl.y)<44&&!g.ch.open){openChest(g.ch);return}return autoGo(g.x,g.y,null,g.ch)}

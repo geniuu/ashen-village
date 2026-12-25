@@ -466,11 +466,25 @@ async def autoplay(b):
     await pg.evaluate("(()=>{const t=__t;t.autoStop();t.exitDungeon(false)})()");await pg.wait_for_timeout(2300)
     await pg.evaluate("(()=>{const t=__t;t.MOD=null;t.enterDungeon(10,4)})()");await pg.wait_for_timeout(2600)
     await pg.evaluate("(()=>{const t=__t,R=t.DG.R.boss,TS=t.TS;t.pl.x=(R[0]+R[2]/2)*TS;t.pl.y=(R[1]+R[3]-3)*TS;t.AUTO.mode='boss';t.autoStart()})()");await pg.wait_for_timeout(1500)
+    fo=await pg.evaluate("(()=>{const t=__t,c=t.cleared4.slice?t.cleared4.slice():Object.assign({},t.cleared4);for(let f=1;f<=10;f++)t.cleared4[f]=true;t.cleared4[8]=false;const r=[t.floorOk(4,9,false),t.floorOk(4,10,false)];for(let f=1;f<=10;f++)t.cleared4[f]=c[f];return r})()")
+    check(fo==[True,True],f'掛機樓層選擇跟樓層選單一致：這一層打過，即使上一層的紀錄缺了也能選（4-9、4-10：{fo}）')
     cm=await pg.evaluate("(()=>{const t=__t,A=t.AUTO,now=t.time;const mob={hp:10,x:t.pl.x-300,y:t.pl.y},ch={open:false,hidden:false,x:t.pl.x+300,y:t.pl.y};A.gl={k:'mob',o:mob,t:now};const g1=t.autoCommit({x:ch.x,y:ch.y,kind:'chest',ch});A.gl={k:'mob',o:mob,t:now-2};const g2=t.autoCommit({x:ch.x,y:ch.y,kind:'chest',ch});A.pw={x:t.pl.x,y:t.pl.y,t:now-6};const w=t.autoWatch({x:ch.x,y:ch.y,kind:'chest',ch});const sk=t.autoTmpSkip().has(ch);t.autoTmpSkip().delete(ch);A.unstick=0;A.gl=null;A.pw=null;return {keep:g1.fight===mob,swap:g2.ch===ch,watch:w,skip:sk}})()")
     check(cm=={'keep':True,'swap':True,'watch':True,'skip':True},f'掛機不會在兩個目標間來回切換：1.5 秒內維持原目標、原地 5 秒自動繞路並暫時跳過該目標（{cm}）')
     st=await pg.evaluate("(()=>{const t=__t,B=t.boss;const S=t.bossStrat();B.stance='refl';t.autoUpdate(.016);const r={strat:S&&S.t,refl:[t.AUTO.noAtk,t.AUTO.noSk,t.AUTO.hold]};B.stance='phys';t.autoUpdate(.016);r.phys=[t.AUTO.noAtk,t.AUTO.noSk];B.stance=null;t.autoUpdate(.016);r.none=[t.AUTO.noAtk,t.AUTO.noSk];return r})()")
     check(st['strat'] and st['refl']==[True,True,True] and st['phys']==[True,False] and st['none']==[False,False],f'魔王專屬策略：反射之盾完全停攻、鐵壁只停一般攻擊、平常照打（{st}）')
     await pg.evaluate("__t.autoStop()")
+    check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await pg.close()
+async def riftstair(b):
+    print('[裂隙掛機：出口旁有殘留範圍也能走上樓梯]')
+    pg,errs,_=await newpage(b,'rfs','梯');await dismiss(pg)
+    await pg.evaluate("(()=>{const t=__t;t.XM_FORCE=false;t.pl.lv=200;t.recalc(true);t.riftEnter(1)})()");await pg.wait_for_timeout(2800)
+    await pg.evaluate("""(()=>{const t=__t,D=t.DG,B=t.boss,R=D.R.boss,TS=t.TS;for(const s of t.slimes)if(s!==B)s.hp=0;B.hp=0;B.active=false;D.exitB.hidden=false;if(D.chests[1])D.chests[1].hidden=true;t.hazards.push({type:'spore',x:D.exitB.x,y:D.exitB.y+20,r:70,t:0,life:999});t.pl.x=(R[0]+R[2]/2)*TS;t.pl.y=(R[1]+R[3]-2)*TS;t.AUTO.mode='rift';t.autoStart();t.AUTO.riftStart=1})()""")
+    n=1
+    for i in range(20):
+        await pg.wait_for_timeout(1000);n=await pg.evaluate("__t.MOD&&__t.MOD.n")
+        if n!=1:break
+    await pg.evaluate("__t.autoStop()")
+    check((n or 0)>=2,f'裂隙掛機：樓梯旁有殘留的危險範圍時，仍會在 20 秒內走上樓梯往上爬（目前第 {n} 層）')
     check(not errs,'沒有程式錯誤'+('' if not errs else '：'+'；'.join(errs[:3])));await pg.close()
 async def v152(b):
     print('[聊天分頁・新詞條・素質長按・單一裝置・拐杖糖兌換・300 等上限]')
@@ -515,7 +529,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CHROME if os.path.exists(CHROME) else None)
         for vw,vh in [(1280,720),(844,390)]:await menus(b,vw,vh)
-        await mobilehud(b);await hd2d(b);await siege(b);await arena(b);await story(b);await weather(b);await v146(b);await skillfx(b);await autoplay(b);await v152(b);await savesafe(b);await train(b);await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
+        await mobilehud(b);await hd2d(b);await siege(b);await arena(b);await story(b);await weather(b);await v146(b);await skillfx(b);await autoplay(b);await riftstair(b);await v152(b);await savesafe(b);await train(b);await trade(b);await worldboss(b);await events(b);await bigboss(b);await endgame(b);await b.close()
     httpd.shutdown()
     print('\n全部通過 ✔' if not FAIL else f'\n{len(FAIL)} 項失敗 ✘');sys.exit(1 if FAIL else 0)
 if __name__=="__main__":asyncio.run(main())
